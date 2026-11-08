@@ -150,6 +150,40 @@ public interface ConfessApi {
     Call<JsonObject> removePassword(@Body PasswordRequest body,
                                     @Header("X-Integrity-Token") @Nullable String integrityToken, @Header("X-Integrity-Nonce") @Nullable String integrityNonce);
 
+    // ── Mentions ──────────────────────────────────────────────────────────
+
+    /** Who to offer after "@": people I follow whose alias starts with q. {users: [{alias, about, avatar}]} */
+    @GET("api/v2/users/me/mention-suggestions")
+    Call<JsonObject> mentionSuggestions(@Query("q") String q, @Query("limit") int limit);
+
+    // ── Signed-in devices · master device (Settings → Devices) ───────────
+
+    @GET("api/v2/users/me/sessions")
+    Call<JsonObject> sessions();
+
+    /** {action} → {nonce, sessionId, expiresIn}. */
+    @POST("api/v2/users/me/sessions/master/challenge")
+    Call<JsonObject> masterChallenge(@Body JsonObject body);
+
+    /** {proof, publicKey?}: become master, or (already master) register a new key. */
+    @POST("api/v2/users/me/sessions/master")
+    Call<JsonObject> claimMaster(@Body JsonObject body);
+
+    @POST("api/v2/users/me/sessions/master/release")
+    Call<JsonObject> releaseMaster(@Body JsonObject body);
+
+    /** The master's way to sign out another device ({proof}). */
+    @POST("api/v2/users/me/sessions/{id}/sign-out")
+    Call<JsonObject> signOutDevice(@Path("id") String sessionId, @Body JsonObject body);
+
+    /** While there's no master (or for this device itself). */
+    @DELETE("api/v2/users/me/sessions/{id}")
+    Call<JsonObject> deleteSession(@Path("id") String sessionId);
+
+    /** {proof?} — needs proof once there's a master. */
+    @POST("api/v2/users/me/sessions/revoke-others")
+    Call<JsonObject> signOutOthers(@Body JsonObject body);
+
     @POST("api/v2/users/me/biometric")
     Call<JsonObject> setBiometric(@Body EnabledRequest body,
                                   @Header("X-Integrity-Token") @Nullable String integrityToken, @Header("X-Integrity-Nonce") @Nullable String integrityNonce);

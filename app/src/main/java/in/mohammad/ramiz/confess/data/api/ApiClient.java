@@ -44,6 +44,8 @@ public final class ApiClient {
     private static volatile ConfessApi api;
     private static volatile ConfessApi uploadApi;
     private static volatile ConfessApi authApi;
+    private static volatile in.mohammad.ramiz.confess.data.dm.DmApi dmApi;
+    private static volatile OkHttpClient socketClient;
     private static volatile boolean usingBackup = false;
 
     private ApiClient() { }
@@ -77,6 +79,41 @@ public final class ApiClient {
         return authApi;
     }
 
+    /** Direct messages (end-to-end encrypted; see data/dm). Same interceptors, pins and signing. */
+    public static in.mohammad.ramiz.confess.data.dm.DmApi dm() {
+        if (dmApi == null) {
+            synchronized (ApiClient.class) {
+                if (dmApi == null) dmApi = retrofit(20, true).create(in.mohammad.ramiz.confess.data.dm.DmApi.class);
+            }
+        }
+        return dmApi;
+    }
+
+    /** For the messages WebSocket: pinned like every client, no auth (a one-time ticket opens it). */
+    public static OkHttpClient socketClient() {
+        if (socketClient == null) {
+            synchronized (ApiClient.class) {
+                if (socketClient == null) {
+                    OkHttpClient.Builder http = new OkHttpClient.Builder()
+                            .followRedirects(false)
+                            .followSslRedirects(false)
+                            .connectTimeout(8, TimeUnit.SECONDS)
+                            .readTimeout(70, TimeUnit.SECONDS)        // the server pings every 20 s
+                            .pingInterval(25, TimeUnit.SECONDS);
+                    CertificatePinner pins = CertPins.pinner();
+                    if (pins != null) http.certificatePinner(pins);
+                    socketClient = http.build();
+                }
+            }
+        }
+        return socketClient;
+    }
+
+    /** The server's base URL (always ends with "/"). */
+    public static String baseUrl() {
+        return normalise(usingBackup && hasBackup() ? BuildConfig.BACKUP_URL : BuildConfig.SERVER_URL);
+    }
+
     public static boolean isUsingBackup() {
         return usingBackup;
     }
@@ -90,6 +127,10 @@ public final class ApiClient {
     // ── Construction ─────────────────────────────────────────────────────────
 
     private static ConfessApi build(int readSeconds, boolean withAuth) {
+        return retrofit(readSeconds, withAuth).create(ConfessApi.class);
+    }
+
+    private static Retrofit retrofit(int readSeconds, boolean withAuth) {
         OkHttpClient.Builder http = new OkHttpClient.Builder()
                 .addInterceptor(failover)
                 .addInterceptor(headers);
@@ -119,8 +160,7 @@ public final class ApiClient {
                 .baseUrl(normalise(BuildConfig.SERVER_URL))
                 .client(http.build())
                 .addConverterFactory(EnvelopeConverterFactory.create(GSON))
-                .build()
-                .create(ConfessApi.class);
+                .build();
     }
 
     /** Retrofit needs a trailing slash; secrets.properties may not have one. */

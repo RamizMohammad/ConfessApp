@@ -44,6 +44,17 @@ public class PushService extends FirebaseMessagingService {
         if (!SessionManager.get().isSignedIn()) return;          // signed out on this phone
 
         Map<String, String> data = message.getData();
+        String type = data.get("type");
+        if (type != null && type.startsWith("dm")) {
+            // Direct messages: the push carries nothing. Fetch, decrypt, then notify (DmNotify).
+            if ("dm_device".equals(type)) {
+                DmNotify.deviceWaiting(this);
+                in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).refreshSetup(null);
+                return;
+            }
+            in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).syncBlocking();
+            return;
+        }
         String title = data.get("title");
         String body = data.get("body");
         if (title == null && message.getNotification() != null) {
@@ -69,6 +80,7 @@ public class PushService extends FirebaseMessagingService {
         boolean bookChapter = "book_chapter".equals(type);
         boolean releaseFailed = "book_release_failed".equals(type);
         boolean activity = "like".equals(type) || "comment".equals(type) || "follow".equals(type)
+                || "mention".equals(type)
                 || "story_reaction".equals(type) || "poll_result".equals(type) || "milestone".equals(type)
                 || releaseFailed;
         boolean marketing = "nudge".equals(type) || "digest".equals(type) || "winback".equals(type)

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings → Lock & privacy: password lock, lock-again timer, fingerprint, change password, private screen. -->
+<!-- Settings → Lock & privacy: password lock, lock-again timer, fingerprint, change password, private screen; signed-in devices. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
@@ -122,6 +122,23 @@
                     android:id="@+id/privacyScreen"
                     layout="@layout/view_setting_row" />
 
+            </LinearLayout>
+
+            <TextView
+                style="@style/Confess.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/devices_section" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_plate"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/devices"
+                    layout="@layout/view_setting_row" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

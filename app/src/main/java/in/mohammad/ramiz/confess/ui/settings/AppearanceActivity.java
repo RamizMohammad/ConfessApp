@@ -201,7 +201,7 @@ public class AppearanceActivity extends BaseActivity {
         for (String key : NavBar.DEFAULT_ORDER) {
             NavBar.tab(b.navPreview, key).setOnClickListener(v -> {
                 Haptics.tick(this);
-                if (NavBar.SEARCH.equals(key)) {
+                if (NavBar.MESSAGES.equals(key)) {
                     NavBar.bump(this, b.navPreview, key);
                 } else {
                     previewTab = key;

@@ -39,6 +39,15 @@
         </FrameLayout>
 
 
+        <!-- Search people (Messages took its place in the bottom bar) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/search"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cd_search"
+            app:icon="@drawable/ic_search" />
+
         <FrameLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content">

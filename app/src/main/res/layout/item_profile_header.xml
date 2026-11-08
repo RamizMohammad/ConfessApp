@@ -114,12 +114,18 @@
         android:paddingHorizontal="@dimen/margin_screen">
 
 
-        <!-- Someone else: Follow (filled) / Following (outlined) -->
+        <!-- Someone else: Follow (filled) / Following (outlined) · Message -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:baselineAligned="false"
+            android:gravity="center"
+            android:orientation="horizontal">
         <FrameLayout
             android:id="@+id/followBox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
             android:visibility="gone"
             tools:visibility="visible">
 
@@ -148,6 +154,22 @@
                 app:iconGravity="textStart"
                 app:iconSize="@dimen/icon_size_sm" />
         </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/messageBtn"
+            style="@style/Widget.Confess.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_12"
+            android:minWidth="140dp"
+            android:minHeight="44dp"
+            android:text="@string/dm_message_btn"
+            android:visibility="gone"
+            app:icon="@drawable/ic_chats"
+            app:iconGravity="textStart"
+            app:iconSize="@dimen/icon_size_sm"
+            tools:visibility="visible" />
+        </LinearLayout>
 
         <!-- Me only -->
         <LinearLayout

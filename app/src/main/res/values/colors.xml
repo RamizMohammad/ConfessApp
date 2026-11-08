@@ -33,6 +33,7 @@
 
     <!-- Accent + semantics -->
     <color name="amber">#E8A04C</color>
+    <color name="mention_yellow">#F2B705</color>     <!-- @alias in a confession: bold yellow -->
     <color name="amber_pressed">#D08A38</color>
     <color name="amber_disabled">#59E8A04C</color>    <!-- 35% -->
     <color name="amber_tint">#14E8A04C</color>        <!-- 8%: active chip background -->

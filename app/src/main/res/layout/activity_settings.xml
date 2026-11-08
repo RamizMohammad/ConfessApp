@@ -187,6 +187,10 @@
                     android:id="@+id/security"
                     layout="@layout/view_setting_row" />
 
+                <include
+                    android:id="@+id/devices"
+                    layout="@layout/view_setting_row" />
+
             </LinearLayout>
 
             <TextView
@@ -200,6 +204,10 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_plate"
                 android:orientation="vertical">
+
+                <include
+                    android:id="@+id/messagesRow"
+                    layout="@layout/view_setting_row" />
 
                 <include
                     android:id="@+id/blocked"

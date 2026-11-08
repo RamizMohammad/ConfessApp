@@ -43,6 +43,9 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
 
         /** My own profile: the banner (or its button) was tapped. */
         default void onEditBanner() { }
+
+        /** Someone else's profile: the Message button. */
+        default void onMessage(@NonNull String alias, @Nullable String conversationId) { }
     }
 
     private static final int T_HEADER = 1, T_POST = 2, T_FOOTER = 3;
@@ -173,6 +176,8 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
             b.followBtn.setOnClickListener(v -> listener.onFollow(false, h.alias));
             b.followingBtn.setOnClickListener(v -> listener.onFollow(true, h.alias));
         }
+        b.messageBtn.setVisibility(!h.isMe && !h.blocked && h.canMessage ? View.VISIBLE : View.GONE);
+        b.messageBtn.setOnClickListener(v -> listener.onMessage(h.alias, h.conversationId));
         b.followCounts.setText(ctx.getString(R.string.profile_follow_counts,
                 Formats.count(h.followers), ctx.getString(R.string.followers_label),
                 Formats.count(h.following), ctx.getString(R.string.following_label)));

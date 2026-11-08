@@ -32,8 +32,8 @@ android {
         applicationId = "in.mohammad.ramiz.confess"
         minSdk = 31
         targetSdk = 36
-        versionCode = 25
-        versionName = "5.5.1"
+        versionCode = 26
+        versionName = "5.6.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -97,6 +97,7 @@ dependencies {
     implementation(libs.lifecycle.livedata)
     implementation(libs.material)
     implementation(libs.play.integrity)
+    implementation(libs.tink.android)              // DMs: X25519 / Ed25519 (end-to-end encryption)
 
     // Sign-in + unlock
     implementation(libs.credentials.core)

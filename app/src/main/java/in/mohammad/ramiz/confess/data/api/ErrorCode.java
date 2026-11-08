@@ -35,4 +35,7 @@ public final class ErrorCode {
     public static final String INTEGRITY_FAILED = "INTEGRITY_FAILED";
     public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
     public static final String BLOCKED = "BLOCKED";
+    public static final String MASTER_ONLY = "MASTER_ONLY";
+    public static final String MASTER_EXISTS = "MASTER_EXISTS";
+    public static final String PROOF_INVALID = "PROOF_INVALID";
 }

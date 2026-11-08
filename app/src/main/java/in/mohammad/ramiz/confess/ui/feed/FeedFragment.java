@@ -120,6 +120,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         // Top bar
         b.wordmark.setOnClickListener(v -> scrollToTop());
         b.bell.setOnClickListener(v -> Nav.notifications(requireContext()));
+        b.search.setOnClickListener(v -> Nav.search(requireContext()));
         ActivityEvents.pings().observe(getViewLifecycleOwner(), t -> vm.refreshUnread());
         vm.unread().observe(getViewLifecycleOwner(), n ->
                 b.unreadDot.setVisibility(n != null && n > 0 ? View.VISIBLE : View.GONE));

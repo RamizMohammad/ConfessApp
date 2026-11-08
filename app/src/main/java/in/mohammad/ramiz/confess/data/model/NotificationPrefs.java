@@ -10,6 +10,8 @@ public class NotificationPrefs {
     @Nullable public Boolean likes;
     @Nullable public Boolean comments;
     @Nullable public Boolean follows;
+    /** Someone tagged me (@alias) in a confession. */
+    @Nullable public Boolean mentions;
     @Nullable public Boolean followingPosts;
     @Nullable public Boolean newPosts;
     @Nullable public Boolean nudges;

@@ -46,6 +46,8 @@ public final class Push {
     /** Letty's pushes (nudges, teasers, digests, win-backs) — high importance so they pop up. A new
      *  id because a channel's importance can't be raised once it exists. */
     public static final String CHANNEL_LETTY = "letty";
+    /** Direct messages (high: they pop up). */
+    public static final String CHANNEL_MESSAGES = "messages";
 
     private Push() { }
 
@@ -70,6 +72,9 @@ public final class Push {
     /** Firebase handed us a new token (service callback). */
     public static void onNewToken(@NonNull Context context, @NonNull String token) {
         register(context.getApplicationContext(), token, true);
+        if (SessionManager.get().isSignedIn()) {
+            in.mohammad.ramiz.confess.data.dm.DmEngine.get(context).updatePushToken(token);   // DM pushes follow it
+        }
     }
 
     private static void register(Context app, String token, boolean force) {
@@ -132,6 +137,8 @@ public final class Push {
                 NotificationManager.IMPORTANCE_DEFAULT, sound));
         current.add(create(nm, context, CHANNEL_LETTY, R.string.channel_letty, R.string.channel_letty_desc,
                 NotificationManager.IMPORTANCE_HIGH, sound));
+        current.add(create(nm, context, CHANNEL_MESSAGES, R.string.channel_messages, R.string.channel_messages_desc,
+                NotificationManager.IMPORTANCE_HIGH, sound));
         for (NotificationChannel ch : nm.getNotificationChannels()) {
             String id = ch.getId();
             if (!current.contains(id) && ours(id)) nm.deleteNotificationChannel(id);
@@ -140,7 +147,8 @@ public final class Push {
     }
 
     private static boolean ours(@NonNull String id) {
-        for (String base : new String[]{CHANNEL_ACTIVITY, CHANNEL_NEW_POSTS, CHANNEL_REMINDERS, CHANNEL_LETTY}) {
+        for (String base : new String[]{CHANNEL_ACTIVITY, CHANNEL_NEW_POSTS, CHANNEL_REMINDERS, CHANNEL_LETTY,
+                CHANNEL_MESSAGES}) {
             if (id.equals(base) || id.startsWith(base + ".v")) return true;
         }
         return false;

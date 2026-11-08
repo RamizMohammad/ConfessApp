@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A quoted message inside a bubble / above the composer. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#14000000" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:gravity="start" android:width="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/amber" />
+            <corners android:radius="2dp" />
+        </shape>
+    </item>
+</layer-list>

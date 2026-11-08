@@ -146,6 +146,8 @@ public class ComposeActivity extends BaseActivity {
         updateCounter();
         updateAllowText();
 
+        // "@" → people you follow; picking one writes "@alias " (they get tagged when it posts).
+        in.mohammad.ramiz.confess.ui.components.MentionPopup.attach(b.input);
         b.input.addTextChangedListener(new SimpleTextWatcher(t -> {
             updateCounter();
             if (b.moderation.getVisibility() == View.VISIBLE && !working) hideNotice();

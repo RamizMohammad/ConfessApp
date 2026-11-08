@@ -43,6 +43,10 @@ import in.mohammad.ramiz.confess.ui.base.Router;
  *
  * The splash plays Letty's opening (splash_letty_anim) and, on the way out, zooms her into
  * the app ({@link #playOut}).
+ *
+ * Slow start (still deciding {@link #SLOW_MS} after launch): the splash cross-fades into
+ * "Loading your experience" with two steps, your internet first, then our server, so a slow
+ * network never looks like a frozen app ({@link #showLoading}). A quick start never shows it.
  */
 public class LauncherActivity extends AppCompatActivity {
 
@@ -54,6 +58,21 @@ public class LauncherActivity extends AppCompatActivity {
 
     /** Long enough for Letty's splash animation (splash_letty_anim, 1000 ms) to finish on a fresh launch. */
     private static final long MIN_SPLASH_MS = 1050;
+
+    /** Still deciding this long after launch → show what we're waiting on instead of a still splash. */
+    private static final long SLOW_MS = 1500;
+
+    /** The server step says "still trying" after this long. */
+    private static final long STILL_TRYING_MS = 4_000;
+
+    /** Below this (Android's estimate of the download speed), call the connection slow. */
+    private static final int SLOW_KBPS = 1_500;
+
+    /** "Loading your experience" is on screen (the system splash has gone). */
+    private boolean loadingShown = false;
+    @Nullable private in.mohammad.ramiz.confess.databinding.ActivityLaunchLoadingBinding loading;
+    private boolean serverDone = false;
+    private boolean serverUp = false;
 
     private boolean decided = false;
     /** The splash stays up until we actually leave, so it never uncovers this empty screen. */
@@ -87,12 +106,80 @@ public class LauncherActivity extends AppCompatActivity {
             route();
             return;
         }
+        if (savedInstanceState == null) handler.postDelayed(this::showLoading, SLOW_MS);
         statusCheck = ServerStatus.check(up -> {
             statusCheck = null;
             if (isFinishing() || isDestroyed()) return;
+            serverDone = true;
+            serverUp = up;
+            if (loading != null) serverStep(up);
             if (up) route();
             else finishWith(Router::toMaintenance);
         });
+    }
+
+    // ── Slow start: "Loading your experience" ─────────────────────────────
+
+    /** Still waiting → let the splash go and show the two steps: internet, then server. */
+    private void showLoading() {
+        if (decided || loadingShown || isFinishing() || isDestroyed()) return;
+        loadingShown = true;
+        loading = in.mohammad.ramiz.confess.databinding.ActivityLaunchLoadingBinding.inflate(getLayoutInflater());
+        setContentView(loading.getRoot());
+        loading.getRoot().setAlpha(0f);
+        loading.getRoot().animate().alpha(1f).setDuration(260).start();
+        leaving = true;                                   // the splash fades out over it (playOut)
+
+        // 1 · your internet (Android already knows: validated or not, and roughly how fast).
+        handler.postDelayed(() -> {
+            if (loading == null) return;
+            loading.internetSpin.setVisibility(android.view.View.GONE);
+            loading.internetIcon.setVisibility(android.view.View.VISIBLE);
+            int quality = internetQuality();
+            int color = quality == NET_OK ? R.color.sage : R.color.amber;
+            loading.internetIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(this, color)));
+            loading.internetState.setText(quality == NET_OK ? R.string.launch_internet_ok
+                    : quality == NET_SLOW ? R.string.launch_internet_slow : R.string.launch_internet_unverified);
+
+            // 2 · our server (the check has been running since launch).
+            loading.stepServer.animate().alpha(1f).setDuration(200).start();
+            if (serverDone) {                             // answered already; still signing in
+                serverStep(serverUp);
+                return;
+            }
+            loading.serverIcon.setVisibility(android.view.View.INVISIBLE);
+            loading.serverSpin.setVisibility(android.view.View.VISIBLE);
+            loading.serverState.setText(R.string.launch_server_working);
+            handler.postDelayed(() -> {
+                if (loading != null && !serverDone) loading.serverState.setText(R.string.launch_server_still);
+            }, STILL_TRYING_MS);
+        }, 450);
+    }
+
+    private void serverStep(boolean up) {
+        if (loading == null) return;
+        loading.stepServer.setAlpha(1f);
+        loading.serverSpin.setVisibility(android.view.View.GONE);
+        loading.serverIcon.setVisibility(android.view.View.VISIBLE);
+        if (up) {
+            loading.serverIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    androidx.core.content.ContextCompat.getColor(this, R.color.sage)));
+            loading.serverState.setText(R.string.launch_server_ok);
+        }
+    }
+
+    private static final int NET_OK = 0, NET_SLOW = 1, NET_UNVERIFIED = 2;
+
+    /** Validated by Android and not crawling → OK; slow estimate → SLOW; not validated → UNVERIFIED. */
+    private int internetQuality() {
+        android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+        android.net.Network n = cm == null ? null : cm.getActiveNetwork();
+        android.net.NetworkCapabilities caps = n == null ? null : cm.getNetworkCapabilities(n);
+        if (caps == null) return NET_UNVERIFIED;
+        if (!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return NET_UNVERIFIED;
+        int kbps = caps.getLinkDownstreamBandwidthKbps();
+        return kbps > 0 && kbps < SLOW_KBPS ? NET_SLOW : NET_OK;
     }
 
     /** Server is fine (or we're offline): decide where the user goes. */
@@ -182,6 +269,12 @@ public class LauncherActivity extends AppCompatActivity {
         if (decided) return;
         decided = true;
         handler.removeCallbacksAndMessages(null);
+        if (loadingShown) {
+            // The splash is already gone: let the ✓ register for a beat, then go.
+            pending = destination;
+            handler.postDelayed(this::go, 350);
+            return;
+        }
         long wait = Math.max(0, holdSplashUntil - SystemClock.uptimeMillis());
         pending = destination;
         handler.postDelayed(() -> {
@@ -203,6 +296,16 @@ public class LauncherActivity extends AppCompatActivity {
             return;
         }
         final android.view.View icon = splashIcon(provider);
+        if (loadingShown) {                               // slow start: cross-fade into the loading screen
+            screen.animate().alpha(0f).setDuration(260).withEndAction(() -> {
+                try {
+                    provider.remove();
+                } catch (RuntimeException ignored) {
+                    // already gone
+                }
+            }).start();
+            return;
+        }
         if (!android.animation.ValueAnimator.areAnimatorsEnabled() || pending == null) {
             leaveSplash(provider);
             return;

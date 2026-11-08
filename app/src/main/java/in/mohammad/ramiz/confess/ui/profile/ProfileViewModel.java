@@ -89,12 +89,12 @@ public class ProfileViewModel extends ViewModel {
 
         Header withPostCount(int n) {
             return new Header(isMe, alias, about, avatar, createdAt, Math.max(0, n), feltCount,
-                    followers, following, isFollowing, blocked).banner(banner).graph(graph);
+                    followers, following, isFollowing, blocked).banner(banner).graph(graph).messaging(canMessage, conversationId);
         }
 
         Header withFollow(boolean nowFollowing, int nowFollowers) {
             return new Header(isMe, alias, about, avatar, createdAt, postCount, feltCount,
-                    Math.max(0, nowFollowers), following, nowFollowing, blocked).banner(banner).graph(graph);
+                    Math.max(0, nowFollowers), following, nowFollowing, blocked).banner(banner).graph(graph).messaging(canMessage, conversationId);
         }
 
         /** Blocking also ends any follow between us (the server removes it both ways). */
@@ -102,7 +102,7 @@ public class ProfileViewModel extends ViewModel {
             boolean f = !nowBlocked && isFollowing;
             int n = nowBlocked && isFollowing ? Math.max(0, followers - 1) : followers;
             return new Header(isMe, alias, about, avatar, createdAt, postCount, feltCount, n, following, f, nowBlocked)
-                    .banner(banner).graph(graph);
+                    .banner(banner).graph(graph).messaging(canMessage, conversationId);
         }
 
         Header banner(@Nullable String b) {
@@ -112,6 +112,16 @@ public class ProfileViewModel extends ViewModel {
 
         Header graph(@Nullable in.mohammad.ramiz.confess.data.model.ConfessionGraph g) {
             graph = g;
+            return this;
+        }
+
+        /** The Message button: may I open a chat, and the chat if there is one already. */
+        public boolean canMessage;
+        @Nullable public String conversationId;
+
+        Header messaging(boolean can, @Nullable String conversation) {
+            canMessage = can;
+            conversationId = conversation;
             return this;
         }
     }
@@ -238,7 +248,9 @@ public class ProfileViewModel extends ViewModel {
     @NonNull
     private static Header headerOf(@NonNull PublicProfile p) {
         return new Header(false, p.alias, p.about, p.avatar, p.createdAt, p.postCount, null,
-                p.followers, p.following, p.isFollowing, p.blockedByMe).banner(p.banner);
+                p.followers, p.following, p.isFollowing, p.blockedByMe).banner(p.banner)
+                .messaging(p.messaging != null && p.messaging.canMessage && !p.blockedByMe,
+                        p.messaging != null ? p.messaging.conversationId : null);
     }
 
     public void refresh() {

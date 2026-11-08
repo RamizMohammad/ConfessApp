@@ -23,6 +23,10 @@ public final class DeepLink {
     public static final String EXTRA_BOOK_ID = "deeplink_book_id";
     public static final String EXTRA_CHAPTER_NO = "deeplink_chapter_no";
     public static final String EXTRA_BOOK_EDIT = "deeplink_book_edit";
+    /** A chat to open (from a message notification). */
+    public static final String EXTRA_DM_CONVERSATION = "deeplink_dm_conversation";
+    /** Settings → Messages → devices (a new device waits for approval). */
+    public static final String EXTRA_DM_DEVICES = "deeplink_dm_devices";
 
     /** A book chapter to open. */
     public static final class Chapter {
@@ -43,6 +47,8 @@ public final class DeepLink {
     private static boolean activity;
     @Nullable private static String alias;
     private static boolean toResponses;
+    @Nullable private static String dmConversation;
+    private static boolean dmDevices;
 
     private DeepLink() { }
 
@@ -50,6 +56,9 @@ public final class DeepLink {
     public static void capture(@Nullable Intent intent) {
         if (intent == null) return;
         captureChapter(intent);
+        String conv = intent.getStringExtra(EXTRA_DM_CONVERSATION);
+        if (conv != null) dmConversation = conv;
+        if (intent.getBooleanExtra(EXTRA_DM_DEVICES, false)) dmDevices = true;
         // Our own notifications use EXTRA_*; ones Android shows while the app is closed carry the raw
         // FCM data keys ("type", "postId", "alias") as extras instead.
         String type = intent.getStringExtra("type");
@@ -109,6 +118,21 @@ public final class DeepLink {
         Chapter c = chapter;
         chapter = null;
         return c;
+    }
+
+    /** A chat to open (from a message notification), cleared on read. */
+    @Nullable
+    public static String consumeDmConversation() {
+        String c = dmConversation;
+        dmConversation = null;
+        return c;
+    }
+
+    /** Open message devices (a device waits for approval), cleared on read. */
+    public static boolean consumeDmDevices() {
+        boolean d = dmDevices;
+        dmDevices = false;
+        return d;
     }
 
     /** A profile to open (from a follow push), cleared on read. */

@@ -79,6 +79,11 @@ public class NotificationSettingsActivity extends BaseActivity {
                     public Boolean get(NotificationPrefs p) { return p.follows; }
                     public void set(NotificationPrefs p, Boolean v) { p.follows = v; }
                 });
+        pref(b.mentions, R.drawable.ic_at_sign, R.string.nprefs_mentions, R.string.nprefs_mentions_sub,
+                new Field() {
+                    public Boolean get(NotificationPrefs p) { return p.mentions; }
+                    public void set(NotificationPrefs p, Boolean v) { p.mentions = v; }
+                });
         pref(b.followingPosts, R.drawable.ic_letters, R.string.nprefs_following_posts, R.string.nprefs_following_posts_sub,
                 new Field() {
                     public Boolean get(NotificationPrefs p) { return p.followingPosts; }

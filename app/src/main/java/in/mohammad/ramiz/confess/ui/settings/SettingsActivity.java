@@ -74,7 +74,11 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.setup(b.push, R.drawable.ic_bell, R.string.settings_push);
         SettingRows.setup(b.pushSystem, R.drawable.ic_settings, R.string.settings_notif_types);
         SettingRows.setup(b.security, R.drawable.ic_lock, R.string.settings_security_row);
+        SettingRows.setup(b.devices, R.drawable.ic_smartphone, R.string.devices_row);
+        SettingRows.subtitle(b.devices, R.string.devices_row_sub);
         SettingRows.setup(b.blocked, R.drawable.ic_ban, R.string.blocked_title);
+        SettingRows.setup(b.messagesRow, R.drawable.ic_chats, R.string.dm_settings_title);
+        SettingRows.subtitle(b.messagesRow, R.string.dm_settings_row_sub);
         SettingRows.setup(b.tour, R.drawable.ic_sliders, R.string.settings_tour);
         SettingRows.chevron(b.tour);
         SettingRows.subtitle(b.tour, R.string.settings_tour_sub);
@@ -87,7 +91,7 @@ public class SettingsActivity extends BaseActivity {
 
         SettingRows.toggle(b.push);
         for (in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding r : new in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding[]{
-                b.appearance, b.reading, b.pushSystem, b.security, b.blocked, b.feature, b.guidelines, b.privacy}) {
+                b.appearance, b.reading, b.pushSystem, b.security, b.devices, b.messagesRow, b.blocked, b.feature, b.guidelines, b.privacy}) {
             SettingRows.chevron(r);
         }
         SettingRows.subtitle(b.appearance, R.string.settings_appearance_sub);
@@ -108,8 +112,10 @@ public class SettingsActivity extends BaseActivity {
                     @Override public void onLayout() { renderReading(); }
                 }));
         b.security.row.setOnClickListener(v -> startActivity(new Intent(this, SecurityActivity.class)));
+        b.devices.row.setOnClickListener(v -> startActivity(new Intent(this, DevicesActivity.class)));
         b.push.row.setOnClickListener(v -> onPushTapped());
         b.pushSystem.row.setOnClickListener(v -> startActivity(new Intent(this, NotificationSettingsActivity.class)));
+        b.messagesRow.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.nav.Nav.messageSettings(this));
         b.blocked.row.setOnClickListener(v -> startActivity(
                 new Intent(this, in.mohammad.ramiz.confess.ui.people.BlockedActivity.class)));
         b.feature.row.setOnClickListener(v -> startActivity(new Intent(this, FeatureRequestActivity.class)));

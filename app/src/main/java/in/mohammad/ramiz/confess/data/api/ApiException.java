@@ -108,6 +108,9 @@ public class ApiException extends Exception {
             case ErrorCode.INSECURE_CONNECTION:    return ctx.getString(R.string.error_insecure_connection);
             case ErrorCode.INTEGRITY_FAILED:       return ctx.getString(R.string.error_integrity_failed);
             case ErrorCode.BLOCKED:                return ctx.getString(R.string.error_blocked);
+            case ErrorCode.MASTER_ONLY:            return ctx.getString(R.string.error_master_only);
+            case ErrorCode.MASTER_EXISTS:          return ctx.getString(R.string.error_master_exists);
+            case ErrorCode.PROOF_INVALID:          return ctx.getString(R.string.error_proof_invalid);
             case ErrorCode.ACCOUNT_LOCKED:
                 return serverMessage.isEmpty() ? ctx.getString(R.string.error_rate_limited) : serverMessage;
             case ErrorCode.VALIDATION_ERROR:

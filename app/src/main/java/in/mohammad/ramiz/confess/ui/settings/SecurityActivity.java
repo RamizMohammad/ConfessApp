@@ -43,7 +43,7 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 /**
  * Settings → Lock & privacy: password lock on/off (turning it off asks for the password) ·
  * lock-again timer · fingerprint unlock (proved once before it's turned on) · change password ·
- * private screen (no screenshots, hidden in recents).
+ * private screen (no screenshots, hidden in recents) · signed-in devices / master device ({@link DevicesActivity}).
  * Every switch reflects the server's state (users/me) and rolls back if the call fails.
  */
 public class SecurityActivity extends BaseActivity {
@@ -78,6 +78,10 @@ public class SecurityActivity extends BaseActivity {
         SettingRows.subtitle(b.privacyScreen, R.string.settings_privacy_screen_sub);
         SettingRows.chevron(b.autolock);
         SettingRows.chevron(b.changePassword);
+        SettingRows.setup(b.devices, R.drawable.ic_smartphone, R.string.devices_row);
+        SettingRows.subtitle(b.devices, R.string.devices_row_sub);
+        SettingRows.chevron(b.devices);
+        b.devices.row.setOnClickListener(v -> startActivity(new Intent(this, DevicesActivity.class)));
 
         b.lock.row.setOnClickListener(v -> onLockTapped());
         b.autolock.row.setOnClickListener(v -> chooseAutolock());

@@ -99,6 +99,30 @@ public final class Nav {
                 .putExtra(EXTRA_TO_RESPONSES, toResponses));
     }
 
+    /** Messages: my chats (requests are a row at the top). */
+    public static void messages(@NonNull Context ctx) {
+        ctx.startActivity(new Intent(ctx, in.mohammad.ramiz.confess.ui.dm.MessagesActivity.class));
+    }
+
+    public static void messageRequests(@NonNull Context ctx) {
+        ctx.startActivity(new Intent(ctx, in.mohammad.ramiz.confess.ui.dm.MessagesActivity.class)
+                .putExtra(in.mohammad.ramiz.confess.ui.dm.MessagesActivity.EXTRA_REQUESTS, true));
+    }
+
+    /** One chat: by id, or (from a profile with no chat yet) by alias — it's opened on the server first. */
+    public static void chat(@NonNull Context ctx, @androidx.annotation.Nullable String conversationId,
+                            @androidx.annotation.Nullable String alias) {
+        Intent i = new Intent(ctx, in.mohammad.ramiz.confess.ui.dm.ChatActivity.class);
+        if (conversationId != null) i.putExtra(in.mohammad.ramiz.confess.ui.dm.ChatActivity.EXTRA_CONVERSATION, conversationId);
+        if (alias != null) i.putExtra(EXTRA_ALIAS, alias);
+        ctx.startActivity(i);
+    }
+
+    /** Settings → Messages (who can message me, timer, devices). */
+    public static void messageSettings(@NonNull Context ctx) {
+        ctx.startActivity(new Intent(ctx, in.mohammad.ramiz.confess.ui.dm.MessageSettingsActivity.class));
+    }
+
     /** Whispers & Echoes (notifications). */
     public static void notifications(@NonNull Context ctx) {
         ctx.startActivity(new Intent(ctx, NotificationsActivity.class));

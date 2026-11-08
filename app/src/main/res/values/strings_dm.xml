@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Direct messages: end-to-end encrypted, disappearing (server 4.0). -->
+<resources>
+    <string name="dm_title">Whispers</string>
+    <string name="tab_messages">Whispers</string>
+    <string name="dm_requests_title">Whisper requests</string>
+    <string name="dm_message_btn">Whisper</string>
+    <string name="dm_summary">End-to-end encrypted. Only you and them can read these.</string>
+    <string name="dm_chats_label">Chats</string>
+
+    <!-- Setting up this device -->
+    <string name="dm_setup_title">Turn on messages here</string>
+    <string name="dm_setup_body">Your messages are locked with keys that never leave this phone. Not even Confess can read them.</string>
+    <string name="dm_setup_action">Turn on messages</string>
+    <string name="dm_setup_busy">Making your keys…</string>
+    <string name="dm_securing_title">Securing your messages…</string>
+    <string name="dm_securing_body">Making your keys on this phone. They never leave it, and not even Confess can read your messages.</string>
+    <string name="dm_setup_failed_title">Couldn\'t set up messages</string>
+    <string name="dm_setup_failed_body">Check your connection and try again.</string>
+    <string name="dm_try_again">Try again</string>
+    <string name="dm_pending_title">Waiting for your other device</string>
+    <string name="dm_pending_body">Open Confess on a device where messages are already on and approve this one. Code: %1$s</string>
+    <string name="dm_pending_check">Check again</string>
+    <string name="dm_off_title">Whispers are taking a break</string>
+    <string name="dm_off_body">They\'ll be back soon.</string>
+
+    <!-- Inbox -->
+    <string name="dm_empty_title">No whispers yet</string>
+    <string name="dm_empty_body">Open someone\'s profile and tap Whisper.</string>
+    <string name="dm_requests_empty_title">No requests</string>
+    <string name="dm_requests_empty_body">When someone you don\'t follow messages you, it waits here.</string>
+    <plurals name="dm_requests_row">
+        <item quantity="one">%d whisper request</item>
+        <item quantity="other">%d whisper requests</item>
+    </plurals>
+    <string name="dm_preview_gif">GIF</string>
+    <string name="dm_preview_encrypted">Encrypted message</string>
+    <string name="dm_preview_request_sent">Request sent</string>
+    <string name="dm_preview_none">Say hello</string>
+    <string name="dm_you_prefix">You: %1$s</string>
+
+    <!-- Chat -->
+    <string name="dm_hint">Message…</string>
+    <string name="dm_typing">typing…</string>
+    <string name="dm_timer_sub">Messages disappear after %1$s</string>
+    <string name="dm_timer_sub_off">Disappearing messages off</string>
+    <string name="dm_encrypted_intro">Messages here are end-to-end encrypted.\nThey disappear after %1$s.</string>
+    <string name="dm_encrypted_intro_off">Messages here are end-to-end encrypted.</string>
+    <string name="dm_request_incoming">\@%1$s wants to message you. They won\'t know you\'ve seen this until you reply.</string>
+    <string name="dm_request_accept">Accept</string>
+    <string name="dm_request_delete">Delete</string>
+    <string name="dm_request_block">Block</string>
+    <string name="dm_request_waiting">Your message request is waiting. You can send more once \@%1$s accepts.</string>
+    <string name="dm_not_ready">\@%1$s hasn\'t turned on messages yet.</string>
+    <string name="dm_cant_send">You can\'t message \@%1$s right now.</string>
+    <string name="dm_failed_tap">Not sent · tap to retry</string>
+    <string name="dm_reply_to_you">Replying to yourself</string>
+    <string name="dm_reply_to">Replying to \@%1$s</string>
+    <string name="dm_too_long">Messages can be up to 1000 characters.</string>
+    <string name="dm_open_failed">Couldn\'t open this chat.</string>
+
+    <!-- Bubble menu -->
+    <string name="dm_menu_react">React</string>
+    <string name="dm_menu_reply">Reply</string>
+    <string name="dm_menu_copy">Copy</string>
+    <string name="dm_menu_unsend">Unsend</string>
+    <string name="dm_menu_delete_here">Delete for me</string>
+    <string name="dm_menu_report">Report</string>
+    <string name="dm_copied">Copied</string>
+    <string name="dm_unsend_title">Unsend this message?</string>
+    <string name="dm_unsend_body">It\'s removed for both of you. If they already saw it, they may remember it.</string>
+
+    <!-- Chat info -->
+    <string name="dm_info_title">\@%1$s</string>
+    <string name="dm_info_timer">Disappearing messages</string>
+    <string name="dm_info_safety">Security code</string>
+    <string name="dm_info_safety_sub">Compare it with them to be sure no one is in between</string>
+    <string name="dm_info_delete">Delete chat</string>
+    <string name="dm_info_delete_sub">From this phone and your list</string>
+    <string name="dm_info_block">Block \@%1$s</string>
+    <string name="dm_info_report">Report \@%1$s</string>
+    <string name="dm_safety_title">Security code with \@%1$s</string>
+    <string name="dm_safety_body">%1$s\n\nIf you see the same 60 digits on their phone, your messages are going only to them. The code changes when either of you adds or resets a device.</string>
+    <string name="dm_delete_title">Delete this chat?</string>
+    <string name="dm_delete_body">Messages are removed from this phone. \@%1$s keeps their copy until it disappears.</string>
+
+    <!-- Timer -->
+    <string name="dm_timer_title">Disappearing messages</string>
+    <string name="dm_timer_sheet_sub">New messages disappear this long after they\'re sent. Either of you can change it.</string>
+    <string name="dm_timer_6h">6 hours</string>
+    <string name="dm_timer_12h">12 hours</string>
+    <string name="dm_timer_24h">24 hours</string>
+    <string name="dm_timer_3d">3 days</string>
+    <string name="dm_timer_7d">7 days</string>
+    <string name="dm_timer_30d">30 days</string>
+    <string name="dm_timer_off">Off</string>
+
+    <!-- Notices in the chat -->
+    <string name="dm_notice_timer_me">You set messages to disappear after %1$s</string>
+    <string name="dm_notice_timer_me_off">You turned off disappearing messages</string>
+    <string name="dm_notice_timer_them">\@%1$s set messages to disappear after %2$s</string>
+    <string name="dm_notice_timer_them_off">\@%1$s turned off disappearing messages</string>
+    <string name="dm_notice_code_changed">\@%1$s\'s security code changed. Tap to check it.</string>
+    <string name="dm_notice_undecryptable">A message from \@%1$s couldn\'t be decrypted.</string>
+
+    <!-- Report -->
+    <string name="dm_report_title">Why are you reporting this?</string>
+    <string name="dm_report_sub">Your phone sends this message and up to 19 of theirs before it to our moderators. They\'ll see these, nothing else.</string>
+    <string name="dm_reason_harassment">Harassment or bullying</string>
+    <string name="dm_reason_sexual">Sexual messages</string>
+    <string name="dm_reason_minor">Involves a minor</string>
+    <string name="dm_reason_threat">Threats or violence</string>
+    <string name="dm_reason_self_harm">Self-harm</string>
+    <string name="dm_reason_spam">Spam or scam</string>
+    <string name="dm_reason_hate">Hate</string>
+    <string name="dm_reason_other">Something else</string>
+    <string name="dm_report_send">Report</string>
+    <string name="dm_reported">Reported. Thank you — our moderators will look at it.</string>
+
+    <!-- Settings -->
+    <string name="dm_settings_title">Whispers</string>
+    <string name="dm_settings_row_sub">Who can message you, disappearing timer, devices</string>
+    <string name="dm_settings_section_people">People</string>
+    <string name="dm_settings_who">Who can message me</string>
+    <string name="dm_who_everyone">Everyone</string>
+    <string name="dm_who_everyone_sub">People you don\'t follow land in Requests</string>
+    <string name="dm_who_following">People I follow</string>
+    <string name="dm_who_following_sub">Nobody else can start a chat</string>
+    <string name="dm_who_nobody">No one</string>
+    <string name="dm_who_nobody_sub">No new chats (existing ones carry on)</string>
+    <string name="dm_settings_timer">Default timer for new chats</string>
+    <string name="dm_settings_section_privacy">Privacy</string>
+    <string name="dm_settings_receipts">Read receipts</string>
+    <string name="dm_settings_receipts_sub">Off: they won\'t see when you\'ve read, and you won\'t see theirs</string>
+    <string name="dm_settings_typing">Typing indicator</string>
+    <string name="dm_settings_typing_sub">Off: works both ways too</string>
+    <string name="dm_settings_section_notif">Notifications</string>
+    <string name="dm_settings_notify">Message notifications</string>
+    <string name="dm_settings_show_text">Show message text</string>
+    <string name="dm_settings_show_text_sub">Off: notifications say only who it\'s from (this phone)</string>
+    <string name="dm_settings_section_devices">Devices with messages on</string>
+    <string name="dm_settings_reset">Reset message keys</string>
+    <string name="dm_settings_reset_sub">If you lost your other devices. Your chats on every device go.</string>
+    <string name="dm_reset_title">Reset message keys?</string>
+    <string name="dm_reset_body">Every device\'s message keys and chats are deleted. The people you talk to will see your security code change.</string>
+    <string name="dm_reset_confirm">Reset</string>
+    <string name="dm_device_this">This device</string>
+    <string name="dm_device_pending">Waiting for approval · code %1$s</string>
+    <string name="dm_device_active">Active · last seen %1$s</string>
+    <string name="dm_device_approve_title">Approve this device?</string>
+    <string name="dm_device_approve_body">%1$s wants to read and send your messages.\n\nCode on that device: %2$s\n\nApprove only if it\'s yours and shows the same code.</string>
+    <string name="dm_device_approve">Approve</string>
+    <string name="dm_device_not_me">Not mine</string>
+    <string name="dm_device_remove_title">Remove this device?</string>
+    <string name="dm_device_remove_body">It stops getting your messages, and its chats are deleted.</string>
+    <string name="dm_device_remove">Remove</string>
+    <string name="dm_device_approved">Approved</string>
+
+    <!-- Notifications -->
+    <string name="channel_messages">Whispers</string>
+    <string name="channel_messages_desc">New direct messages and requests</string>
+    <plurals name="dm_push_new">
+        <item quantity="one">New message</item>
+        <item quantity="other">%d new messages</item>
+    </plurals>
+    <string name="dm_push_more">%1$s (+%2$d more)</string>
+    <string name="dm_push_private">New message</string>
+    <string name="dm_push_request_title">New whisper request</string>
+    <string name="dm_push_request_body">%1$s wants to whisper to you</string>
+    <string name="dm_push_device_title">Approve your new device</string>
+    <string name="dm_push_device_body">A device wants to read your messages. Open to approve or remove it.</string>
+
+    <string name="dm_ok">Done</string>
+    <string name="cd_dm_info">Chat options</string>
+    <string name="cd_dm_timer">Disappearing timer</string>
+    <string name="cd_dm_send">Send message</string>
+    <string name="cd_dm_cancel_reply">Cancel reply</string>
+</resources>

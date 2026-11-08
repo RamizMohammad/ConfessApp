@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → Lock & privacy → Signed-in devices (master device). -->
+<resources>
+    <string name="devices_section">Devices</string>
+    <string name="devices_row">Signed-in devices</string>
+    <string name="devices_row_sub">See where you\'re signed in and pick a master device</string>
+    <string name="devices_title">Devices</string>
+    <string name="devices_list_label">Signed in</string>
+
+    <string name="devices_master_me_title">This phone is your master device</string>
+    <string name="devices_master_me_body">Only this phone can sign your other devices out. Signing out of it frees the role.</string>
+    <string name="devices_master_other_title">%1$s is your master device</string>
+    <string name="devices_master_other_body">Only it can sign devices out. You can still sign out of this phone yourself.</string>
+    <string name="devices_master_stale_body">It hasn\'t been used for 30 days, so this phone can take over.</string>
+    <string name="devices_master_none_title">No master device yet</string>
+    <string name="devices_master_none_body">Pick one phone that alone can sign your other devices out. Until then, any of your devices can.</string>
+    <string name="devices_master_needs_lock">Turn on a password lock or add a fingerprint to this phone first.</string>
+    <string name="devices_make_master">Make this my master device</string>
+    <string name="devices_take_over">Take over as master</string>
+    <string name="devices_release">Stop being master</string>
+
+    <string name="devices_this">This phone</string>
+    <string name="devices_master_badge">Master</string>
+    <string name="devices_unknown">Unknown device</string>
+    <string name="devices_web">Web app</string>
+    <string name="devices_meta">%1$s · active %2$s</string>
+    <string name="devices_meta_version">%1$s %2$s · active %3$s</string>
+    <string name="devices_sign_out">Sign out</string>
+    <string name="devices_sign_out_all">Sign out all other devices</string>
+    <string name="devices_only_master">Only your master device can sign devices out.</string>
+
+    <string name="devices_sign_out_title">Sign out this device?</string>
+    <string name="devices_sign_out_body">%1$s has to sign in with Google again, and its message keys and chats are deleted.</string>
+    <string name="devices_sign_out_all_title">Sign out every other device?</string>
+    <string name="devices_sign_out_all_body">Only this phone stays signed in. The others lose their message keys and chats.</string>
+    <string name="devices_release_title">Stop being the master device?</string>
+    <string name="devices_release_body">Until you pick another one, any of your devices can sign the others out.</string>
+
+    <string name="devices_bio_title">Confirm it\'s you</string>
+    <string name="devices_bio_claim">Make this phone your master device</string>
+    <string name="devices_bio_action">Master device</string>
+    <string name="devices_use_password">Use password</string>
+    <string name="devices_password_title">Enter your password</string>
+    <string name="devices_password_body">Your master device needs your password lock for this.</string>
+    <string name="devices_continue">Continue</string>
+
+    <string name="devices_done_master">This phone is now your master device</string>
+    <string name="devices_done_released">This phone is no longer the master device</string>
+    <string name="devices_done_signed_out">Signed out</string>
+    <plurals name="devices_done_signed_out_n">
+        <item quantity="one">Signed out %d device</item>
+        <item quantity="other">Signed out %d devices</item>
+    </plurals>
+
+    <string name="error_master_only">Only your master device can sign other devices out.</string>
+    <string name="error_master_exists">Another device is already your master device.</string>
+    <string name="error_proof_invalid">That didn\'t check out. Try again.</string>
+</resources>

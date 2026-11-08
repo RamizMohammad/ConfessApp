@@ -220,6 +220,13 @@ public final class ProfileScreen implements ProfileAdapter.Listener {
         vm.retryMore();
     }
 
+    /** Message: open the chat (or start one — the first message may be a request). */
+    @Override
+    public void onMessage(@NonNull String alias, @androidx.annotation.Nullable String conversationId) {
+        Haptics.tick(ctx);
+        in.mohammad.ramiz.confess.ui.nav.Nav.chat(ctx, conversationId, alias);
+    }
+
     /** Follow at once; unfollowing asks first (it's easy to tap by accident). */
     @Override
     public void onFollow(boolean currentlyFollowing, @NonNull String alias) {

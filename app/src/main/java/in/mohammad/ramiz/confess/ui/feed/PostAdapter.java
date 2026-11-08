@@ -220,6 +220,9 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
      * A burst you swipe through, oldest first. Until its first set arrives it shows the card the
      * feed sent; then the loaded ones, and the next set is fetched as you near the end.
      */
+    /** How long the slider waits after a layout before deciding its height (see SliderHolder.syncToScreen). */
+    private static final long HEIGHT_SETTLE_MS = 2;
+
     final class SliderHolder extends RecyclerView.ViewHolder implements BurstStore.Listener {
         final ItemBurstSliderBinding b;
         final PostAdapter pagesAdapter;
@@ -253,6 +256,15 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                     int hs = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
                     child.measure(ws, hs);
                 }
+
+                /** The real cards are the truth: the off-screen estimate can be off (cold start before
+                 *  the width is known, an image that loads late…), leaving a tall gap under a short card. */
+                @Override
+                public void onLayoutCompleted(RecyclerView.State state) {
+                    super.onLayoutCompleted(state);
+                    adoptRealHeights();
+                    syncToScreen();
+                }
             };
             b.pages.setLayoutManager(layout);
             b.pages.setAdapter(pagesAdapter);
@@ -278,8 +290,61 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                     if (group != null) sliderPage.put(group.id, p);
                     setHeight(heightAt(p));
                     showPage();
+                    syncToScreen();
                 }
             });
+        }
+
+        /** Replace estimates with the laid-out cards' own heights. True when one changed. */
+        boolean adoptRealHeights() {
+            boolean changed = false;
+            for (int i = 0; i < layout.getChildCount(); i++) {
+                View c = layout.getChildAt(i);
+                if (c == null) continue;
+                int pos = layout.getPosition(c);
+                if (pos < 0 || pos >= pageHeights.size() || pos >= pagesAdapter.getItemCount()) continue;
+                ViewGroup.MarginLayoutParams m = c.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
+                        ? (ViewGroup.MarginLayoutParams) c.getLayoutParams() : null;
+                int h = c.getMeasuredHeight() + (m == null ? 0 : m.topMargin + m.bottomMargin);
+                if (h <= 0 || pageHeights.get(pos) == h) continue;
+                pageHeights.set(pos, h);
+                changed = true;
+            }
+            return changed;
+        }
+
+        /**
+         * At rest the slider is exactly as tall as the card on screen — read from that card itself,
+         * not from the estimates or the page index (either can be stale after the app comes back,
+         * which left a tall empty gap under a short card). Dots follow the same card.
+         */
+        void syncToScreen() {
+            // Decide a moment later (HEIGHT_SETTLE_MS), once the layout pass and any late size change
+            // (an image, the reader's font) have landed; repeated calls collapse into one decision.
+            b.pages.removeCallbacks(decider);
+            b.pages.postDelayed(decider, HEIGHT_SETTLE_MS);
+        }
+
+        private final Runnable decider = this::decideHeight;
+
+        private void decideHeight() {
+            if (b.pages.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) return;
+            int p = layout.findFirstCompletelyVisibleItemPosition();
+            if (p == RecyclerView.NO_POSITION) p = layout.findFirstVisibleItemPosition();
+            if (p == RecyclerView.NO_POSITION) return;
+            View c = layout.findViewByPosition(p);
+            if (c == null) return;
+            ViewGroup.MarginLayoutParams m = c.getLayoutParams() instanceof ViewGroup.MarginLayoutParams
+                    ? (ViewGroup.MarginLayoutParams) c.getLayoutParams() : null;
+            int h = c.getMeasuredHeight() + (m == null ? 0 : m.topMargin + m.bottomMargin);
+            if (h <= 0) return;
+            if (p < pageHeights.size()) pageHeights.set(p, h);
+            if (entry != null && !entry.posts.isEmpty() && p != page) {
+                page = p;
+                if (group != null) sliderPage.put(group.id, p);
+                showPage();
+            }
+            setHeight(h);
         }
 
         /** Mid-swipe: between the two cards' heights, in step with the finger. */
@@ -334,7 +399,14 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             shownCount = list.size();
             pagesAdapter.submit(list, FeedState.Footer.NONE, null);
             measure(list);
-            setHeight(heightAt(page));
+            // Back on a saved page that wasn't loaded yet (only the feed's card was there): go to it now,
+            // so the height and the dots match the card actually on screen.
+            if (!entry.posts.isEmpty()) {
+                page = Math.max(0, Math.min(page, shownCount - 1));
+                int onScreen = layout.findFirstVisibleItemPosition();
+                if (onScreen != RecyclerView.NO_POSITION && onScreen != page) layout.scrollToPositionWithOffset(page, 0);
+            }
+            setHeight(heightAt(Math.min(page, shownCount - 1)));
             showPage();
         }
 

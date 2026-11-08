@@ -23,6 +23,8 @@ glide = "4.16.0"
 shimmer = "0.5.0"
 firebaseBom = "34.0.0"
 playIntegrity = "1.4.0"
+# End-to-end encrypted messages: X25519 + Ed25519 (data/dm/crypto/TinkPrimitives)
+tink = "1.15.0"
 
 # Tests
 junit = "4.13.2"
@@ -55,6 +57,7 @@ shimmer = { group = "com.facebook.shimmer", name = "shimmer", version.ref = "shi
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
 play-integrity = { group = "com.google.android.play", name = "integrity", version.ref = "playIntegrity" }
+tink-android = { group = "com.google.crypto.tink", name = "tink-android", version.ref = "tink" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

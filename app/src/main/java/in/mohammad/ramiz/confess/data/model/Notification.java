@@ -11,6 +11,8 @@ public class Notification {
     public static final String TYPE_COMMENT = "comment";
     public static final String TYPE_FOLLOW = "follow";
     public static final String TYPE_POST = "post";
+    /** Someone tagged you (@alias) in a confession. */
+    public static final String TYPE_MENTION = "mention";
     
     public String id;
     public String type;

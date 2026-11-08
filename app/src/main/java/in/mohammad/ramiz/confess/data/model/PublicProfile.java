@@ -14,4 +14,6 @@ public class PublicProfile {
     public boolean isMe;
     /** I blocked them (their letters come back empty until I unblock). */
     public boolean blockedByMe;
+    /** The Message button (server 4.0); null on older servers. */
+    @androidx.annotation.Nullable public in.mohammad.ramiz.confess.data.dm.DmModels.Messaging messaging;
 }

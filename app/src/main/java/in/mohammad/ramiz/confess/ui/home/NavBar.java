@@ -40,8 +40,11 @@ import in.mohammad.ramiz.confess.databinding.ViewBottomBarBinding;
  */
 public final class NavBar {
 
-    public static final String FEED = "feed", SEARCH = "search", BOOKS = "books", ME = "me";
-    public static final List<String> DEFAULT_ORDER = Collections.unmodifiableList(Arrays.asList(FEED, SEARCH, BOOKS, ME));
+    /** MESSAGES opens the messages screen (it took the slot Search had; search is on the feed's top bar). */
+    public static final String FEED = "feed", MESSAGES = "messages", BOOKS = "books", ME = "me";
+    /** The old key: an order saved before Messages had the slot still reads correctly. */
+    private static final String OLD_SEARCH = "search";
+    public static final List<String> DEFAULT_ORDER = Collections.unmodifiableList(Arrays.asList(FEED, MESSAGES, BOOKS, ME));
 
     public static final int LABELS_ALWAYS = 0, LABELS_SELECTED = 1, LABELS_NEVER = 2;
 
@@ -57,6 +60,8 @@ public final class NavBar {
         String raw = prefs(c).getString("order", null);
         if (raw == null) return new ArrayList<>(DEFAULT_ORDER);
         List<String> list = new ArrayList<>(Arrays.asList(raw.split(",")));
+        int old = list.indexOf(OLD_SEARCH);
+        if (old >= 0) list.set(old, MESSAGES);                // Messages sits where Search was
         if (list.size() != DEFAULT_ORDER.size() || !list.containsAll(DEFAULT_ORDER)) return new ArrayList<>(DEFAULT_ORDER);
         return list;
     }
@@ -94,7 +99,7 @@ public final class NavBar {
     @DrawableRes
     public static int icon(@NonNull String tab) {
         switch (tab) {
-            case SEARCH: return R.drawable.ic_search;
+            case MESSAGES: return R.drawable.ic_chats;
             case BOOKS: return R.drawable.ic_book;
             case ME: return R.drawable.ic_user;
             default: return R.drawable.ic_letters;
@@ -104,7 +109,7 @@ public final class NavBar {
     @DrawableRes
     private static int animated(@NonNull String tab) {
         switch (tab) {
-            case SEARCH: return R.drawable.avd_tab_search;
+            case MESSAGES: return R.drawable.avd_tab_messages;
             case BOOKS: return R.drawable.avd_tab_books;
             case ME: return R.drawable.avd_tab_me;
             default: return R.drawable.avd_tab_feed;
@@ -114,7 +119,7 @@ public final class NavBar {
     @StringRes
     public static int name(@NonNull String tab) {
         switch (tab) {
-            case SEARCH: return R.string.tab_search;
+            case MESSAGES: return R.string.tab_messages;
             case BOOKS: return R.string.tab_books;
             case ME: return R.string.tab_me;
             default: return R.string.tab_feed;
@@ -124,7 +129,7 @@ public final class NavBar {
     @NonNull
     public static View tab(@NonNull ViewBottomBarBinding b, @NonNull String tab) {
         switch (tab) {
-            case SEARCH: return b.tabSearch;
+            case MESSAGES: return b.tabMessages;
             case BOOKS: return b.tabBooks;
             case ME: return b.tabMe;
             default: return b.tabFeed;
@@ -134,7 +139,7 @@ public final class NavBar {
     @NonNull
     private static ImageView iconView(@NonNull ViewBottomBarBinding b, @NonNull String tab) {
         switch (tab) {
-            case SEARCH: return b.iconSearch;
+            case MESSAGES: return b.iconMessages;
             case BOOKS: return b.iconBooks;
             case ME: return b.iconMe;
             default: return b.iconFeed;
@@ -144,7 +149,7 @@ public final class NavBar {
     @NonNull
     private static TextView labelView(@NonNull ViewBottomBarBinding b, @NonNull String tab) {
         switch (tab) {
-            case SEARCH: return b.labelSearch;
+            case MESSAGES: return b.labelMessages;
             case BOOKS: return b.labelBooks;
             case ME: return b.labelMe;
             default: return b.labelFeed;
@@ -165,7 +170,7 @@ public final class NavBar {
     }
 
     /**
-     * Colours, labels and selected state for {@code selected} (null = none, e.g. Search never
+     * Colours, labels and selected state for {@code selected} (null = none, e.g. Messages never
      * stays selected). {@code animate}: this is a tab change the reader just made.
      */
     public static void render(@NonNull Context c, @NonNull ViewBottomBarBinding b, @Nullable String selected, boolean animate) {
@@ -196,7 +201,7 @@ public final class NavBar {
         b.labelCompose.setVisibility(labels == LABELS_ALWAYS ? View.VISIBLE : View.GONE);
     }
 
-    /** A tab that opens a screen instead of staying selected (Search): just the flourish. */
+    /** A tab that opens a screen instead of staying selected (Messages): just the flourish. */
     public static void bump(@NonNull Context c, @NonNull ViewBottomBarBinding b, @NonNull String tab) {
         if (animate(c)) play(c, iconView(b, tab), tab);
     }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mentions: @alias in a confession tags that person. -->
+<resources>
+    <string name="mention_suggest_label">People you follow</string>
+    <string name="mention_none">No one you follow goes by that</string>
+    <string name="cd_mention">Open @%1$s\'s profile</string>
+    <string name="notif_mentioned_you">" mentioned you"</string>
+    <string name="notif_cd_mentioned">%1$s mentioned you, %2$s</string>
+    <string name="nprefs_mentions">Mentions</string>
+    <string name="nprefs_mentions_sub">Someone tagged you in a confession</string>
+</resources>

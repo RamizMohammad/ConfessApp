@@ -625,7 +625,7 @@ final class TourDemos {
         for (String key : NavBar.DEFAULT_ORDER) {
             NavBar.tab(bar, key).setOnClickListener(x -> {
                 Haptics.tick(c);
-                if (NavBar.SEARCH.equals(key)) NavBar.bump(c, bar, key); else NavBar.render(c, bar, key, true);
+                if (NavBar.MESSAGES.equals(key)) NavBar.bump(c, bar, key); else NavBar.render(c, bar, key, true);
             });
         }
         Demo d = new Demo(wrap(c, box));

@@ -51,7 +51,9 @@ public final class PostCardBinder {
         b.alias.setText("@" + alias);
         String when = Formats.relative(post.createdAt);
         b.time.setText(post.isMine ? when + " · " + ctx.getString(R.string.feed_you) : when);
-        b.text.setText(post.text == null ? "" : post.text.trim());
+        // @alias → a link to that profile (taps elsewhere on the text still reach the card).
+        b.text.setText(in.mohammad.ramiz.confess.ui.components.Mentions.linkify(ctx, post.text == null ? "" : post.text.trim()));
+        in.mohammad.ramiz.confess.ui.components.Mentions.clickable(b.text);
         CardText.apply(b.text, false);                  // the reader's size, spacing and font
         b.text.setMaxLines(post.gif != null ? 2 : 6);   // a GIF card: two lines, the GIF does the rest
         b.text.setEllipsize(android.text.TextUtils.TruncateAt.END);

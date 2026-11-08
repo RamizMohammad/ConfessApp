@@ -125,6 +125,9 @@ public final class SessionManager {
         // What's saved on the phone belongs to one account: another one signing in starts from nothing.
         in.mohammad.ramiz.confess.data.local.LocalStore local = in.mohammad.ramiz.confess.data.local.LocalStore.get();
         if (local != null && auth.user != null) local.ensureOwner(auth.user.id);
+        // Messages are tied to this signed-in session on the server: a new session starts DMs afresh.
+        in.mohammad.ramiz.confess.data.dm.DmStore.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());
+        in.mohammad.ramiz.confess.data.dm.DmEngine.reset();
         // A password-locked account still asks for its password after Google sign-in
         // (the Google account may be shared on this phone).
         unlocked = auth.user == null || !auth.user.hasPassword;
@@ -143,6 +146,8 @@ public final class SessionManager {
         store.clear();
         in.mohammad.ramiz.confess.data.local.LocalStore local = in.mohammad.ramiz.confess.data.local.LocalStore.get();
         if (local != null) local.wipe();                // feeds, profiles, books saved on the phone
+        in.mohammad.ramiz.confess.data.dm.DmStore.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // message keys + chats
+        in.mohammad.ramiz.confess.data.dm.DmEngine.reset();
         access = null;
         refresh = null;
         sid = null;

@@ -44,3 +44,7 @@
 
 # Books: reading positions saved with Gson (ReadingShelf, data.books)
 -keep class in.mohammad.ramiz.confess.data.books.ReadingShelf$Entry { *; }
+
+# Direct messages: Gson models and the message data kept on the phone.
+-keep class in.mohammad.ramiz.confess.data.dm.DmModels$* { *; }
+-keep class in.mohammad.ramiz.confess.data.dm.DmMessage$Data { *; }

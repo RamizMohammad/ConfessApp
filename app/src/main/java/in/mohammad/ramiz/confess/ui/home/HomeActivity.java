@@ -83,11 +83,13 @@ public class HomeActivity extends BaseActivity {
         show(tab, false);
 
         b.bottomBar.tabFeed.setOnClickListener(v -> select(TAG_FEED));
-        b.bottomBar.tabSearch.setOnClickListener(v -> {
-            NavBar.bump(this, b.bottomBar, NavBar.SEARCH);
+        b.bottomBar.tabMessages.setOnClickListener(v -> {
+            NavBar.bump(this, b.bottomBar, NavBar.MESSAGES);
             Haptics.tick(this);
-            Nav.search(this);
+            Nav.messages(this);
         });
+        in.mohammad.ramiz.confess.data.dm.DmEvents.unread().observe(this, n ->
+                b.bottomBar.messagesDot.setVisibility(n != null && n > 0 ? android.view.View.VISIBLE : android.view.View.GONE));
         b.bottomBar.tabBooks.setOnClickListener(v -> select(TAG_BOOKS));
         b.bottomBar.tabMe.setOnClickListener(v -> select(TAG_ME));
         b.bottomBar.compose.setOnClickListener(v -> {
@@ -118,6 +120,7 @@ public class HomeActivity extends BaseActivity {
         // Back from Settings → Appearance: the reader may have changed the bar.
         NavBar.arrange(b.bottomBar, NavBar.order(this));
         NavBar.render(this, b.bottomBar, tab, false);
+        in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).refreshBadge();   // the Messages tab's dot
         // Tapped a push: open that confession (only once unlocked).
         if (!SessionManager.get().needsUnlock()) {
             String[] link = DeepLink.consume();
@@ -125,13 +128,16 @@ public class HomeActivity extends BaseActivity {
             String who = DeepLink.consumeAlias();
             if (who != null) Nav.profile(this, who);
             if (DeepLink.consumeActivity()) Nav.notifications(this);
+            String dmChat = DeepLink.consumeDmConversation();
+            if (dmChat != null) Nav.chat(this, dmChat, null);
+            if (DeepLink.consumeDmDevices()) Nav.messageSettings(this);
             DeepLink.Chapter chapter = DeepLink.consumeChapter();
             if (chapter != null) {
                 if (chapter.edit) Nav.chapterEditor(this, chapter.bookId, chapter.chapterNo);
                 else Nav.reader(this, chapter.bookId, chapter.chapterNo);
             }
             // The feature tour, once per install / update — not over a notification just opened.
-            boolean openedLink = link != null || who != null || chapter != null;
+            boolean openedLink = link != null || who != null || chapter != null || dmChat != null;
             if (!openedLink && in.mohammad.ramiz.confess.ui.tour.Tour.maybeShow(this)) return;
             checkBiometricAfterReset();
             in.mohammad.ramiz.confess.core.GuidelinesReminder.maybeShow(this);

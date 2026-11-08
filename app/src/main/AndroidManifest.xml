@@ -197,6 +197,21 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- Direct messages (end-to-end encrypted) -->
+        <activity
+            android:name=".ui.dm.MessagesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.dm.ChatActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".ui.dm.MessageSettingsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- Avatar studio -->
         <activity
             android:name=".ui.avatar.AvatarStudioActivity"
@@ -227,6 +242,11 @@
             android:name=".ui.settings.SecurityActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.settings.DevicesActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ui.settings.PasswordActivity"
             android:exported="false"
