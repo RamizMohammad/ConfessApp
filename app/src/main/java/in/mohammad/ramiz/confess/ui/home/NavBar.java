@@ -58,7 +58,15 @@ public final class NavBar {
     @NonNull
     public static List<String> order(@NonNull Context c) {
         String raw = prefs(c).getString("order", null);
-        if (raw == null) return new ArrayList<>(DEFAULT_ORDER);
+        if (raw == null) {
+            // Never arranged by the reader: a live theme may set the order (data/theme).
+            in.mohammad.ramiz.confess.data.theme.Appearance a = in.mohammad.ramiz.confess.data.theme.ThemeTokens.current();
+            List<String> themed = a == null ? null : a.bottomBar();
+            if (themed != null && themed.size() == DEFAULT_ORDER.size() && themed.containsAll(DEFAULT_ORDER)) {
+                return new ArrayList<>(themed);
+            }
+            return new ArrayList<>(DEFAULT_ORDER);
+        }
         List<String> list = new ArrayList<>(Arrays.asList(raw.split(",")));
         int old = list.indexOf(OLD_SEARCH);
         if (old >= 0) list.set(old, MESSAGES);                // Messages sits where Search was

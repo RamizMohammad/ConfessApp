@@ -67,6 +67,7 @@ public final class PostCardBinder {
 
         b.card.setContentDescription(ctx.getString(R.string.cd_card, alias, when));
         in.mohammad.ramiz.confess.ui.components.PaperTone.apply(b.card);                     // text + icons follow the paper / text tone
+        in.mohammad.ramiz.confess.ui.theme.ThemeUi.ornament(b.card);                         // live theme's ornament (or none)
         bindSensitive(b, post);
         bindScore(b, post);
         bindTaps(b, post, l, true);
@@ -218,11 +219,23 @@ public final class PostCardBinder {
         int size = Math.round(14 * d);
         float reach = 70 * d;
         java.util.Random rnd = new java.util.Random();
+        String themed = in.mohammad.ramiz.confess.ui.theme.ThemeUi.burstEmoji();   // live theme: 🪔 ⭐ ❄️ …
         for (int i = 0; i < sparks; i++) {
-            android.widget.ImageView s = new android.widget.ImageView(ctx);
-            s.setImageResource(R.drawable.ic_heart_filled);
-            s.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx,
-                    i % 2 == 0 ? R.color.amber : R.color.story_gold)));
+            final View s;
+            if (themed != null) {
+                android.widget.TextView t = new android.widget.TextView(ctx);
+                t.setText(themed);
+                t.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size * 0.9f);
+                t.setGravity(android.view.Gravity.CENTER);
+                t.setIncludeFontPadding(false);
+                s = t;
+            } else {
+                android.widget.ImageView h = new android.widget.ImageView(ctx);
+                h.setImageResource(R.drawable.ic_heart_filled);
+                h.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx,
+                        i % 2 == 0 ? R.color.amber : R.color.story_gold)));
+                s = h;
+            }
             android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(size, size,
                     android.view.Gravity.CENTER);
             s.setLayoutParams(lp);

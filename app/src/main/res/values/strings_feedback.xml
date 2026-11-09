@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feedback: ideas and bug reports (FeatureRequestActivity). The older feature_* strings stay in strings_settings.xml. -->
+<resources>
+    <string name="feedback_kind_feature">Idea</string>
+    <string name="feedback_kind_bug">Bug</string>
+    <string name="feedback_title_bug">Report a bug</string>
+    <string name="feedback_lead_bug">Something not working right?</string>
+    <string name="feedback_sub_feature">Tell us what you\'d love to see. The more detail, the better we can build it.</string>
+    <string name="feedback_sub_bug">Tell us what happened and how to see it ourselves. Screenshots help a lot.</string>
+
+    <string name="feedback_title_hint">Short title</string>
+    <!-- Labels above each box (TextInputLayout hints are off app-wide) + example text inside it. -->
+    <string name="feedback_label_title">TITLE</string>
+    <string name="feedback_ph_title_feature">e.g. Let me save a confession as a draft</string>
+    <string name="feedback_ph_title_bug">e.g. App closes when I open Books</string>
+    <string name="feedback_label_text_feature">YOUR IDEA</string>
+    <string name="feedback_label_text_bug">WHAT WENT WRONG?</string>
+    <string name="feedback_ph_text_feature">Describe what you would like and how it would work…</string>
+    <string name="feedback_ph_text_bug">Describe what happened, what you saw on screen…</string>
+    <string name="feedback_label_why">HOW WOULD IT HELP YOU? · OPTIONAL</string>
+    <string name="feedback_ph_why">e.g. I write late at night and lose half-finished thoughts</string>
+    <string name="feedback_label_steps">STEPS TO MAKE IT HAPPEN · OPTIONAL</string>
+    <string name="feedback_label_expected">WHAT DID YOU EXPECT? · OPTIONAL</string>
+    <string name="feedback_ph_expected">e.g. The book should open normally</string>
+    <string name="feedback_area">WHERE IN THE APP</string>
+    <string name="feedback_area_feed">Feed</string>
+    <string name="feedback_area_whispers">Whispers</string>
+    <string name="feedback_area_books">Books</string>
+    <string name="feedback_area_stories">Stories</string>
+    <string name="feedback_area_profile">Profile</string>
+    <string name="feedback_area_privacy">Privacy</string>
+    <string name="feedback_area_comments">Responses</string>
+    <string name="feedback_area_notifications">Notifications</string>
+    <string name="feedback_area_other">Something else</string>
+
+    <string name="feedback_text_feature">Describe your idea</string>
+    <string name="feedback_text_bug">What went wrong?</string>
+    <string name="feedback_why">How would it help you? (optional)</string>
+    <string name="feedback_importance">HOW MUCH DO YOU WANT IT?</string>
+    <string name="feedback_imp_nice">Nice to have</string>
+    <string name="feedback_imp_often">I\'d use it often</string>
+    <string name="feedback_imp_need">I really need it</string>
+
+    <string name="feedback_steps">Steps to make it happen (optional)</string>
+    <string name="feedback_steps_placeholder">1. Open…\n2. Tap…\n3. See…</string>
+    <string name="feedback_expected">What did you expect instead? (optional)</string>
+    <string name="feedback_frequency">HOW OFTEN?</string>
+    <string name="feedback_freq_always">Every time</string>
+    <string name="feedback_freq_sometimes">Sometimes</string>
+    <string name="feedback_freq_once">Just once</string>
+
+    <string name="feedback_shots">SCREENSHOTS · UP TO 3</string>
+    <string name="feedback_add_shot">Add</string>
+    <string name="feedback_remove_shot">Remove screenshot</string>
+    <string name="feedback_shot_failed">Couldn\'t read that image</string>
+    <string name="feedback_device">Include device info</string>
+    <string name="feedback_mail_note">We\'ll email you a copy with a reference number.</string>
+
+    <string name="feedback_send_bug">Send report</string>
+    <string name="feedback_sent_ref">Sent · #%1$s. Check your inbox for the copy.</string>
+    <string name="feedback_need_title">Add a short title (3+ characters)</string>
+    <string name="settings_bug">Report a bug</string>
+    <string name="settings_bug_sub">Something broken? Send us details and screenshots</string>
+</resources>

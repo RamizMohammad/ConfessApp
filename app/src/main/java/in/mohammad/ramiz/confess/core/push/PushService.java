@@ -39,12 +39,23 @@ public class PushService extends FirebaseMessagingService {
     }
 
     @Override
+    protected void attachBaseContext(android.content.Context newBase) {
+        // Notifications use the live theme's accent too (getColor goes through the theme).
+        super.attachBaseContext(in.mohammad.ramiz.confess.ui.theme.ThemeContext.wrap(newBase));
+    }
+
+    @Override
     public void onMessageReceived(@NonNull RemoteMessage message) {
         super.onMessageReceived(message);
-        if (!SessionManager.get().isSignedIn()) return;          // signed out on this phone
-
         Map<String, String> data = message.getData();
         String type = data.get("type");
+        // Live themes: a silent nudge on topic "appearance" — refetch, show nothing.
+        if ("appearance_changed".equals(type)) {
+            in.mohammad.ramiz.confess.data.theme.AppearanceRepo.get().refresh(true);
+            return;
+        }
+        if (!SessionManager.get().isSignedIn()) return;          // signed out on this phone
+
         if (type != null && type.startsWith("dm")) {
             // Direct messages: the push carries nothing. Fetch, decrypt, then notify (DmNotify).
             if ("dm_device".equals(type)) {

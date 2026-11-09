@@ -1,5 +1,6 @@
 package in.mohammad.ramiz.confess.ui.base;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -14,18 +15,39 @@ import in.mohammad.ramiz.confess.data.session.SessionEvents;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.ui.entry.LauncherActivity;
 import in.mohammad.ramiz.confess.ui.unlock.UnlockActivity;
+import in.mohammad.ramiz.confess.data.theme.ThemeTokens;
+import in.mohammad.ramiz.confess.ui.theme.Recolor;
+import in.mohammad.ramiz.confess.ui.theme.ThemeContext;
+import in.mohammad.ramiz.confess.ui.theme.ThemeInflaterFactory;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
  * Every screen extends this: edge-to-edge dark bars, and — for screens that
  * need a session — a jump back to the launcher when the server says the
  * session has ended (401).
+ *
+ * Live themes (data/theme): colours and a few texts follow the theme that's live when the screen
+ * is created — set in code through {@link ThemeContext}, set in XML through
+ * {@link ThemeInflaterFactory}. A screen keeps the look it opened with; screens that return
+ * {@link #recreateOnThemeChange()} true redraw when they come back after the theme changed.
  */
 public abstract class BaseActivity extends AppCompatActivity {
 
+    /** The theme this screen was drawn with ("" = built-in). */
+    private String themeStamp = "";
+
+    @Override
+    protected void attachBaseContext(Context newBase) {
+        super.attachBaseContext(ThemeContext.wrap(newBase));
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        ThemeInflaterFactory.install(this);         // before super: AppCompat keeps a factory that's already there
+        themeStamp = ThemeTokens.stamp();
         super.onCreate(savedInstanceState);
+        Recolor.drawable(getWindow().getDecorView().getBackground() == null ? null
+                : getWindow().getDecorView().getBackground().mutate());
         EdgeInsets.edgeToEdge(this);
         applySecureFlag();                          // before the first frame (recents thumbnail)
         if (requiresSession()) {
@@ -53,6 +75,17 @@ public abstract class BaseActivity extends AppCompatActivity {
         } else {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (recreateOnThemeChange() && !themeStamp.equals(ThemeTokens.stamp())) recreate();
+    }
+
+    /** Home returns true: back in front after a theme started / ended, it redraws with the new look. */
+    protected boolean recreateOnThemeChange() {
+        return false;
     }
 
     @Override

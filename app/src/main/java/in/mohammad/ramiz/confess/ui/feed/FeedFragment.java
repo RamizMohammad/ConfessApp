@@ -127,6 +127,18 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
         // Everyone / Following (pins under the top bar once the stories scroll away)
         setupStories();
+
+        // Live theme (data/theme): greeting + banners above the stories, the ambient effect,
+        // Letty's costume / the theme's mark, header art, and the story tray on or off.
+        android.graphics.drawable.Drawable barBg = b.topBar.getBackground();
+        in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.stories, "feed_top", "greeting", getViewLifecycleOwner());
+        in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "feed", getViewLifecycleOwner());
+        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.get().live().observe(getViewLifecycleOwner(), a -> {
+            in.mohammad.ramiz.confess.ui.theme.ThemeUi.mark(b.wordmark, R.drawable.logo_letty);
+            in.mohammad.ramiz.confess.ui.theme.ThemeUi.header(b.topBar, barBg);
+            Boolean tray = a == null ? null : a.storyTray();
+            b.stories.setVisibility(Boolean.FALSE.equals(tray) ? View.GONE : View.VISIBLE);
+        });
         b.scope.scopeAll.setOnClickListener(v -> selectScope(PostRepository.SCOPE_ALL));
         b.scope.scopeFollowing.setOnClickListener(v -> selectScope(PostRepository.SCOPE_FOLLOWING));
 

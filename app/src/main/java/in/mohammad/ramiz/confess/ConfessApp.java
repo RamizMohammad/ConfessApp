@@ -20,6 +20,8 @@ public class ConfessApp extends Application {
         in.mohammad.ramiz.confess.data.local.LocalStore.init(this);   // before the session: sign-out wipes it
         SessionManager.init(this);
         AppLock.install(this);
+        // Live themes: the cached theme is live before the first screen; then it checks the server.
+        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.init(this);
         in.mohammad.ramiz.confess.core.ShakeLock.install(this);   // shake to lock (Security)
         // Channels exist before the first push: one shown by Android while the app is closed
         // must find its channel (with sound), not fall back to a silent default.

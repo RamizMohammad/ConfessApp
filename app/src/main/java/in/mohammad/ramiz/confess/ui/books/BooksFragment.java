@@ -67,6 +67,9 @@ public class BooksFragment extends Fragment implements ShelfAdapter.Listener {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         EdgeInsets.padTop(b.topBar);
         tab = requireContext().getSharedPreferences(PREFS, 0).getString(KEY_TAB, BookRepository.TAB_UPDATED);
+        // Live theme (data/theme): banners under the top bar + the ambient effect.
+        in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.refresh, "books_top", null, getViewLifecycleOwner());
+        in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "books", getViewLifecycleOwner());
 
         adapter = new ShelfAdapter(this);
         adapter.setTab(tab);

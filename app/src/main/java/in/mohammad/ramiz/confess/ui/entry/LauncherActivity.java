@@ -86,6 +86,12 @@ public class LauncherActivity extends AppCompatActivity {
     private boolean gone = false;
 
     @Override
+    protected void attachBaseContext(android.content.Context newBase) {
+        // Live theme colours from the first screen (data/theme).
+        super.attachBaseContext(in.mohammad.ramiz.confess.ui.theme.ThemeContext.wrap(newBase));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);

@@ -45,6 +45,11 @@ public final class MePage {
         List<String> out = new ArrayList<>();
         if (raw != null) {
             for (String k : raw.split(",")) if (DEFAULT_ORDER.contains(k) && !out.contains(k)) out.add(k);
+        } else {
+            // Never arranged by the reader: a live theme may set the order (data/theme).
+            in.mohammad.ramiz.confess.data.theme.Appearance a = in.mohammad.ramiz.confess.data.theme.ThemeTokens.current();
+            List<String> themed = a == null ? null : a.meOrder();
+            if (themed != null) for (String k : themed) if (DEFAULT_ORDER.contains(k) && !out.contains(k)) out.add(k);
         }
         for (int i = 0; i < DEFAULT_ORDER.size(); i++) {
             String k = DEFAULT_ORDER.get(i);
@@ -74,6 +79,12 @@ public final class MePage {
 
     @NonNull
     private static Set<String> hidden(@NonNull Context c) {
+        if (!prefs(c).contains("hidden")) {
+            // Never hidden anything themselves: a live theme may hide sections (data/theme).
+            in.mohammad.ramiz.confess.data.theme.Appearance a = in.mohammad.ramiz.confess.data.theme.ThemeTokens.current();
+            List<String> themed = a == null ? null : a.meHidden();
+            if (themed != null) return new HashSet<>(themed);
+        }
         return prefs(c).getStringSet("hidden", Collections.emptySet());
     }
 

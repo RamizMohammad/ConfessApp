@@ -342,6 +342,11 @@ public interface ConfessApi {
     Call<JsonObject> setPushEnabled(@Body EnabledRequest body);
 
     // ── Feedback ──────────────────────────────────────────────────────────
+    /** An idea or a bug report: `payload` (JSON) + up to 3 JPEG `files`. Use ApiClient.uploads(). */
+    @Multipart
+    @POST("api/v2/feedback/submit")
+    Call<JsonObject> submitFeedback(@Part("payload") okhttp3.RequestBody payload, @Part java.util.List<MultipartBody.Part> files);
+
     @POST("api/v2/feedback/feature")
     Call<JsonObject> requestFeature(@Body FeatureRequest body);
 

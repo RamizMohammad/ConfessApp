@@ -83,7 +83,8 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.chevron(b.tour);
         SettingRows.subtitle(b.tour, R.string.settings_tour_sub);
         b.tour.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.tour.Tour.open(this));
-        SettingRows.setup(b.feature, R.drawable.ic_mail_open, R.string.settings_feature);
+        SettingRows.setup(b.feature, R.drawable.ic_lightbulb, R.string.settings_feature);
+        SettingRows.setup(b.bugReport, R.drawable.ic_bug, R.string.settings_bug);
         SettingRows.setup(b.guidelines, R.drawable.ic_shield, R.string.settings_guidelines);
         SettingRows.setup(b.privacy, R.drawable.ic_lock, R.string.settings_privacy_policy);
         SettingRows.setup(b.signOut, R.drawable.ic_log_out, R.string.settings_sign_out);
@@ -91,7 +92,7 @@ public class SettingsActivity extends BaseActivity {
 
         SettingRows.toggle(b.push);
         for (in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding r : new in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding[]{
-                b.appearance, b.reading, b.pushSystem, b.security, b.devices, b.messagesRow, b.blocked, b.feature, b.guidelines, b.privacy}) {
+                b.appearance, b.reading, b.pushSystem, b.security, b.devices, b.messagesRow, b.blocked, b.feature, b.bugReport, b.guidelines, b.privacy}) {
             SettingRows.chevron(r);
         }
         SettingRows.subtitle(b.appearance, R.string.settings_appearance_sub);
@@ -100,6 +101,7 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.subtitle(b.pushSystem, R.string.settings_notif_types_sub);
         SettingRows.subtitle(b.security, R.string.settings_security_sub);
         SettingRows.subtitle(b.feature, R.string.settings_feature_sub);
+        SettingRows.subtitle(b.bugReport, R.string.settings_bug_sub);
         SettingRows.subtitle(b.deleteAccount, R.string.settings_delete_row_sub);
         SettingRows.danger(b.signOut, getColor(R.color.brick));
         SettingRows.danger(b.deleteAccount, getColor(R.color.brick));
@@ -119,6 +121,7 @@ public class SettingsActivity extends BaseActivity {
         b.blocked.row.setOnClickListener(v -> startActivity(
                 new Intent(this, in.mohammad.ramiz.confess.ui.people.BlockedActivity.class)));
         b.feature.row.setOnClickListener(v -> startActivity(new Intent(this, FeatureRequestActivity.class)));
+        b.bugReport.row.setOnClickListener(v -> startActivity(FeatureRequestActivity.bug(this)));
         b.guidelines.row.setOnClickListener(v -> startActivity(new Intent(this, GuidelinesActivity.class)
                 .putExtra(GuidelinesActivity.EXTRA_READ_ONLY, true)));
         b.privacy.row.setOnClickListener(v -> openWeb("privacy"));
@@ -264,7 +267,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     /** The Confess website — privacy policy, guidelines, child safety, delete account. */
-    public static final String WEBSITE_URL = "https://confess.mohammadramiz.in/";
+    public static final String WEBSITE_URL = "https://www.confessapp.in/";
 
     /** A page on the Confess website in the browser. */
     private void openWeb(@androidx.annotation.NonNull String path) {

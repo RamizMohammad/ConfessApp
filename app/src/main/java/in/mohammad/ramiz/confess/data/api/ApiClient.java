@@ -45,6 +45,8 @@ public final class ApiClient {
     private static volatile ConfessApi uploadApi;
     private static volatile ConfessApi authApi;
     private static volatile in.mohammad.ramiz.confess.data.dm.DmApi dmApi;
+    private static volatile in.mohammad.ramiz.confess.data.theme.AppearanceApi appearanceApi;
+    private static volatile in.mohammad.ramiz.confess.data.theme.AppearanceApi appearancePublicApi;
     private static volatile OkHttpClient socketClient;
     private static volatile boolean usingBackup = false;
 
@@ -87,6 +89,28 @@ public final class ApiClient {
             }
         }
         return dmApi;
+    }
+
+    /** Live themes (see data/theme). Signed in: same interceptors, pins and signing. */
+    public static in.mohammad.ramiz.confess.data.theme.AppearanceApi appearance() {
+        if (appearanceApi == null) {
+            synchronized (ApiClient.class) {
+                if (appearanceApi == null) appearanceApi = retrofit(15, true)
+                        .create(in.mohammad.ramiz.confess.data.theme.AppearanceApi.class);
+            }
+        }
+        return appearanceApi;
+    }
+
+    /** Live themes before sign-in (no auth interceptor: nothing to refresh). */
+    public static in.mohammad.ramiz.confess.data.theme.AppearanceApi appearancePublic() {
+        if (appearancePublicApi == null) {
+            synchronized (ApiClient.class) {
+                if (appearancePublicApi == null) appearancePublicApi = retrofit(15, false)
+                        .create(in.mohammad.ramiz.confess.data.theme.AppearanceApi.class);
+            }
+        }
+        return appearancePublicApi;
     }
 
     /** For the messages WebSocket: pinned like every client, no auth (a one-time ticket opens it). */

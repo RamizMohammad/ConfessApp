@@ -87,6 +87,15 @@ public class MeFragment extends Fragment {
                         .putExtra(in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.EXTRA_SECTION,
                                 in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.SECTION_ME)));
         MePage.apply(requireContext(), b);
+        // Live theme (data/theme): greeting + banners at the top of the page, the ambient effect,
+        // and the theme's section order / hidden sections when the reader never arranged the page.
+        if (b.content.getChildCount() > 0) {
+            in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.content.getChildAt(0), "me_top", "meGreeting",
+                    getViewLifecycleOwner());
+        }
+        in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "me", getViewLifecycleOwner());
+        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.get().live().observe(getViewLifecycleOwner(),
+                a -> MePage.apply(requireContext(), b));
         b.editAura.setOnClickListener(v -> Nav.editProfile(requireContext()));
         b.editAbout.setOnClickListener(v -> Nav.editProfile(requireContext()));
         b.about.setOnClickListener(v -> Nav.editProfile(requireContext()));

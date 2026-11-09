@@ -17,7 +17,7 @@ cost of attacks; the server re-checks everything.
 Get pins for your server's chain (run where the server is reachable):
 
 ```bash
-HOST=confess.api.mohammadramiz.in
+HOST=api.confessapp.in
 openssl s_client -connect $HOST:443 -servername $HOST -showcerts </dev/null 2>/dev/null \
  | awk '/BEGIN CERT/{n++} {print > "c" n ".pem"}'
 for f in c1.pem c2.pem c3.pem; do [ -s $f ] || continue

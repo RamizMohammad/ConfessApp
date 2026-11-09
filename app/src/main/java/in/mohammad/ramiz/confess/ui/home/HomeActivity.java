@@ -237,6 +237,17 @@ public class HomeActivity extends BaseActivity {
                 .show();
     }
 
+    /** A theme banner's link to a tab ("feed" · "books" · "me"). */
+    public void openTab(String which) {
+        if (TAG_FEED.equals(which) || TAG_BOOKS.equals(which) || TAG_ME.equals(which)) select(which);
+    }
+
+    /** Back in front after a live theme started or ended: redraw with the new look. */
+    @Override
+    protected boolean recreateOnThemeChange() {
+        return true;
+    }
+
     /** Composer → on release: back to the feed, Latest, scrolled to the new confession. */
     public void openComposer() {
         composer.launch(Nav.composeIntent(this), Nav.composeAnimation(this));

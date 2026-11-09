@@ -24,7 +24,7 @@ import in.mohammad.ramiz.confess.R;
  *
  * The server sends, in the FCM data: template = spark · whisper · teaser · digest · winback · streak,
  * art = Letty's pose (wave · wink · sleepy · peek · hug · party · chai · shush), cta = button label,
- * and for digests count. This build tells the server it can draw them with
+ * for digests count, and during a festival theme eyebrow (the card's small label, e.g. "🪔 Happy Diwali"). This build tells the server it can draw them with
  * {@link #VERSION} (sent with the push token); the server then sends those pushes data-only so
  * {@link PushService} always builds them here, even when the app is closed.
  *
@@ -138,6 +138,10 @@ public final class PushTemplates {
         int count = parse(data.get("count"));
         if ("digest".equals(template) && count > 0) eyebrow = c.getString(R.string.push_eyebrow_digest_count, count);
         if ("streak".equals(template) && count > 0) eyebrow = c.getString(R.string.push_eyebrow_streak_count, count);
+        // Live festival theme (server T5): the card's small label becomes "🪔 Happy Diwali" (or the
+        // theme's digest heading). The streak count keeps its own label.
+        String festive = data.get("eyebrow");
+        if (!TextUtils.isEmpty(festive) && !("streak".equals(template) && count > 0)) eyebrow = festive;
 
         // Collapsed + pop-up: the compact card, built to Android's 48dp cap (push_template_small.xml).
         RemoteViews small = new RemoteViews(c.getPackageName(), R.layout.push_template_small);

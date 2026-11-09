@@ -118,6 +118,9 @@ public class ComposeActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         b = ActivityComposeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        // Live theme (data/theme): banners above the note + the ambient effect.
+        in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.prompt, "compose_top", null, this);
+        in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "compose", this);
         drafts = Drafts.get(this);
         if (savedInstanceState != null) draftId = savedInstanceState.getString(STATE_DRAFT_ID);
         EdgeInsets.padTop(b.topBar);
