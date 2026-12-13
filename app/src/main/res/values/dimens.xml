@@ -37,4 +37,15 @@
     <dimen name="avatar_md">48dp</dimen>
     <dimen name="avatar_lg">72dp</dimen>
     <dimen name="avatar_xl">112dp</dimen>
+
+    <!-- Floating glass bottom bar (Home) -->
+    <dimen name="floating_bar_height">64dp</dimen>
+    <dimen name="floating_bar_radius">32dp</dimen>
+    <dimen name="floating_bar_margin_h">16dp</dimen>
+    <dimen name="floating_bar_margin_bottom">12dp</dimen>
+    <dimen name="floating_bar_indicator_height">50dp</dimen>
+    <dimen name="floating_bar_compose">46dp</dimen>
+    <!-- What scrolling lists keep free at the bottom so their last item clears the bar. -->
+    <dimen name="floating_bar_clearance">92dp</dimen>
+    <dimen name="glass_blur">22dp</dimen>
 </resources>

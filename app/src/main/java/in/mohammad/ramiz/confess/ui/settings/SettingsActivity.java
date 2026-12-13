@@ -44,7 +44,8 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
  * S12 · Settings. Old: the 8-button grid in ProfileFragment + UpdatePassBio.
  *
  *  (card)          my aura + alias → edit profile
- *  Appearance      → paper / text tone, bursts                     (AppearanceActivity)
+ *  Appearance      → paper / text tone, bursts, Me page            (AppearanceActivity)
+ *  Bottom bar      → tab order, floating / docked, glass / solid   (NavBarSettingsActivity)
  *  Notifications   push on/off (server) · which kinds
  *  Lock & privacy  → password, auto-lock, fingerprint, private screen (SecurityActivity)
  *  People          blocked people
@@ -70,6 +71,8 @@ public class SettingsActivity extends BaseActivity {
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         SettingRows.setup(b.appearance, R.drawable.ic_eye, R.string.settings_appearance_row);
+        SettingRows.setup(b.navBar, R.drawable.ic_dock, R.string.settings_navbar);
+        SettingRows.subtitle(b.navBar, R.string.settings_navbar_row_sub);
         SettingRows.setup(b.reading, R.drawable.ic_book_open, R.string.settings_reading_row);
         SettingRows.setup(b.push, R.drawable.ic_bell, R.string.settings_push);
         SettingRows.setup(b.pushSystem, R.drawable.ic_settings, R.string.settings_notif_types);
@@ -79,10 +82,30 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.setup(b.blocked, R.drawable.ic_ban, R.string.blocked_title);
         SettingRows.setup(b.messagesRow, R.drawable.ic_chats, R.string.dm_settings_title);
         SettingRows.subtitle(b.messagesRow, R.string.dm_settings_row_sub);
+        // Check for updates (Google Play) · Rate Confess (its Play Store page)
+        SettingRows.setup(b.updates, R.drawable.ic_refresh, R.string.update_row);
+        SettingRows.chevron(b.updates);
+        SettingRows.value(b.updates, getString(R.string.update_row_value, BuildConfig.VERSION_NAME));
+        b.updates.row.setOnClickListener(v -> in.mohammad.ramiz.confess.core.AppUpdates.checkNow(this, b.getRoot()));
+        SettingRows.setup(b.rate, R.drawable.ic_star, R.string.rate_row);
+        SettingRows.chevron(b.rate);
+        SettingRows.subtitle(b.rate, R.string.rate_row_sub);
+        b.rate.row.setOnClickListener(v -> in.mohammad.ramiz.confess.core.RateApp.openStore(this));
         SettingRows.setup(b.tour, R.drawable.ic_sliders, R.string.settings_tour);
         SettingRows.chevron(b.tour);
         SettingRows.subtitle(b.tour, R.string.settings_tour_sub);
         b.tour.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.tour.Tour.open(this));
+        // Letty (beta): internal test builds only (LETTY_BETA=true in secrets.properties)
+        // (release builds show "coming soon" on the Letty tab instead: NavBar.lettyReal)
+        boolean letty = in.mohammad.ramiz.confess.ui.home.NavBar.lettyReal();
+        b.lettyGroup.setVisibility(letty ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (letty) {
+            SettingRows.setup(b.letty, R.drawable.ic_chats, R.string.letty_row);
+            SettingRows.chevron(b.letty);
+            SettingRows.subtitle(b.letty, R.string.letty_row_sub);
+            b.letty.row.setOnClickListener(v -> startActivity(
+                    new android.content.Intent(this, in.mohammad.ramiz.confess.ui.letty.LettyActivity.class)));
+        }
         SettingRows.setup(b.feature, R.drawable.ic_lightbulb, R.string.settings_feature);
         SettingRows.setup(b.bugReport, R.drawable.ic_bug, R.string.settings_bug);
         SettingRows.setup(b.guidelines, R.drawable.ic_shield, R.string.settings_guidelines);
@@ -92,7 +115,7 @@ public class SettingsActivity extends BaseActivity {
 
         SettingRows.toggle(b.push);
         for (in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding r : new in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding[]{
-                b.appearance, b.reading, b.pushSystem, b.security, b.devices, b.messagesRow, b.blocked, b.feature, b.bugReport, b.guidelines, b.privacy}) {
+                b.appearance, b.navBar, b.reading, b.pushSystem, b.security, b.devices, b.messagesRow, b.blocked, b.feature, b.bugReport, b.guidelines, b.privacy}) {
             SettingRows.chevron(r);
         }
         SettingRows.subtitle(b.appearance, R.string.settings_appearance_sub);
@@ -108,6 +131,7 @@ public class SettingsActivity extends BaseActivity {
 
         b.profileCard.setOnClickListener(v -> startActivity(new Intent(this, EditProfileActivity.class)));
         b.appearance.row.setOnClickListener(v -> startActivity(new Intent(this, AppearanceActivity.class)));
+        b.navBar.row.setOnClickListener(v -> startActivity(new Intent(this, NavBarSettingsActivity.class)));
         b.reading.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.books.reader.ReaderSettingsSheet.show(this,
                 in.mohammad.ramiz.confess.ui.books.reader.ReaderPrefs.load(this),
                 new in.mohammad.ramiz.confess.ui.books.reader.ReaderSettingsSheet.Listener() {
@@ -162,6 +186,14 @@ public class SettingsActivity extends BaseActivity {
                 : burst == in.mohammad.ramiz.confess.ui.feed.Bursts.SEPARATE ? R.string.burst_mode_separate
                 : R.string.burst_mode_slider);
         SettingRows.value(b.appearance, paper + " · " + bursts);
+        // Bottom bar: "Floating · Glass 55%" / "Docked · Solid"
+        String place = getString(in.mohammad.ramiz.confess.ui.home.NavBar.floating(this)
+                ? R.string.navbar_style_floating : R.string.navbar_style_attached);
+        SettingRows.value(b.navBar, in.mohammad.ramiz.confess.ui.home.NavBar.material(this)
+                == in.mohammad.ramiz.confess.ui.home.NavBar.MATERIAL_GLASS
+                ? getString(R.string.settings_navbar_value_glass, place,
+                        in.mohammad.ramiz.confess.ui.home.NavBar.glassOpacity(this))
+                : getString(R.string.settings_navbar_value_solid, place));
         renderReading();
         if (m == null) return;
         me = m;

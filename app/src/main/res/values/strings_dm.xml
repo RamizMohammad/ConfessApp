@@ -175,4 +175,9 @@
     <string name="cd_dm_timer">Disappearing timer</string>
     <string name="cd_dm_send">Send message</string>
     <string name="cd_dm_cancel_reply">Cancel reply</string>
+    <!-- Whispers page -->
+    <string name="dm_e2e_chip">End-to-end encrypted</string>
+    <string name="dm_search_hint">Search chats</string>
+    <string name="dm_requests_sub">From people you don\'t follow — you choose who gets in</string>
+    <string name="dm_search_none">No chats with “%1$s”.</string>
 </resources>

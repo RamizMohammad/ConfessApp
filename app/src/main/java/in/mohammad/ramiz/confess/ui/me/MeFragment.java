@@ -58,6 +58,8 @@ public class MeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         EdgeInsets.padTop(b.topBar);
+        in.mohammad.ramiz.confess.ui.home.NavBar.reserveSpace(b.scroll);  // clears the floating bar
+        b.topGlass.setBlurSource(b.refresh);                              // the page, frosted, under the top bar
         setUpBanner();
 
         b.feltGiven.label.setText(R.string.me_given);
@@ -76,7 +78,7 @@ public class MeFragment extends Fragment {
         b.cardFollowing.setOnClickListener(v -> Nav.people(requireContext(), false));
         b.cardFollowers.setOnClickListener(v -> Nav.people(requireContext(), true));
         // Followed / unfollowed someone anywhere → my "following" number changes.
-        FollowEvents.changes().observe(getViewLifecycleOwner(), c -> { if (c != null && !isHidden()) refresh(); });
+        FollowEvents.changes().observe(getViewLifecycleOwner(), c -> { if (c != null && isResumed()) refresh(); });
         b.cardFelt.setOnClickListener(v -> Nav.received(requireContext(), ReceivedActivity.MODE_FELT));
         b.cardResponses.setOnClickListener(v -> Nav.received(requireContext(), ReceivedActivity.MODE_RESPONSES));
         b.cardSettings.setOnClickListener(v -> Nav.settings(requireContext()));
@@ -102,14 +104,13 @@ public class MeFragment extends Fragment {
 
         // Posting / deleting / felt anywhere changes my counters.
         PostEvents.changes().observe(getViewLifecycleOwner(), c -> {
-            if (c != null && c.kind != PostEvents.Kind.UPDATED && !isHidden()) refresh();
+            if (c != null && c.kind != PostEvents.Kind.UPDATED && isResumed()) refresh();
         });
 
-        render(SessionManager.get().cachedMe());       // fresh numbers come in onResume / when shown
-        if (!isHidden()) enterCards();
+        render(SessionManager.get().cachedMe());       // fresh numbers come in onResume (the page on screen)
     }
 
-    /** The cards ease in the first time Me is actually on screen. */
+    /** The cards ease in the first time Me is actually on screen (Home's pager resumes only that page). */
     private boolean cardsEntered = false;
 
     private void enterCards() {
@@ -133,7 +134,8 @@ public class MeFragment extends Fragment {
         if (b != null) MePage.apply(requireContext(), b);   // back from Appearance → Me page
         Me cached = SessionManager.get().cachedMe();
         if (cached != null) renderDrafts(cached.id);
-        if (!isHidden()) refresh();
+        enterCards();
+        refresh();
     }
 
     private void refresh() {
@@ -244,16 +246,20 @@ public class MeFragment extends Fragment {
 
     /**
      * The banner runs edge to edge under the status bar and the (clear) top bar, behind the whole
-     * header (avatar · @alias · about · since). Scrolling moves it at half speed and fills the top bar in with ink.
+     * header (avatar · @alias · about · since). Scrolling moves it at half speed and frosts the top bar (glass).
      */
     private void setUpBanner() {
         float dp = getResources().getDisplayMetrics().density;
         b.banner.setAnimated(true);
         b.banner.setFadeStart(0.72f);
         b.topBar.setBackgroundColor(0);
+        b.topGlass.setAlpha(0f);
         b.topBar.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
             if (b == null || bt - t == ob - ot) return;
             int top = bt - t;                                // the header starts below the top bar
+            ViewGroup.LayoutParams glp = b.topGlass.getLayoutParams();
+            glp.height = top;                                // the glass sits exactly behind the bar
+            b.topGlass.setLayoutParams(glp);
             b.headerContent.setPadding(b.headerContent.getPaddingLeft(), top + Math.round(12 * dp),
                     b.headerContent.getPaddingRight(), b.headerContent.getPaddingBottom());
             b.refresh.setProgressViewOffset(false, top - Math.round(24 * dp), top + Math.round(40 * dp));
@@ -274,8 +280,7 @@ public class MeFragment extends Fragment {
         if (b == null) return;
         float range = Math.max(1, b.bannerBox.getHeight() - b.topBar.getHeight());
         float f = Math.max(0f, Math.min(1f, y / range));
-        int ink = ContextCompat.getColor(requireContext(), R.color.ink);
-        b.topBar.setBackgroundColor(((int) (f * 255) << 24) | (ink & 0x00FFFFFF));
+        b.topGlass.setAlpha(f);                                  // clear over the banner → frosted glass
         b.banner.setTranslationY(Math.min(y, b.bannerBox.getHeight()) * 0.45f);   // parallax
     }
 

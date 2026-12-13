@@ -616,16 +616,19 @@ final class TourDemos {
         card.addView(label, lp(-1, -2, 0, 8));
         box.addView(card);
         ViewBottomBarBinding bar = ViewBottomBarBinding.inflate(LayoutInflater.from(c), box, false);
-        box.addView(bar.getRoot(), lp(-1, -2, 0, 18));
+        box.addView(bar.getRoot(), lp(-1, c.getResources().getDimensionPixelSize(R.dimen.floating_bar_height), 0, 18));
         bar.compose.setClickable(false);
         NavBar.arrange(bar, NavBar.order(c));
-        String[] tabs = {NavBar.FEED, NavBar.BOOKS, NavBar.ME};
+        NavBar.applyLook(c, bar);
+        java.util.List<String> pageTabs = new java.util.ArrayList<>();   // the bar's pages, in its order
+        pageTabs.addAll(NavBar.order(c));
+        String[] tabs = pageTabs.toArray(new String[0]);
         int[] t = {0};
         NavBar.render(c, bar, tabs[0], false);
-        for (String key : NavBar.DEFAULT_ORDER) {
+        for (String key : NavBar.ALL_TABS) {
             NavBar.tab(bar, key).setOnClickListener(x -> {
                 Haptics.tick(c);
-                if (NavBar.MESSAGES.equals(key)) NavBar.bump(c, bar, key); else NavBar.render(c, bar, key, true);
+                NavBar.render(c, bar, key, true);
             });
         }
         Demo d = new Demo(wrap(c, box));

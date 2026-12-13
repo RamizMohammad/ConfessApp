@@ -98,6 +98,7 @@ public class EditProfileActivity extends BaseActivity {
         }));
         renderPreviewAbout();
         updateSave();
+        setUpDetails(me);
 
         b.pickPhoto.setOnClickListener(v -> studio.launch(AvatarStudioActivity.intent(this,
                 designed != null ? designed : (AvatarSpec.isSpec(originalAvatar) ? originalAvatar : null), false)));
@@ -301,5 +302,64 @@ public class EditProfileActivity extends BaseActivity {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.edit_discard_confirm, (d, w) -> finish())
                 .show();
+    }
+
+    // ── Your details: email · date of birth · phone (only you see these) ───
+
+    private in.mohammad.ramiz.confess.ui.components.DetailsForm details;
+    @androidx.annotation.Nullable private String savedPhone;
+
+    private void setUpDetails(@androidx.annotation.NonNull Me me) {
+        details = new in.mohammad.ramiz.confess.ui.components.DetailsForm(this, b.details, this::updateSaveDetails);
+        renderDetails(me);
+        b.saveDetails.setOnClickListener(v -> saveDetails());
+        // Fresh from the server: the cached profile may predate email / date of birth / phone.
+        users.me(new ApiCallback<Me>() {
+            @Override public void onSuccess(Me fresh) { if (!isFinishing()) renderDetails(fresh); }
+            @Override public void onError(ApiException e) { }
+        });
+    }
+
+    private void renderDetails(@androidx.annotation.NonNull Me me) {
+        b.email.setText(me.email == null ? "" : me.email);
+        details.setDob(me.dob);
+        savedPhone = me.phone;
+        details.setPhone(me.phone);
+        updateSaveDetails();
+    }
+
+    /** Something new to save: a first date of birth (18+), or a changed / removed phone. */
+    private void updateSaveDetails() {
+        if (details == null) return;
+        boolean newDob = details.dobToSend() != null && details.dobValid();
+        String phone = details.phone();
+        boolean phoneChanged = details.phoneValid() && !phone.equals(savedPhone == null ? "" : savedPhone);
+        boolean dobOk = details.dobLocked() || details.dobToSend() == null || details.dobValid();
+        b.saveDetails.setEnabled((newDob || phoneChanged) && dobOk && details.phoneValid());
+    }
+
+    private void saveDetails() {
+        String phone = details.phone();
+        boolean clear = phone.isEmpty() && savedPhone != null;
+        b.saveDetails.setEnabled(false);
+        users.saveDetails(details.dobToSend(), phone.isEmpty() ? null : phone, clear, new ApiCallback<Me>() {
+            @Override
+            public void onSuccess(Me fresh) {
+                if (isFinishing()) return;
+                in.mohammad.ramiz.confess.core.Haptics.click(EditProfileActivity.this);
+                renderDetails(fresh);
+                com.google.android.material.snackbar.Snackbar.make(b.getRoot(), R.string.details_saved,
+                        com.google.android.material.snackbar.Snackbar.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(ApiException e) {
+                if (isFinishing()) return;
+                if (e.is(in.mohammad.ramiz.confess.data.api.ErrorCode.AGE_RESTRICTED)) details.showUnder18();
+                com.google.android.material.snackbar.Snackbar.make(b.getRoot(), e.userMessage(EditProfileActivity.this),
+                        com.google.android.material.snackbar.Snackbar.LENGTH_LONG).show();
+                updateSaveDetails();
+            }
+        });
     }
 }

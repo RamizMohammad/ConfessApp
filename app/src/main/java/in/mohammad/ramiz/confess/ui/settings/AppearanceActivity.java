@@ -20,8 +20,6 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.ActivitySettingsAppearanceBinding;
 import in.mohammad.ramiz.confess.databinding.ItemMeSectionBinding;
-import in.mohammad.ramiz.confess.databinding.ItemNavTabBinding;
-import in.mohammad.ramiz.confess.ui.home.NavBar;
 import in.mohammad.ramiz.confess.ui.me.MePage;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
@@ -30,9 +28,8 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
  * Settings → Appearance: the paper tone (bright → charcoal) and text tone (Auto, or dark ink →
  * light cream) used by confession cards, the composer and book pages — with a live preview —
  * how bursts look in the feed (slider · stack · one by one, with the animated chooser), and the
- * bottom bar (tab order around the Confess button, labels, animated icons — with the real bar as
- * a live preview; Home picks the changes up when it resumes), and the Me page (its sections'
- * order and which show; Settings always stays last). "Arrange this page" on Me opens this
+ * Me page (its sections' order and which show; Settings always stays last). The bottom bar has
+ * its own screen ({@link NavBarSettingsActivity}). "Arrange this page" on Me opens this
  * screen at that section ({@link #EXTRA_SECTION}).
  */
 public class AppearanceActivity extends BaseActivity {
@@ -47,11 +44,6 @@ public class AppearanceActivity extends BaseActivity {
     private MeAdapter meAdapter;
     private ItemTouchHelper meDrag;
 
-    private final List<String> navOrder = new ArrayList<>();
-    private NavAdapter navAdapter;
-    private ItemTouchHelper navDrag;
-    /** The tab lit up in the preview (Search only flashes; it never stays selected). */
-    private String previewTab = NavBar.FEED;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,7 +56,6 @@ public class AppearanceActivity extends BaseActivity {
         setUpPaperTone();
         setUpCardText();
         setUpBursts();
-        setUpNavBar();
         setUpMePage();
         if (SECTION_ME.equals(getIntent().getStringExtra(EXTRA_SECTION))) {
             b.scroll.post(() -> b.scroll.smoothScrollTo(0, Math.max(0, b.meSectionLabel.getTop() - b.topBar.getHeight())));
@@ -183,155 +174,6 @@ public class AppearanceActivity extends BaseActivity {
         @Override
         public int getItemCount() {
             return meOrder.size();
-        }
-    }
-
-    // ── Appearance: bottom bar ────────────────────────────────────────────
-
-    private void setUpNavBar() {
-        navOrder.clear();
-        navOrder.addAll(NavBar.order(this));
-        navAdapter = new NavAdapter();
-        b.navOrder.setLayoutManager(new LinearLayoutManager(this));
-        b.navOrder.setAdapter(navAdapter);
-        navDrag = new ItemTouchHelper(new NavDrag());
-        navDrag.attachToRecyclerView(b.navOrder);
-
-        // Preview: the real bar. Tapping a tab there shows how switching looks.
-        for (String key : NavBar.DEFAULT_ORDER) {
-            NavBar.tab(b.navPreview, key).setOnClickListener(v -> {
-                Haptics.tick(this);
-                if (NavBar.MESSAGES.equals(key)) {
-                    NavBar.bump(this, b.navPreview, key);
-                } else {
-                    previewTab = key;
-                    NavBar.render(this, b.navPreview, previewTab, true);
-                }
-            });
-        }
-        b.navPreview.compose.setClickable(false);
-        b.navPreview.compose.setFocusable(false);
-        b.navPreview.compose.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        refreshNavPreview();
-
-        b.navReset.setOnClickListener(v -> {
-            navOrder.clear();
-            navOrder.addAll(NavBar.DEFAULT_ORDER);
-            NavBar.setOrder(this, navOrder);
-            navAdapter.notifyDataSetChanged();
-            refreshNavPreview();
-            Haptics.tick(this);
-        });
-
-        int labels = NavBar.labels(this);
-        b.navLabels.check(labels == NavBar.LABELS_SELECTED ? b.navLabelsSelected.getId()
-                : labels == NavBar.LABELS_NEVER ? b.navLabelsNever.getId() : b.navLabelsAlways.getId());
-        b.navLabels.addOnButtonCheckedListener((g, id, checked) -> {
-            if (!checked) return;
-            int m = id == b.navLabelsSelected.getId() ? NavBar.LABELS_SELECTED
-                    : id == b.navLabelsNever.getId() ? NavBar.LABELS_NEVER : NavBar.LABELS_ALWAYS;
-            if (m == NavBar.labels(this)) return;
-            NavBar.setLabels(this, m);
-            Haptics.tick(this);
-            android.transition.TransitionManager.beginDelayedTransition((ViewGroup) b.navPreview.getRoot());
-            NavBar.render(this, b.navPreview, previewTab, false);
-        });
-
-        b.navAnimate.setChecked(NavBar.animationsOn(this));
-        b.navAnimate.setOnCheckedChangeListener((v, on) -> {
-            NavBar.setAnimationsOn(this, on);
-            Haptics.tick(this);
-            NavBar.render(this, b.navPreview, previewTab, true);    // shows the change straight away
-        });
-    }
-
-    private void refreshNavPreview() {
-        NavBar.arrange(b.navPreview, navOrder);
-        NavBar.render(this, b.navPreview, previewTab, false);
-    }
-
-    /** Drag up/down; the list is the order, two left of Confess then two right. */
-    private final class NavDrag extends ItemTouchHelper.Callback {
-
-        @Override
-        public int getMovementFlags(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
-            return makeMovementFlags(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0);
-        }
-
-        @Override
-        public boolean isLongPressDragEnabled() {
-            return true;                                  // hold the row, or touch the grip
-        }
-
-        @Override
-        public boolean onMove(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder from, @NonNull RecyclerView.ViewHolder to) {
-            int a = from.getBindingAdapterPosition(), z = to.getBindingAdapterPosition();
-            if (a < 0 || z < 0) return false;
-            Collections.swap(navOrder, a, z);
-            navAdapter.notifyItemMoved(a, z);
-            refreshNavPreview();                          // the preview follows the drag
-            Haptics.tick(AppearanceActivity.this);
-            return true;
-        }
-
-        @Override
-        public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int direction) { }
-
-        @Override
-        public void onSelectedChanged(@Nullable RecyclerView.ViewHolder vh, int state) {
-            super.onSelectedChanged(vh, state);
-            if (state == ItemTouchHelper.ACTION_STATE_DRAG && vh != null) {
-                vh.itemView.setAlpha(0.92f);
-                vh.itemView.setTranslationZ(12f);
-            }
-        }
-
-        @SuppressLint("NotifyDataSetChanged")
-        @Override
-        public void clearView(@NonNull RecyclerView rv, @NonNull RecyclerView.ViewHolder vh) {
-            super.clearView(rv, vh);
-            vh.itemView.setAlpha(1f);
-            vh.itemView.setTranslationZ(0f);
-            NavBar.setOrder(AppearanceActivity.this, navOrder);
-            rv.post(navAdapter::notifyDataSetChanged);    // "Left / Right of Confess" lines
-        }
-    }
-
-    private final class NavAdapter extends RecyclerView.Adapter<NavAdapter.Holder> {
-
-        final class Holder extends RecyclerView.ViewHolder {
-            final ItemNavTabBinding row;
-
-            Holder(ItemNavTabBinding row) {
-                super(row.getRoot());
-                this.row = row;
-            }
-        }
-
-        @NonNull
-        @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(ItemNavTabBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
-        }
-
-        @SuppressLint("ClickableViewAccessibility")
-        @Override
-        public void onBindViewHolder(@NonNull Holder h, int position) {
-            String key = navOrder.get(position);
-            String name = getString(NavBar.name(key));
-            h.row.icon.setImageResource(NavBar.icon(key));
-            h.row.name.setText(name);
-            h.row.side.setText(position < 2 ? R.string.navbar_left : R.string.navbar_right);
-            h.row.grip.setContentDescription(getString(R.string.cd_drag_tab, name));
-            h.row.grip.setOnTouchListener((v, ev) -> {
-                if (ev.getActionMasked() == MotionEvent.ACTION_DOWN) navDrag.startDrag(h);
-                return false;
-            });
-        }
-
-        @Override
-        public int getItemCount() {
-            return navOrder.size();
         }
     }
 

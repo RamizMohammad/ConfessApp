@@ -674,7 +674,18 @@
         </androidx.core.widget.NestedScrollView>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-    <!-- Over the banner; fills in with ink as the page scrolls (MeFragment). -->
+    <!-- Frosted glass behind the top bar: clear over the banner, fades in as the page scrolls (MeFragment). -->
+    <in.mohammad.ramiz.confess.ui.components.GlassView
+        android:id="@+id/topGlass"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        app:glassBottomLine="true"
+        app:glassStrokeColor="#14FFFFFF"
+        app:glassTint="@color/ink"
+        app:glassTintAlpha="0.62" />
+
+    <!-- Over the banner; the glass above frosts in behind it as the page scrolls (MeFragment). -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"

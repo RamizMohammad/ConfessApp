@@ -1,169 +1,222 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home bottom bar: Feed · Search · (Confess) · Books · Me by default. Confess is the raised amber circle in the
-     centre; the reader can reorder the four tabs around it and choose how labels show (NavBar).
-     No tap ripple: the amber colour and the icon animation are the feedback. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Home bottom bar, floating: a frosted-glass pill over the content (GlassView blurs the pages
+     scrolling underneath). Feed · Messages · (Confess) · Books · Me by default; the reader can reorder the
+     four tabs around Confess and choose how labels show (NavBar). The amber lens under the selected tab
+     slides with the finger while swiping between pages. No tap ripple: colour, lens and icon animation are
+     the feedback. Also used as-is by the Appearance preview and the feature tour (glass falls back to tint). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_bottom_bar"
-    android:baselineAligned="false"
+    android:layout_height="@dimen/floating_bar_height"
     android:clipChildren="false"
-    android:clipToPadding="false"
-    android:gravity="bottom"
-    android:orientation="horizontal"
-    android:paddingTop="@dimen/space_xs">
+    android:clipToPadding="false">
+
+    <in.mohammad.ramiz.confess.ui.components.GlassView
+        android:id="@+id/glass"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:glassCornerRadius="@dimen/floating_bar_radius"
+        app:glassTint="@color/surface_raised"
+        app:glassTintAlpha="0.56" />
+
+    <!-- The selected tab's lens (NavBar positions it). Pinned to the top 64dp: (64 − 50) / 2, so it stays
+         centred on the tabs when the docked bar reaches down under the navigation bar. -->
+    <View
+        android:id="@+id/indicator"
+        android:layout_width="56dp"
+        android:layout_height="@dimen/floating_bar_indicator_height"
+        android:layout_gravity="start|top"
+        android:layout_marginTop="7dp"
+        android:background="@drawable/bg_nav_indicator"
+        android:importantForAccessibility="no"
+        android:visibility="invisible" />
 
     <LinearLayout
-        android:id="@+id/tabFeed"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/bottom_nav_height"
-        android:layout_weight="1"
-        android:background="@null"
-        android:contentDescription="@string/tab_feed"
-        android:gravity="center"
-        android:orientation="vertical">
+        android:id="@+id/row"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
 
-        <ImageView
-            android:id="@+id/iconFeed"
-            android:layout_width="@dimen/icon_size"
-            android:layout_height="@dimen/icon_size"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_letters" />
-
-        <TextView
-            android:id="@+id/labelFeed"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/tab_feed"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
-    </LinearLayout>
-
-    <!-- Messages (end-to-end encrypted DMs) · amber dot = unread messages / requests waiting -->
-    <LinearLayout
-        android:id="@+id/tabMessages"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/bottom_nav_height"
-        android:layout_weight="1"
-        android:background="@null"
-        android:contentDescription="@string/dm_title"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <FrameLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
+        <LinearLayout
+            android:id="@+id/tabFeed"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:contentDescription="@string/tab_feed"
+            android:gravity="center"
+            android:orientation="vertical">
 
             <ImageView
-                android:id="@+id/iconMessages"
+                android:id="@+id/iconFeed"
                 android:layout_width="@dimen/icon_size"
                 android:layout_height="@dimen/icon_size"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_chats" />
+                android:src="@drawable/ic_letters" />
 
-            <View
-                android:id="@+id/messagesDot"
-                android:layout_width="8dp"
-                android:layout_height="8dp"
-                android:layout_gravity="top|end"
-                android:layout_marginEnd="-3dp"
-                android:background="@drawable/dot_unread"
+            <TextView
+                android:id="@+id/labelFeed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/tab_feed"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+        </LinearLayout>
+
+        <!-- Messages (end-to-end encrypted DMs) · amber dot = unread messages / requests waiting -->
+        <LinearLayout
+            android:id="@+id/tabMessages"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:contentDescription="@string/dm_title"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/iconMessages"
+                    android:layout_width="@dimen/icon_size"
+                    android:layout_height="@dimen/icon_size"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chats" />
+
+                <View
+                    android:id="@+id/messagesDot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginEnd="-3dp"
+                    android:background="@drawable/dot_unread"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/labelMessages"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/tab_messages"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+        </LinearLayout>
+
+        <!-- Letty (on-device helper): opens her chat. Only arranged into the bar in builds that have her. -->
+        <LinearLayout
+            android:id="@+id/tabLetty"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:contentDescription="@string/tab_letty"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/iconLetty"
+                android:layout_width="@dimen/icon_size"
+                android:layout_height="@dimen/icon_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_letty" />
+
+            <TextView
+                android:id="@+id/labelLetty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/tab_letty"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+        </LinearLayout>
+
+        <!-- Confess: the amber button, inside the pill (labelCompose stays hidden on the floating bar). -->
+        <LinearLayout
+            android:id="@+id/composeSlot"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/compose"
+                android:layout_width="@dimen/floating_bar_compose"
+                android:layout_height="@dimen/floating_bar_compose"
+                android:background="@drawable/bg_compose_button"
+                android:contentDescription="@string/cd_compose"
+                android:elevation="6dp"
+                android:outlineAmbientShadowColor="@color/amber"
+                android:outlineSpotShadowColor="@color/amber"
+                android:src="@drawable/ic_compose"
+                app:tint="@color/paper_ink" />
+
+            <TextView
+                android:id="@+id/labelCompose"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tab_confess"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textColor="@color/amber"
                 android:visibility="gone" />
-        </FrameLayout>
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/labelMessages"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/tab_messages"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+        <LinearLayout
+            android:id="@+id/tabBooks"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:contentDescription="@string/tab_books"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/iconBooks"
+                android:layout_width="@dimen/icon_size"
+                android:layout_height="@dimen/icon_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_book" />
+
+            <TextView
+                android:id="@+id/labelBooks"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/tab_books"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tabMe"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@null"
+            android:contentDescription="@string/tab_me"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/iconMe"
+                android:layout_width="@dimen/icon_size"
+                android:layout_height="@dimen/icon_size"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_user" />
+
+            <TextView
+                android:id="@+id/labelMe"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/tab_me"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+        </LinearLayout>
     </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/composeSlot"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
-        android:paddingBottom="8dp">
-
-        <ImageButton
-            android:id="@+id/compose"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_marginTop="-22dp"
-            android:background="@drawable/bg_compose_button"
-            android:contentDescription="@string/cd_compose"
-            android:elevation="8dp"
-            android:outlineAmbientShadowColor="@color/amber"
-            android:outlineSpotShadowColor="@color/amber"
-            android:src="@drawable/ic_compose"
-            app:tint="@color/paper_ink" />
-
-        <TextView
-            android:id="@+id/labelCompose"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="@string/tab_confess"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/amber" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/tabBooks"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/bottom_nav_height"
-        android:layout_weight="1"
-        android:background="@null"
-        android:contentDescription="@string/tab_books"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <ImageView
-            android:id="@+id/iconBooks"
-            android:layout_width="@dimen/icon_size"
-            android:layout_height="@dimen/icon_size"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_book" />
-
-        <TextView
-            android:id="@+id/labelBooks"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/tab_books"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/tabMe"
-        android:layout_width="0dp"
-        android:layout_height="@dimen/bottom_nav_height"
-        android:layout_weight="1"
-        android:background="@null"
-        android:contentDescription="@string/tab_me"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <ImageView
-            android:id="@+id/iconMe"
-            android:layout_width="@dimen/icon_size"
-            android:layout_height="@dimen/icon_size"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_user" />
-
-        <TextView
-            android:id="@+id/labelMe"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/tab_me"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>

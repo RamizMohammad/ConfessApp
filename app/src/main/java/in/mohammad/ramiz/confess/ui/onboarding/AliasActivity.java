@@ -92,6 +92,8 @@ public class AliasActivity extends BaseActivity {
         setupAliasInput();
         setupSuggestions();
         setupLock();
+        details = new in.mohammad.ramiz.confess.ui.components.DetailsForm(this, b.details, this::updateNext);
+        if (draft.phone != null) details.setPhone(draft.phone);
         b.next.setOnClickListener(v -> next());
 
         // Restore a previous visit (back from the avatar step).
@@ -341,8 +343,12 @@ public class AliasActivity extends BaseActivity {
     private void updateNext() {
         boolean aliasOk = status == Status.AVAILABLE && checkedAlias.equals(currentAlias());
         boolean lockOk = !b.lockSwitch.isChecked() || password().length() >= 8;
-        b.next.setEnabled(aliasOk && lockOk);
+        boolean detailsOk = details != null && details.valid();         // date of birth 18+, phone fine or empty
+        b.next.setEnabled(aliasOk && lockOk && detailsOk);
     }
+
+    /** Date of birth (required) + phone (optional), with the "?" explanations. */
+    @androidx.annotation.Nullable private in.mohammad.ramiz.confess.ui.components.DetailsForm details;
 
     private void next() {
         OnboardingDraft draft = OnboardingDraft.get();
@@ -351,6 +357,10 @@ public class AliasActivity extends BaseActivity {
             return;
         }
         draft.alias = currentAlias();
+        if (details != null) {
+            draft.dob = details.dobToSend();
+            draft.phone = details.phone();
+        }
         boolean lock = b.lockSwitch.isChecked();
         draft.password = lock ? password() : null;
         draft.biometricEnabled = lock && b.bioSwitch.isChecked();

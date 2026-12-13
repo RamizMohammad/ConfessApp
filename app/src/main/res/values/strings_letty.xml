@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Letty (beta) — internal test build only (LETTY_BETA). -->
+<resources>
+    <string name="letty_title">Letty</string>
+    <string name="letty_row">Letty (beta)</string>
+    <string name="letty_row_sub">Your on-phone assistant · internal test</string>
+    <string name="letty_hint">Talk to Letty…</string>
+    <string name="letty_send">Send</string>
+    <string name="letty_apply">Apply</string>
+    <string name="letty_undo">Undo</string>
+    <string name="letty_persona">as %1$s ▾</string>
+    <string name="letty_pick_persona">Who should Letty be?</string>
+    <string name="letty_new_chat">New chat</string>
+
+    <string name="letty_draft_label">LETTY\'S DRAFT</string>
+    <string name="letty_draft_compose">Open in composer</string>
+    <string name="letty_draft_read">Read aloud</string>
+    <string name="letty_draft_stop">Stop</string>
+    <string name="letty_draft_discard">Discard draft</string>
+    <string name="letty_tts_missing">This phone has no voice for reading aloud.</string>
+
+    <string name="letty_status_loading">Waking Letty…</string>
+    <string name="letty_status_core_only">Settings only · download Brain to chat and write</string>
+    <string name="letty_status_ready">On your phone · nothing you say here leaves it</string>
+    <string name="letty_status_thinking">Letty is thinking…</string>
+    <string name="letty_status_stats">%1$d ms to first word · %2$.0f words/s</string>
+    <string name="letty_status_failed">Letty couldn\'t start: %1$s</string>
+    <string name="letty_need_core">Download Letty first — it takes a minute.</string>
+    <string name="letty_hello">Hi! I\'m Letty. I live on your phone. Ask me to change a setting (\"make the text smaller\"), or just talk. When you\'re done, say \"turn this into a confession\".</string>
+
+    <string name="letty_packs_title">Letty downloads</string>
+    <string name="letty_packs_intro">Letty runs entirely on your phone. Core understands settings (under 1 MB). Brain is the small language model for chatting and writing confessions (about 90 MB, Wi-Fi recommended).</string>
+    <string name="letty_pack_core">Core</string>
+    <string name="letty_pack_core_what">Understands what you ask and changes settings.</string>
+    <string name="letty_pack_brain">Brain</string>
+    <string name="letty_pack_brain_what">Chats, takes on a persona, writes your confession draft.</string>
+    <string name="letty_pack_size">%1$s · version %2$d</string>
+    <string name="letty_pack_installed">Installed · version %1$d</string>
+    <string name="letty_pack_update">Update to version %1$d</string>
+    <string name="letty_pack_not_installed">Not downloaded</string>
+    <string name="letty_pack_sideloaded">Sideloaded (debug)</string>
+    <string name="letty_pack_progress">%1$s of %2$s</string>
+    <string name="letty_download">Download</string>
+    <string name="letty_update">Update</string>
+    <string name="letty_remove">Remove</string>
+    <string name="letty_remove_all">Remove everything</string>
+    <string name="letty_cancel_download">Stop</string>
+    <string name="letty_manifest_failed">Couldn\'t check Letty downloads: %1$s</string>
+    <string name="letty_download_failed">Download failed: %1$s</string>
+    <string name="letty_brain_unsupported">This build can\'t run Brain (no native Letty in it).</string>
+    <string name="letty_sideload_note">Debug build: files in %1$s are used instead of downloads.</string>
+    <!-- Release builds: the Letty tab before she ships -->
+    <string name="letty_soon_title">Confess\'s own AI</string>
+    <string name="letty_soon_badge">Coming soon</string>
+    <string name="letty_soon_body">Meet Letty. She\'ll change your settings when you ask, help you put a feeling into words, and read it back to you. She runs on your phone, so what you tell her never reaches our server.</string>
+    <!-- Letty page: welcome + suggestions -->
+    <string name="letty_hero_title">Hi, I\'m Letty</string>
+    <string name="letty_hero_private">I live on your phone. Nothing you say here leaves it.</string>
+    <string name="letty_composer_note">On-device · Letty can make mistakes</string>
+    <string name="letty_try_bigger">Make the text bigger</string>
+    <string name="letty_try_dim">Dim the paper</string>
+    <string name="letty_try_write">Help me write a confession</string>
+    <string name="letty_try_talk">I just need to talk</string>
+    <string name="letty_try_bar">Hide the tab names</string>
+</resources>

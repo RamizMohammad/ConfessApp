@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Date of birth + phone (DPDP Act 2023) -->
+    <string name="details_dob_label">DATE OF BIRTH</string>
+    <string name="details_dob_hint">Pick your date of birth</string>
+    <string name="details_dob_pick">Your date of birth</string>
+    <string name="details_dob_locked">Saved · write to support@confessapp.in to correct it</string>
+    <string name="details_under_18">Confess is only for people 18 and over.</string>
+    <string name="details_phone_label">PHONE NUMBER · OPTIONAL</string>
+    <string name="details_phone_hint">+91 98765 43210</string>
+    <string name="details_phone_invalid">Enter a full number — 10 digits, or with your country code (+44 …)</string>
+    <string name="details_why_dob">Why we ask for your date of birth</string>
+    <string name="details_why_phone">Why we ask for your phone number</string>
+
+    <string name="details_dob_why_title">Why your date of birth?</string>
+    <string name="details_dob_why_body">India\'s Digital Personal Data Protection Act, 2023 doesn\'t allow apps to process the personal data of anyone under 18 without verifiable consent from a parent. Confess is made for adults, so we ask your date of birth once to make sure you\'re 18 or older.\n\nIt\'s never shown on your profile, never shared with anyone, and only you can see it in Edit profile.</string>
+    <string name="details_phone_why_title">Why your phone number?</string>
+    <string name="details_phone_why_body">It\'s optional. If you add it, we only use it to reach you about your own account — for example, about a safety report or a grievance you raise under the DPDP Act, 2023 and India\'s IT Rules.\n\nIt\'s never shown on your profile, never shared, never sold and never used for ads. You can change or remove it any time in Edit profile.</string>
+    <string name="details_got_it">Got it</string>
+
+    <!-- Older accounts -->
+    <string name="details_sheet_title">One quick thing</string>
+    <string name="details_sheet_body">Add your date of birth to keep using Confess. It stays private — only you can see it.</string>
+    <string name="details_save">Save</string>
+    <string name="details_later">Later</string>
+    <string name="details_saved">Saved. Thank you!</string>
+
+    <!-- Edit profile -->
+    <string name="details_section">YOUR DETAILS · ONLY YOU SEE THESE</string>
+    <string name="details_email_label">EMAIL · FROM YOUR GOOGLE SIGN-IN</string>
+    <string name="details_save_changes">Save details</string>
+</resources>

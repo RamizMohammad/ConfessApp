@@ -13,6 +13,10 @@ public class RegisterRequest {
     public final String about;
     @Nullable public final String password;
     public final boolean biometricEnabled;
+    /** YYYY-MM-DD — checked 18+ on the server (DPDP Act 2023). */
+    @Nullable public String dob;
+    /** E.164; null = not given. */
+    @Nullable public String phone;
     /** Filled in by AuthRepository just before sending (integrity verdict + session kind). */
     @Nullable public ClientInfo client;
 

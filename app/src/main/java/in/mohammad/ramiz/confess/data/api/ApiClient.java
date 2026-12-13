@@ -45,6 +45,7 @@ public final class ApiClient {
     private static volatile ConfessApi uploadApi;
     private static volatile ConfessApi authApi;
     private static volatile in.mohammad.ramiz.confess.data.dm.DmApi dmApi;
+    private static volatile in.mohammad.ramiz.confess.data.letty.LettyApi lettyApi;
     private static volatile in.mohammad.ramiz.confess.data.theme.AppearanceApi appearanceApi;
     private static volatile in.mohammad.ramiz.confess.data.theme.AppearanceApi appearancePublicApi;
     private static volatile OkHttpClient socketClient;
@@ -89,6 +90,16 @@ public final class ApiClient {
             }
         }
         return dmApi;
+    }
+
+    /** Letty (beta) downloads: manifest + short-lived file links. Letty chats never use the network. */
+    public static in.mohammad.ramiz.confess.data.letty.LettyApi letty() {
+        if (lettyApi == null) {
+            synchronized (ApiClient.class) {
+                if (lettyApi == null) lettyApi = retrofit(20, true).create(in.mohammad.ramiz.confess.data.letty.LettyApi.class);
+            }
+        }
+        return lettyApi;
     }
 
     /** Live themes (see data/theme). Signed in: same interceptors, pins and signing. */

@@ -1,15 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Messages: a slim top bar (back · settings; the title fades in once the big header has
-    scrolled away) over one list whose first item is the header (item_dm_header).
+    Whispers: an amber glow behind a slim top bar (back · settings; the title fades in once the big
+    header has scrolled away) over one list whose first item is the header (item_dm_header).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical">
+    android:background="@color/ink">
+
+    <!-- The same soft amber lamp as Letty's page -->
+    <View
+        android:id="@+id/glow"
+        android:layout_width="match_parent"
+        android:layout_height="420dp"
+        android:background="@drawable/bg_letty_glow"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
     <FrameLayout
         android:id="@+id/topBar"
@@ -84,4 +96,5 @@
             android:indeterminateTint="@color/amber"
             android:visibility="gone" />
     </FrameLayout>
-</LinearLayout>
+    </LinearLayout>
+</FrameLayout>

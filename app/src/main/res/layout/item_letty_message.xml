@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One line in the Letty chat:
+       you   — right, warm amber bubble, dark text
+       Letty — left, her mark beside a glass bubble; while she's writing, three dots instead of text
+       note  — small outlined pill, centred (downloads, errors)
+     LettyFragment sets the side, the bubble and the avatar per line. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="bottom"
+    android:orientation="horizontal"
+    android:paddingVertical="4dp">
+
+    <FrameLayout
+        android:id="@+id/avatarBox"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/bg_letty_avatar">
+
+        <ImageView
+            android:id="@+id/avatar"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/logo_letty" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/bubbleBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/bubble"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_letty_bubble_her"
+            android:lineSpacingExtra="3dp"
+            android:maxWidth="290dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="11dp"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:textSize="15sp" />
+
+        <!-- Letty is writing -->
+        <LinearLayout
+            android:id="@+id/typing"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_letty_bubble_her"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="16dp"
+            android:visibility="gone">
+
+            <View android:id="@+id/dot1" android:layout_width="7dp" android:layout_height="7dp" android:background="@drawable/dot_letty_typing" />
+            <View android:id="@+id/dot2" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginStart="5dp" android:background="@drawable/dot_letty_typing" />
+            <View android:id="@+id/dot3" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginStart="5dp" android:background="@drawable/dot_letty_typing" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

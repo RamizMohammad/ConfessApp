@@ -50,7 +50,31 @@
 
 
     <!-- Search -->
-    <string name="search_hint">Search by alias</string>
+    <string name="search_hint">Search</string>
+    <!-- Recent searches (kept only on this phone) -->
+    <string name="search_recent">Recent</string>
+    <string name="search_tab_top">Top</string>
+    <string name="search_tab_people">People</string>
+    <string name="search_tab_confessions">Confessions</string>
+    <string name="search_tab_books">Books</string>
+    <string name="search_tab_topics">Topics</string>
+    <string name="search_see_all">See all</string>
+    <string name="search_book_meta">by @%1$s · %2$d chapters</string>
+    <string name="search_topic_count">%1$d confessions lately</string>
+    <string name="search_letters_count">%1$d unsent letters</string>
+    <string name="search_recent_book_sub">Book · by @%1$s</string>
+    <string name="search_recent_topic_sub">Topic</string>
+    <string name="search_letter_to">To: %1$s</string>
+    <string name="search_sensitive">Sensitive confession · tap to read</string>
+    <string name="search_nothing_title">Nothing for “%1$s”.</string>
+    <string name="search_nothing_body">Try other words — confessions, letters, books and people are all searched.</string>
+    <string name="search_clear_all">Clear all</string>
+    <string name="search_remove">Remove from recent</string>
+    <string name="search_recent_query_sub">Search</string>
+    <string name="search_clear_title">Clear search history?</string>
+    <string name="search_clear_body">Your recent searches are kept only on this phone. You can\'t undo this.</string>
+    <string name="search_clear_yes">Clear all</string>
+    <string name="search_clear_no">Not now</string>
     <string name="search_intro_title">Find someone.</string>
     <string name="search_intro_body">Type the start of an alias. Only aliases are searchable — never names or emails.</string>
     <string name="search_none_title">No one goes by “%1$s”.</string>

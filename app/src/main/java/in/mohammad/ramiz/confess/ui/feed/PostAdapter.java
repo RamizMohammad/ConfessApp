@@ -238,6 +238,13 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         /** Measured card heights (by confession + what it shows), so each card is measured once. */
         private final Map<String, Integer> heights = new HashMap<>();
         private int measuredWidth = -1;
+        /**
+         * submitList applies a new list on a background thread, a moment later. Until it lands the
+         * slider still shows the previous cards (often another burst's, when this holder was reused),
+         * so nothing is measured or jumped to in between: heights read then belong to the wrong cards.
+         */
+        private boolean committing = false;
+        private int submitGen = 0;
 
         SliderHolder(@NonNull ItemBurstSliderBinding b, @NonNull ViewGroup outer) {
             super(b.getRoot());
@@ -297,6 +304,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
 
         /** Replace estimates with the laid-out cards' own heights. True when one changed. */
         boolean adoptRealHeights() {
+            if (committing || pagesAdapter.getItemCount() != pageHeights.size()) return false;   // stale cards
             boolean changed = false;
             for (int i = 0; i < layout.getChildCount(); i++) {
                 View c = layout.getChildAt(i);
@@ -328,7 +336,8 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         private final Runnable decider = this::decideHeight;
 
         private void decideHeight() {
-            if (b.pages.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) return;
+            if (committing) return;                                  // the commit decides again
+            if (b.pages.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) return;   // IDLE re-syncs
             int p = layout.findFirstCompletelyVisibleItemPosition();
             if (p == RecyclerView.NO_POSITION) p = layout.findFirstVisibleItemPosition();
             if (p == RecyclerView.NO_POSITION) return;
@@ -382,8 +391,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                 Integer saved = sliderPage.get(g.id);
                 page = saved == null ? 0 : saved;                       // oldest first
             }
-            refresh();
-            if (fresh) layout.scrollToPositionWithOffset(Math.min(page, Math.max(0, shownCount - 1)), 0);
+            refresh();                       // jumps to the saved card once the list has landed
             BurstStore.want(entry, BurstStore.SET);
         }
 
@@ -397,17 +405,27 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             if (group == null || entry == null) return;
             List<Post> list = entry.posts.isEmpty() ? Collections.singletonList(group.head) : new ArrayList<>(entry.posts);
             shownCount = list.size();
-            pagesAdapter.submit(list, FeedState.Footer.NONE, null);
-            measure(list);
-            // Back on a saved page that wasn't loaded yet (only the feed's card was there): go to it now,
-            // so the height and the dots match the card actually on screen.
-            if (!entry.posts.isEmpty()) {
-                page = Math.max(0, Math.min(page, shownCount - 1));
-                int onScreen = layout.findFirstVisibleItemPosition();
-                if (onScreen != RecyclerView.NO_POSITION && onScreen != page) layout.scrollToPositionWithOffset(page, 0);
-            }
-            setHeight(heightAt(Math.min(page, shownCount - 1)));
+            measure(list);                                           // estimates for the new list
+            // Only the feed's card so far: it sits at 0 whatever page is saved.
+            int target = entry.posts.isEmpty() ? 0 : Math.max(0, Math.min(page, shownCount - 1));
+            if (!entry.posts.isEmpty()) page = target;
+            setHeight(heightAt(target));
             showPage();
+
+            final int gen = ++submitGen;
+            committing = true;
+            pagesAdapter.submit(list, FeedState.Footer.NONE, () -> {
+                if (gen != submitGen) return;                        // a newer list is on its way
+                committing = false;
+                // Now the cards are this burst's: go to the saved one (also when coming back to it),
+                // and let the card on screen set the height.
+                if (layout.findFirstCompletelyVisibleItemPosition() != target) {
+                    layout.scrollToPositionWithOffset(target, 0);
+                }
+                setHeight(heightAt(target));
+                b.pages.requestLayout();                             // → onLayoutCompleted → real heights
+                syncToScreen();
+            });
         }
 
         /** Dots (up to 10) and "73 / 217" (· loading at the edge of what's loaded). */

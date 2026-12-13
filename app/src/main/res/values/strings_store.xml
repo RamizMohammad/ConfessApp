@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Updates (Google Play in-app updates) -->
+    <string name="update_row">Check for updates</string>
+    <string name="update_row_value">Version %1$s</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_latest">You\'re on the latest version.</string>
+    <string name="update_not_play">Updates come through Google Play — this copy wasn\'t installed from there.</string>
+    <string name="update_title">A new Confess is here</string>
+    <string name="update_body">There\'s a newer version on Google Play with fixes and new things to try. It only takes a moment.</string>
+    <string name="update_now">Update now</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloaded">The update is ready.</string>
+    <string name="update_restart">Restart</string>
+
+    <!-- Rate Confess (Google Play in-app review) -->
+    <string name="rate_row">Rate Confess</string>
+    <string name="rate_row_sub">A rating on Google Play helps others find us</string>
+    <string name="rate_title">Rate Confess on Google Play</string>
+    <string name="rate_body">A few stars and a line help others find a safe place to let it out. It takes a few seconds.</string>
+    <string name="rate_now">Rate now</string>
+    <string name="rate_later">Later</string>
+</resources>

@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Messages · the top of the list (scrolls away with it). A tall, quiet hero — big title, the
-    "end-to-end encrypted" line and Letty saying shh on a soft amber glow — so the chats start
-    lower, where a thumb reaches. Below it: the setup card (only while keys are made / waiting
-    for approval), the requests row and the empty state.
+    Whispers · the top of the list (scrolls away with it): the big title with Letty shushing on a soft
+    glow and an "end-to-end encrypted" chip; a search pill that filters the chats on this phone; the
+    setup card (only while keys are made / waiting for approval); the requests card; the empty state.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -15,54 +14,26 @@
     <FrameLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"
-        android:layout_height="248dp"
+        android:layout_height="196dp"
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <View
-            android:id="@+id/glow"
-            android:layout_width="320dp"
-            android:layout_height="320dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="-96dp"
-            android:layout_marginEnd="-90dp"
-            android:background="@drawable/bg_tour_glow"
-            android:importantForAccessibility="no" />
-
         <!-- A few faint sparks around Letty -->
-        <View
-            android:layout_width="5dp"
-            android:layout_height="5dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="28dp"
-            android:layout_marginEnd="196dp"
-            android:alpha="0.55"
+        <View android:layout_width="5dp" android:layout_height="5dp" android:layout_gravity="top|end"
+            android:layout_marginTop="24dp" android:layout_marginEnd="170dp" android:alpha="0.55"
             android:background="@drawable/dot_amber" />
-
-        <View
-            android:layout_width="3dp"
-            android:layout_height="3dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="118dp"
-            android:layout_marginEnd="22dp"
-            android:alpha="0.45"
+        <View android:layout_width="3dp" android:layout_height="3dp" android:layout_gravity="top|end"
+            android:layout_marginTop="104dp" android:layout_marginEnd="18dp" android:alpha="0.45"
             android:background="@drawable/dot_amber" />
-
-        <View
-            android:layout_width="4dp"
-            android:layout_height="4dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="12dp"
-            android:layout_marginEnd="40dp"
-            android:alpha="0.35"
+        <View android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="top|end"
+            android:layout_marginTop="8dp" android:layout_marginEnd="36dp" android:alpha="0.35"
             android:background="@drawable/dot_amber" />
 
         <ImageView
             android:id="@+id/letty"
-            android:layout_width="150dp"
-            android:layout_height="135dp"
+            android:layout_width="128dp"
+            android:layout_height="115dp"
             android:layout_gravity="top|end"
-            android:layout_marginTop="8dp"
             android:layout_marginEnd="@dimen/margin_screen"
             android:importantForAccessibility="no"
             android:rotation="6"
@@ -84,22 +55,76 @@
                 android:includeFontPadding="false"
                 android:text="@string/dm_title"
                 android:textColor="@color/text_primary"
-                android:textSize="40sp"
+                android:textSize="42sp"
                 android:textStyle="italic" />
 
             <TextView
                 android:id="@+id/subtitle"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="28dp"
                 android:layout_marginTop="@dimen/space_sm"
-                android:drawableStart="@drawable/ic_lock_small"
+                android:background="@drawable/bg_letty_chip"
                 android:drawablePadding="6dp"
                 android:gravity="center_vertical"
-                android:text="@string/dm_summary"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/text_muted" />
+                android:paddingHorizontal="12dp"
+                android:text="@string/dm_e2e_chip"
+                android:textColor="@color/amber"
+                android:textSize="12sp"
+                app:drawableStartCompat="@drawable/ic_lock_small"
+                app:drawableTint="@color/amber" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- Search my chats (by alias, on this phone) -->
+    <LinearLayout
+        android:id="@+id/searchBox"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginHorizontal="@dimen/margin_screen"
+        android:layout_marginBottom="@dimen/space_md"
+        android:background="@drawable/bg_search_field"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingEnd="6dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_search"
+            app:tint="@color/text_muted" />
+
+        <EditText
+            android:id="@+id/chatSearch"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="@string/dm_search_hint"
+            android:imeOptions="actionSearch"
+            android:importantForAutofill="no"
+            android:inputType="textNoSuggestions|textVisiblePassword"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textCursorDrawable="@drawable/cursor_amber"
+            android:textSize="15sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/chatSearchClear"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/cd_clear"
+            android:minWidth="36dp"
+            android:minHeight="36dp"
+            android:visibility="gone"
+            app:icon="@drawable/ic_close"
+            app:iconSize="16dp"
+            app:iconTint="@color/text_secondary" />
+    </LinearLayout>
 
     <!-- Keys being made / waiting for approval / switched off -->
     <LinearLayout
@@ -108,7 +133,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/margin_screen"
         android:layout_marginBottom="@dimen/space_md"
-        android:background="@drawable/bg_plate"
+        android:background="@drawable/bg_dm_card"
         android:orientation="vertical"
         android:padding="@dimen/space_md"
         android:visibility="gone"
@@ -142,7 +167,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
             android:text="@string/dm_try_again"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:cornerRadius="999dp" />
     </LinearLayout>
 
     <!-- Requests waiting (chats view only) -->
@@ -152,38 +178,60 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/margin_screen"
         android:layout_marginBottom="@dimen/space_sm"
-        android:background="@drawable/bg_plate"
+        android:background="@drawable/bg_dm_card"
         android:foreground="@drawable/bg_row_ripple"
         android:gravity="center_vertical"
-        android:minHeight="56dp"
+        android:minHeight="64dp"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_md"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <ImageView
-            android:layout_width="@dimen/icon_size"
-            android:layout_height="@dimen/icon_size"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_mail_open"
-            app:tint="@color/amber" />
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_letty_avatar">
 
-        <TextView
-            android:id="@+id/requestsText"
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_mail_open"
+                app:tint="@color/amber" />
+        </FrameLayout>
+
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_md"
             android:layout_weight="1"
-            android:textAppearance="@style/TextAppearance.Confess.Body"
-            android:textColor="@color/text_primary"
-            tools:text="2 message requests" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/requestsText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="2 message requests" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/dm_requests_sub"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <ImageView
             android:layout_width="@dimen/icon_size_sm"
             android:layout_height="@dimen/icon_size_sm"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_chevron_right"
-            app:tint="@color/text_muted" />
+            app:tint="@color/amber" />
     </LinearLayout>
 
     <!-- Nothing here yet -->
@@ -194,19 +242,36 @@
         android:gravity="center"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/space_xl"
-        android:paddingTop="@dimen/space_xl"
+        android:paddingTop="@dimen/space_lg"
         android:paddingBottom="@dimen/space_xl"
         android:visibility="gone"
         tools:visibility="visible">
+
+        <FrameLayout
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:background="@drawable/bg_letty_avatar">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_chats"
+                app:tint="@color/amber" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/stateTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:fontFamily="@font/newsreader"
             android:gravity="center"
             android:text="@string/dm_empty_title"
-            android:textAppearance="@style/TextAppearance.Confess.Headline"
-            android:textColor="@color/text_primary" />
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="italic" />
 
         <TextView
             android:id="@+id/stateBody"

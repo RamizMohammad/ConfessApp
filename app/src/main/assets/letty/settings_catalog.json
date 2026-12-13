@@ -1,0 +1,1833 @@
+{
+ "version": 1,
+ "source": "ConfessMain applicationv2, read 14 Nov 2026 (CardText, PaperTone, Bursts, NavBar, ReaderPrefs, LockPrefs, NotificationPrefs, DM settings)",
+ "letty_modes": {
+  "change": "Letty may change it (with Apply / Undo)",
+  "change_safer": "Letty may change it only in the more-private direction (safer_order, first = most private); otherwise she opens the screen",
+  "open": "Letty only opens the screen; the user taps it"
+ },
+ "settings": [
+  {
+   "id": "card_text_size",
+   "screen": "AppearanceActivity",
+   "title": "Confession text size",
+   "type": "int",
+   "min": 14,
+   "max": 22,
+   "default": 18,
+   "step": 1,
+   "unit": "sp",
+   "store": {
+    "prefs": "card_text",
+    "key": "size"
+   },
+   "letty": "change",
+   "names_en": [
+    "text size",
+    "font size",
+    "confession text",
+    "text",
+    "font",
+    "letters",
+    "card text"
+   ],
+   "names_hi": [
+    "font",
+    "akshar",
+    "text",
+    "likhai",
+    "shabd",
+    "letters"
+   ],
+   "examples": [
+    "my font feels very big can you make it a little small",
+    "mera font bahut bada lag raha hai thoda chhota kar do",
+    "padhne mein dikkat hoti hai akshar bahut chhote hain",
+    "text thoda bada karo yaar",
+    "confessions ka text chhota kar do",
+    "the letters on cards are too tiny",
+    "make confessions easier to read, bigger text",
+    "font 17 kar do"
+   ]
+  },
+  {
+   "id": "card_text_spacing",
+   "screen": "AppearanceActivity",
+   "title": "Confession line spacing",
+   "type": "enum",
+   "default": "normal",
+   "store": {
+    "prefs": "card_text",
+    "key": "spacing"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "compact",
+     "code": 0,
+     "label": "Compact",
+     "aliases": [
+      "compact",
+      "tight",
+      "less space",
+      "kam jagah",
+      "paas paas",
+      "chipka"
+     ]
+    },
+    {
+     "v": "normal",
+     "code": 1,
+     "label": "Normal",
+     "aliases": [
+      "normal",
+      "default",
+      "regular",
+      "pehle jaisa"
+     ]
+    },
+    {
+     "v": "airy",
+     "code": 2,
+     "label": "Airy",
+     "aliases": [
+      "airy",
+      "loose",
+      "more space",
+      "wide",
+      "zyada jagah",
+      "door door",
+      "khula"
+     ]
+    }
+   ],
+   "names_en": [
+    "line spacing",
+    "spacing",
+    "space between lines",
+    "gap between lines"
+   ],
+   "names_hi": [
+    "lines ke beech jagah",
+    "line gap",
+    "spacing"
+   ],
+   "examples": [
+    "lines are too close together",
+    "lines ke beech thodi jagah badhao",
+    "make the spacing airy",
+    "spacing compact kar do"
+   ]
+  },
+  {
+   "id": "card_text_font",
+   "screen": "AppearanceActivity",
+   "title": "Confession typeface",
+   "type": "enum",
+   "default": "manrope",
+   "store": {
+    "prefs": "card_text",
+    "key": "font"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "manrope",
+     "code": 1,
+     "label": "Manrope",
+     "aliases": [
+      "manrope",
+      "clean",
+      "modern",
+      "simple",
+      "default font"
+     ]
+    },
+    {
+     "v": "newsreader",
+     "code": 0,
+     "label": "Newsreader",
+     "aliases": [
+      "newsreader",
+      "newspaper",
+      "serif",
+      "akhbaar wala"
+     ]
+    },
+    {
+     "v": "literata",
+     "code": 2,
+     "label": "Literata",
+     "aliases": [
+      "literata",
+      "long reads",
+      "book font"
+     ]
+    },
+    {
+     "v": "lora",
+     "code": 3,
+     "label": "Lora",
+     "aliases": [
+      "lora",
+      "warm",
+      "bookish"
+     ]
+    },
+    {
+     "v": "atkinson",
+     "code": 4,
+     "label": "Atkinson",
+     "aliases": [
+      "atkinson",
+      "easy to read",
+      "readable",
+      "dyslexia friendly",
+      "saaf"
+     ]
+    },
+    {
+     "v": "nunito",
+     "code": 5,
+     "label": "Nunito",
+     "aliases": [
+      "nunito",
+      "round",
+      "rounded",
+      "cute",
+      "gol"
+     ]
+    },
+    {
+     "v": "caveat",
+     "code": 6,
+     "label": "Caveat",
+     "aliases": [
+      "caveat",
+      "handwriting",
+      "handwritten",
+      "haath se likha",
+      "cursive"
+     ]
+    },
+    {
+     "v": "typewriter",
+     "code": 7,
+     "label": "Typewriter",
+     "aliases": [
+      "typewriter",
+      "type writer",
+      "mono",
+      "old machine"
+     ]
+    }
+   ],
+   "names_en": [
+    "font style",
+    "typeface",
+    "font",
+    "writing style"
+   ],
+   "names_hi": [
+    "font",
+    "likhne ka style",
+    "akshar ka style"
+   ],
+   "examples": [
+    "change the font to handwriting",
+    "font handwriting wala kar do",
+    "i want a cute rounded font",
+    "typewriter font lagao",
+    "font badal do kuch aur try karte hain"
+   ]
+  },
+  {
+   "id": "paper_tone",
+   "screen": "AppearanceActivity",
+   "title": "Paper tone",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "default": 0,
+   "step": 20,
+   "unit": "% dim",
+   "store": {
+    "prefs": "appearance",
+    "key": "paper_tone"
+   },
+   "letty": "change",
+   "presets": {
+    "bright": 0,
+    "dimmed": 60,
+    "dark": 100
+   },
+   "names_en": [
+    "paper tone",
+    "paper",
+    "card brightness",
+    "cards",
+    "paper colour"
+   ],
+   "names_hi": [
+    "paper",
+    "card ka rang",
+    "kaagaz"
+   ],
+   "examples": [
+    "cards are too bright at night",
+    "raat ko paper bahut chamakta hai thoda dim karo",
+    "make the paper darker",
+    "paper wapas bright kar do",
+    "aankhon mein chubhta hai card ka rang"
+   ]
+  },
+  {
+   "id": "text_tone",
+   "screen": "AppearanceActivity",
+   "title": "Text tone on paper",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "default": "auto",
+   "step": 20,
+   "special": {
+    "auto": -1
+   },
+   "store": {
+    "prefs": "appearance",
+    "key": "text_tone"
+   },
+   "letty": "change",
+   "names_en": [
+    "text tone",
+    "text colour",
+    "ink",
+    "text color"
+   ],
+   "names_hi": [
+    "text ka rang",
+    "syahi",
+    "likhai ka rang"
+   ],
+   "examples": [
+    "text colour should be lighter",
+    "ink thoda halka kar do",
+    "set text tone to auto"
+   ]
+  },
+  {
+   "id": "burst_mode",
+   "screen": "AppearanceActivity",
+   "title": "Bursts",
+   "type": "enum",
+   "default": "slider",
+   "store": {
+    "prefs": "bursts",
+    "key": "mode"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "slider",
+     "code": 0,
+     "label": "Slider",
+     "aliases": [
+      "slider",
+      "swipe",
+      "swipe through"
+     ]
+    },
+    {
+     "v": "stack",
+     "code": 1,
+     "label": "Stack",
+     "aliases": [
+      "stack",
+      "one card",
+      "collapse",
+      "ek card"
+     ]
+    },
+    {
+     "v": "separate",
+     "code": 2,
+     "label": "One by one",
+     "aliases": [
+      "one by one",
+      "separate",
+      "alag alag",
+      "every card",
+      "ek ek karke"
+     ]
+    }
+   ],
+   "names_en": [
+    "bursts",
+    "burst",
+    "many posts in a row",
+    "posts from one person"
+   ],
+   "names_hi": [
+    "burst",
+    "ek saath bahut posts",
+    "ek bande ki bahut posts"
+   ],
+   "examples": [
+    "when someone posts a lot show them one by one",
+    "burst ko stack kar do",
+    "ek insaan ki bahut saari posts ek card mein dikhao"
+   ]
+  },
+  {
+   "id": "nav_labels",
+   "screen": "AppearanceActivity",
+   "title": "Bottom bar labels",
+   "type": "enum",
+   "default": "always",
+   "store": {
+    "prefs": "nav_bar",
+    "key": "labels"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "always",
+     "code": 0,
+     "label": "Always",
+     "aliases": [
+      "always",
+      "hamesha",
+      "show"
+     ]
+    },
+    {
+     "v": "selected",
+     "code": 1,
+     "label": "Selected only",
+     "aliases": [
+      "selected",
+      "only selected",
+      "sirf selected"
+     ]
+    },
+    {
+     "v": "never",
+     "code": 2,
+     "label": "Never",
+     "aliases": [
+      "never",
+      "hide",
+      "kabhi nahi",
+      "hata do"
+     ]
+    }
+   ],
+   "names_en": [
+    "bottom bar labels",
+    "tab labels",
+    "labels",
+    "tab names"
+   ],
+   "names_hi": [
+    "neeche ke naam",
+    "tabs ke naam",
+    "labels"
+   ],
+   "examples": [
+    "hide the labels in the bottom bar",
+    "neeche tabs ke naam hata do",
+    "show tab names only when selected"
+   ]
+  },
+  {
+   "id": "nav_animate",
+   "screen": "AppearanceActivity",
+   "title": "Animated tab icons",
+   "type": "bool",
+   "default": true,
+   "store": {
+    "prefs": "nav_bar",
+    "key": "animate"
+   },
+   "letty": "change",
+   "names_en": [
+    "tab animations",
+    "animated icons",
+    "icon animation"
+   ],
+   "names_hi": [
+    "icon animation",
+    "tabs ka animation"
+   ],
+   "examples": [
+    "stop the bottom bar icons from animating",
+    "tab icons ka animation band karo"
+   ]
+  },
+  {
+   "id": "nav_order",
+   "screen": "AppearanceActivity",
+   "title": "Bottom bar order",
+   "type": "order",
+   "store": {
+    "prefs": "nav_bar",
+    "key": "order"
+   },
+   "letty": "open",
+   "names_en": [
+    "bottom bar order",
+    "tab order",
+    "arrange tabs"
+   ],
+   "names_hi": [
+    "tabs ka order",
+    "neeche ka order"
+   ],
+   "examples": [
+    "move messages to the first tab",
+    "books tab pehle rakh do",
+    "change the order of tabs"
+   ]
+  },
+  {
+   "id": "me_sections",
+   "screen": "MePage",
+   "title": "Arrange the Me page",
+   "type": "order",
+   "store": {
+    "prefs": "me_page",
+    "key": "order"
+   },
+   "letty": "open",
+   "names_en": [
+    "me page",
+    "my page sections",
+    "arrange my page",
+    "profile sections"
+   ],
+   "names_hi": [
+    "me page",
+    "meri profile ke sections"
+   ],
+   "examples": [
+    "hide the graph on my page",
+    "me page arrange karna hai",
+    "how do i reorder my page"
+   ]
+  },
+  {
+   "id": "reader_text_size",
+   "screen": "ReaderSettingsSheet",
+   "title": "Book text size",
+   "type": "int",
+   "min": 14,
+   "max": 30,
+   "default": 18,
+   "step": 1,
+   "unit": "sp",
+   "store": {
+    "prefs": "reader",
+    "key": "size"
+   },
+   "letty": "change",
+   "names_en": [
+    "book text size",
+    "reader font size",
+    "book font",
+    "text in books",
+    "chapter text"
+   ],
+   "names_hi": [
+    "kitab ka font",
+    "book ka text",
+    "chapter ke akshar"
+   ],
+   "examples": [
+    "book text is too small",
+    "kitab padhte waqt akshar bade kar do",
+    "reader font 22 kar do",
+    "chapters ka text chhota karo"
+   ]
+  },
+  {
+   "id": "reader_spacing",
+   "screen": "ReaderSettingsSheet",
+   "title": "Book line spacing",
+   "type": "enum",
+   "default": "normal",
+   "store": {
+    "prefs": "reader",
+    "key": "spacing"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "compact",
+     "code": 0,
+     "label": "Compact",
+     "aliases": [
+      "compact",
+      "tight",
+      "kam jagah"
+     ]
+    },
+    {
+     "v": "normal",
+     "code": 1,
+     "label": "Normal",
+     "aliases": [
+      "normal",
+      "default"
+     ]
+    },
+    {
+     "v": "airy",
+     "code": 2,
+     "label": "Airy",
+     "aliases": [
+      "airy",
+      "loose",
+      "zyada jagah",
+      "khula"
+     ]
+    }
+   ],
+   "names_en": [
+    "book line spacing",
+    "reader spacing"
+   ],
+   "names_hi": [
+    "kitab mein lines ki jagah"
+   ],
+   "examples": [
+    "more space between lines in books",
+    "book mein lines paas paas hain"
+   ]
+  },
+  {
+   "id": "reader_font",
+   "screen": "ReaderSettingsSheet",
+   "title": "Book typeface",
+   "type": "enum",
+   "default": "manrope",
+   "store": {
+    "prefs": "reader",
+    "key": "font"
+   },
+   "letty": "change",
+   "values_from": "card_text_font",
+   "names_en": [
+    "book font style",
+    "reader typeface",
+    "book typeface"
+   ],
+   "names_hi": [
+    "kitab ka font style"
+   ],
+   "examples": [
+    "use a serif font in books",
+    "kitab mein literata font lagao"
+   ]
+  },
+  {
+   "id": "reader_theme",
+   "screen": "ReaderSettingsSheet",
+   "title": "Book page theme",
+   "type": "enum",
+   "default": "paper",
+   "store": {
+    "prefs": "reader",
+    "key": "theme"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "paper",
+     "code": 0,
+     "label": "Paper",
+     "aliases": [
+      "paper",
+      "white",
+      "light",
+      "safed"
+     ]
+    },
+    {
+     "v": "sepia",
+     "code": 1,
+     "label": "Sepia",
+     "aliases": [
+      "sepia",
+      "yellowish",
+      "old paper",
+      "purana kaagaz",
+      "peela"
+     ]
+    },
+    {
+     "v": "night",
+     "code": 2,
+     "label": "Night",
+     "aliases": [
+      "night",
+      "dark",
+      "black",
+      "raat",
+      "kaala"
+     ]
+    }
+   ],
+   "names_en": [
+    "book theme",
+    "page colour",
+    "reader theme",
+    "night mode for books"
+   ],
+   "names_hi": [
+    "kitab ka rang",
+    "page ka rang"
+   ],
+   "examples": [
+    "make book pages dark",
+    "kitab night mode mein kar do",
+    "sepia pages please"
+   ]
+  },
+  {
+   "id": "reader_lines",
+   "screen": "ReaderSettingsSheet",
+   "title": "Ruled lines in books",
+   "type": "bool",
+   "default": true,
+   "store": {
+    "prefs": "reader",
+    "key": "lines"
+   },
+   "letty": "change",
+   "names_en": [
+    "ruled lines",
+    "lines on pages",
+    "notebook lines"
+   ],
+   "names_hi": [
+    "page pe lines",
+    "copy wali lines"
+   ],
+   "examples": [
+    "remove the lines on book pages",
+    "kitab mein lines hata do"
+   ]
+  },
+  {
+   "id": "reader_justify",
+   "screen": "ReaderSettingsSheet",
+   "title": "Justify text in books",
+   "type": "bool",
+   "default": true,
+   "store": {
+    "prefs": "reader",
+    "key": "justify"
+   },
+   "letty": "change",
+   "names_en": [
+    "justify",
+    "justified text",
+    "align text"
+   ],
+   "names_hi": [
+    "text seedha",
+    "justify"
+   ],
+   "examples": [
+    "turn off justify in books"
+   ]
+  },
+  {
+   "id": "reader_volume_keys",
+   "screen": "ReaderSettingsSheet",
+   "title": "Turn pages with volume keys",
+   "type": "bool",
+   "default": true,
+   "store": {
+    "prefs": "reader",
+    "key": "volume_keys"
+   },
+   "letty": "change",
+   "names_en": [
+    "volume keys",
+    "volume buttons to turn pages"
+   ],
+   "names_hi": [
+    "volume button se page"
+   ],
+   "examples": [
+    "stop volume buttons from turning pages",
+    "volume button se page palatna band karo"
+   ]
+  },
+  {
+   "id": "reader_turn",
+   "screen": "ReaderSettingsSheet",
+   "title": "Page turn",
+   "type": "enum",
+   "default": "curl",
+   "store": {
+    "prefs": "reader",
+    "key": "turn"
+   },
+   "letty": "change",
+   "values": [
+    {
+     "v": "curl",
+     "code": 0,
+     "label": "Curl",
+     "aliases": [
+      "curl",
+      "real page",
+      "book like",
+      "mudna"
+     ]
+    },
+    {
+     "v": "slide",
+     "code": 1,
+     "label": "Slide",
+     "aliases": [
+      "slide",
+      "swipe",
+      "sarakna"
+     ]
+    },
+    {
+     "v": "instant",
+     "code": 2,
+     "label": "Instant",
+     "aliases": [
+      "instant",
+      "no animation",
+      "fast",
+      "turant"
+     ]
+    }
+   ],
+   "names_en": [
+    "page turn",
+    "page animation",
+    "page flip"
+   ],
+   "names_hi": [
+    "page palatna",
+    "page ka animation"
+   ],
+   "examples": [
+    "make pages turn instantly",
+    "page curl animation band karo"
+   ]
+  },
+  {
+   "id": "reader_brightness",
+   "screen": "ReaderSettingsSheet",
+   "title": "Reader brightness",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "default": "system",
+   "step": 10,
+   "special": {
+    "system": -1
+   },
+   "store": {
+    "prefs": "reader",
+    "key": "brightness"
+   },
+   "letty": "change",
+   "names_en": [
+    "reading brightness",
+    "book brightness",
+    "brightness"
+   ],
+   "names_hi": [
+    "roshni",
+    "brightness"
+   ],
+   "examples": [
+    "books are too bright",
+    "padhte waqt brightness kam karo",
+    "use phone brightness in books"
+   ]
+  },
+  {
+   "id": "password_lock",
+   "screen": "SecurityActivity",
+   "title": "Password lock",
+   "type": "bool",
+   "default": false,
+   "letty": "open",
+   "names_en": [
+    "password lock",
+    "app lock",
+    "password",
+    "lock the app"
+   ],
+   "names_hi": [
+    "password",
+    "lock",
+    "app pe taala"
+   ],
+   "examples": [
+    "i want to lock the app with a password",
+    "app pe password lagana hai",
+    "remove my password"
+   ]
+  },
+  {
+   "id": "fingerprint_unlock",
+   "screen": "SecurityActivity",
+   "title": "Fingerprint unlock",
+   "type": "bool",
+   "default": false,
+   "letty": "open",
+   "names_en": [
+    "fingerprint",
+    "biometric unlock",
+    "finger unlock"
+   ],
+   "names_hi": [
+    "fingerprint",
+    "ungli se kholna"
+   ],
+   "examples": [
+    "unlock with my fingerprint",
+    "fingerprint se khule aisa karo"
+   ]
+  },
+  {
+   "id": "change_password",
+   "screen": "PasswordActivity",
+   "title": "Change password",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "change password",
+    "new password",
+    "forgot password"
+   ],
+   "names_hi": [
+    "password badalna",
+    "naya password"
+   ],
+   "examples": [
+    "how do i change my password",
+    "password bhool gaya"
+   ]
+  },
+  {
+   "id": "autolock",
+   "screen": "SecurityActivity",
+   "title": "Lock again after",
+   "type": "enum",
+   "default": "5m",
+   "store": {
+    "prefs": "lock",
+    "key": "relock_after_ms"
+   },
+   "letty": "change_safer",
+   "safer_order": [
+    "immediately",
+    "1m",
+    "5m",
+    "15m"
+   ],
+   "values": [
+    {
+     "v": "immediately",
+     "code": 0,
+     "label": "Immediately",
+     "aliases": [
+      "immediately",
+      "instantly",
+      "turant",
+      "abhi ke abhi"
+     ]
+    },
+    {
+     "v": "1m",
+     "code": 60000,
+     "label": "1 minute",
+     "aliases": [
+      "1 minute",
+      "one minute",
+      "ek minute"
+     ]
+    },
+    {
+     "v": "5m",
+     "code": 300000,
+     "label": "5 minutes",
+     "aliases": [
+      "5 minutes",
+      "five minutes",
+      "paanch minute"
+     ]
+    },
+    {
+     "v": "15m",
+     "code": 900000,
+     "label": "15 minutes",
+     "aliases": [
+      "15 minutes",
+      "fifteen minutes",
+      "pandrah minute"
+     ]
+    }
+   ],
+   "names_en": [
+    "auto lock",
+    "lock again after",
+    "auto-lock timer",
+    "relock"
+   ],
+   "names_hi": [
+    "apne aap lock",
+    "kitni der mein lock"
+   ],
+   "examples": [
+    "lock the app immediately when i leave",
+    "app ek minute baad lock ho jaaye"
+   ]
+  },
+  {
+   "id": "private_screen",
+   "screen": "SecurityActivity",
+   "title": "Private screen",
+   "type": "bool",
+   "default": false,
+   "store": {
+    "prefs": "lock",
+    "key": "secure_screen"
+   },
+   "letty": "change_safer",
+   "safer_order": [
+    true,
+    false
+   ],
+   "names_en": [
+    "private screen",
+    "block screenshots",
+    "hide in recent apps"
+   ],
+   "names_hi": [
+    "screenshot band",
+    "recent apps mein chhupao"
+   ],
+   "examples": [
+    "don't let anyone take screenshots",
+    "recent apps mein confess na dikhe"
+   ],
+   "negation_means_on": true
+  },
+  {
+   "id": "shake_to_lock",
+   "screen": "SecurityActivity",
+   "title": "Shake to lock",
+   "type": "bool",
+   "default": false,
+   "store": {
+    "prefs": "lock",
+    "key": "shake_to_lock"
+   },
+   "letty": "change_safer",
+   "safer_order": [
+    true,
+    false
+   ],
+   "requires": "password_lock",
+   "names_en": [
+    "shake to lock",
+    "shake lock"
+   ],
+   "names_hi": [
+    "hilaane pe lock",
+    "phone hilao lock"
+   ],
+   "examples": [
+    "lock when i shake the phone",
+    "phone hilaane pe lock ho jaaye woh on karo"
+   ]
+  },
+  {
+   "id": "push_enabled",
+   "screen": "SettingsActivity",
+   "title": "Push notifications",
+   "type": "bool",
+   "default": true,
+   "letty": "change",
+   "names_en": [
+    "notifications",
+    "push notifications",
+    "all notifications"
+   ],
+   "names_hi": [
+    "notification",
+    "notifications",
+    "alerts"
+   ],
+   "examples": [
+    "turn off all notifications",
+    "saari notifications band kar do",
+    "notifications wapas chalu karo"
+   ]
+  },
+  {
+   "id": "notif_felt",
+   "screen": "NotificationSettingsActivity",
+   "title": "Felt notifications",
+   "type": "bool",
+   "default": true,
+   "server_pref": "likes",
+   "letty": "change",
+   "names_en": [
+    "felt notifications",
+    "reaction notifications",
+    "likes notifications"
+   ],
+   "names_hi": [
+    "felt wale notification",
+    "reaction ke notification"
+   ],
+   "examples": [
+    "stop telling me when someone feels my confession",
+    "likes ke notification band karo"
+   ]
+  },
+  {
+   "id": "notif_responses",
+   "screen": "NotificationSettingsActivity",
+   "title": "Response notifications",
+   "type": "bool",
+   "default": true,
+   "server_pref": "comments",
+   "letty": "change",
+   "names_en": [
+    "response notifications",
+    "reply notifications",
+    "comment notifications"
+   ],
+   "names_hi": [
+    "reply ke notification",
+    "jawab wale notification"
+   ],
+   "examples": [
+    "notify me when someone responds",
+    "comments ke notification band karo"
+   ]
+  },
+  {
+   "id": "notif_follows",
+   "screen": "NotificationSettingsActivity",
+   "title": "New follower notifications",
+   "type": "bool",
+   "default": true,
+   "server_pref": "follows",
+   "letty": "change",
+   "names_en": [
+    "follow notifications",
+    "new follower alerts"
+   ],
+   "names_hi": [
+    "follow ke notification"
+   ],
+   "examples": [
+    "don't notify me about new followers"
+   ]
+  },
+  {
+   "id": "notif_mentions",
+   "screen": "NotificationSettingsActivity",
+   "title": "Mention notifications",
+   "type": "bool",
+   "default": true,
+   "server_pref": "mentions",
+   "letty": "change",
+   "names_en": [
+    "mention notifications",
+    "tag notifications"
+   ],
+   "names_hi": [
+    "mention ke notification",
+    "tag wale"
+   ],
+   "examples": [
+    "stop mention notifications",
+    "jab koi tag kare toh batao"
+   ]
+  },
+  {
+   "id": "notif_following_posts",
+   "screen": "NotificationSettingsActivity",
+   "title": "Posts from people I follow",
+   "type": "bool",
+   "default": true,
+   "server_pref": "followingPosts",
+   "letty": "change",
+   "names_en": [
+    "posts from people i follow",
+    "following posts notifications"
+   ],
+   "names_hi": [
+    "jinhe follow karta hoon unki posts"
+   ],
+   "examples": [
+    "tell me when people i follow post",
+    "following walon ki posts ke notification band"
+   ]
+  },
+  {
+   "id": "notif_new_posts",
+   "screen": "NotificationSettingsActivity",
+   "title": "New confession teasers",
+   "type": "bool",
+   "default": true,
+   "server_pref": "newPosts",
+   "letty": "change",
+   "names_en": [
+    "new confession alerts",
+    "someone just confessed",
+    "new posts notifications"
+   ],
+   "names_hi": [
+    "nayi confession ke notification"
+   ],
+   "examples": [
+    "stop the someone just confessed notifications"
+   ]
+  },
+  {
+   "id": "notif_nudges",
+   "screen": "NotificationSettingsActivity",
+   "title": "Reminders and nudges",
+   "type": "bool",
+   "default": true,
+   "server_pref": "nudges",
+   "letty": "change",
+   "names_en": [
+    "reminders",
+    "nudges",
+    "daily reminders",
+    "check-in notifications",
+    "night notifications"
+   ],
+   "names_hi": [
+    "reminder",
+    "yaad dilane wale",
+    "raat wale notification",
+    "roz ke notification"
+   ],
+   "examples": [
+    "turn off notifications at night",
+    "raat ko notification mat bhejo",
+    "reminder band karo bahut aate hain",
+    "too many reminders"
+   ]
+  },
+  {
+   "id": "notif_book_chapters",
+   "screen": "NotificationSettingsActivity",
+   "title": "New chapters",
+   "type": "bool",
+   "default": true,
+   "server_pref": "bookChapters",
+   "letty": "change",
+   "names_en": [
+    "new chapter notifications",
+    "book updates"
+   ],
+   "names_hi": [
+    "naye chapter ke notification",
+    "kitab ke updates"
+   ],
+   "examples": [
+    "tell me when a new chapter comes out",
+    "chapter ke notification band karo"
+   ]
+  },
+  {
+   "id": "notification_sound",
+   "screen": "NotificationSettingsActivity",
+   "title": "Notification sound",
+   "type": "picker",
+   "letty": "open",
+   "names_en": [
+    "notification sound",
+    "notification tone",
+    "alert sound",
+    "ringtone"
+   ],
+   "names_hi": [
+    "notification ki awaaz",
+    "tone",
+    "awaaz"
+   ],
+   "examples": [
+    "change my notification sound to something soft",
+    "notification ki awaaz badal do"
+   ]
+  },
+  {
+   "id": "dm_who",
+   "screen": "MessageSettingsActivity",
+   "title": "Who can message me",
+   "type": "enum",
+   "default": "everyone",
+   "letty": "change_safer",
+   "safer_order": [
+    "nobody",
+    "following",
+    "everyone"
+   ],
+   "values": [
+    {
+     "v": "everyone",
+     "code": "everyone",
+     "label": "Everyone",
+     "aliases": [
+      "everyone",
+      "anyone",
+      "sab",
+      "koi bhi"
+     ]
+    },
+    {
+     "v": "following",
+     "code": "following",
+     "label": "People I follow",
+     "aliases": [
+      "people i follow",
+      "following",
+      "jinhe follow karta",
+      "sirf following",
+      "strangers",
+      "anjaan log",
+      "unknown people",
+      "anjaan",
+      "unknown",
+      "stranger"
+     ]
+    },
+    {
+     "v": "nobody",
+     "code": "nobody",
+     "label": "No one",
+     "aliases": [
+      "no one",
+      "nobody",
+      "koi nahi",
+      "kisi ko nahi",
+      "koi bhi message na",
+      "koi message na",
+      "no one should",
+      "nobody should",
+      "nobody can"
+     ]
+    }
+   ],
+   "names_en": [
+    "who can message me",
+    "message requests",
+    "who can dm me",
+    "dm privacy"
+   ],
+   "names_hi": [
+    "kaun message kar sakta",
+    "dm kaun kar sakta"
+   ],
+   "examples": [
+    "only people i follow should message me",
+    "koi bhi message na kar paye",
+    "stop strangers from messaging me"
+   ]
+  },
+  {
+   "id": "dm_default_timer",
+   "screen": "MessageSettingsActivity",
+   "title": "Default disappearing timer",
+   "type": "enum",
+   "default": "24h",
+   "letty": "change_safer",
+   "safer_order": [
+    "6h",
+    "12h",
+    "24h",
+    "3d",
+    "7d",
+    "30d",
+    "off"
+   ],
+   "values": [
+    {
+     "v": "6h",
+     "code": 21600,
+     "label": "6 hours",
+     "aliases": [
+      "6 hours",
+      "six hours",
+      "6 ghante",
+      "chhe ghante"
+     ]
+    },
+    {
+     "v": "12h",
+     "code": 43200,
+     "label": "12 hours",
+     "aliases": [
+      "12 hours",
+      "twelve hours",
+      "12 ghante",
+      "baarah ghante"
+     ]
+    },
+    {
+     "v": "24h",
+     "code": 86400,
+     "label": "24 hours",
+     "aliases": [
+      "24 hours",
+      "one day",
+      "1 day",
+      "ek din",
+      "24 ghante"
+     ]
+    },
+    {
+     "v": "3d",
+     "code": 259200,
+     "label": "3 days",
+     "aliases": [
+      "3 days",
+      "three days",
+      "teen din"
+     ]
+    },
+    {
+     "v": "7d",
+     "code": 604800,
+     "label": "7 days",
+     "aliases": [
+      "7 days",
+      "a week",
+      "one week",
+      "ek hafta",
+      "saat din"
+     ]
+    },
+    {
+     "v": "30d",
+     "code": 2592000,
+     "label": "30 days",
+     "aliases": [
+      "30 days",
+      "a month",
+      "ek mahina",
+      "tees din"
+     ]
+    },
+    {
+     "v": "off",
+     "code": 0,
+     "label": "Off",
+     "aliases": [
+      "off",
+      "never disappear",
+      "kabhi gayab na ho",
+      "band"
+     ]
+    }
+   ],
+   "names_en": [
+    "disappearing messages",
+    "message timer",
+    "disappearing timer"
+   ],
+   "names_hi": [
+    "messages gayab",
+    "gayab hone ka time"
+   ],
+   "examples": [
+    "make messages disappear after 6 hours",
+    "messages 24 ghante mein gayab ho jaaye"
+   ]
+  },
+  {
+   "id": "dm_read_receipts",
+   "screen": "MessageSettingsActivity",
+   "title": "Read receipts",
+   "type": "bool",
+   "default": true,
+   "letty": "change_safer",
+   "safer_order": [
+    false,
+    true
+   ],
+   "names_en": [
+    "read receipts",
+    "seen",
+    "blue ticks"
+   ],
+   "names_hi": [
+    "seen",
+    "padh liya dikhna"
+   ],
+   "examples": [
+    "i don't want them to know i read it",
+    "read receipt band kar do"
+   ]
+  },
+  {
+   "id": "dm_typing",
+   "screen": "MessageSettingsActivity",
+   "title": "Typing indicator",
+   "type": "bool",
+   "default": true,
+   "letty": "change_safer",
+   "safer_order": [
+    false,
+    true
+   ],
+   "names_en": [
+    "typing indicator",
+    "typing"
+   ],
+   "names_hi": [
+    "typing dikhna"
+   ],
+   "examples": [
+    "hide that i'm typing",
+    "typing wala band karo"
+   ]
+  },
+  {
+   "id": "dm_notifications",
+   "screen": "MessageSettingsActivity",
+   "title": "Message notifications",
+   "type": "bool",
+   "default": true,
+   "server_pref": "messages",
+   "letty": "change",
+   "names_en": [
+    "message notifications",
+    "dm notifications",
+    "whisper notifications"
+   ],
+   "names_hi": [
+    "message ke notification"
+   ],
+   "examples": [
+    "mute message notifications",
+    "messages ke notification band"
+   ]
+  },
+  {
+   "id": "dm_show_text",
+   "screen": "MessageSettingsActivity",
+   "title": "Show message text in notifications",
+   "type": "bool",
+   "default": false,
+   "letty": "change_safer",
+   "safer_order": [
+    false,
+    true
+   ],
+   "names_en": [
+    "show message text",
+    "message preview",
+    "preview in notification"
+   ],
+   "names_hi": [
+    "notification mein message dikhe"
+   ],
+   "examples": [
+    "hide message text in notifications",
+    "notification mein message mat dikhao"
+   ]
+  },
+  {
+   "id": "dm_reset_keys",
+   "screen": "MessageSettingsActivity",
+   "title": "Reset message keys",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "reset message keys",
+    "reset messages"
+   ],
+   "names_hi": [
+    "message keys reset"
+   ],
+   "examples": [
+    "i lost my old phone reset my message keys"
+   ]
+  },
+  {
+   "id": "edit_profile",
+   "screen": "EditProfileActivity",
+   "title": "Aura & about",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "about",
+    "bio",
+    "aura",
+    "profile"
+   ],
+   "names_hi": [
+    "bio",
+    "about",
+    "profile"
+   ],
+   "examples": [
+    "change my bio",
+    "about mein kya likha hai badalna hai",
+    "change my aura"
+   ]
+  },
+  {
+   "id": "avatar_studio",
+   "screen": "AvatarStudioActivity",
+   "title": "Avatar studio",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "avatar",
+    "profile picture",
+    "dp"
+   ],
+   "names_hi": [
+    "avatar",
+    "dp",
+    "photo"
+   ],
+   "examples": [
+    "where do i change my avatar",
+    "dp kaise badlu",
+    "make a new avatar"
+   ]
+  },
+  {
+   "id": "blocked_people",
+   "screen": "BlockedActivity",
+   "title": "Blocked people",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "blocked people",
+    "unblock",
+    "block list"
+   ],
+   "names_hi": [
+    "block list",
+    "unblock"
+   ],
+   "examples": [
+    "how do i unblock someone",
+    "blocked log kahan hain"
+   ]
+  },
+  {
+   "id": "block_someone",
+   "screen": "help:block",
+   "title": "Block someone",
+   "type": "help",
+   "letty": "open",
+   "names_en": [
+    "block someone",
+    "block a person"
+   ],
+   "names_hi": [
+    "block kaise kare"
+   ],
+   "examples": [
+    "how do i block someone",
+    "kisi ko block kaise karu"
+   ]
+  },
+  {
+   "id": "devices",
+   "screen": "DevicesActivity",
+   "title": "Devices",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "devices",
+    "signed in devices",
+    "other phones"
+   ],
+   "names_hi": [
+    "devices",
+    "dusre phone"
+   ],
+   "examples": [
+    "sign out my other phone",
+    "kaun kaun se phone mein login hai"
+   ]
+  },
+  {
+   "id": "sign_out",
+   "screen": "SettingsActivity#sign_out",
+   "title": "Sign out",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "sign out",
+    "log out",
+    "logout"
+   ],
+   "names_hi": [
+    "logout",
+    "bahar niklo"
+   ],
+   "examples": [
+    "log me out",
+    "logout kaise karte hain"
+   ]
+  },
+  {
+   "id": "delete_account",
+   "screen": "SettingsActivity#delete",
+   "title": "Delete account",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "delete account",
+    "delete my account",
+    "remove my account"
+   ],
+   "names_hi": [
+    "account delete",
+    "account hatao"
+   ],
+   "examples": [
+    "i want to delete my account",
+    "account delete karna hai"
+   ]
+  },
+  {
+   "id": "feature_request",
+   "screen": "FeatureRequestActivity",
+   "title": "Request a feature / report a bug",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "feature request",
+    "report a bug",
+    "feedback",
+    "suggestion"
+   ],
+   "names_hi": [
+    "feedback",
+    "bug batana",
+    "idea dena"
+   ],
+   "examples": [
+    "i found a bug",
+    "mujhe ek idea dena hai app ke liye"
+   ]
+  },
+  {
+   "id": "guidelines",
+   "screen": "GuidelinesActivity",
+   "title": "Community guidelines",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "guidelines",
+    "rules",
+    "community rules"
+   ],
+   "names_hi": [
+    "rules",
+    "niyam"
+   ],
+   "examples": [
+    "what are the rules here",
+    "guidelines dikhao"
+   ]
+  },
+  {
+   "id": "privacy_policy",
+   "screen": "web:/privacy",
+   "title": "Privacy policy",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "privacy policy",
+    "data policy"
+   ],
+   "names_hi": [
+    "privacy policy"
+   ],
+   "examples": [
+    "show me the privacy policy"
+   ]
+  },
+  {
+   "id": "tour",
+   "screen": "TourActivity",
+   "title": "Take the tour",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "tour",
+    "app tour",
+    "show me around"
+   ],
+   "names_hi": [
+    "tour",
+    "app samjhao"
+   ],
+   "examples": [
+    "show me the app tour again",
+    "app ka tour dikhao"
+   ]
+  },
+  {
+   "id": "drafts",
+   "screen": "DraftsActivity",
+   "title": "Drafts",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "drafts",
+    "saved drafts",
+    "unfinished confessions"
+   ],
+   "names_hi": [
+    "drafts",
+    "adhoori confession"
+   ],
+   "examples": [
+    "where are my drafts",
+    "meri adhoori confession kahan hai"
+   ]
+  },
+  {
+   "id": "my_books",
+   "screen": "MyBooksActivity",
+   "title": "My books",
+   "type": "action",
+   "letty": "open",
+   "names_en": [
+    "my books",
+    "write a book",
+    "my chapters"
+   ],
+   "names_hi": [
+    "meri kitab",
+    "book likhna"
+   ],
+   "examples": [
+    "how do i write a book",
+    "meri books kahan hain"
+   ]
+  }
+ ]
+}

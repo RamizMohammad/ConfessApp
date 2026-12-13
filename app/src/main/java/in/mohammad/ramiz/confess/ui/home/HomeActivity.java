@@ -5,14 +5,16 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
+import androidx.viewpager2.widget.ViewPager2;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
@@ -36,28 +38,32 @@ import in.mohammad.ramiz.confess.ui.books.BooksFragment;
 import in.mohammad.ramiz.confess.ui.feed.FeedFragment;
 import in.mohammad.ramiz.confess.ui.me.MeFragment;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
-import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
  * Home shell. Old: MainActivity + BottomNavigationView (Home / Add / Profile).
- * Feed · Search · (Confess) · Books · Me — Confess (centre) opens the composer and Search opens
- * people search; neither is a tab. All tabs stay alive (show/hide) so scroll positions survive.
+ * A floating glass bar over a ViewPager2 with one page per bar tab (Feed · Letty · Whispers · Me by
+ * default; Books when it's in the bar) — swipe left / right between them, or tap the bar; Confess
+ * (centre) opens the composer. All pages stay alive so scroll positions survive; only the page on
+ * screen is RESUMED, which is how each page knows it's showing (Whispers' socket, Letty's model).
  */
 public class HomeActivity extends BaseActivity {
 
-    private static final String TAG_FEED = "feed";
-    private static final String TAG_BOOKS = "books";
-    private static final String TAG_ME = "me";
+    private static final String TAG_FEED = NavBar.FEED;
+    private static final String TAG_BOOKS = NavBar.BOOKS;
+    private static final String TAG_ME = NavBar.ME;
     private static final String STATE_TAB = "tab";
 
     private ActivityHomeBinding b;
+    private HomePages pages;
     private String tab = TAG_FEED;
+    /** The reader's finger is moving the pages (vs. a tap on the bar): haptic tick on landing. */
+    private boolean dragging;
     private final ActivityResultLauncher<Intent> composer = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             r -> { if (r.getResultCode() == RESULT_OK) onReleased(); });
     private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) Snackbar.make(b.container, R.string.notify_ask_on, Snackbar.LENGTH_SHORT)
+                if (granted) Snackbar.make(b.pager, R.string.notify_ask_on, Snackbar.LENGTH_SHORT)
                         .setAnchorView(b.bottomBar.getRoot()).show();
             });
 
@@ -66,31 +72,21 @@ public class HomeActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         b = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        EdgeInsets.padBottom(b.bottomBar.getRoot(), false);
+        placeBar();
+        NavBar.applyLook(this, b.bottomBar);
         NavBar.arrange(b.bottomBar, NavBar.order(this));
+        b.bottomBar.glass.setBlurSource(b.gate);              // the pages, blurred, through the bar
 
-        FragmentManager fm = getSupportFragmentManager();
-        if (savedInstanceState == null) {
-            fm.beginTransaction()
-                    .setReorderingAllowed(true)
-                    .add(R.id.container, new FeedFragment(), TAG_FEED)
-                    .add(R.id.container, new BooksFragment(), TAG_BOOKS)
-                    .add(R.id.container, new MeFragment(), TAG_ME)
-                    .commitNow();
-        } else {
-            tab = savedInstanceState.getString(STATE_TAB, TAG_FEED);
-        }
+        if (savedInstanceState != null) tab = savedInstanceState.getString(STATE_TAB, TAG_FEED);
+        setUpPager();
         show(tab, false);
 
         b.bottomBar.tabFeed.setOnClickListener(v -> select(TAG_FEED));
-        b.bottomBar.tabMessages.setOnClickListener(v -> {
-            NavBar.bump(this, b.bottomBar, NavBar.MESSAGES);
-            Haptics.tick(this);
-            Nav.messages(this);
-        });
+        b.bottomBar.tabMessages.setOnClickListener(v -> select(NavBar.MESSAGES));
         in.mohammad.ramiz.confess.data.dm.DmEvents.unread().observe(this, n ->
                 b.bottomBar.messagesDot.setVisibility(n != null && n > 0 ? android.view.View.VISIBLE : android.view.View.GONE));
         b.bottomBar.tabBooks.setOnClickListener(v -> select(TAG_BOOKS));
+        b.bottomBar.tabLetty.setOnClickListener(v -> select(NavBar.LETTY));
         b.bottomBar.tabMe.setOnClickListener(v -> select(TAG_ME));
         b.bottomBar.compose.setOnClickListener(v -> {
             Haptics.click(this);
@@ -117,8 +113,15 @@ public class HomeActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Back from Settings → Appearance: the reader may have changed the bar.
+        // Back from Settings → Bottom bar: the reader may have changed the bar.
+        NavBar.applyLook(this, b.bottomBar);
+        applyDock(dockFor(tab), true);                                  // applyLook set the reader's shape
+        androidx.core.view.ViewCompat.requestApplyInsets(b.getRoot());   // floating ↔ docked: bar + list room
         NavBar.arrange(b.bottomBar, NavBar.order(this));
+        if (pages.setOrder(NavBar.order(this))) {
+            if (pages.indexOf(tab) < 0) tab = TAG_FEED;          // its tab left the bar (e.g. Books)
+            b.pager.setCurrentItem(Math.max(0, pages.indexOf(tab)), false);
+        }
         NavBar.render(this, b.bottomBar, tab, false);
         in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).refreshBadge();   // the Messages tab's dot
         // Tapped a push: open that confession (only once unlocked).
@@ -141,6 +144,12 @@ public class HomeActivity extends BaseActivity {
             if (!openedLink && in.mohammad.ramiz.confess.ui.tour.Tour.maybeShow(this)) return;
             checkBiometricAfterReset();
             in.mohammad.ramiz.confess.core.GuidelinesReminder.maybeShow(this);
+            // An old version: "A new Confess is here" (once per run). Rate Confess: once or twice a
+            // day at random, until rated — each waits for any other popup to close.
+            // Older accounts with no date of birth yet (DPDP Act 2023): ask, once per run until saved.
+            in.mohammad.ramiz.confess.ui.components.DetailsPrompt.maybeShow(this);
+            in.mohammad.ramiz.confess.core.AppUpdates.maybePrompt(this);
+            in.mohammad.ramiz.confess.core.RateApp.maybeShow(this);
             b.getRoot().postDelayed(() -> maybeAskNotifications(0), 1500);
         }
     }
@@ -181,7 +190,7 @@ public class HomeActivity extends BaseActivity {
     private void clearBiometricNotice(boolean enable) {
         new UserRepository().setBiometric(enable, new ApiCallback<JsonObject>() {
             @Override public void onSuccess(JsonObject data) {
-                if (enable) Snackbar.make(b.container, R.string.bio_on_done, Snackbar.LENGTH_SHORT)
+                if (enable) Snackbar.make(b.pager, R.string.bio_on_done, Snackbar.LENGTH_SHORT)
                         .setAnchorView(b.bottomBar.getRoot()).show();
                 new UserRepository().me(new ApiCallback<Me>() {   // refresh the cached flags
                     @Override public void onSuccess(Me me) { }
@@ -239,7 +248,17 @@ public class HomeActivity extends BaseActivity {
 
     /** A theme banner's link to a tab ("feed" · "books" · "me"). */
     public void openTab(String which) {
-        if (TAG_FEED.equals(which) || TAG_BOOKS.equals(which) || TAG_ME.equals(which)) select(which);
+        if (TAG_BOOKS.equals(which)) openBooks();
+        else if (TAG_FEED.equals(which) || TAG_ME.equals(which)) select(which);
+    }
+
+    /**
+     * Books, from the feed's button beside Everyone / Following (or a banner): its page when Books
+     * is in the bar, otherwise the shelf on its own screen.
+     */
+    public void openBooks() {
+        if (pages.indexOf(TAG_BOOKS) >= 0) select(TAG_BOOKS);
+        else startActivity(new Intent(this, in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
     }
 
     /** Back in front after a live theme started or ended: redraw with the new look. */
@@ -255,19 +274,22 @@ public class HomeActivity extends BaseActivity {
 
     private void onReleased() {
         show(TAG_FEED, false);
-        Fragment f = getSupportFragmentManager().findFragmentByTag(TAG_FEED);
+        Fragment f = pages.fragment(TAG_FEED);
         if (f instanceof FeedFragment) ((FeedFragment) f).showNewConfession();
-        Snackbar.make(b.container, R.string.compose_released, Snackbar.LENGTH_LONG)
+        Snackbar.make(b.pager, R.string.compose_released, Snackbar.LENGTH_LONG)
                 .setAnchorView(b.bottomBar.getRoot())
                 .show();
     }
 
     private void select(String next) {
         if (next.equals(tab)) {
-            Fragment f = getSupportFragmentManager().findFragmentByTag(next);
+            Fragment f = pages.fragment(next);
             if (f instanceof FeedFragment) ((FeedFragment) f).scrollToTop();
             else if (f instanceof BooksFragment) ((BooksFragment) f).scrollToTop();
             else if (f instanceof MeFragment) ((MeFragment) f).scrollToTop();
+            else if (f instanceof in.mohammad.ramiz.confess.ui.dm.MessagesFragment) {
+                ((in.mohammad.ramiz.confess.ui.dm.MessagesFragment) f).scrollToTop();
+            }
             return;
         }
         Haptics.tick(this);
@@ -275,25 +297,117 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void show(String which, boolean animate) {
+        int at = pages.indexOf(which);
+        if (at < 0) { which = TAG_FEED; at = Math.max(0, pages.indexOf(TAG_FEED)); }
         tab = which;
-        FragmentManager fm = getSupportFragmentManager();
-        Fragment feed = fm.findFragmentByTag(TAG_FEED);
-        Fragment books = fm.findFragmentByTag(TAG_BOOKS);
-        Fragment me = fm.findFragmentByTag(TAG_ME);
-        if (feed == null || me == null) return;
-        if (books == null) {                       // restored from a version without the Books tab
-            books = new BooksFragment();
-            fm.beginTransaction().setReorderingAllowed(true).add(R.id.container, books, TAG_BOOKS).hide(books).commitNow();
+        if (b.pager.getCurrentItem() != at) {
+            // Next door: glide over. Further: jump (a 2-page smooth scroll flashes the middle page).
+            boolean glide = animate && Math.abs(b.pager.getCurrentItem() - at) == 1 && NavBar.animate(this);
+            b.pager.setCurrentItem(at, glide);
         }
-
-        androidx.fragment.app.FragmentTransaction tx = fm.beginTransaction().setReorderingAllowed(true);
-        if (animate) tx.setCustomAnimations(R.anim.tab_in, R.anim.tab_out);
-        for (Fragment f : new Fragment[]{feed, books, me}) {
-            if (f == fm.findFragmentByTag(which)) tx.show(f); else tx.hide(f);
-        }
-        tx.commit();
-
         NavBar.render(this, b.bottomBar, which, animate);   // TAG_* are NavBar's tab keys
+    }
+
+    private void setUpPager() {
+        pages = new HomePages(this, NavBar.order(this));
+        b.pager.setAdapter(pages);
+        b.pager.setOffscreenPageLimit(4);                    // every page stays alive (scroll positions)
+        View inner = b.pager.getChildAt(0);
+        if (inner != null) inner.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        b.gate.attach(b.pager);
+        int start = Math.max(0, pages.indexOf(tab));
+        b.pager.setCurrentItem(start, false);
+
+        // No page transformer: pages slide at full colour (a dimming one left pages stuck grey).
+
+        b.pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+            @Override
+            public void onPageScrollStateChanged(int state) {
+                if (state == ViewPager2.SCROLL_STATE_DRAGGING) dragging = true;
+                else if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                    dragging = false;
+                    b.bottomBar.indicator.setScaleX(1f);
+                    NavBar.placeIndicator(b.bottomBar, tab, false);
+                    applyDock(dockFor(tab), false);          // settle exactly
+                }
+            }
+
+            @Override
+            public void onPageScrolled(int position, float offset, int px) {
+                // The bar morphs floating ↔ docked in step (swipes and taps alike).
+                String next = pages.keyAfter(position);
+                float a = dockFor(pages.key(position)), z = next == null ? a : dockFor(next);
+                applyDock(a + (z - a) * offset, false);
+                if (!dragging) return;                       // a tap on the bar: render() glides the lens
+                NavBar.slideIndicator(b.bottomBar, pages.key(position), pages.keyAfter(position), offset);
+            }
+
+            @Override
+            public void onPageSelected(int position) {
+                String key = pages.key(position);
+                if (key.equals(tab)) return;
+                tab = key;
+                if (dragging) Haptics.tick(HomeActivity.this);
+                NavBar.render(HomeActivity.this, b.bottomBar, key, true);
+            }
+        });
+    }
+
+    // ── Floating ↔ docked ─────────────────────────────────────────────────
+
+    /** The navigation bar's height (gesture pill / buttons), from the last inset pass. */
+    private int navInset;
+    /** 0 = floating pill · 1 = docked edge to edge; in between while swiping onto / off Letty, Whispers. */
+    private float dock = -1f;
+
+    /** How docked the bar is on this page: the reader's choice, but always docked on Letty / Whispers. */
+    private float dockFor(@Nullable String key) {
+        if (!NavBar.floating(this)) return 1f;
+        return key != null && NavBar.docksBar(key) ? 1f : 0f;
+    }
+
+    /** The bar follows the inset pass (navigation bar height); the shape follows {@link #dock}. */
+    private void placeBar() {
+        View bar = b.bottomBar.getRoot();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
+            navInset = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
+            applyDock(dock < 0 ? dockFor(tab) : dock, true);
+            return insets;
+        });
+        androidx.core.view.ViewCompat.requestApplyInsets(bar);
+    }
+
+    /**
+     * Shape the bar {@code t} of the way from the floating pill (inset from the sides, rounded, above
+     * the navigation bar) to docked (edge to edge, square, reaching down under the navigation bar with
+     * the tabs padded above it). Called every frame of a swipe between a floating and a docked page.
+     */
+    private void applyDock(float t, boolean force) {
+        t = Math.max(0f, Math.min(1f, t));
+        if (!force && t == dock) return;
+        dock = t;
+        View bar = b.bottomBar.getRoot();
+        android.content.res.Resources r = getResources();
+        int side = r.getDimensionPixelSize(R.dimen.floating_bar_margin_h);
+        int base = r.getDimensionPixelSize(R.dimen.floating_bar_margin_bottom);
+        int height = r.getDimensionPixelSize(R.dimen.floating_bar_height);
+        float u = 1f - t;
+        int m = Math.round(side * u), bottom = Math.round((base + navInset) * u);
+        int h = height + Math.round(navInset * t);
+        android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) bar.getLayoutParams();
+        if (lp.leftMargin != m || lp.rightMargin != m || lp.bottomMargin != bottom || lp.height != h) {
+            lp.leftMargin = m;
+            lp.rightMargin = m;
+            lp.bottomMargin = bottom;
+            lp.height = h;
+            bar.setLayoutParams(lp);
+        }
+        // Docked: the glass fills down to the screen edge; only the tabs stay above the navigation bar.
+        View row = b.bottomBar.row;
+        row.setPadding(row.getPaddingLeft(), 0, row.getPaddingRight(), Math.round(navInset * t));
+        b.bottomBar.glass.setCornerRadius(r.getDimension(R.dimen.floating_bar_radius) * u);
+        b.bottomBar.glass.setEdge(t > 0.5f ? in.mohammad.ramiz.confess.ui.components.GlassView.EDGE_TOP
+                : in.mohammad.ramiz.confess.ui.components.GlassView.EDGE_OUTLINE);
     }
 
     @Override

@@ -2,6 +2,13 @@
 <resources>
     <!-- Settings → Appearance → Bottom bar -->
     <string name="settings_navbar">Bottom bar</string>
+    <string name="navbar_intro">Arrange your tabs and pick how the bar looks. Changes show on the preview straight away.</string>
+    <string name="navbar_section">Tabs &amp; look</string>
+    <!-- Settings row -->
+    <string name="settings_navbar_row_sub">Tab order, floating or docked, glass</string>
+    <!-- Row value: "Floating · Glass 55%" / "Docked · Solid" -->
+    <string name="settings_navbar_value_glass">%1$s · Glass %2$d%%</string>
+    <string name="settings_navbar_value_solid">%1$s · Solid</string>
     <string name="navbar_sub">Drag the tabs into your order. Confess always stays in the middle.</string>
     <string name="navbar_left">Left of Confess</string>
     <string name="navbar_right">Right of Confess</string>
@@ -14,4 +21,21 @@
     <string name="navbar_animate">Animated icons</string>
     <string name="navbar_animate_sub">Icons draw themselves in when you switch tabs. Stays still when your phone\'s animations are off.</string>
     <string name="cd_drag_tab">Drag to move %1$s</string>
+    <!-- Bar look: floating / docked, glass / solid, glass opacity -->
+    <string name="navbar_style">Where the bar sits</string>
+    <string name="navbar_style_floating">Floating</string>
+    <string name="navbar_style_attached">Docked</string>
+    <string name="navbar_material">What it\'s made of</string>
+    <string name="navbar_material_glass">Glass</string>
+    <string name="navbar_material_solid">Solid</string>
+    <string name="navbar_glass">Glass transparency</string>
+    <string name="navbar_glass_sub">How much of the page shows through the bar.</string>
+    <string name="navbar_glass_clear">Clear</string>
+    <string name="navbar_glass_dense">Frosted</string>
+    <string name="tab_letty">Letty</string>
+    <!-- Which tabs are in the bar -->
+    <string name="navbar_tabs">Tabs in the bar</string>
+    <string name="navbar_tabs_sub">Feed and Me always stay. Pick two more: the new one takes the place of the one you drop.</string>
+    <string name="navbar_tabs_books_note">Books not in the bar? It\'s the book button beside Everyone / Following.</string>
+    <string name="cd_feed_books">Books</string>
 </resources>

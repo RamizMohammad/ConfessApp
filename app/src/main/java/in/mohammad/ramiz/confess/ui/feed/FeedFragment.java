@@ -86,6 +86,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
                         .getString(PREF_SCOPE, PostRepository.SCOPE_ALL);
         vm = new ViewModelProvider(this).get(FeedViewModel.class);
         EdgeInsets.padTop(b.topBar);
+        in.mohammad.ramiz.confess.ui.home.NavBar.reserveSpace(b.list);   // clears the floating bar
 
         // List
         adapter = new PostAdapter(this, () -> vm.retryMore(key()));
@@ -141,6 +142,16 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         });
         b.scope.scopeAll.setOnClickListener(v -> selectScope(PostRepository.SCOPE_ALL));
         b.scope.scopeFollowing.setOnClickListener(v -> selectScope(PostRepository.SCOPE_FOLLOWING));
+        // Books beside Everyone / Following: its Home page, or the shelf's own screen when Books isn't in the bar.
+        b.books.setOnClickListener(v -> {
+            in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
+            if (requireActivity() instanceof in.mohammad.ramiz.confess.ui.home.HomeActivity) {
+                ((in.mohammad.ramiz.confess.ui.home.HomeActivity) requireActivity()).openBooks();
+            } else {
+                startActivity(new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
+            }
+        });
+        showBooksButton();
 
         // Messages + report results
         vm.messages().observe(getViewLifecycleOwner(), e -> {
@@ -177,6 +188,15 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.setBursts(burstMode != Bursts.SEPARATE);
         vm.refreshUnread();
         loadStories();
+        showBooksButton();                                           // the bar may have changed in Settings
+    }
+
+    /** Only while Books isn't one of the bottom bar's tabs (Settings → Bottom bar). */
+    private void showBooksButton() {
+        if (b == null) return;
+        boolean inBar = in.mohammad.ramiz.confess.ui.home.NavBar.inBar(requireContext(),
+                in.mohammad.ramiz.confess.ui.home.NavBar.BOOKS);
+        b.books.setVisibility(inBar ? View.GONE : View.VISIBLE);
     }
 
     @Override

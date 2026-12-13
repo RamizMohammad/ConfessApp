@@ -51,6 +51,24 @@ public final class UserRepository {
         });
     }
 
+    /** POST users/me/details — date of birth (once, 18+), phone (set / change / clearPhone). Caches the answer. */
+    public Call<Me> saveDetails(@androidx.annotation.Nullable String dob, @androidx.annotation.Nullable String phone,
+                                boolean clearPhone, @NonNull ApiCallback<Me> cb) {
+        return Calls.enqueue(ApiClient.api().saveDetails(
+                new in.mohammad.ramiz.confess.data.model.DetailsRequest(dob, phone, clearPhone)), new ApiCallback<Me>() {
+            @Override
+            public void onSuccess(Me data) {
+                SessionManager.get().cacheMe(data);
+                cb.onSuccess(data);
+            }
+
+            @Override
+            public void onError(ApiException error) {
+                cb.onError(error);
+            }
+        });
+    }
+
     /** GET users/me/graph — my confessions per day for the last {@code weeks} weeks + my streak. */
     public Call<in.mohammad.ramiz.confess.data.model.ConfessionGraph> confessionGraph(
             int weeks, @NonNull ApiCallback<in.mohammad.ramiz.confess.data.model.ConfessionGraph> cb) {
@@ -167,6 +185,13 @@ public final class UserRepository {
 
     public Call<UserSearchResult> search(@NonNull String query, @NonNull ApiCallback<UserSearchResult> cb) {
         return Calls.enqueue(ApiClient.api().searchUsers(query, 20), cb);
+    }
+
+    /** Search everything (people · confessions · books · topics); see SearchActivity. */
+    public Call<in.mohammad.ramiz.confess.data.model.SearchResult> searchAll(
+            @NonNull String query, @NonNull String type, @androidx.annotation.Nullable String mood, boolean lettersOnly,
+            @androidx.annotation.Nullable String cursor, @NonNull ApiCallback<in.mohammad.ramiz.confess.data.model.SearchResult> cb) {
+        return Calls.enqueue(ApiClient.api().search(query, type, mood, lettersOnly ? Boolean.TRUE : null, cursor, 20), cb);
     }
 
     public Call<PublicProfile> profile(@NonNull String alias, @NonNull ApiCallback<PublicProfile> cb) {

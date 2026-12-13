@@ -169,6 +169,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
+            <!-- Date of birth (required, 18+) · phone (optional) — each with a "?" (DPDP Act 2023) -->
+            <include
+                android:id="@+id/details"
+                layout="@layout/view_details_form"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg" />
+
             <!-- Password lock -->
             <LinearLayout
                 android:layout_width="match_parent"

@@ -123,6 +123,10 @@
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".ui.books.ShelfActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".ui.feed.BurstReaderActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
@@ -234,8 +238,22 @@
             android:name=".ui.settings.SettingsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
+        <!-- Letty (beta): reachable only from Settings in LETTY_BETA builds -->
+        <activity
+            android:name=".ui.letty.LettyActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".ui.letty.LettyPacksActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".ui.settings.AppearanceActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.settings.NavBarSettingsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity

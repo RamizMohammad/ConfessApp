@@ -66,6 +66,7 @@ public class BooksFragment extends Fragment implements ShelfAdapter.Listener {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         EdgeInsets.padTop(b.topBar);
+        in.mohammad.ramiz.confess.ui.home.NavBar.reserveSpace(b.list);   // clears the floating bar
         tab = requireContext().getSharedPreferences(PREFS, 0).getString(KEY_TAB, BookRepository.TAB_UPDATED);
         // Live theme (data/theme): banners under the top bar + the ambient effect.
         in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.refresh, "books_top", null, getViewLifecycleOwner());

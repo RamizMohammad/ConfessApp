@@ -124,6 +124,25 @@
 
             </LinearLayout>
 
+            <!-- Bottom bar: its own card (tab order, floating / docked, glass / solid) -->
+            <TextView
+                style="@style/Confess.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_navbar" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_plate"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/navBar"
+                    layout="@layout/view_setting_row" />
+
+            </LinearLayout>
+
             <TextView
                 style="@style/Confess.SectionLabel"
                 android:layout_width="wrap_content"
@@ -215,6 +234,32 @@
 
             </LinearLayout>
 
+            <!-- Letty (beta) — shown only in LETTY_BETA builds -->
+            <LinearLayout
+                android:id="@+id/lettyGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/Confess.SectionLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/letty_row" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_plate"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/letty"
+                        layout="@layout/view_setting_row" />
+                </LinearLayout>
+            </LinearLayout>
+
             <TextView
                 style="@style/Confess.SectionLabel"
                 android:layout_width="wrap_content"
@@ -226,6 +271,27 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_plate"
                 android:orientation="vertical">
+
+                <!-- Check for updates (Google Play) · Rate Confess (Play Store page) -->
+                <include
+                    android:id="@+id/updates"
+                    layout="@layout/view_setting_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginStart="56dp"
+                    android:background="@color/hairline" />
+
+                <include
+                    android:id="@+id/rate"
+                    layout="@layout/view_setting_row" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginStart="56dp"
+                    android:background="@color/hairline" />
 
                 <include
                     android:id="@+id/tour"

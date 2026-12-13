@@ -15,6 +15,11 @@ if (secretPropertiesFile.exists()) {
 
 fun secret(key: String): String = secretProperties.getProperty(key, "").trim()
 
+// Letty (beta): internal test builds. LETTY_BETA=true adds the Letty screens and builds llama.cpp
+// (needs the NDK + CMake 3.22.1 from the SDK Manager). LETTY_PUBLIC_KEY = base64 Ed25519 public key
+// that signs the Letty manifest (ConfessModel p0_keys.py) — public, safe to ship.
+val lettyBeta = secret("LETTY_BETA") == "true"
+
 if (secret("CERT_PINS").isEmpty()) {
     println("⚠️ Warning: CERT_PINS is empty — release builds will NOT pin the API certificate.")
 }
@@ -32,8 +37,8 @@ android {
         applicationId = "in.mohammad.ramiz.confess"
         minSdk = 31
         targetSdk = 36
-        versionCode = 26
-        versionName = "5.6.0"
+        versionCode = 27
+        versionName = "5.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -59,6 +64,14 @@ android {
 
         // GIPHY (GIF picker). The app calls GIPHY directly; only the chosen GIF's id reaches our server.
         buildConfigField("String", "GIPHY_API_KEY", "\"${secret("GIPHY_API_KEY")}\"")
+
+        // Letty (beta)
+        buildConfigField("boolean", "LETTY_BETA", lettyBeta.toString())
+        buildConfigField("String", "LETTY_PUBLIC_KEY", "\"${secret("LETTY_PUBLIC_KEY")}\"")
+        if (lettyBeta) {
+            ndk { abiFilters += "arm64-v8a" }
+            externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=c++_shared") } }
+        }
     }
 
     buildTypes {
@@ -82,6 +95,19 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    if (lettyBeta) {
+        externalNativeBuild {
+            cmake {
+                path = file("src/main/cpp/CMakeLists.txt")
+                version = "3.22.1"
+            }
+        }
+        secret("LETTY_NDK_VERSION").takeIf { it.isNotEmpty() }?.let { ndkVersion = it }
+        secret("LETTY_NDK_PATH").takeIf { it.isNotEmpty() }?.let { ndkPath = it }
+        // llama.cpp loads its CPU variant libs from nativeLibraryDir, so they must be extracted
+        packaging { jniLibs { useLegacyPackaging = true } }
+    }
 }
 
 dependencies {
@@ -93,10 +119,13 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.androidx.browser)
     implementation(libs.swiperefreshlayout)
+    implementation(libs.viewpager2)                // Home: swipe between Feed · Books · Me
     implementation(libs.lifecycle.viewmodel)
     implementation(libs.lifecycle.livedata)
     implementation(libs.material)
     implementation(libs.play.integrity)
+    implementation(libs.play.app.update)           // "Update available" popup + Settings → Check for updates
+    implementation(libs.play.review)               // Rate Confess (Google Play in-app review)
     implementation(libs.tink.android)              // DMs: X25519 / Ed25519 (end-to-end encryption)
 
     // Sign-in + unlock

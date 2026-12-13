@@ -182,6 +182,8 @@ public class AvatarActivity extends BaseActivity {
 
         RegisterRequest body = new RegisterRequest(draft.googleIdToken, draft.alias, chosen,
                 draft.about, draft.password, draft.biometricEnabled);
+        body.dob = draft.dob;
+        body.phone = draft.phone == null || draft.phone.isEmpty() ? null : draft.phone;
         pending = auth.register(body, new ApiCallback<Me>() {
             @Override
             public void onSuccess(Me me) {
@@ -223,6 +225,10 @@ public class AvatarActivity extends BaseActivity {
                     showError(err.userMessage(AvatarActivity.this));
                 }
             });
+        } else if (e.is(ErrorCode.AGE_RESTRICTED)) {
+            // Under 18 (DPDP Act 2023): nothing was created, and the account can't be.
+            showError(getString(R.string.details_under_18));
+            b.enter.setEnabled(false);
         } else if (e.is(ErrorCode.CONTENT_FLAGGED)) {
             b.aboutLayout.setError(e.userMessage(this));
             b.scroll.post(() -> b.scroll.smoothScrollTo(0, b.aboutLayout.getTop()));

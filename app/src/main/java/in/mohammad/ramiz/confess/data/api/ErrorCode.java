@@ -17,6 +17,10 @@ public final class ErrorCode {
     public static final String ALIAS_TAKEN = "ALIAS_TAKEN";
     public static final String ALIAS_NOT_ALLOWED = "ALIAS_NOT_ALLOWED";
     public static final String ACCOUNT_EXISTS = "ACCOUNT_EXISTS";
+    /** Date of birth says under 18 (server 4.7). */
+    public static final String AGE_RESTRICTED = "AGE_RESTRICTED";
+    /** A different date of birth after one was saved: support corrects it. */
+    public static final String DOB_ALREADY_SET = "DOB_ALREADY_SET";
     public static final String PASSWORD_NOT_SET = "PASSWORD_NOT_SET";
     public static final String PASSWORD_ALREADY_SET = "PASSWORD_ALREADY_SET";
     public static final String WRONG_PASSWORD = "WRONG_PASSWORD";

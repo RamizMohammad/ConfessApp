@@ -1,20 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home shell: tab fragments above the custom bottom bar. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Home shell: Feed · Books · Me as swipeable pages, with the glass bottom bar floating over them
+     (the pages scroll underneath; their lists keep NavBar.reserveSpace free at the bottom). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink"
-    android:clipChildren="false"
-    android:orientation="vertical">
+    android:clipChildren="false">
 
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/container"
+    <in.mohammad.ramiz.confess.ui.home.SwipeGate
+        android:id="@+id/gate"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent">
 
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </in.mohammad.ramiz.confess.ui.home.SwipeGate>
+
+    <!-- Drawn after the pages: GlassView blurs them. Bottom margin grows by the navigation bar (HomeActivity). -->
     <include
         android:id="@+id/bottomBar"
-        layout="@layout/view_bottom_bar" />
-</LinearLayout>
+        layout="@layout/view_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/floating_bar_height"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="@dimen/floating_bar_margin_h"
+        android:layout_marginBottom="@dimen/floating_bar_margin_bottom" />
+</FrameLayout>

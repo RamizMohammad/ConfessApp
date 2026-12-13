@@ -29,4 +29,13 @@ public class Me {
     /** My confession graph's look ("" = default) and whether others can see it. */
     @androidx.annotation.Nullable public String graphStyle;
     public boolean graphPublic = true;
+    // Private details (server 4.7) — only ever in my own profile.
+    /** The Google sign-in email. */
+    @androidx.annotation.Nullable public String email;
+    /** YYYY-MM-DD; asked once (18+, DPDP Act 2023). */
+    @androidx.annotation.Nullable public String dob;
+    /** E.164, optional. */
+    @androidx.annotation.Nullable public String phone;
+    /** No date of birth yet: the app asks (sheet on opening). */
+    public boolean needsDob;
 }

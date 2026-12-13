@@ -17,6 +17,9 @@ public final class OnboardingDraft {
     public String about = "";
     @Nullable public String password;
     public boolean biometricEnabled;
+    /** YYYY-MM-DD (required, 18+) and E.164 phone ("" = none) — the alias step. */
+    @Nullable public String dob;
+    @Nullable public String phone;
     public boolean guidelinesAccepted;
 
     private OnboardingDraft() { }

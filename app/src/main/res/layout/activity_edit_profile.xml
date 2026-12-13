@@ -198,6 +198,75 @@
                 android:textAppearance="@style/TextAppearance.Confess.Meta"
                 android:textColor="@color/text_muted" />
 
+            <!-- Your details · only you see these: email (Google sign-in), date of birth (once, 18+),
+                 phone (optional) — each "?" explains why (DPDP Act 2023) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:drawableStart="@drawable/dot_amber"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="@string/details_section"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textColor="@color/text_secondary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_plate"
+                android:orientation="vertical"
+                android:padding="@dimen/space_md">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/details_email_label"
+                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                    android:textColor="@color/text_muted" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="@dimen/space_md"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/email"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="middle"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        tools:text="someone@gmail.com" />
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_size_sm"
+                        android:layout_height="@dimen/icon_size_sm"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_lock_small"
+                        app:tint="@color/text_muted" />
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/details"
+                    layout="@layout/view_details_form" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/saveDetails"
+                    style="@style/Widget.Confess.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:enabled="false"
+                    android:text="@string/details_save_changes" />
+            </LinearLayout>
+
             <!-- Avatar (designed in the studio; photo uploads are no longer offered) -->
             <TextView
                 android:layout_width="wrap_content"

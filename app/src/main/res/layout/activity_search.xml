@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Search people by alias. Old: User_LookUp. -->
+<!-- Search people by alias, Instagram-style: the field up top; before typing, your recent searches
+     (people you opened + words you searched, kept only on this phone) with ✕ and "Clear all";
+     while typing, live results. Old: User_LookUp. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -30,10 +32,10 @@
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginStart="@dimen/space_xs"
             android:layout_weight="1"
-            android:background="@drawable/bg_input_pill"
+            android:background="@drawable/bg_search_field"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="@dimen/space_md"
@@ -89,6 +91,57 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Top · People · Confessions · Books · Topics (while there are words, or a topic is open) -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabs"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@color/ink"
+        android:visibility="gone"
+        app:tabGravity="start"
+        app:tabIndicatorColor="@color/amber"
+        app:tabIndicatorFullWidth="false"
+        app:tabIndicatorHeight="2dp"
+        app:tabMode="scrollable"
+        app:tabPaddingEnd="14dp"
+        app:tabPaddingStart="14dp"
+        app:tabRippleColor="@color/nav_indicator_fill"
+        app:tabSelectedTextColor="@color/text_primary"
+        app:tabTextColor="@color/text_muted" />
+
+    <View
+        android:id="@+id/tabsLine"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/hairline"
+        android:background="@color/hairline"
+        android:visibility="gone" />
+
+    <!-- An open topic: "💔 Heartbreak" / "✉ Letters to “dad”" — ✕ goes back to the words -->
+    <LinearLayout
+        android:id="@+id/filterRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/margin_screen"
+        android:paddingTop="@dimen/space_sm"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/filterChip"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_letty_chip"
+            android:drawablePadding="6dp"
+            android:gravity="center"
+            android:paddingStart="14dp"
+            android:paddingEnd="10dp"
+            android:textColor="@color/amber"
+            android:textSize="13sp"
+            app:drawableEndCompat="@drawable/ic_close"
+            app:drawableTint="@color/amber" />
+    </LinearLayout>
+
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
         style="@style/Widget.Confess.Progress.Linear"
@@ -102,6 +155,49 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
+
+        <!-- Recent (empty field) -->
+        <LinearLayout
+            android:id="@+id/recentBox"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/margin_screen"
+                android:paddingEnd="@dimen/space_xs"
+                android:paddingTop="@dimen/space_xs">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/search_recent"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/clearAll"
+                    style="@style/Widget.Confess.Button.Ghost"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/search_clear_all"
+                    android:textColor="@color/amber" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recents"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never" />
+        </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/list"

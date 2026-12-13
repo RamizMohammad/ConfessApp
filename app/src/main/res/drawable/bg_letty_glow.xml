@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Letty page: a soft amber glow from the top, behind her header (the "lamp" over the chat). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:centerX="0.5"
+        android:centerY="0"
+        android:endColor="#00E8A04C"
+        android:gradientRadius="70%p"
+        android:startColor="#33E8A04C"
+        android:type="radial" />
+</shape>

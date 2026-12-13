@@ -147,7 +147,9 @@ public final class SessionManager {
         in.mohammad.ramiz.confess.data.local.LocalStore local = in.mohammad.ramiz.confess.data.local.LocalStore.get();
         if (local != null) local.wipe();                // feeds, profiles, books saved on the phone
         in.mohammad.ramiz.confess.data.dm.DmStore.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // message keys + chats
-        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.onSignedOut();   // the next account asks for its own theme
+        in.mohammad.ramiz.confess.letty.android.LettyRuntime.onSignedOut(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // Letty persona + loaded model
+        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.onSignedOut();
+        in.mohammad.ramiz.confess.data.search.SearchHistory.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // recent searches   // the next account asks for its own theme
         in.mohammad.ramiz.confess.data.dm.DmEngine.reset();
         access = null;
         refresh = null;

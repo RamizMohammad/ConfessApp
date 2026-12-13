@@ -121,6 +121,10 @@ public interface ConfessApi {
     Call<in.mohammad.ramiz.confess.data.model.ConfessionGraph> userGraph(@Path("alias") String alias,
                                                                         @Query("weeks") int weeks);
 
+    /** Date of birth (once, 18+) and phone (optional) → my profile. */
+    @POST("api/v2/users/me/details")
+    Call<Me> saveDetails(@Body in.mohammad.ramiz.confess.data.model.DetailsRequest body);
+
     @POST("api/v2/users/me/about")
     Call<JsonObject> updateAbout(@Body AboutRequest body);
 
@@ -194,6 +198,14 @@ public interface ConfessApi {
     // ── People ────────────────────────────────────────────────────────────
     @GET("api/v2/users/search")
     Call<UserSearchResult> searchUsers(@Query("q") String query, @Query("limit") @Nullable Integer limit);
+
+    /** One search for everything (server 4.6): type top · people · confessions · books · topics. */
+    @GET("api/v2/search")
+    Call<in.mohammad.ramiz.confess.data.model.SearchResult> search(@Query("q") String query, @Query("type") String type,
+                                                                   @Query("mood") @Nullable String mood,
+                                                                   @Query("letters") @Nullable Boolean letters,
+                                                                   @Query("cursor") @Nullable String cursor,
+                                                                   @Query("limit") @Nullable Integer limit);
 
     @GET("api/v2/users/{alias}")
     Call<PublicProfile> profile(@Path("alias") String alias);

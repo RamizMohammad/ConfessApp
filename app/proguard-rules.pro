@@ -48,3 +48,8 @@
 # Direct messages: Gson models and the message data kept on the phone.
 -keep class in.mohammad.ramiz.confess.data.dm.DmModels$* { *; }
 -keep class in.mohammad.ramiz.confess.data.dm.DmMessage$Data { *; }
+
+# Letty (beta): libletty.so binds these by name.
+-keep class in.mohammad.ramiz.confess.letty.android.LettyNative { native <methods>; }
+-keep interface in.mohammad.ramiz.confess.letty.android.LettyNative$Sink { *; }
+-keepclassmembers class * implements in.mohammad.ramiz.confess.letty.android.LettyNative$Sink { void onPiece(byte[]); }

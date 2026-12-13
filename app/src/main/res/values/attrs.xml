@@ -6,4 +6,18 @@
         <!-- Draw the amber selection ring. -->
         <attr name="auraSelected" format="boolean" />
     </declare-styleable>
+
+    <!-- Frosted glass: blurs whatever is drawn behind it (GlassView.setBlurSource), then a tint,
+         a soft top highlight and a hairline edge. -->
+    <declare-styleable name="GlassView">
+        <attr name="glassCornerRadius" format="dimension" />
+        <attr name="glassBlurRadius" format="dimension" />
+        <!-- A colour resource (so live themes recolour it) and how much of it shows. -->
+        <attr name="glassTint" format="color|reference" />
+        <attr name="glassTintAlpha" format="float" />
+        <attr name="glassStrokeColor" format="color" />
+        <attr name="glassHighlightColor" format="color" />
+        <!-- Only a bottom hairline instead of an outline (top bars). -->
+        <attr name="glassBottomLine" format="boolean" />
+    </declare-styleable>
 </resources>

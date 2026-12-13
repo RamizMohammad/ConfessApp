@@ -10,4 +10,9 @@
     <item name="tone_icon" type="id" />
     <!-- MePage: the order/visibility the Me page was last laid out with. -->
     <item name="me_page_state" type="id" />
+    <!-- ShelfActivity: the Books shelf on its own screen -->
+    <item name="shelf_container" type="id" />
+    <!-- MessagesActivity / LettyActivity: hosts for their fragments (also Home pages) -->
+    <item name="messages_container" type="id" />
+    <item name="letty_container" type="id" />
 </resources>
