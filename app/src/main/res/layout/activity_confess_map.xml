@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Confess Map: our own night style (no shops, no road names — only cities and countries) with
+    people as glowing aura pins and anonymous crowds as amber circles. Floating over it: back · title ·
+    ghost · settings at the top, a status pill and "my area" at the bottom, the card of a tapped pin,
+    and the opt-in card the first time.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink">
+
+    <!-- TextureView mode: the map draws through the app's own UI pipeline instead of a separate
+         SurfaceView, whose buffer queue overflows on some Android 13/14 phones (log spam
+         "BLASTBufferQueue … Can't acquire next buffer" and a stuttery map). -->
+    <org.maplibre.android.maps.MapView
+        android:id="@+id/map"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:maplibre_renderTextureMode="true"
+        app:maplibre_renderTextureTranslucentSurface="false" />
+
+    <!-- Top -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingTop="@dimen/space_sm">
+
+        <ImageButton
+            android:id="@+id/back"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_map_chip"
+            android:contentDescription="@string/action_back"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_arrow_left"
+            app:tint="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginHorizontal="@dimen/space_sm"
+            android:layout_weight="1"
+            android:background="@drawable/bg_map_chip"
+            android:fontFamily="@font/newsreader"
+            android:gravity="center"
+            android:text="@string/map_title"
+            android:textColor="@color/text_primary"
+            android:textSize="19sp"
+            android:textStyle="italic" />
+
+        <ImageButton
+            android:id="@+id/ghost"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_map_chip"
+            android:contentDescription="@string/cd_map_ghost"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_ghost"
+            app:tint="@color/text_primary" />
+
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+        <ImageButton
+            android:id="@+id/settings"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_map_chip"
+            android:contentDescription="@string/cd_map_settings"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_settings"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <!-- Bottom: status · my area -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingBottom="@dimen/space_md">
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_map_chip"
+            android:drawablePadding="8dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp"
+            app:drawableStartCompat="@drawable/dot_amber" />
+
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+        <!-- My mood badge (shows the emoji, or + when none) -->
+        <TextView
+            android:id="@+id/mood"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_map_chip"
+            android:contentDescription="@string/cd_map_mood"
+            android:gravity="center"
+            android:text="@string/map_mood_none"
+            android:textColor="@color/amber"
+            android:textSize="20sp" />
+
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+        <!-- 2D ↔ 3D (tilt; buildings rise when zoomed in) -->
+        <ImageButton
+            android:id="@+id/view3d"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_map_chip"
+            android:contentDescription="@string/cd_map_3d"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_cube"
+            app:tint="@color/text_primary" />
+
+        <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+        <ImageButton
+            android:id="@+id/locate"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_map_chip"
+            android:contentDescription="@string/cd_map_locate"
+            android:padding="11dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_crosshair"
+            app:tint="@color/amber" />
+    </LinearLayout>
+
+    <!-- Friends on the map: people I follow, tap to fly to them -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/tray"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="64dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingHorizontal="@dimen/space_md"
+        android:visibility="gone" />
+
+    <!-- A pin tapped: who · mood · when · their latest confession · Whisper · Profile -->
+    <LinearLayout
+        android:id="@+id/pinCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="@dimen/space_md"
+        android:layout_marginBottom="72dp"
+        android:background="@drawable/bg_map_card"
+        android:orientation="vertical"
+        android:padding="@dimen/space_md"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/pinAvatar"
+                android:layout_width="52dp"
+                android:layout_height="52dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/pinAlias"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/pinWhen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/pinMood"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_letty_chip"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:textColor="@color/amber"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Their latest confession -->
+        <TextView
+            android:id="@+id/pinLatest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:background="@drawable/bg_search_result_card"
+            android:ellipsize="end"
+            android:fontFamily="@font/newsreader"
+            android:foreground="?attr/selectableItemBackground"
+            android:lineSpacingExtra="2dp"
+            android:maxLines="3"
+            android:padding="12dp"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pinWhisper"
+                style="@style/Widget.Confess.Button.Outlined"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/map_pin_whisper"
+                app:cornerRadius="999dp"
+                app:icon="@drawable/ic_chats"
+                app:iconPadding="6dp" />
+
+            <Space android:layout_width="8dp" android:layout_height="1dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pinProfile"
+                style="@style/Widget.Confess.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/map_pin_profile"
+                app:cornerRadius="999dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- First time: join the map? -->
+    <LinearLayout
+        android:id="@+id/intro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_margin="@dimen/space_md"
+        android:background="@drawable/bg_map_card"
+        android:orientation="vertical"
+        android:padding="@dimen/space_lg"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_letty_avatar"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            android:src="@drawable/ic_map_pin"
+            app:tint="@color/amber" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:fontFamily="@font/newsreader"
+            android:text="@string/map_intro_title"
+            android:textColor="@color/text_primary"
+            android:textSize="24sp"
+            android:textStyle="italic" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/map_intro_body"
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_secondary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_sm"
+            android:lineSpacingExtra="3dp"
+            android:text="@string/map_intro_points"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_xs"
+            android:text="@string/map_intro_who"
+            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+            android:textColor="@color/text_muted" />
+
+        <include
+            android:id="@+id/introAudience"
+            layout="@layout/view_map_audience" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/introOn"
+            style="@style/Widget.Confess.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:text="@string/map_intro_on"
+            app:cornerRadius="999dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/introLater"
+            style="@style/Widget.Confess.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/map_intro_later" />
+    </LinearLayout>
+</FrameLayout>

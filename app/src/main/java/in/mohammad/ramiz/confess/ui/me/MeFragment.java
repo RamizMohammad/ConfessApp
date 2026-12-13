@@ -46,6 +46,7 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
 public class MeFragment extends Fragment {
 
     private FragmentMeBinding b;
+    @Nullable private in.mohammad.ramiz.confess.ui.map.MapCardPreview mapPreview;
     private final UserRepository users = new UserRepository();
 
     @Nullable
@@ -74,6 +75,7 @@ public class MeFragment extends Fragment {
         b.refresh.setOnRefreshListener(this::refresh);
 
         b.cardLetters.setOnClickListener(v -> Nav.myLetters(requireContext()));
+        b.statLetters.setOnClickListener(v -> Nav.myLetters(requireContext()));
         b.cardDrafts.setOnClickListener(v -> Nav.drafts(requireContext()));
         b.cardFollowing.setOnClickListener(v -> Nav.people(requireContext(), false));
         b.cardFollowers.setOnClickListener(v -> Nav.people(requireContext(), true));
@@ -84,6 +86,15 @@ public class MeFragment extends Fragment {
         b.cardSettings.setOnClickListener(v -> Nav.settings(requireContext()));
         b.graph.setOnDayTap(this::onGraphDay);
         b.graphCustomize.setOnClickListener(v -> openGraphStyle());
+        b.graphHeader.setOnClickListener(v -> toggleGraph());
+        b.graphExpand.setOnClickListener(v -> toggleGraph());
+        b.graphDay.setOnClickListener(v -> { if (b != null && b.graph.isWeekOnly()) toggleGraph(); });
+        applyGraphOpen(graphOpen(), false);
+        // Confess Map: opens the map (the first time it asks whether to join).
+        in.mohammad.ramiz.confess.ui.map.MapCardPreview.roundClip(b.cardMap, 22f);
+        mapPreview = new in.mohammad.ramiz.confess.ui.map.MapCardPreview();
+        b.cardMap.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(),
+                in.mohammad.ramiz.confess.ui.map.ConfessMapActivity.class)));
         b.meArrange.setOnClickListener(v -> startActivity(
                 new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.class)
                         .putExtra(in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.EXTRA_SECTION,
@@ -98,8 +109,7 @@ public class MeFragment extends Fragment {
         in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "me", getViewLifecycleOwner());
         in.mohammad.ramiz.confess.data.theme.AppearanceRepo.get().live().observe(getViewLifecycleOwner(),
                 a -> MePage.apply(requireContext(), b));
-        b.editAura.setOnClickListener(v -> Nav.editProfile(requireContext()));
-        b.editAbout.setOnClickListener(v -> Nav.editProfile(requireContext()));
+        b.editProfile.setOnClickListener(v -> Nav.editProfile(requireContext()));   // aura + about
         b.about.setOnClickListener(v -> Nav.editProfile(requireContext()));
 
         // Posting / deleting / felt anywhere changes my counters.
@@ -132,6 +142,7 @@ public class MeFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (b != null) MePage.apply(requireContext(), b);   // back from Appearance → Me page
+        renderMapCard();
         Me cached = SessionManager.get().cachedMe();
         if (cached != null) renderDrafts(cached.id);
         enterCards();
@@ -165,9 +176,11 @@ public class MeFragment extends Fragment {
 
         String since = Formats.monthYear(me.createdAt);
         b.since.setVisibility(since.isEmpty() ? View.GONE : View.VISIBLE);
-        b.since.setText(getString(R.string.me_since, since.toUpperCase(Locale.getDefault())));
+        b.since.setText(since);                                   // calendar icon + "Oct 2026"
+        b.since.setContentDescription(getString(R.string.me_since, since));
 
         b.letterCount.setText(Formats.count(me.postCount));
+        b.statLettersCount.setText(Formats.count(me.postCount));
         b.followingCount.setText(Formats.count(me.following));
         b.followersCount.setText(Formats.count(me.followers));
         renderDrafts(me.id);
@@ -231,8 +244,57 @@ public class MeFragment extends Fragment {
         b.graphSub.setText(total);
         int streak = g.streak != null ? g.streak.days : 0;
         b.graphStreak.setText(streak > 0 ? getResources().getQuantityString(R.plurals.graph_streak, streak, streak) : getString(R.string.graph_streak_start));
-        b.graphDay.setText(best > 1 ? getString(R.string.graph_hint_best, best) : getString(R.string.graph_hint));
+        bestStreak = best;
+        renderGraphHint();
         b.graph.setContentDescription(getString(R.string.graph_cd, total, b.graphStreak.getText()));
+    }
+
+    // ── Open (six months) / closed (this week) ───────────────────────────────
+
+    private int bestStreak;
+
+    private boolean graphOpen() {
+        return requireContext().getSharedPreferences("me_page", android.content.Context.MODE_PRIVATE)
+                .getBoolean("graph_open", false);
+    }
+
+    private void toggleGraph() {
+        if (b == null) return;
+        boolean open = !graphOpen();
+        requireContext().getSharedPreferences("me_page", android.content.Context.MODE_PRIVATE)
+                .edit().putBoolean("graph_open", open).apply();
+        in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
+        applyGraphOpen(open, true);
+    }
+
+    /** Closed: just this week, big cells, no legend. Open: the months + legend. */
+    private void applyGraphOpen(boolean open, boolean animate) {
+        if (b == null) return;
+        if (animate && Motion.enabled()) {
+            android.transition.AutoTransition t = new android.transition.AutoTransition();
+            t.setDuration(260);
+            t.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            android.transition.TransitionManager.beginDelayedTransition(b.content, t);
+            b.graph.setAlpha(0f);
+            b.graph.animate().alpha(1f).setStartDelay(120).setDuration(220).start();
+            b.graphExpand.animate().rotation(open ? 180f : 0f).setDuration(260).start();
+        } else {
+            b.graphExpand.setRotation(open ? 180f : 0f);
+        }
+        b.graph.setWeekOnly(!open);
+        b.graphLegend.setVisibility(open ? View.VISIBLE : View.GONE);
+        b.graphExpand.setContentDescription(getString(open ? R.string.graph_collapse : R.string.graph_expand));
+        renderGraphHint();
+    }
+
+    private void renderGraphHint() {
+        if (b == null) return;
+        if (b.graph.isWeekOnly()) {
+            int week = b.graph.weekTotal();
+            b.graphDay.setText(getResources().getQuantityString(R.plurals.graph_week_total, week, week));
+        } else {
+            b.graphDay.setText(bestStreak > 1 ? getString(R.string.graph_hint_best, bestStreak) : getString(R.string.graph_hint));
+        }
     }
 
     private void onGraphDay(@NonNull LocalDate day, int count) {
@@ -264,6 +326,12 @@ public class MeFragment extends Fragment {
                     b.headerContent.getPaddingRight(), b.headerContent.getPaddingBottom());
             b.refresh.setProgressViewOffset(false, top - Math.round(24 * dp), top + Math.round(40 * dp));
         });
+        // Stretch the banner down behind the stats tiles (when they're the first section), else the header.
+        View.OnLayoutChangeListener stretch = (v, l, t, r, bt, ol, ot, or, ob) -> {
+            if (b != null) b.banner.post(this::stretchBanner);
+        };
+        b.bannerBox.addOnLayoutChangeListener(stretch);
+        b.content.addOnLayoutChangeListener(stretch);
         b.scroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
                 (v, x, y, ox, oy) -> onScrolled(y));
         View.OnClickListener edit = v -> BannerSheet.show(requireContext(), SessionManager.get().cachedMe(),
@@ -276,12 +344,33 @@ public class MeFragment extends Fragment {
         b.bannerEdit.setOnClickListener(edit);
     }
 
+    /** Banner height: down to the bottom of the stats tiles + a little, when they come first; else the header. */
+    private void stretchBanner() {
+        if (b == null) return;
+        View firstShown = null;
+        for (int i = 0; i < b.content.getChildCount(); i++) {
+            View c = b.content.getChildAt(i);
+            if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) { firstShown = c; break; }
+        }
+        int h = b.bannerBox.getHeight();
+        if (firstShown == b.sectionPeople) {
+            h = b.content.getTop() + b.sectionPeople.getBottom()
+                    + getResources().getDimensionPixelSize(R.dimen.space_lg);
+        }
+        if (h <= 0) return;
+        ViewGroup.LayoutParams lp = b.banner.getLayoutParams();
+        if (lp.height != h) {
+            lp.height = h;
+            b.banner.setLayoutParams(lp);
+        }
+    }
+
     private void onScrolled(int y) {
         if (b == null) return;
-        float range = Math.max(1, b.bannerBox.getHeight() - b.topBar.getHeight());
+        float range = Math.max(1, b.banner.getHeight() - b.topBar.getHeight());
         float f = Math.max(0f, Math.min(1f, y / range));
         b.topGlass.setAlpha(f);                                  // clear over the banner → frosted glass
-        b.banner.setTranslationY(Math.min(y, b.bannerBox.getHeight()) * 0.45f);   // parallax
+        b.banner.setTranslationY(Math.min(y, b.banner.getHeight()) * 0.45f);      // parallax
     }
 
     /** Drafts live on the phone, so their count is read locally (also when coming back from the composer). */
@@ -297,7 +386,23 @@ public class MeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (mapPreview != null) { mapPreview.release(); mapPreview = null; }
         super.onDestroyView();
         b = null;
+    }
+
+    /** The map card's line: off · on (who can see me) · ghost — from the local copy of my settings. */
+    private void renderMapCard() {
+        if (b == null) return;
+        if (mapPreview != null && MePage.shown(requireContext(), MePage.MAP)) mapPreview.load(b.mapPreview);
+        in.mohammad.ramiz.confess.data.model.MapModels.Settings m =
+                in.mohammad.ramiz.confess.data.map.MapRepository.cached();
+        boolean live = m.enabled && !m.ghost;                       // a little amber dot when I'm on the map
+        b.mapSub.setCompoundDrawablesRelativeWithIntrinsicBounds(live ? R.drawable.dot_amber : 0, 0, 0, 0);
+        b.mapSub.setTextColor(ContextCompat.getColor(requireContext(), live ? R.color.text_secondary : R.color.text_muted));
+        if (!m.enabled) b.mapSub.setText(R.string.map_me_sub_off);
+        else if (m.ghost) b.mapSub.setText(R.string.map_me_sub_ghost);
+        else b.mapSub.setText(getString(R.string.map_me_sub_on,
+                getString(in.mohammad.ramiz.confess.ui.map.ConfessMapActivity.audienceName(m.audience))));
     }
 }

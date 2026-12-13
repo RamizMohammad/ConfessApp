@@ -48,4 +48,11 @@
     <string name="graph_shape_diamond">Diamonds</string>
     <!-- On someone else's profile -->
     <string name="graph_their_title">Confession graph</string>
+    <!-- Me page: collapsed graph (this week only) -->
+    <string name="graph_expand">Show the last six months</string>
+    <string name="graph_collapse">Show this week only</string>
+    <plurals name="graph_week_total">
+        <item quantity="one">%d confession this week · tap to open</item>
+        <item quantity="other">%d confessions this week · tap to open</item>
+    </plurals>
 </resources>

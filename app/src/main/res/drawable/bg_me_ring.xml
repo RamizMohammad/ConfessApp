@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Me page: the aura's ring — amber light sweeping into paper and back. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient android:type="sweep" android:startColor="#E8A04C" android:centerColor="#F5DDB8" android:endColor="#E8A04C" />
+        </shape>
+    </item>
+    <item android:bottom="3dp" android:left="3dp" android:right="3dp" android:top="3dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/ink" />
+        </shape>
+    </item>
+</layer-list>

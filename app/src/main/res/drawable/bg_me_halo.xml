@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Me page: a warm halo behind the aura. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:gradientRadius="96dp"
+        android:startColor="#38E8A04C"
+        android:centerColor="#14E8A04C"
+        android:endColor="#00E8A04C"
+        android:type="radial" />
+</shape>

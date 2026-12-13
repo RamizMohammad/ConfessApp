@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Me page · map card: the mini map shows at the top and sinks into the card's dark at the bottom,
+     under the row (and a little at the left, under the icon). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#000F0E13" android:centerColor="#660F0E13"
+                android:endColor="#F20F0E13" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#590F0E13" android:endColor="#000F0E13" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+</layer-list>

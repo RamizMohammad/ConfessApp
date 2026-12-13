@@ -168,7 +168,7 @@
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-            <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
                 android:id="@+id/refresh"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent">
@@ -181,7 +181,7 @@
                     android:overScrollMode="never"
                     android:paddingTop="@dimen/space_sm"
                     tools:listitem="@layout/item_confession_card" />
-            </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+            </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
 
             <!-- First load -->
             <com.facebook.shimmer.ShimmerFrameLayout

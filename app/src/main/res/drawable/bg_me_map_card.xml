@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Me page · the Confess Map card: the usual card with a night-map glow in one corner. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_me_card" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="1"
+                android:centerY="0"
+                android:endColor="#000B1320"
+                android:gradientRadius="260dp"
+                android:startColor="#330B1320"
+                android:type="radial" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</layer-list>

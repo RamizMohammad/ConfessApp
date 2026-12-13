@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Confess Map -->
+    <string name="map_title">Confess Map</string>
+    <string name="map_me_sub_off">See where Confess is · off</string>
+    <string name="map_me_sub_on">You\'re on the map · %1$s</string>
+    <string name="map_me_sub_ghost">Ghost mode · you and others are hidden</string>
+    <string name="map_audience_everyone">Everyone</string>
+    <string name="map_audience_followers">My followers</string>
+    <string name="map_audience_mutuals">Mutual follows</string>
+
+    <string name="map_intro_title">Join the Confess Map?</string>
+    <string name="map_intro_body">See where the Confess community is — and let others see you\'re around. Your pin only ever shows your area (about 500 m), never your street or building, and you can go ghost or turn it off any time.</string>
+    <string name="map_intro_who">Who can see me</string>
+    <string name="map_intro_on">Turn on the map</string>
+    <string name="map_intro_later">Not now</string>
+    <string name="map_intro_points">• Only your rough area, never your exact spot\n• Only your latest place — no history, gone after a day\n• Blocked people never see you\n• Ghost mode hides you (and hides others from you)</string>
+
+    <string name="map_status_on">On the map · %1$s</string>
+    <string name="map_status_ghost">Ghost mode · you and others are hidden</string>
+    <string name="map_status_off">The map is off · only crowds show</string>
+    <string name="map_status_locating">Finding your area…</string>
+    <string name="map_ghost_on">You\'re a ghost now</string>
+    <string name="map_ghost_off">You\'re back on the map</string>
+
+    <string name="map_settings_title">Map settings</string>
+    <string name="map_settings_on">Show me on the Confess Map</string>
+    <string name="map_settings_on_sub">Your rough area (about 500 m) — never your exact spot</string>
+    <string name="map_settings_ghost">Ghost mode</string>
+    <string name="map_settings_ghost_sub">Hides you, and hides everyone\'s pins from you</string>
+
+    <string name="map_pin_around">Around here · %1$s</string>
+    <string name="map_pin_profile">View profile</string>
+    <string name="map_cluster">%1$d people around here</string>
+
+    <string name="map_need_permission">Allow location so the map can put you in your area.</string>
+    <string name="map_location_off">Turn on your phone\'s location to appear on the map.</string>
+    <string name="map_open_settings">Settings</string>
+    <string name="cd_map_ghost">Ghost mode</string>
+    <string name="cd_map_settings">Map settings</string>
+    <string name="cd_map_locate">Go to my area</string>
+    <string name="cd_map_3d">3D view</string>
+    <string name="map_no_fix">Couldn\'t find your area. Check that location is on, then try again.</string>
+    <string name="map_try_again">Try again</string>
+    <!-- 4.9: moods · tray · around here -->
+    <string name="map_mood_none">+</string>
+    <string name="cd_map_mood">My mood on the map</string>
+    <string name="map_mood_title">Your mood</string>
+    <string name="map_mood_sub">A little badge on your pin — gone when you go ghost.</string>
+    <string name="map_mood_clear">No mood</string>
+    <string name="map_mood_needs_on">Turn the map on to share a mood.</string>
+    <string name="map_pin_whisper">Whisper</string>
+    <string name="map_area_title">Around here</string>
+    <string name="map_area_sub">Confessions from the last two days, by people nearby who share their area with everyone.</string>
+    <string name="map_area_empty">Nothing confessed around here lately.</string>
+</resources>

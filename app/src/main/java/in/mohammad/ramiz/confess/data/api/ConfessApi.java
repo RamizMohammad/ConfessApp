@@ -121,6 +121,30 @@ public interface ConfessApi {
     Call<in.mohammad.ramiz.confess.data.model.ConfessionGraph> userGraph(@Path("alias") String alias,
                                                                         @Query("weeks") int weeks);
 
+    // ── Confess Map (server 4.8) ──────────────────────────────────────────
+    @GET("api/v2/map/settings")
+    Call<in.mohammad.ramiz.confess.data.model.MapModels.Settings> mapSettings();
+
+    @POST("api/v2/map/settings")
+    Call<in.mohammad.ramiz.confess.data.model.MapModels.Settings> saveMapSettings(
+            @Body in.mohammad.ramiz.confess.data.model.MapModels.SettingsRequest body);
+
+    @POST("api/v2/map/location")
+    Call<in.mohammad.ramiz.confess.data.model.MapModels.Settings> mapLocation(
+            @Body in.mohammad.ramiz.confess.data.model.MapModels.LocationRequest body);
+
+    @GET("api/v2/map/friends")
+    Call<in.mohammad.ramiz.confess.data.model.MapModels.Friends> mapFriends();
+
+    @GET("api/v2/map/area")
+    Call<in.mohammad.ramiz.confess.data.model.MapModels.AreaPosts> mapArea(
+            @Query("lat") double lat, @Query("lng") double lng, @Query("km") double km);
+
+    @GET("api/v2/map/view")
+    Call<in.mohammad.ramiz.confess.data.model.MapModels.View> mapView(
+            @Query("minLat") double minLat, @Query("minLng") double minLng,
+            @Query("maxLat") double maxLat, @Query("maxLng") double maxLng, @Query("zoom") double zoom);
+
     /** Date of birth (once, 18+) and phone (optional) → my profile. */
     @POST("api/v2/users/me/details")
     Call<Me> saveDetails(@Body in.mohammad.ramiz.confess.data.model.DetailsRequest body);

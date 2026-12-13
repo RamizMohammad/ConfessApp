@@ -80,4 +80,9 @@
     <string name="search_none_title">No one goes by “%1$s”.</string>
     <string name="search_none_body">Check the spelling — aliases are matched from the start.</string>
     <string name="cd_clear">Clear</string>
+    <!-- Me page (premium) -->
+    <string name="me_card_felt_sub">Hearts on your letters, and the ones you gave</string>
+    <string name="me_card_responses_sub">Words left on letters — yours and theirs</string>
+    <string name="me_stat_letters">Letters</string>
+    <string name="cd_edit_profile">Edit profile</string>
 </resources>

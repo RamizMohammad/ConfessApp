@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Confess Map · who can see me: Everyone · My followers · Mutual follows. -->
+<in.mohammad.ramiz.confess.ui.components.GlideToggleGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/group"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:selectionRequired="true"
+    app:singleSelection="true">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/everyone"
+        style="@style/Widget.Confess.Button.Segment"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:text="@string/map_audience_everyone" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/followers"
+        style="@style/Widget.Confess.Button.Segment"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:text="@string/map_audience_followers" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/mutuals"
+        style="@style/Widget.Confess.Button.Segment"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:text="@string/map_audience_mutuals" />
+</in.mohammad.ramiz.confess.ui.components.GlideToggleGroup>

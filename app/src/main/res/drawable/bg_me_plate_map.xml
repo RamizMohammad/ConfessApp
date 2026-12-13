@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Me page · Confess Map: the plate with a deep night-blue wash and an amber glow in the corner. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_me_plate" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="0" android:startColor="#00182644" android:endColor="#40182644" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.92"
+                android:centerY="0.2"
+                android:gradientRadius="140dp"
+                android:startColor="#26E8A04C"
+                android:endColor="#00E8A04C"
+                android:type="radial" />
+            <corners android:radius="22dp" />
+        </shape>
+    </item>
+</layer-list>

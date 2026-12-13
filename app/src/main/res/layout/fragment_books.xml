@@ -52,7 +52,7 @@
             app:icon="@drawable/ic_feather" />
     </LinearLayout>
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
         android:id="@+id/refresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -66,5 +66,5 @@
             android:overScrollMode="never"
             android:paddingHorizontal="14dp"
             android:paddingBottom="@dimen/space_lg" />
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
 </LinearLayout>

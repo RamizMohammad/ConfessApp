@@ -36,7 +36,7 @@
             android:textStyle="italic" />
     </FrameLayout>
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+    <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
         android:id="@+id/refresh"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -159,5 +159,5 @@
                     app:iconGravity="textStart" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
 </LinearLayout>

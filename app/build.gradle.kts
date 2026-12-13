@@ -37,8 +37,8 @@ android {
         applicationId = "in.mohammad.ramiz.confess"
         minSdk = 31
         targetSdk = 36
-        versionCode = 27
-        versionName = "5.7.0"
+        versionCode = 28
+        versionName = "6.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -126,6 +126,7 @@ dependencies {
     implementation(libs.play.integrity)
     implementation(libs.play.app.update)           // "Update available" popup + Settings → Check for updates
     implementation(libs.play.review)               // Rate Confess (Google Play in-app review)
+    implementation(libs.maplibre)                  // Confess Map (open-source maps, our own style, no API key)
     implementation(libs.tink.android)              // DMs: X25519 / Ed25519 (end-to-end encryption)
 
     // Sign-in + unlock
