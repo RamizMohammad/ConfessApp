@@ -95,6 +95,8 @@ public class MeFragment extends Fragment {
         mapPreview = new in.mohammad.ramiz.confess.ui.map.MapCardPreview();
         b.cardMap.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(),
                 in.mohammad.ramiz.confess.ui.map.ConfessMapActivity.class)));
+        b.meShare.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(),
+                in.mohammad.ramiz.confess.ui.invite.ShareInviteActivity.class)));
         b.meArrange.setOnClickListener(v -> startActivity(
                 new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.class)
                         .putExtra(in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.EXTRA_SECTION,
@@ -141,6 +143,7 @@ public class MeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        loadInviteCount();
         if (b != null) MePage.apply(requireContext(), b);   // back from Appearance → Me page
         renderMapCard();
         Me cached = SessionManager.get().cachedMe();
@@ -404,5 +407,32 @@ public class MeFragment extends Fragment {
         else if (m.ghost) b.mapSub.setText(R.string.map_me_sub_ghost);
         else b.mapSub.setText(getString(R.string.map_me_sub_on,
                 getString(in.mohammad.ramiz.confess.ui.map.ConfessMapActivity.audienceName(m.audience))));
+    }
+
+    /** "3 friends joined with your card" under Share with friends (quietly: the row works without it). */
+    private static int inviteJoined = -1;
+    private static long inviteFetchedAt;
+
+    private void loadInviteCount() {
+        if (inviteJoined > 0 && b != null) {
+            b.meShareSub.setText(getResources().getQuantityString(R.plurals.invite_row_joined, inviteJoined, inviteJoined));
+        }
+        long now = android.os.SystemClock.uptimeMillis();
+        if (inviteFetchedAt != 0 && now - inviteFetchedAt < 60_000) return;   // at most once a minute
+        inviteFetchedAt = now;
+        in.mohammad.ramiz.confess.data.api.Calls.enqueue(in.mohammad.ramiz.confess.data.api.ApiClient.api().myInvites(),
+                new ApiCallback<in.mohammad.ramiz.confess.data.model.InviteInfo>() {
+                    @Override public void onSuccess(in.mohammad.ramiz.confess.data.model.InviteInfo data) {
+                        if (data != null) inviteJoined = data.joined;
+                        if (b == null || !isAdded() || data == null) return;
+                        if (data.joined > 0) {
+                            b.meShareSub.setText(getResources().getQuantityString(
+                                    R.plurals.invite_row_joined, data.joined, data.joined));
+                        } else {
+                            b.meShareSub.setText(R.string.invite_row_sub);
+                        }
+                    }
+                    @Override public void onError(ApiException error) { inviteFetchedAt = 0; }
+                });
     }
 }

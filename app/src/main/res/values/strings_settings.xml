@@ -23,6 +23,8 @@
     <string name="settings_shake_lock_needs_lock">Turn on the app lock first</string>
     <string name="settings_shake_lock_on">Shake your phone to try it</string>
     <string name="settings_privacy_screen_sub">Hide Confess in recent apps and block screenshots</string>
+    <string name="settings_usage_stats">Share usage stats</string>
+    <string name="settings_usage_stats_sub">Anonymous counts of what gets used, to make Confess better. Never your words, alias or location.</string>
 
     <string name="autolock_immediately">Immediately</string>
     <string name="autolock_1m">1 minute</string>

@@ -92,6 +92,11 @@ public final class DmEngine {
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> new Thread(r, "dm"));
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Map<String, DmModels.Conv> convs = new ConcurrentHashMap<>();
+    /** The last first page of each box ("chats" / "requests"), so Whispers opens at once. */
+    private final Map<String, DmModels.ConvPage> pages = new ConcurrentHashMap<>();
+    /** Reads the saved list on its own thread: {@link #worker} may be busy syncing or making keys. */
+    private final ExecutorService reader = Executors.newSingleThreadExecutor(r -> new Thread(r, "dm-cache"));
+    private static final String K_PAGE = "conv_page_";
     private final Map<String, DmModels.DeviceLists> lists = new ConcurrentHashMap<>();
     @Nullable private volatile String openChat;
     @Nullable private volatile DmModels.Settings settings;
@@ -115,6 +120,7 @@ public final class DmEngine {
         DmEngine e = instance;
         if (e != null) {
             e.convs.clear();
+            e.pages.clear();
             e.lists.clear();
             e.settings = null;
         }
@@ -494,8 +500,49 @@ public final class DmEngine {
         async(() -> {
             DmModels.ConvPage page = call(api().conversations(box, cursor, 30));
             for (DmModels.Conv c : page.items) remember(c);
+            if (cursor == null) savePage(box, page);             // the first page is what opens next time
             return page;
         }, done);
+    }
+
+    /**
+     * The list as it was last seen (memory, else the encrypted store on this phone), for the page to
+     * show at once while {@link #conversations} asks the server. {@code done.ok(null)}: nothing saved
+     * yet. Never fails. Only who the chats are with, times, counts — message text stays in "messages".
+     */
+    public void cachedConversations(@NonNull String box, @NonNull Done<DmModels.ConvPage> done) {
+        DmModels.ConvPage mem = pages.get(box);
+        if (mem != null) {
+            done.ok(mem);
+            return;
+        }
+        reader.execute(() -> {
+            DmModels.ConvPage page = null;
+            try {
+                String json = store().getString(K_PAGE + box);
+                if (json != null) page = in.mohammad.ramiz.confess.data.api.ApiClient.gson()
+                        .fromJson(json, DmModels.ConvPage.class);
+            } catch (Exception e) {
+                Log.w(TAG, "saved chat list unreadable", e);
+            }
+            if (page != null && page.items != null) {
+                pages.putIfAbsent(box, page);
+                for (DmModels.Conv c : page.items) if (c.id != null) convs.putIfAbsent(c.id, c);
+            } else {
+                page = null;
+            }
+            DmModels.ConvPage out = page;
+            main.post(() -> done.ok(out));
+        });
+    }
+
+    private void savePage(@NonNull String box, @NonNull DmModels.ConvPage page) {
+        pages.put(box, page);
+        try {
+            store().putString(K_PAGE + box, in.mohammad.ramiz.confess.data.api.ApiClient.gson().toJson(page));
+        } catch (Exception e) {
+            Log.w(TAG, "chat list not saved", e);
+        }
     }
 
     public void start(@NonNull String alias, @NonNull Done<DmModels.Conv> done) {

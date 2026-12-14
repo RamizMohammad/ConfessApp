@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     A burst as a slider: one writer's confessions, oldest first, swiped sideways like a photo
-    carousel. As tall as its tallest card (set in code), with dots + "2 / 3" underneath.
+    carousel. At rest as tall as the card on screen (wraps it; mid-swipe set in code), with dots + "2 / 3" underneath.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

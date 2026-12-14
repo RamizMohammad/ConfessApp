@@ -46,8 +46,8 @@ import in.mohammad.ramiz.confess.data.model.MapModels;
  * kept in the cache for a few hours (one file per state: on / off-or-ghost).
  *
  * Where: the phone's last coarse position, only if location is already allowed (never asks), and
- * only on this phone (nothing is sent). No position → India from above. My amber glow sits in the
- * middle only while I'm on the map and not a ghost.
+ * only on this phone (nothing is sent). No position → India from above. My own pin — my avatar in
+ * its paper ring, with my mood — sits in the middle only while I'm on the map and not a ghost.
  */
 public final class MapCardPreview {
 
@@ -72,7 +72,8 @@ public final class MapCardPreview {
         Context ctx = into.getContext().getApplicationContext();
         MapModels.Settings s = MapRepository.cached();
         boolean live = s.enabled && !s.ghost;
-        File file = new File(ctx.getCacheDir(), live ? "map_card_on.png" : "map_card_off.png");
+        // v2: the colour style + my avatar pin (old snapshots are simply not used any more).
+        File file = new File(ctx.getCacheDir(), live ? "map_card_on_v2.png" : "map_card_off_v2.png");
         boolean fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < FRESH_MS;
         if (file.exists()) {
             IO.execute(() -> {
@@ -125,17 +126,14 @@ public final class MapCardPreview {
         float d = ctx.getResources().getDisplayMetrics().density;
         int amber = ContextCompat.getColor(ctx, R.color.amber);
         if (me) {
-            float cx = bm.getWidth() / 2f, cy = bm.getHeight() * 0.42f, r = 46 * d;
-            Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-            glow.setShader(new RadialGradient(cx, cy, r, new int[]{(amber & 0x00FFFFFF) | 0x80000000,
-                    (amber & 0x00FFFFFF)}, null, Shader.TileMode.CLAMP));
-            c.drawCircle(cx, cy, r, glow);
-            Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-            ring.setColor(ContextCompat.getColor(ctx, R.color.paper));
-            c.drawCircle(cx, cy, 7 * d, ring);
-            Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-            dot.setColor(amber);
-            c.drawCircle(cx, cy, 5 * d, dot);
+            // My pin, as on the live map: avatar in a paper ring on an amber glow (+ my mood).
+            float cx = bm.getWidth() / 2f, cy = bm.getHeight() * 0.42f;
+            in.mohammad.ramiz.confess.data.model.Me who =
+                    in.mohammad.ramiz.confess.data.session.SessionManager.get().cachedMe();
+            MapModels.Settings s = MapRepository.cached();
+            Bitmap pin = MapPinArt.bitmap(ctx, who != null ? who.avatar : null, who != null ? who.alias : null,
+                    s.mood, true, 76);
+            c.drawBitmap(pin, cx - pin.getWidth() / 2f, cy - pin.getHeight() / 2f, null);
         }
         Paint credit = new Paint(Paint.ANTI_ALIAS_FLAG);
         credit.setColor(Color.argb(110, 255, 255, 255));
@@ -169,13 +167,7 @@ public final class MapCardPreview {
 
     @NonNull
     private static String styleJson(@NonNull Context ctx) {
-        try (InputStream in = ctx.getAssets().open("map/confess_style.json")) {
-            byte[] buf = new byte[in.available()];
-            int n = in.read(buf);
-            return new String(buf, 0, Math.max(0, n), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return "{\"version\":8,\"sources\":{},\"layers\":[{\"id\":\"bg\",\"type\":\"background\",\"paint\":{\"background-color\":\"#121118\"}}]}";
-        }
+        return MapPinArt.styleJson(ctx);
     }
 
     /** Stop any snapshot in flight (the page is going away). */

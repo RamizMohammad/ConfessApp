@@ -123,6 +123,9 @@ public class HomeActivity extends BaseActivity {
             b.pager.setCurrentItem(Math.max(0, pages.indexOf(tab)), false);
         }
         NavBar.render(this, b.bottomBar, tab, false);
+        // A finished background update → Restart; a required one or one left half-way → Play's screen.
+        in.mohammad.ramiz.confess.core.AppUpdates.onHomeResume(this);
+        trackTab(tab);
         in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).refreshBadge();   // the Messages tab's dot
         // Tapped a push: open that confession (only once unlocked).
         if (!SessionManager.get().needsUnlock()) {
@@ -281,6 +284,11 @@ public class HomeActivity extends BaseActivity {
                 .show();
     }
 
+    /** Google Analytics: which home page is on screen (feed · letty · messages · books · me). */
+    private void trackTab(String key) {
+        in.mohammad.ramiz.confess.core.Analytics.screen("home_" + key, "HomeActivity");
+    }
+
     private void select(String next) {
         if (next.equals(tab)) {
             Fragment f = pages.fragment(next);
@@ -297,6 +305,7 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void show(String which, boolean animate) {
+        dragging = false;                                    // a tap, not a finger on the pages
         int at = pages.indexOf(which);
         if (at < 0) { which = TAG_FEED; at = Math.max(0, pages.indexOf(TAG_FEED)); }
         tab = which;
@@ -327,8 +336,9 @@ public class HomeActivity extends BaseActivity {
                 else if (state == ViewPager2.SCROLL_STATE_IDLE) {
                     dragging = false;
                     b.bottomBar.indicator.setScaleX(1f);
-                    NavBar.placeIndicator(b.bottomBar, tab, false);
-                    applyDock(dockFor(tab), false);          // settle exactly
+                    applyDock(dockFor(tab), false);          // settle exactly…
+                    // …then the lens, once the settled bar is laid out (its tabs may have moved)
+                    b.bottomBar.row.post(() -> NavBar.placeIndicator(b.bottomBar, tab, false));
                 }
             }
 
@@ -345,6 +355,7 @@ public class HomeActivity extends BaseActivity {
             @Override
             public void onPageSelected(int position) {
                 String key = pages.key(position);
+                trackTab(key);                               // taps and swipes both land here
                 if (key.equals(tab)) return;
                 tab = key;
                 if (dragging) Haptics.tick(HomeActivity.this);
@@ -375,6 +386,16 @@ public class HomeActivity extends BaseActivity {
             return insets;
         });
         androidx.core.view.ViewCompat.requestApplyInsets(bar);
+        // Floating ↔ docked changes the bar's width every frame of the morph, so every tab moves.
+        // The lens follows the selected tab on each of those layouts — also mid-way through a tapped
+        // switch (e.g. Whispers → Me), where a glide aimed at the old layout would end up half
+        // outside the floating bar. A finger swipe moves it itself, frame by frame.
+        b.bottomBar.row.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
+            if (r - l == or - ol || dragging) return;
+            v.post(() -> {
+                if (!dragging) NavBar.placeIndicator(b.bottomBar, tab, false);
+            });
+        });
     }
 
     /**

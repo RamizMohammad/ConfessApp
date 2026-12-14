@@ -1,13 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Loading more books. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Loading books: two shimmering rows of placeholder covers instead of a spinner. -->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="72dp">
+    android:layout_height="wrap_content"
+    app:shimmer_auto_start="true"
+    app:shimmer_base_alpha="0.6"
+    app:shimmer_duration="1400"
+    app:shimmer_highlight_alpha="1.0">
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        style="@style/Widget.Confess.Progress.Circular"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:indeterminate="true" />
-</FrameLayout>
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <include layout="@layout/item_book_cover_skeleton" />
+
+            <include layout="@layout/item_book_cover_skeleton" />
+
+            <include layout="@layout/item_book_cover_skeleton" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <include layout="@layout/item_book_cover_skeleton" />
+
+            <include layout="@layout/item_book_cover_skeleton" />
+
+            <include layout="@layout/item_book_cover_skeleton" />
+        </LinearLayout>
+    </LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

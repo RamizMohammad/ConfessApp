@@ -86,6 +86,7 @@ public class BooksFragment extends Fragment implements ShelfAdapter.Listener {
         b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                fadeTopBar(grid);
                 if (dy > 0 && !loading && !end && grid.findLastVisibleItemPosition() >= adapter.getItemCount() - 6) {
                     load(false);
                 }
@@ -103,6 +104,22 @@ public class BooksFragment extends Fragment implements ShelfAdapter.Listener {
         renderContinuing();
         showSaved();
         load(true);
+    }
+
+    /** The small top-bar title shows only once the big one has scrolled under the bar (as on Whispers). */
+    private void fadeTopBar(@NonNull GridLayoutManager lm) {
+        float a;
+        View first = lm.findViewByPosition(0);
+        if (first == null) {
+            a = 1f;
+        } else {
+            float d = getResources().getDisplayMetrics().density;
+            float gone = -first.getTop() - 110 * d;            // the big title sits ~130dp down
+            a = Math.max(0f, Math.min(1f, gone / (48 * d)));
+        }
+        b.title.setAlpha(a);
+        b.topLine.setAlpha(a);
+        b.glow.setTranslationY(Math.min(0f, first == null ? -b.glow.getHeight() : first.getTop() * 0.5f));
     }
 
     /** The shelf as it was last time, at once (the fresh one replaces it). */

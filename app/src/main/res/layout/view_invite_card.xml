@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Share with friends: the card that is shared as an image (drawn at 360 × 450 dp, saved at 1080 × 1350).
+     Avatar + invite code; the alias line only when the person turns it on (off by default). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
+    android:layout_width="360dp"
+    android:layout_height="450dp"
+    android:background="@drawable/bg_invite_card"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="28dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="20dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/logo_letty" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/jetbrainsmono"
+            android:letterSpacing="0.3"
+            android:text="@string/invite_card_kicker"
+            android:textColor="@color/amber"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:layout_marginTop="22dp"
+        android:background="@drawable/bg_avatar_ring">
+
+        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+            android:id="@+id/avatar"
+            android:layout_width="88dp"
+            android:layout_height="88dp"
+            android:layout_gravity="center" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/alias"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/manrope"
+        android:textColor="@color/amber"
+        android:textSize="14sp"
+        android:visibility="gone"
+        tools:text="find me as \@quiet_wanderer"
+        tools:visibility="visible" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/newsreader"
+        android:gravity="center"
+        android:lineSpacingMultiplier="0.95"
+        android:text="@string/invite_card_headline"
+        android:textColor="@color/paper"
+        android:textSize="30sp"
+        android:textStyle="italic" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:fontFamily="@font/manrope"
+        android:gravity="center"
+        android:text="@string/invite_card_body"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_invite_code"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="22dp"
+        android:paddingVertical="10dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/jetbrainsmono"
+            android:letterSpacing="0.2"
+            android:text="@string/invite_card_code_label"
+            android:textColor="@color/text_secondary"
+            android:textSize="9sp" />
+
+        <TextView
+            android:id="@+id/code"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/jetbrainsmono"
+            android:letterSpacing="0.12"
+            android:textColor="@color/amber"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            tools:text="CONF-7KX2Q" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/jetbrainsmono"
+        android:text="@string/invite_card_footer"
+        android:textColor="@color/text_muted"
+        android:textSize="10sp" />
+</LinearLayout>

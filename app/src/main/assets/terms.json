@@ -5,7 +5,7 @@
       "🕯️ Confess is a place to say what you can't say anywhere else. Be honest, be kind, and protect other people's anonymity the way you'd want yours protected.",
       "🔞 You must be 18 or older to use Confess.",
       "🎭 Your alias hides who you are from other people. It does not make you untraceable, and it is never a licence to hurt someone.",
-      "📜 These guidelines cover everything on Confess: confessions, responses, reactions, polls, unsent letters, stories, aliases and avatars. Creating an account means you agree to them."
+      "📜 These guidelines cover everything on Confess: confessions, responses, reactions, polls, unsent letters, stories, Books, Whispers (private messages), the Confess Map, moods, aliases, avatars and profiles. Creating an account means you agree to them."
     ]
   },
   {
@@ -81,7 +81,7 @@
   {
     "heading": "📢 Honesty and spam",
     "terms": [
-      "📣 No ads, referral codes, follow-for-follow, or promoting other apps, channels or groups.",
+      "📣 No ads, follow-for-follow, or promoting other apps, channels or groups. Sharing your own Confess invite card outside the app is fine; posting invite or referral codes in confessions, responses, books or Whispers isn't.",
       "🧪 No deliberately false information meant to mislead people. That includes fake news, rumours about real people, and edited or AI-made images or videos made to deceive (deepfakes).",
       "📊 Polls should be real questions. Don't use them to rate, rank or shame real people.",
       "👥 One person, one account. Don't use extra accounts to boost reactions, mass-report someone, or get around a ban.",
@@ -89,25 +89,82 @@
     ]
   },
   {
-    "heading": "🪪 Aliases, avatars and stories",
+    "heading": "🪪 Aliases, avatars, stories and moods",
     "terms": [
       "🏷️ Aliases and avatars follow the same rules: nothing hateful, sexual or impersonating, and nothing that reveals who a real person is.",
-      "⏳ Stories disappear after 24 hours, but the rules still apply while they're up, and you can report them."
+      "⏳ Stories disappear after 24 hours, but the rules still apply while they're up, and you can report them.",
+      "😶‍🌫️ Your profile banner, \"about\" line and map mood follow the same rules."
+    ]
+  },
+  {
+    "heading": "📚 Books",
+    "terms": [
+      "📖 Books are stories told chapter by chapter. Every chapter follows these guidelines, exactly like a confession, and is checked before it goes up.",
+      "✍️ Only publish writing that is yours. Don't copy someone else's book, story or song lyrics.",
+      "🗓️ You can schedule chapters up to 90 days ahead. Scheduled chapters follow these guidelines like everything else, and can be reported once they're out.",
+      "🏷️ Titles, blurbs and chapter names can't reveal who a real person is, and can't be sexual, hateful or misleading.",
+      "🚩 You can report a whole book from its page. A book that breaks these rules can be hidden while a moderator reviews it."
+    ]
+  },
+  {
+    "heading": "🤫 Whispers (private messages)",
+    "terms": [
+      "🔐 Whispers are end-to-end encrypted. Only you and the person you're talking to can read them; Confess can't, and neither can anyone else.",
+      "📨 Someone you haven't talked to yet arrives as a message request. You choose whether to accept it, and you can decide in Settings who can message you.",
+      "⏳ Whispers disappear on the timer either of you sets (24 hours by default, or off). The other person can still remember, or photograph their screen, so think before you send.",
+      "🚫 Private doesn't mean anything goes. No harassment, threats, sexual messages nobody asked for, sextortion, scams or spam, and never anything involving a minor.",
+      "🚩 When you report a Whisper, the messages you report are sent to our moderators, together with a code that proves they really came from that chat. Nothing else in the chat is shared."
+    ]
+  },
+  {
+    "heading": "🗺️ Confess Map",
+    "terms": [
+      "📍 The map is off until you turn it on. Your pin is only ever shown as a rough area of about 500 m, never your exact spot, and only your last place is kept, for 24 hours.",
+      "👥 You choose who sees you: everyone, your followers, or mutual follows. Ghost mode hides you, and hides everyone else from you.",
+      "📱 Your place is sent only while the map is open on your screen, never in the background.",
+      "🚷 Never use the map to find, follow, watch or turn up where someone is. Trying to locate or meet a person who hasn't agreed to it means a permanent ban.",
+      "🚩 Anyone you meet on the map can be reported or blocked from their profile, the same as anywhere else."
+    ]
+  },
+  {
+    "heading": "✨ Letty and our affiliated writers",
+    "terms": [
+      "🤖 Letty is Confess's own AI helper. She runs entirely on your phone: your chats with her are never sent to us. She can be wrong, and she is not a counsellor or a doctor.",
+      "📞 If you tell Letty you're struggling, she'll point you to Tele-MANAS (14416). In an emergency, call 112.",
+      "🖋️ Accounts marked \"Official Confess Affiliated Writers\" are run by the Confess team. Their confessions, stories and books are written with the help of AI to keep Confess lively. They are not real people's secrets, and they're always labelled."
+    ]
+  },
+  {
+    "heading": "💌 Inviting friends",
+    "terms": [
+      "🎟️ \"Share with friends\" gives you your own invite card and code to share on WhatsApp, Instagram or anywhere else.",
+      "🎭 Your card shows your avatar and code. Your @alias is only added if you switch it on, and anyone who sees it can then find and read your confessions.",
+      "🔢 When a friend joins with your code, you'll see a count go up. We never tell you, or anyone, who joined."
+    ]
+  },
+  {
+    "heading": "🔐 Your account and your data",
+    "terms": [
+      "🎂 We ask for your date of birth once, to make sure you're 18 or older (India's Digital Personal Data Protection Act, 2023). A phone number is optional. Only you can see them.",
+      "🧾 Your email comes from your Google sign-in and is never shown to anyone.",
+      "🛡️ To keep accounts safe, the app checks with Google Play that it hasn't been tampered with and is running on a genuine device. Copies of Confess changed by someone else may not be able to sign in.",
+      "📊 Confess counts how its features are used (for example, how many confessions or Whispers are sent), never what you wrote, your alias or your location, and shows no ads. You can turn this off in Settings → Lock & privacy → Share usage stats.",
+      "🔏 Our privacy policy at www.confessapp.in/privacy explains everything we keep, for how long, and why."
     ]
   },
   {
     "heading": "🚩 Reporting and blocking",
     "terms": [
-      "🏳️ Tap the flag on any confession, response, story or profile to report it. Reports are anonymous: nobody is told who reported them.",
+      "🏳️ Tap the flag on any confession, response, story, book, Whisper or profile to report it. Reports are anonymous: nobody is told who reported them.",
       "🙈 A confession you report is hidden for you straight away. If enough people report it, it's hidden for everyone until a moderator reviews it.",
-      "⛔ Block anyone from their profile or from the flag menu on their confession. You'll stop seeing their confessions, responses and stories, and they won't see yours. They aren't told. You can unblock people in Settings → Blocked people.",
+      "⛔ Block anyone from their profile or from the flag menu. You'll stop seeing their confessions, responses, stories and books, they can't Whisper you, and they won't see yours. They aren't told. You can unblock people in Settings → Blocked people.",
       "⚖️ Reporting people just because you disagree with them is itself against these guidelines."
     ]
   },
   {
     "heading": "⚖️ How we enforce these rules",
     "terms": [
-      "🤖 Every confession, response, alias and avatar is checked by automated moderation before it goes up. If something is held back, nothing is posted and we tell you why.",
+      "🤖 Every confession, response, book chapter, story, alias and avatar is checked by automated moderation. If something is held back, nothing is posted and we tell you why. If our checks are briefly unavailable, your post goes up and is checked shortly after; if it breaks these rules, it's removed and we let you know in the app.",
       "👀 Moderators review reports. Depending on how serious it is, we remove the content, warn you, suspend your account for a while, or ban it permanently.",
       "🚫 Child sexual content, credible threats, and sharing intimate images without consent mean a permanent ban the first time.",
       "🏛️ We follow valid legal requests from Indian authorities. When the law requires it, we may share the account details we hold, such as your sign-in email, IP addresses and timestamps.",
@@ -117,7 +174,7 @@
   {
     "heading": "📮 Grievances and contact",
     "terms": [
-      "👤 Grievance Officer and child safety contact: Mohammad Ramiz Anas, developer@confessapp.in. For help with your account, write to support@confessapp.in.",
+      "👤 Grievance Officer and child safety contact: Team Confess, developer@confessapp.in. For help with your account, write to support@confessapp.in.",
       "⏱️ We acknowledge complaints within 24 hours and resolve them within the time limits set by India's IT Rules, 2021 (as amended in 2026). Complaints about nudity, sexual content, impersonation or morphed images of you are handled first.",
       "🏛️ If you're not satisfied with our decision, you can appeal to the Grievance Appellate Committee at gac.gov.in.",
       "🗑️ You can delete your account and everything you've posted at any time from Settings."

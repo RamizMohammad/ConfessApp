@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The code pill on the share card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="#1FE8A04C" />
+    <stroke android:width="1dp" android:color="#80E8A04C" android:dashWidth="6dp" android:dashGap="4dp" />
+</shape>

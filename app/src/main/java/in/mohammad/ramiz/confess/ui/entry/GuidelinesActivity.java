@@ -34,7 +34,7 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
  * S3 · Community guidelines. Old: TermsAndCondition + TermsListAdapter.
- * Content is the real assets/terms.json (12 sections) shown as expandable cards.
+ * Content is the real assets/terms.json (21 sections) shown as expandable cards.
  *
  * Modes:
  *   onboarding (default) — sticky "I accept" + "Continue to alias"

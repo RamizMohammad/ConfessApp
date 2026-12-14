@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S13 · Aura & about. Old: ProfilePage (avatar) + UpdateAbout. -->
+<!-- S13 · Aura & about (compact, Dec 2026). Old: ProfilePage (avatar) + UpdateAbout. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -42,6 +42,8 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
+        <!-- Most used first: who you are (avatar · alias · about, with the avatar buttons) → about →
+             your details → auras → the small print. Left-aligned rows instead of a centred stack. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,247 +51,87 @@
             android:paddingHorizontal="@dimen/margin_screen"
             android:paddingBottom="@dimen/space_lg">
 
-            <TextView
+            <!-- 1 · You, as others see you -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
-                android:fontFamily="@font/newsreader"
-                android:gravity="center"
-                android:text="@string/edit_lead"
-                android:textColor="@color/amber"
-                android:textSize="19sp"
-                android:textStyle="italic" />
-
-            <!-- Preview -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:background="@drawable/bg_plate"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="@dimen/space_md">
-
-                <TextView
-                    style="@style/Confess.Tag"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:text="@string/edit_preview" />
-
-                <FrameLayout
-                    android:layout_width="124dp"
-                    android:layout_height="124dp"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:background="@drawable/bg_avatar_ring">
-
-                    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                        android:id="@+id/preview"
-                        android:layout_width="104dp"
-                        android:layout_height="104dp"
-                        android:layout_gravity="center" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/auraName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-                    android:textColor="@color/text_primary"
-                    tools:text="Aura 04 · Eclipsed Amber" />
-
-                <TextView
-                    android:id="@+id/previewAlias"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Confess.Alias"
-                    android:textColor="@color/amber"
-                    tools:text="\@quiet_wanderer" />
-
-                <TextView
-                    android:id="@+id/previewAbout"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:fontFamily="@font/newsreader"
-                    android:gravity="center"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="17sp"
-                    android:textStyle="italic"
-                    tools:text="“Writing what I can only say when the city sleeps.”" />
-            </LinearLayout>
-
-            <!-- About -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
-                android:gravity="center_vertical"
-                android:text="@string/edit_about_label"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_secondary" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/aboutLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:counterEnabled="true"
-                app:counterMaxLength="50">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/aboutInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/edit_about_hint"
-                    android:importantForAutofill="no"
-                    android:inputType="textCapSentences"
-                    android:maxLength="50"
-                    android:singleLine="true"
-                    android:textAppearance="@style/TextAppearance.Confess.Quote" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Alias (fixed) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
-                android:gravity="center_vertical"
-                android:text="@string/edit_alias_label"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_secondary" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_plate"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_md">
-
-                <TextView
-                    android:id="@+id/alias"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/TextAppearance.Confess.Alias"
-                    android:textColor="@color/text_primary"
-                    tools:text="\@quiet_wanderer" />
-
-                <ImageView
-                    android:layout_width="@dimen/icon_size_sm"
-                    android:layout_height="@dimen/icon_size_sm"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_lock_small"
-                    app:tint="@color/text_muted" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/edit_alias_note"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/text_muted" />
-
-            <!-- Your details · only you see these: email (Google sign-in), date of birth (once, 18+),
-                 phone (optional) — each "?" explains why (DPDP Act 2023) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
-                android:gravity="center_vertical"
-                android:text="@string/details_section"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_secondary" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:background="@drawable/bg_plate"
                 android:orientation="vertical"
                 android:padding="@dimen/space_md">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/details_email_label"
-                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                    android:textColor="@color/text_muted" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="@dimen/space_md"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/email"
+                    <FrameLayout
+                        android:layout_width="88dp"
+                        android:layout_height="88dp"
+                        android:background="@drawable/bg_avatar_ring">
+
+                        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                            android:id="@+id/preview"
+                            android:layout_width="74dp"
+                            android:layout_height="74dp"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
                         android:layout_weight="1"
-                        android:ellipsize="middle"
-                        android:singleLine="true"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        tools:text="someone@gmail.com" />
+                        android:orientation="vertical">
 
-                    <ImageView
-                        android:layout_width="@dimen/icon_size_sm"
-                        android:layout_height="@dimen/icon_size_sm"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_lock_small"
-                        app:tint="@color/text_muted" />
+                        <TextView
+                            android:id="@+id/previewAlias"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:drawableEnd="@drawable/ic_lock_small"
+                            android:drawablePadding="6dp"
+                            android:drawableTint="@color/text_muted"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:textAppearance="@style/TextAppearance.Confess.Alias"
+                            android:textColor="@color/amber"
+                            android:textSize="18sp"
+                            tools:text="\@quiet_wanderer" />
+
+                        <TextView
+                            android:id="@+id/auraName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:textAppearance="@style/TextAppearance.Confess.Meta"
+                            android:textColor="@color/text_secondary"
+                            tools:text="Aura 04 · Eclipsed Amber" />
+
+                        <TextView
+                            android:id="@+id/previewAbout"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:ellipsize="end"
+                            android:fontFamily="@font/newsreader"
+                            android:maxLines="2"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="italic"
+                            android:visibility="gone"
+                            tools:text="“Writing what I can only say when the city sleeps.”"
+                            tools:visibility="visible" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <include
-                    android:id="@+id/details"
-                    layout="@layout/view_details_form" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/saveDetails"
-                    style="@style/Widget.Confess.Button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:enabled="false"
-                    android:text="@string/details_save_changes" />
-            </LinearLayout>
-
-            <!-- Avatar (designed in the studio; photo uploads are no longer offered) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
-                android:gravity="center_vertical"
-                android:text="@string/avs_label"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_secondary" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_plate"
-                android:orientation="vertical"
-                android:padding="@dimen/space_md">
-
+                <!-- Avatar (designed in the studio; photo uploads are no longer offered) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
                     android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
@@ -322,17 +164,6 @@
                 </LinearLayout>
 
                 <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_12"
-                    android:drawableStart="@drawable/ic_shield"
-                    android:drawablePadding="10dp"
-                    android:drawableTint="@color/amber"
-                    android:text="@string/avs_note"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    android:textColor="@color/text_muted" />
-
-                <TextView
                     android:id="@+id/photoError"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -346,7 +177,118 @@
                     tools:visibility="visible" />
             </LinearLayout>
 
-            <!-- Aura grid -->
+            <!-- The alias is shown (locked) in the card above; this copy is kept for the screen's code. -->
+            <TextView
+                android:id="@+id/alias"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <!-- 2 · About -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:drawableStart="@drawable/dot_amber"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="@string/edit_about_label"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textColor="@color/text_secondary" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/aboutLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:counterEnabled="true"
+                app:counterMaxLength="50">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/aboutInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/edit_about_hint"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences"
+                    android:maxLength="50"
+                    android:singleLine="true"
+                    android:textAppearance="@style/TextAppearance.Confess.Quote" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- 3 · Your details · only you see these: email (Google sign-in), date of birth (once, 18+),
+                 phone (optional) — each "?" explains why (DPDP Act 2023) -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:drawableStart="@drawable/dot_amber"
+                android:drawablePadding="8dp"
+                android:gravity="center_vertical"
+                android:text="@string/details_section"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textColor="@color/text_secondary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_plate"
+                android:orientation="vertical"
+                android:padding="@dimen/space_md">
+
+                <!-- Email on one row: label left, address right -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/space_md"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/details_email_short"
+                        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                        android:textColor="@color/text_muted" />
+
+                    <TextView
+                        android:id="@+id/email"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_md"
+                        android:layout_weight="1"
+                        android:ellipsize="middle"
+                        android:gravity="end"
+                        android:singleLine="true"
+                        android:textColor="@color/text_primary"
+                        android:textSize="15sp"
+                        tools:text="someone@gmail.com" />
+
+                    <ImageView
+                        android:layout_width="@dimen/icon_size_sm"
+                        android:layout_height="@dimen/icon_size_sm"
+                        android:layout_marginStart="6dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_lock_small"
+                        app:tint="@color/text_muted" />
+                </LinearLayout>
+
+                <include
+                    android:id="@+id/details"
+                    layout="@layout/view_details_form" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/saveDetails"
+                    style="@style/Widget.Confess.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:enabled="false"
+                    android:text="@string/details_save_changes" />
+            </LinearLayout>
+
+            <!-- 4 · Auras: four across so the grid stays short -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -364,7 +306,30 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="-5dp"
-                android:columnCount="3" />
+                android:columnCount="4" />
+
+            <!-- 5 · The small print -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:drawableStart="@drawable/ic_shield"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/amber"
+                android:text="@string/avs_note"
+                android:textAppearance="@style/TextAppearance.Confess.Meta"
+                android:textColor="@color/text_muted" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_12"
+                android:drawableStart="@drawable/ic_lock_small"
+                android:drawablePadding="10dp"
+                android:drawableTint="@color/text_muted"
+                android:text="@string/edit_alias_note"
+                android:textAppearance="@style/TextAppearance.Confess.Meta"
+                android:textColor="@color/text_muted" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

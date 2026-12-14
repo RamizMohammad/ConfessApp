@@ -1,70 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Books tab — the shelf. Top bar (Books · your books) → continue reading (local positions)
-    → Library / Updated / New → a grid of covers, like an e-reader's library.
+    Books tab — the shelf, styled like Whispers: an amber glow behind a slim top bar (the small
+    title fades in once the big header has scrolled away · the writer's desk on the right), over one
+    list: header (item_books_header) → continue reading → Library / Updated / New → covers.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical">
+    android:background="@color/ink">
+
+    <!-- The same soft amber lamp as Whispers and Letty -->
+    <View
+        android:id="@+id/glow"
+        android:layout_width="match_parent"
+        android:layout_height="420dp"
+        android:background="@drawable/bg_letty_glow"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
-        android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/toolbar_height"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/margin_screen"
-        android:paddingEnd="@dimen/space_sm">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingVertical="@dimen/space_sm">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/books_title"
-                android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-                android:textColor="@color/text_primary" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/books_subtitle"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/text_muted" />
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/write"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/books_write"
-            app:icon="@drawable/ic_feather" />
-    </LinearLayout>
-
-    <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
-        android:id="@+id/refresh"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/list"
+        <FrameLayout
+            android:id="@+id/topBar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:paddingHorizontal="14dp"
-            android:paddingBottom="@dimen/space_lg" />
-    </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
-</LinearLayout>
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/toolbar_height"
+            android:paddingHorizontal="@dimen/space_sm">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:alpha="0"
+                android:fontFamily="@font/newsreader"
+                android:text="@string/books_title"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="italic" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/write"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:contentDescription="@string/books_write"
+                app:icon="@drawable/ic_feather" />
+        </FrameLayout>
+
+        <View
+            android:id="@+id/topLine"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/hairline"
+            android:alpha="0"
+            android:background="@color/hairline" />
+
+        <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
+            android:id="@+id/refresh"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingHorizontal="14dp"
+                android:paddingBottom="@dimen/space_lg" />
+        </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
+    </LinearLayout>
+</FrameLayout>

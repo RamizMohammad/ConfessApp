@@ -98,11 +98,30 @@ public final class ServerStatus {
             @Override
             public void onResponse(@NonNull Call c, @NonNull Response response) {
                 boolean up = response.code() == 200;
+                if (up) readMinVersion(response);
                 response.close();
                 if (up) deliver(check, true, callback);
                 else next(check, tryBackupNext, callback);
             }
         });
+    }
+
+    /** {"data": {"minVersionCode": n}} → the oldest version the server still accepts (AppUpdates forces an update below it). */
+    private static void readMinVersion(@NonNull Response response) {
+        try {
+            okhttp3.ResponseBody body = response.body();
+            if (body == null) return;
+            com.google.gson.JsonObject root = com.google.gson.JsonParser.parseString(body.string()).getAsJsonObject();
+            com.google.gson.JsonObject data = root.has("data") && root.get("data").isJsonObject()
+                    ? root.getAsJsonObject("data") : null;
+            if (data == null) return;
+            int min = data.has("minVersionCode") && !data.get("minVersionCode").isJsonNull()
+                    ? data.get("minVersionCode").getAsInt() : 0;
+            android.content.Context app = in.mohammad.ramiz.confess.ConfessApp.getAppContext();
+            if (app != null) in.mohammad.ramiz.confess.core.AppUpdates.setMinVersionCode(app, min);
+        } catch (RuntimeException | IOException ignored) {
+            // an older server without the field, or not JSON: leave the last known value
+        }
     }
 
     /** Primary isn't answering 200 → try the backup once; otherwise it's maintenance. */

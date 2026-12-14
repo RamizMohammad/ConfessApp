@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Me page row -->
+    <string name="invite_row">Share with friends</string>
+    <string name="invite_row_sub">Invite them with your own card</string>
+    <plurals name="invite_row_joined">
+        <item quantity="one">%d friend joined with your card</item>
+        <item quantity="other">%d friends joined with your card</item>
+    </plurals>
+
+    <!-- Share screen -->
+    <string name="invite_title">Share with friends</string>
+    <string name="invite_lead">Your card, your code. Friends who join with it are counted here — we never tell anyone who they are.</string>
+    <string name="invite_show_alias">Show my @alias on the card</string>
+    <string name="invite_show_alias_sub">Off keeps you anonymous. On, friends can find and read your confessions.</string>
+    <string name="invite_share">Share card</string>
+    <string name="invite_copy">Copy link</string>
+    <string name="invite_copied">Link copied</string>
+    <string name="invite_whatsapp">WhatsApp</string>
+    <string name="invite_instagram">Instagram</string>
+    <string name="invite_more">More</string>
+    <string name="invite_loading">Making your card…</string>
+    <string name="invite_failed">Couldn\'t load your invite code. Check your connection and try again.</string>
+    <string name="invite_retry">Try again</string>
+    <string name="invite_chooser">Share Confess</string>
+    <plurals name="invite_joined">
+        <item quantity="one">%d friend joined with your code</item>
+        <item quantity="other">%d friends joined with your code</item>
+    </plurals>
+    <string name="invite_joined_none">No one has joined with your code yet</string>
+
+    <!-- The card itself (shared as an image) -->
+    <string name="invite_card_kicker">CONFESS</string>
+    <string name="invite_card_headline">Say it without\nsaying who.</string>
+    <string name="invite_card_body">I\'m on Confess — a quiet place for the things we can\'t say out loud. Come join me.</string>
+    <string name="invite_card_alias">find me as @%1$s</string>
+    <string name="invite_card_code_label">MY INVITE CODE</string>
+    <string name="invite_card_footer">Get it on Google Play · confessapp.in</string>
+
+    <!-- Text that goes with the card -->
+    <string name="invite_message">I\'m on Confess — a safe place to say what you can\'t say out loud 💌\nJoin with my code %1$s:\n%2$s</string>
+    <string name="invite_message_alias">I\'m on Confess as @%3$s — a safe place to say what you can\'t say out loud 💌\nJoin with my code %1$s:\n%2$s</string>
+</resources>

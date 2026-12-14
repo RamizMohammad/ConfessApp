@@ -912,6 +912,69 @@
                             android:layout_marginStart="66dp"
                             android:background="#12FFFFFF" />
 
+                        <!-- Share with friends: my own invite card (ShareInviteActivity) -->
+                        <LinearLayout
+                            android:id="@+id/meShare"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:gravity="center_vertical"
+                            android:minHeight="64dp"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="10dp">
+
+                            <ImageView
+                                android:layout_width="38dp"
+                                android:layout_height="38dp"
+                                android:background="@drawable/bg_me_tile_muted"
+                                android:importantForAccessibility="no"
+                                android:padding="10dp"
+                                android:src="@drawable/ic_share"
+                                app:tint="@color/amber" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/invite_row"
+                                    android:textAppearance="@style/TextAppearance.Confess.Body"
+                                    android:textColor="@color/text_primary"
+                                    android:textStyle="bold" />
+                                <TextView
+                                    android:id="@+id/meShareSub"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:text="@string/invite_row_sub"
+                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                                    android:textColor="@color/text_muted" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:layout_marginStart="6dp"
+                                android:alpha="0.6"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right"
+                                app:tint="@color/text_muted" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="66dp"
+                            android:background="#12FFFFFF" />
+
                         <!-- Opens Settings → Appearance at "Me page". -->
                         <LinearLayout
                             android:id="@+id/meArrange"

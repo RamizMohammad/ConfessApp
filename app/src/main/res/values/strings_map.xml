@@ -39,6 +39,10 @@
     <string name="cd_map_ghost">Ghost mode</string>
     <string name="cd_map_settings">Map settings</string>
     <string name="cd_map_locate">Go to my area</string>
+    <string name="cd_map_gyro">Look around: move the map with your phone</string>
+    <string name="map_gyro_on">Look around is on. Turn and tilt your phone to explore.</string>
+    <string name="map_gyro_off">Look around is off</string>
+    <string name="map_gyro_unavailable">Your phone doesn\'t have the motion sensor this needs.</string>
     <string name="cd_map_3d">3D view</string>
     <string name="map_no_fix">Couldn\'t find your area. Check that location is on, then try again.</string>
     <string name="map_try_again">Try again</string>

@@ -12,6 +12,11 @@
     <string name="update_later">Later</string>
     <string name="update_downloaded">The update is ready.</string>
     <string name="update_restart">Restart</string>
+    <string name="update_downloading_start">Downloading the update in the background. Keep using Confess.</string>
+    <string name="update_downloading">Downloading the update · %1$d%%</string>
+    <string name="update_failed">The update couldn\'t download. We\'ll try again next time.</string>
+    <string name="update_required_title">Time to update Confess</string>
+    <string name="update_required_body">This version is too old to keep using safely. The update takes a moment on Google Play.</string>
 
     <!-- Rate Confess (Google Play in-app review) -->
     <string name="rate_row">Rate Confess</string>

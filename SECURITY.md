@@ -42,11 +42,18 @@ key, so pinning only the leaf will lock users out.
 | `PLAY_INTEGRITY_CREDENTIALS` / `_PATH` | service-account JSON with Play Integrity access (falls back to Firebase credentials) | |
 | `ANDROID_CERT_SHA256` | app-signing certificate SHA-256 (also used by assetlinks.json) | |
 | `PLAY_INTEGRITY_REQUIRE_PLAY_RECOGNIZED` | `false` while testing sideloaded builds | `true` |
+| `PLAY_INTEGRITY_REQUIRE_LICENSED` | `false` (counted only) | `true` once the stats show real users are LICENSED |
+| `PLAY_INTEGRITY_BLOCK_PLAY_PROTECT_RISK` | `false` (counted only) | `true` to refuse phones Play Protect flags HIGH_RISK |
+| `ANDROID_MIN_VERSION_CODE` | `0` | the oldest versionCode still allowed (sent on `/ready`; older apps must update) |
 | `SECURITY_AUTO_BLOCK`, `SECURITY_BLOCK_THRESHOLD`, `SECURITY_WINDOW_SECONDS`, `SECURITY_BLOCK_SECONDS` | defaults 20 points / 10 min → 1 h block | |
 | `PASSWORD_MAX_ATTEMPTS`, `PASSWORD_REVOKE_AFTER` | 5 / 15 | |
 
 Do not switch `REQUEST_SIGNING` back to `off` once apps have seen signed
 responses: v5.1 refuses unsigned answers after that (it treats them as tampered).
+
+Integrity numbers before switching `report` → `enforce` (setup check + daily verdicts and the optional
+Play Console signals — licensing, Play Protect, app access risk, recent device activity):
+`docker exec -it confess-api python -m app.tools.integrity_stats [days]`.
 
 Migrations: `0004_auth_sessions`, `0005_user_roles`. Admin: `UPDATE users SET role='admin' WHERE alias='…';`
 

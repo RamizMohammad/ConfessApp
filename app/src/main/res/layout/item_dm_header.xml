@@ -293,4 +293,33 @@
         android:layout_marginStart="@dimen/margin_screen"
         android:text="@string/dm_chats_label"
         android:visibility="gone" />
+
+    <!-- While the first list loads (nothing saved on the phone yet): shimmering chat rows where the
+         chats will be, instead of a spinner. -->
+    <com.facebook.shimmer.ShimmerFrameLayout
+        android:id="@+id/skeleton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:shimmer_auto_start="false"
+        app:shimmer_base_alpha="0.6"
+        app:shimmer_duration="1400"
+        app:shimmer_highlight_alpha="1.0">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include layout="@layout/item_dm_chat_skeleton" />
+
+            <include layout="@layout/item_dm_chat_skeleton" />
+
+            <include layout="@layout/item_dm_chat_skeleton" />
+
+            <include layout="@layout/item_dm_chat_skeleton" />
+
+            <include layout="@layout/item_dm_chat_skeleton" />
+        </LinearLayout>
+    </com.facebook.shimmer.ShimmerFrameLayout>
 </LinearLayout>

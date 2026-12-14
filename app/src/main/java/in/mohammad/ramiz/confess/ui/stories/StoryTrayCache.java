@@ -89,6 +89,24 @@ public final class StoryTrayCache {
         }
     }
 
+    /**
+     * Instagram's tray order after watching: yours first, then people with something new, then
+     * people you've seen everything from — each part keeping its order (the server's ranking).
+     * Only when the viewer has closed: it works on this same list by position.
+     */
+    @MainThread
+    public static synchronized void seenLast() {
+        List<StoryGroup> sorted = new ArrayList<>(groups);
+        java.util.Collections.sort(sorted, (a, z) -> Integer.compare(rank(a), rank(z)));   // stable
+        if (sorted.equals(groups)) return;
+        groups = sorted;
+        changed();
+    }
+
+    private static int rank(@NonNull StoryGroup g) {
+        return g.isMe ? 0 : g.hasUnseen ? 1 : 2;
+    }
+
     /** Seen flags / removals were made in place — refresh the rings. */
     @MainThread
     public static synchronized void changed() {

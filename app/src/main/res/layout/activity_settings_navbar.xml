@@ -98,49 +98,64 @@
                         android:textAppearance="@style/TextAppearance.Confess.Meta"
                         android:textColor="@color/text_muted" />
 
-                    <com.google.android.material.button.MaterialButtonToggleGroup
+                    <!-- Pick two of three: the other segments' look (track + amber pills), but
+                         the pills come from the bar's real order (NavBarSettingsActivity). -->
+                    <in.mohammad.ramiz.confess.ui.components.PillPickGroup
                         android:id="@+id/navTabs"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        app:selectionRequired="false"
-                        app:singleSelection="false">
+                        android:layout_height="wrap_content">
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/navTabMessages"
                             style="@style/Widget.Confess.Button.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="@dimen/button_height"
                             android:layout_weight="1"
                             android:maxLines="1"
                             android:text="@string/tab_messages"
                             app:icon="@drawable/ic_chats"
                             app:iconGravity="textStart"
-                            app:iconPadding="6dp" />
+                            app:iconPadding="4dp"
+                            app:iconSize="18dp"
+                            android:textSize="14sp"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="11sp"
+                            app:autoSizeMaxTextSize="14sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/navTabBooks"
                             style="@style/Widget.Confess.Button.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="@dimen/button_height"
                             android:layout_weight="1"
                             android:maxLines="1"
                             android:text="@string/tab_books"
                             app:icon="@drawable/ic_book"
                             app:iconGravity="textStart"
-                            app:iconPadding="6dp" />
+                            app:iconPadding="4dp"
+                            app:iconSize="18dp"
+                            android:textSize="14sp"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="11sp"
+                            app:autoSizeMaxTextSize="14sp" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/navTabLetty"
                             style="@style/Widget.Confess.Button.Segment"
                             android:layout_width="0dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="@dimen/button_height"
                             android:layout_weight="1"
                             android:maxLines="1"
                             android:text="@string/tab_letty"
                             app:icon="@drawable/ic_letty"
                             app:iconGravity="textStart"
-                            app:iconPadding="6dp" />
-                    </com.google.android.material.button.MaterialButtonToggleGroup>
+                            app:iconPadding="4dp"
+                            app:iconSize="18dp"
+                            android:textSize="14sp"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="11sp"
+                            app:autoSizeMaxTextSize="14sp" />
+                    </in.mohammad.ramiz.confess.ui.components.PillPickGroup>
 
                     <TextView
                         android:id="@+id/navTabsBooksNote"

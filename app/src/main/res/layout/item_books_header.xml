@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Books · the top of the list (scrolls away with it): the big title with Letty over her chai on the
+     glow, and a chip — the same header as Whispers. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="180dp"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <!-- A few faint sparks around Letty -->
+    <View android:layout_width="5dp" android:layout_height="5dp" android:layout_gravity="top|end"
+        android:layout_marginTop="22dp" android:layout_marginEnd="160dp" android:alpha="0.55"
+        android:background="@drawable/dot_amber" />
+    <View android:layout_width="3dp" android:layout_height="3dp" android:layout_gravity="top|end"
+        android:layout_marginTop="98dp" android:layout_marginEnd="6dp" android:alpha="0.45"
+        android:background="@drawable/dot_amber" />
+    <View android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="top|end"
+        android:layout_marginTop="4dp" android:layout_marginEnd="26dp" android:alpha="0.35"
+        android:background="@drawable/dot_amber" />
+
+    <ImageView
+        android:id="@+id/letty"
+        android:layout_width="120dp"
+        android:layout_height="108dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="6dp"
+        android:importantForAccessibility="no"
+        android:rotation="-5"
+        android:src="@drawable/letty_pose_chai" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingBottom="@dimen/space_sm">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/newsreader"
+            android:includeFontPadding="false"
+            android:text="@string/books_title"
+            android:textColor="@color/text_primary"
+            android:textSize="42sp"
+            android:textStyle="italic" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginTop="@dimen/space_sm"
+            android:background="@drawable/bg_letty_chip"
+            android:drawablePadding="6dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:text="@string/books_subtitle"
+            android:textColor="@color/amber"
+            android:textSize="12sp"
+            app:drawableStartCompat="@drawable/ic_book_open"
+            app:drawableTint="@color/amber" />
+    </LinearLayout>
+</FrameLayout>

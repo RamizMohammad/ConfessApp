@@ -50,9 +50,13 @@ public final class AuthRepository {
         PlayIntegrity.attest(ConfessApp.getAppContext(), (token, nonce) -> {
             if (pending.isCancelled()) return;
             body.client = new ClientInfo(token, nonce);
+            if (body.inviteCode == null) {
+                body.inviteCode = in.mohammad.ramiz.confess.core.InviteReferrer.pending(ConfessApp.getAppContext());
+            }
             pending.attach(Calls.enqueue(ApiClient.api().register(body), storing(new ApiCallback<Me>() {
                 @Override
                 public void onSuccess(Me me) {
+                    in.mohammad.ramiz.confess.core.InviteReferrer.used(ConfessApp.getAppContext());
                     SessionManager.get().markUnlocked();   // they just chose the password
                     cb.onSuccess(me);
                 }

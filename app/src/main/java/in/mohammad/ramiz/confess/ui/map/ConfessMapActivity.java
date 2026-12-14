@@ -111,6 +111,11 @@ import retrofit2.Call;
  * Opt-in: the first visit asks (who can see me: everyone · followers · mutuals). Ghost (top) hides me
  * and hides everyone from me. My place is sent only while the map is open, on and not a ghost — a
  * coarse (network) position, never precise, never in the background. Zoom stops at city level.
+ *
+ * Dec 2026: the locate button always flies to me (it used to only the first time); a fix that comes
+ * before the map is ready waits for it. "Look around" (the compass button): the map turns and tilts
+ * with the phone (rotation-vector sensor, smoothed) — flat shows the map from above, raising the phone
+ * tilts it towards the horizon, turning yourself turns the map. Off on pause; nothing is sent.
  */
 public class ConfessMapActivity extends BaseActivity {
 
@@ -136,6 +141,18 @@ public class ConfessMapActivity extends BaseActivity {
     private final Map<String, MapModels.Pin> pins = new HashMap<>();
     private final Set<String> icons = new HashSet<>();
     private boolean centredOnMe;
+    /** The locate button was tapped: fly to the next fix even if we've centred before. */
+    private boolean flyToMe;
+    /** A fix that came before the map was ready (flown to once it is). */
+    @Nullable private LatLng pendingFly;
+    @Nullable private LatLng lastFix;
+    private long lastFixAt;
+    // Look around (gyro): the map follows the phone's heading and tilt.
+    private boolean gyroOn;
+    @Nullable private android.hardware.SensorManager sensors;
+    @Nullable private android.hardware.SensorEventListener gyroListener;
+    private float gyroBearing = Float.NaN, gyroTilt = 0f;
+    private long gyroDrawnAt;
     @Nullable private CancellationSignal locating;
     private final Runnable refresh = this::loadView;
     @Nullable private ValueAnimator pulse;
@@ -170,8 +187,13 @@ public class ConfessMapActivity extends BaseActivity {
         b.ghost.setOnClickListener(v -> toggleGhost());
         b.locate.setOnClickListener(v -> {
             Haptics.tick(this);
-            if (settings.enabled && !settings.ghost) locate(); else showIntro(true);
+            if (!settings.enabled || settings.ghost) { showIntro(true); return; }
+            flyToMe = true;
+            // A fix from the last few minutes: go there now; a fresh one follows and settles it.
+            if (lastFix != null && System.currentTimeMillis() - lastFixAt < 5 * 60_000L) flyTo(lastFix);
+            locate();
         });
+        b.gyro.setOnClickListener(v -> toggleGyro());
         b.status.setOnClickListener(v -> openSettings());
         b.view3d.setOnClickListener(v -> toggle3d());
         b.pinProfile.setOnClickListener(v -> {
@@ -223,6 +245,7 @@ public class ConfessMapActivity extends BaseActivity {
                 });
                 startPulse();
                 loadView();
+                if (pendingFly != null) { LatLng p = pendingFly; pendingFly = null; flyTo(p); }
             });
         });
 
@@ -445,11 +468,13 @@ public class ConfessMapActivity extends BaseActivity {
     /** A position: go to the area right away (the server's blurred pin follows), and send it to be blurred. */
     private void usePlace(@NonNull android.location.Location loc) {
         if (isFinishing()) return;
-        MapLibreMap m = map;
-        if (m != null && !centredOnMe) {
-            centredOnMe = true;
-            m.animateCamera(CameraUpdateFactory.newCameraPosition(new org.maplibre.android.camera.CameraPosition.Builder()
-                    .target(new LatLng(loc.getLatitude(), loc.getLongitude())).zoom(13).tilt(TILT_3D).build()), 1200);
+        LatLng here = new LatLng(loc.getLatitude(), loc.getLongitude());
+        lastFix = here;
+        lastFixAt = System.currentTimeMillis();
+        if (!centredOnMe || flyToMe) {
+            flyToMe = false;
+            if (map != null && style != null) flyTo(here);
+            else pendingFly = here;                                   // the map isn't ready yet
         }
         repo.sendPlace(loc.getLatitude(), loc.getLongitude(), new ApiCallback<MapModels.Settings>() {
             @Override public void onSuccess(MapModels.Settings s) {
@@ -463,6 +488,82 @@ public class ConfessMapActivity extends BaseActivity {
                 Snackbar.make(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
+    }
+
+    /** To my area, at street level, tilted (keeps the current tilt / heading while looking around). */
+    private void flyTo(@NonNull LatLng target) {
+        MapLibreMap m = map;
+        if (m == null) { pendingFly = target; return; }
+        centredOnMe = true;
+        org.maplibre.android.camera.CameraPosition now = m.getCameraPosition();
+        m.animateCamera(CameraUpdateFactory.newCameraPosition(new org.maplibre.android.camera.CameraPosition.Builder()
+                .target(target).zoom(Math.max(13, Math.min(now.zoom, PIN_ZOOM)))
+                .tilt(gyroOn ? now.tilt : TILT_3D).bearing(gyroOn ? now.bearing : 0).build()), 1100);
+    }
+
+    // ── Look around: the map follows the phone (gyro) ─────────────────────
+
+    private void toggleGyro() {
+        Haptics.tick(this);
+        if (gyroOn) {
+            stopGyro();
+            gyroOn = false;
+            MapLibreMap m = map;
+            if (m != null) m.animateCamera(CameraUpdateFactory.newCameraPosition(
+                    new org.maplibre.android.camera.CameraPosition.Builder(m.getCameraPosition()).bearing(0).build()), 500);
+            Snackbar.make(b.root, R.string.map_gyro_off, Snackbar.LENGTH_SHORT).show();
+        } else {
+            if (!startGyro()) {
+                Snackbar.make(b.root, R.string.map_gyro_unavailable, Snackbar.LENGTH_LONG).show();
+                return;
+            }
+            gyroOn = true;
+            Snackbar.make(b.root, R.string.map_gyro_on, Snackbar.LENGTH_SHORT).show();
+        }
+        b.gyro.setColorFilter(ContextCompat.getColor(this, gyroOn ? R.color.amber : R.color.text_primary));
+    }
+
+    /** Listens to the rotation-vector sensor (gyro + compass, fused by Android); false if the phone has none. */
+    private boolean startGyro() {
+        if (sensors == null) sensors = getSystemService(android.hardware.SensorManager.class);
+        if (sensors == null) return false;
+        android.hardware.Sensor s = sensors.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR);
+        if (s == null) s = sensors.getDefaultSensor(android.hardware.Sensor.TYPE_GAME_ROTATION_VECTOR);
+        if (s == null) return false;
+        float[] rot = new float[9];
+        gyroBearing = Float.NaN;
+        gyroListener = new android.hardware.SensorEventListener() {
+            @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+                android.hardware.SensorManager.getRotationMatrixFromVector(rot, e.values);
+                // Where the phone "looks": its top edge when flat, its back when held up — summed, so the
+                // heading never jumps between the two. World axes: x east, y north, z up.
+                float fx = rot[1] - rot[2], fy = rot[4] - rot[5];
+                if (fx * fx + fy * fy < 1e-4f) return;
+                float heading = (float) Math.toDegrees(Math.atan2(fx, fy));
+                // How far the back of the phone is raised from facing the ground: 0 (flat) … 90 (upright).
+                float raised = 90f + (float) Math.toDegrees(Math.asin(Math.max(-1f, Math.min(1f, -rot[8]))));
+                float tilt = Math.max(0f, Math.min(60f, (raised - 10f) * 0.8f));
+                if (Float.isNaN(gyroBearing)) gyroBearing = heading;
+                float d = ((heading - gyroBearing + 540f) % 360f) - 180f;  // shortest way round
+                gyroBearing = (gyroBearing + d * 0.12f + 360f) % 360f;     // smoothed
+                gyroTilt += (tilt - gyroTilt) * 0.12f;
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - gyroDrawnAt < 32) return;                           // ~30 frames a second is plenty
+                gyroDrawnAt = now;
+                MapLibreMap m = map;
+                if (m == null) return;
+                m.moveCamera(CameraUpdateFactory.newCameraPosition(
+                        new org.maplibre.android.camera.CameraPosition.Builder(m.getCameraPosition())
+                                .bearing(gyroBearing).tilt(gyroTilt).build()));
+            }
+            @Override public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) { }
+        };
+        return sensors.registerListener(gyroListener, s, android.hardware.SensorManager.SENSOR_DELAY_GAME);
+    }
+
+    private void stopGyro() {
+        if (sensors != null && gyroListener != null) sensors.unregisterListener(gyroListener);
+        gyroListener = null;
     }
 
     // ── The map ───────────────────────────────────────────────────────────
@@ -913,67 +1014,14 @@ public class ConfessMapActivity extends BaseActivity {
 
     @NonNull
     private Bitmap pinBitmap(@NonNull MapModels.Pin p, boolean me) {
-        float dp = getResources().getDisplayMetrics().density;
-        int size = Math.round((me ? 64 : 56) * dp);
-        float c = size / 2f, face = size * 0.30f, ring = Math.max(2f, 2.5f * dp);
-        int amber = ContextCompat.getColor(this, R.color.amber);
-        Bitmap out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas cv = new Canvas(out);
-        Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
-        glow.setShader(new RadialGradient(c, c, c, new int[]{(amber & 0x00FFFFFF) | 0x66000000, (amber & 0x00FFFFFF)},
-                new float[]{0.35f, 1f}, Shader.TileMode.CLAMP));
-        cv.drawCircle(c, c, c, glow);
-        Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        ringPaint.setColor(me ? ContextCompat.getColor(this, R.color.paper) : amber);
-        cv.drawCircle(c, c, face + ring, ringPaint);
-        Paint facePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        String v = p.avatar;
-        if (AvatarSpec.isSpec(v)) {
-            Bitmap art = AvatarRenderer.bitmap(AvatarSpec.parse(v), Math.round(face * 2));
-            BitmapShader sh = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-            android.graphics.Matrix mx = new android.graphics.Matrix();
-            mx.setTranslate(c - face, c - face);
-            sh.setLocalMatrix(mx);
-            facePaint.setShader(sh);
-            cv.drawCircle(c, c, face, facePaint);
-        } else {
-            Aura a = Aura.resolve(v);                                     // aura presets (and photos: no photo on the map)
-            facePaint.setShader(new RadialGradient(c - face * 0.3f, c - face * 0.3f, face * 1.4f,
-                    new int[]{a.glow, a.mid, a.base}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-            cv.drawCircle(c, c, face, facePaint);
-            Paint letter = new Paint(Paint.ANTI_ALIAS_FLAG);
-            letter.setColor(Color.WHITE);
-            letter.setTextAlign(Paint.Align.CENTER);
-            letter.setTypeface(Typeface.DEFAULT_BOLD);
-            letter.setTextSize(face * 0.95f);
-            String initial = p.alias == null || p.alias.isEmpty() ? "?" : p.alias.substring(0, 1).toUpperCase();
-            cv.drawText(initial, c, c - (letter.descent() + letter.ascent()) / 2f, letter);
-        }
-        String emoji = MapMoods.emoji(p.mood);
-        if (emoji != null) {                                              // mood badge, bottom-right
-            float r = size * 0.17f, bx = c + face * 0.78f, by = c + face * 0.78f;
-            Paint chip = new Paint(Paint.ANTI_ALIAS_FLAG);
-            chip.setColor(ContextCompat.getColor(this, R.color.paper));
-            cv.drawCircle(bx, by, r, chip);
-            Paint em = new Paint(Paint.ANTI_ALIAS_FLAG);
-            em.setTextAlign(Paint.Align.CENTER);
-            em.setTextSize(r * 1.25f);
-            cv.drawText(emoji, bx, by - (em.descent() + em.ascent()) / 2f, em);
-        }
-        return out;
+        return MapPinArt.bitmap(this, p.avatar, p.alias, p.mood, me, me ? 64 : 56);
     }
 
     // ── Bits ──────────────────────────────────────────────────────────────
 
     @NonNull
     private String styleJson() {
-        try (InputStream in = getAssets().open("map/confess_style.json")) {
-            byte[] buf = new byte[in.available()];
-            int n = in.read(buf);
-            return new String(buf, 0, Math.max(0, n), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return "{\"version\":8,\"sources\":{},\"layers\":[{\"id\":\"bg\",\"type\":\"background\",\"paint\":{\"background-color\":\"#121118\"}}]}";
-        }
+        return MapPinArt.styleJson(this);
     }
 
     /** The cards over the map stay above the navigation bar. */
@@ -1011,8 +1059,10 @@ public class ConfessMapActivity extends BaseActivity {
         super.onResume();
         b.map.onResume();
         maybeLoadFriends(true);
+        if (gyroOn && gyroListener == null && !startGyro()) gyroOn = false;   // back from elsewhere: carry on
     }
     @Override protected void onPause() {
+        stopGyro();                                                           // never in the background
         b.map.onPause();
         super.onPause();
     }

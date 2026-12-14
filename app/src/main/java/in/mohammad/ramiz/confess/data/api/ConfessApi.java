@@ -133,6 +133,9 @@ public interface ConfessApi {
     Call<in.mohammad.ramiz.confess.data.model.MapModels.Settings> mapLocation(
             @Body in.mohammad.ramiz.confess.data.model.MapModels.LocationRequest body);
 
+    @GET("api/v2/invites/me")
+    Call<in.mohammad.ramiz.confess.data.model.InviteInfo> myInvites();
+
     @GET("api/v2/map/friends")
     Call<in.mohammad.ramiz.confess.data.model.MapModels.Friends> mapFriends();
 

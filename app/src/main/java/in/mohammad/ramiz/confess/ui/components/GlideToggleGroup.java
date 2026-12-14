@@ -66,7 +66,7 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
         on = ContextCompat.getColor(context, R.color.paper_ink);
         off = ContextCompat.getColor(context, R.color.text_secondary);
         addOnButtonCheckedListener((group, id, checked) -> {
-            if (checked) moveTo(id, isLaidOut());
+            if (checked) moveTo(id, isLaidOut() && isAttachedToWindow());
             else if (getCheckedButtonId() == View.NO_ID) fadeAway(isLaidOut());
         });
     }
@@ -189,6 +189,30 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
     protected void onDetachedFromWindow() {
         if (glide != null) glide.cancel();
         super.onDetachedFromWindow();
+    }
+
+    /**
+     * Back on screen (e.g. a RecyclerView rebound the row it sits in — Books' tabs reload the shelf
+     * the moment one is picked): a glide cut short on detach left the pill on the old choice, and
+     * nothing re-lays the group out when its size hasn't changed. Put it on the current choice.
+     */
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        post(this::settle);
+    }
+
+    /** No glide running: the pill sits exactly on the checked option (or fades away if none). */
+    private void settle() {
+        if (glide != null && glide.isRunning()) return;
+        pillAlpha = 1f;
+        if (getCheckedButtonId() == View.NO_ID) {
+            now.setEmpty();
+            tintLabels();
+            invalidate();
+        } else {
+            moveTo(getCheckedButtonId(), false);
+        }
     }
 
     private static float lerp(float a, float b, float t) {

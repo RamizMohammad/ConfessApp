@@ -22,7 +22,7 @@ import in.mohammad.ramiz.confess.ui.entry.GuidelinesActivity;
 public final class GuidelinesReminder {
 
     /** Bump when assets/terms.json changes in a way people should hear about. */
-    public static final int VERSION = 2;
+    public static final int VERSION = 3;                 // 3: Books, Whispers, Map, Letty, invites, your data (Dec 2026)
     private static final long EVERY_MS = 90L * 24 * 60 * 60 * 1000;
     private static final String PREFS = "guidelines";
     private static final String K_VERSION = "seen_version";

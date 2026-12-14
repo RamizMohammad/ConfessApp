@@ -83,6 +83,11 @@ public class MessagesFragment extends Fragment {
     private final Adapter adapter = new Adapter();
     @Nullable private String cursor;
     private boolean loading, ended;
+    /** When the list last came from the server (uptime ms); coming back sooner skips the refresh. */
+    private long fetchedAt;
+    /** Opening the page again within this re-uses the list (new messages still arrive live). */
+    private static final long FRESH_MS = 30_000;
+    private boolean backFromChat;
 
     @Nullable
     @Override
@@ -138,12 +143,24 @@ public class MessagesFragment extends Fragment {
         b.refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.surface_high));
         b.refresh.setOnRefreshListener(() -> {
             engine.syncNow();
-            load(true);
+            load(true);                                      // pulling always asks the server
         });
 
         DmEvents.setup().observe(getViewLifecycleOwner(), this::renderSetup);
         DmEvents.changes().observe(getViewLifecycleOwner(), t -> adapter.notifyDataSetChanged());
-        b.loading.setVisibility(View.VISIBLE);
+        // The saved list first (instant); skeleton rows only while there's nothing saved yet.
+        skeleton(true);
+        engine.cachedConversations(box(), new DmEngine.Done<DmModels.ConvPage>() {
+            @Override public void ok(@Nullable DmModels.ConvPage page) {
+                if (b == null || !isAdded() || page == null || !chats.isEmpty()) return;   // the server won the race
+                apply(page, true);
+            }
+            @Override public void fail(@NonNull ApiException e) { }
+        });
+    }
+
+    private String box() {
+        return requestsBox ? "requests" : "chats";
     }
 
     /** The small top-bar title shows only once the big one has scrolled under the bar. */
@@ -175,6 +192,7 @@ public class MessagesFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        h.skeleton.stopShimmer();
         b.list.setAdapter(null);
         b = null;
         super.onDestroyView();
@@ -194,7 +212,10 @@ public class MessagesFragment extends Fragment {
         }
         engine.ensureOn(setupDone);                   // keys are made here the first time, automatically
         engine.syncNow();
-        load(true);
+        // In the background: the saved list is already showing. Swiping back within FRESH_MS re-uses it.
+        // Back from a chat: always (a sent message moves that chat to the top).
+        if (backFromChat || fetchedAt == 0 || android.os.SystemClock.uptimeMillis() - fetchedAt > FRESH_MS) load(true);
+        backFromChat = false;
     }
 
     /**
@@ -244,34 +265,60 @@ public class MessagesFragment extends Fragment {
     private void load(boolean fresh) {
         if (loading || (!fresh && (ended || cursor == null))) return;
         loading = true;
-        engine.conversations(requestsBox ? "requests" : "chats", fresh ? null : cursor,
+        engine.conversations(box(), fresh ? null : cursor,
                 new DmEngine.Done<DmModels.ConvPage>() {
                     @Override public void ok(DmModels.ConvPage page) {
                         loading = false;
+                        if (fresh) fetchedAt = android.os.SystemClock.uptimeMillis();
                         if (b == null || !isAdded()) return;              // left while loading
-                        if (fresh) chats.clear();
-                        chats.addAll(page.items);
-                        cursor = page.nextCursor;
-                        ended = cursor == null;
-                        engine.setRequestCount(page.requests);
-                        h.requestsRow.setVisibility(!requestsBox && page.requests > 0 ? View.VISIBLE : View.GONE);
-                        h.requestsText.setText(getResources().getQuantityString(R.plurals.dm_requests_row,
-                                page.requests, page.requests));
-                        publish();
+                        apply(page, fresh);
                     }
                     @Override public void fail(@NonNull ApiException e) {
                         loading = false;
                         if (b == null || !isAdded()) return;
+                        boolean hadList = !chats.isEmpty();
+                        boolean pulled = b.refresh.isRefreshing();
                         publish();
-                        if (e.httpStatus != 503) Snackbar.make(b.root, e.userMessage(requireContext()), Snackbar.LENGTH_LONG).show();
+                        // With the saved list on screen, a failed background refresh stays quiet
+                        // (offline, server busy); a pull-to-refresh or an empty page still says why.
+                        if (e.httpStatus != 503 && (!hadList || pulled || !fresh)) {
+                            Snackbar.make(b.root, e.userMessage(requireContext()), Snackbar.LENGTH_LONG).show();
+                        }
                     }
                 });
+    }
+
+    /** A page of chats → the list (a fresh one replaces it), the requests row, the badge. */
+    private void apply(@NonNull DmModels.ConvPage page, boolean fresh) {
+        if (fresh) chats.clear();
+        chats.addAll(page.items);
+        cursor = page.nextCursor;
+        ended = cursor == null;
+        engine.setRequestCount(page.requests);
+        h.requestsRow.setVisibility(!requestsBox && page.requests > 0 ? View.VISIBLE : View.GONE);
+        h.requestsText.setText(getResources().getQuantityString(R.plurals.dm_requests_row,
+                page.requests, page.requests));
+        publish();
+    }
+
+    /** Shimmering chat rows in the header, where the chats will appear (instead of a spinner). */
+    private void skeleton(boolean on) {
+        b.loading.setVisibility(View.GONE);
+        if (on) {
+            h.state.setVisibility(View.GONE);
+            h.searchBox.setVisibility(View.GONE);
+            h.skeleton.setVisibility(View.VISIBLE);
+            h.skeleton.startShimmer();
+        } else if (h.skeleton.getVisibility() == View.VISIBLE) {
+            h.skeleton.stopShimmer();
+            h.skeleton.setVisibility(View.GONE);
+        }
     }
 
     private void publish() {
         if (b == null) return;
         b.refresh.setRefreshing(false);
-        b.loading.setVisibility(View.GONE);
+        skeleton(false);
         shown.clear();
         for (DmModels.Conv c : chats) {
             String alias = c.with != null && c.with.alias != null ? c.with.alias.toLowerCase(java.util.Locale.ROOT) : "";
@@ -365,6 +412,7 @@ public class MessagesFragment extends Fragment {
             v.preview.setTypeface(null, fresh ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             v.time.setTextColor(ContextCompat.getColor(ctx, fresh ? R.color.amber : R.color.text_muted));
             v.row.setOnClickListener(x -> {
+                backFromChat = true;
                 engine.remember(c);
                 Nav.chat(ctx, c.id, alias);
             });

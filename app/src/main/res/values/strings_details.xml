@@ -26,6 +26,7 @@
     <string name="details_saved">Saved. Thank you!</string>
 
     <!-- Edit profile -->
+    <string name="details_email_short">EMAIL</string>
     <string name="details_section">YOUR DETAILS · ONLY YOU SEE THESE</string>
     <string name="details_email_label">EMAIL · FROM YOUR GOOGLE SIGN-IN</string>
     <string name="details_save_changes">Save details</string>

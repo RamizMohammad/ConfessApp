@@ -126,6 +126,7 @@ dependencies {
     implementation(libs.play.integrity)
     implementation(libs.play.app.update)           // "Update available" popup + Settings → Check for updates
     implementation(libs.play.review)               // Rate Confess (Google Play in-app review)
+    implementation(libs.install.referrer)          // Share with friends: the invite code a friend's card installed us with
     implementation(libs.maplibre)                  // Confess Map (open-source maps, our own style, no API key)
     implementation(libs.tink.android)              // DMs: X25519 / Ed25519 (end-to-end encryption)
 
@@ -146,9 +147,11 @@ dependencies {
     annotationProcessor(libs.glide.compiler)
     implementation(libs.shimmer)
 
-    // Push (Firebase is used ONLY for FCM)
+    // Firebase: push (FCM) + Google Analytics (core/Analytics — counts only: no ad ID, no user id,
+    // no confession text, alias, search words or location; off switch in Settings → Lock & privacy)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
+    implementation(libs.firebase.analytics)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

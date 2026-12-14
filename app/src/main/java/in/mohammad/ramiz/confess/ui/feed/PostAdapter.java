@@ -284,7 +284,9 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                     if (dx > 0 && entry != null && layout.findLastVisibleItemPosition() >= shownCount - 2) {
                         BurstStore.want(entry, shownCount + 1);          // the next set, before you get there
                     }
-                    followHeight();
+                    // Only mid-swipe. RecyclerView also calls onScrolled(0, 0) after every layout pass,
+                    // and pinning a height then (from an estimate) left gaps under / clipped cards at rest.
+                    if (rv.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) followHeight();
                 }
 
                 @Override
@@ -295,7 +297,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                     if (p == RecyclerView.NO_POSITION) return;
                     page = p;
                     if (group != null) sliderPage.put(group.id, p);
-                    setHeight(heightAt(p));
+                    wrapHeight();
                     showPage();
                     syncToScreen();
                 }
@@ -353,7 +355,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                 if (group != null) sliderPage.put(group.id, p);
                 showPage();
             }
-            setHeight(h);
+            wrapHeight();
         }
 
         /** Mid-swipe: between the two cards' heights, in step with the finger. */
@@ -373,6 +375,20 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             return pageHeights.get(Math.max(0, Math.min(p, pageHeights.size() - 1)));
         }
 
+        /**
+         * At rest the slider wraps the card on screen. Only that card is laid out once a swipe
+         * settles, so RecyclerView's own measuring gives exactly its height. It also re-measures by
+         * itself when the card changes size later (a GIF arriving, the reader's font, a new count).
+         */
+        void wrapHeight() {
+            ViewGroup.LayoutParams lp = b.pages.getLayoutParams();
+            if (lp.height != ViewGroup.LayoutParams.WRAP_CONTENT) {
+                lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                b.pages.setLayoutParams(lp);
+            }
+        }
+
+        /** Mid-swipe only: a fixed height between the two cards' (see followHeight). */
         void setHeight(int height) {
             if (height <= 0) return;
             ViewGroup.LayoutParams lp = b.pages.getLayoutParams();
@@ -409,7 +425,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             // Only the feed's card so far: it sits at 0 whatever page is saved.
             int target = entry.posts.isEmpty() ? 0 : Math.max(0, Math.min(page, shownCount - 1));
             if (!entry.posts.isEmpty()) page = target;
-            setHeight(heightAt(target));
+            wrapHeight();
             showPage();
 
             final int gen = ++submitGen;
@@ -422,7 +438,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                 if (layout.findFirstCompletelyVisibleItemPosition() != target) {
                     layout.scrollToPositionWithOffset(target, 0);
                 }
-                setHeight(heightAt(target));
+                wrapHeight();
                 b.pages.requestLayout();                             // → onLayoutCompleted → real heights
                 syncToScreen();
             });

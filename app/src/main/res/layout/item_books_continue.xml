@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:paddingTop="@dimen/space_xs">
+    android:paddingTop="@dimen/space_sm">
 
     <TextView
         style="@style/Confess.SectionLabel"

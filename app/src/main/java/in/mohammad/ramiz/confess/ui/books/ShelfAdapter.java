@@ -26,7 +26,7 @@ import in.mohammad.ramiz.confess.databinding.ItemBooksTabsBinding;
 import in.mohammad.ramiz.confess.databinding.ItemContinueBookBinding;
 
 /**
- * The shelf: [continue reading row] · [tabs] · covers (3 a row) | state | loading.
+ * The shelf: header (big title, Letty) · [continue reading row] · [tabs] · covers (3 a row) | state | loading.
  * Everything but the covers spans the full width (see {@link #isFullWidth}).
  */
 final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
@@ -41,7 +41,7 @@ final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         void onStateAction();
     }
 
-    static final int CONTINUE = 0, TABS = 1, BOOK = 2, STATE = 3, LOADING = 4;
+    static final int CONTINUE = 0, TABS = 1, BOOK = 2, STATE = 3, LOADING = 4, HEADER = 5;
 
     /** Empty / error message shown under the tabs. */
     static final class State {
@@ -114,8 +114,9 @@ final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return !continuing.isEmpty();
     }
 
+    /** Header + [continue reading] + tabs. */
     private int headerCount() {
-        return (hasContinue() ? 1 : 0) + 1;
+        return 1 + (hasContinue() ? 1 : 0) + 1;
     }
 
     boolean isFullWidth(int position) {
@@ -129,6 +130,8 @@ final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     @Override
     public int getItemViewType(int position) {
+        if (position == 0) return HEADER;
+        position--;
         if (hasContinue()) {
             if (position == 0) return CONTINUE;
             position--;
@@ -148,6 +151,8 @@ final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
         LayoutInflater inf = LayoutInflater.from(parent.getContext());
         switch (type) {
+            case HEADER:
+                return new Holder<>(inf.inflate(R.layout.item_books_header, parent, false), null);
             case CONTINUE: {
                 ItemBooksContinueBinding b = ItemBooksContinueBinding.inflate(inf, parent, false);
                 b.row.setLayoutManager(new LinearLayoutManager(parent.getContext(), LinearLayoutManager.HORIZONTAL, false));
@@ -155,9 +160,8 @@ final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             }
             case TABS: {
                 ItemBooksTabsBinding b = ItemBooksTabsBinding.inflate(inf, parent, false);
-                b.tabs.setOnCheckedStateChangeListener((group, ids) -> {
-                    if (ids.isEmpty()) return;
-                    int id = ids.get(0);
+                b.tabs.addOnButtonCheckedListener((group, id, checked) -> {
+                    if (!checked) return;
                     String next = id == R.id.tabLibrary ? BookRepository.TAB_LIBRARY
                             : id == R.id.tabNew ? BookRepository.TAB_NEW : BookRepository.TAB_UPDATED;
                     if (!next.equals(tab)) {
@@ -191,7 +195,7 @@ final class ShelfAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             ItemBooksTabsBinding b = (ItemBooksTabsBinding) binding;
             int id = BookRepository.TAB_LIBRARY.equals(tab) ? R.id.tabLibrary
                     : BookRepository.TAB_NEW.equals(tab) ? R.id.tabNew : R.id.tabUpdated;
-            if (b.tabs.getCheckedChipId() != id) b.tabs.check(id);
+            if (b.tabs.getCheckedButtonId() != id) b.tabs.check(id);
         } else if (binding instanceof ItemBookCoverBinding) {
             bindBook((ItemBookCoverBinding) binding, books.get(position - headerCount()));
         } else if (binding instanceof ItemBooksStateBinding && state != null) {

@@ -169,6 +169,7 @@ public final class ApiClient {
         OkHttpClient.Builder http = new OkHttpClient.Builder()
                 .addInterceptor(failover)
                 .addInterceptor(headers);
+        http.addInterceptor(new AnalyticsInterceptor());     // successful calls → usage counts (core/Analytics)
         if (withAuth) http.addInterceptor(new AuthInterceptor());
         http.addInterceptor(new SigningInterceptor())
                 .followRedirects(false)                      // an API never redirects; a redirect is a red flag

@@ -48,6 +48,9 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
  * Full-screen stories, one person after another (the order of the feed tray).
  *  - 5 s per story; tap right → next, tap left → back, hold → pause, swipe down → close
  *  - opening someone starts at their first unseen story; each one shown is marked seen
+ *  - like Instagram: started on someone with something new → moving on skips people whose
+ *    stories you've all seen (and closes when nothing new is left); started on an all-seen ring →
+ *    plays on through the rest. On close the tray puts people you've now seen after the new ones.
  *  - mine: "Seen by N" (who viewed) and Delete; others: Report (hides it for me)
  */
 public class StoryViewerActivity extends BaseActivity {
@@ -69,6 +72,8 @@ public class StoryViewerActivity extends BaseActivity {
     private List<StoryGroup> groups;
     private boolean single;
     private int groupIndex, storyIndex;
+    /** Opened on someone with unseen stories: moving on skips people who have nothing new. */
+    private boolean newOnly;
     private final List<View> fills = new ArrayList<>();
     @Nullable private ValueAnimator timer;
 
@@ -116,6 +121,8 @@ public class StoryViewerActivity extends BaseActivity {
             storyIndex = -1;
         }
         groupIndex = Math.max(0, Math.min(groupIndex, groups.size() - 1));
+        StoryGroup first = groups.get(groupIndex);
+        newOnly = !first.isMe && first.hasUnseen;                // before anything is marked seen
 
         b.close.setOnClickListener(v -> close());
         b.more.setOnClickListener(this::showMenu);
@@ -190,11 +197,20 @@ public class StoryViewerActivity extends BaseActivity {
         StoryGroup g = group();
         if (storyIndex < g.stories.size() - 1) {
             show(storyIndex + 1);
-        } else if (groupIndex < groups.size() - 1) {
-            switchGroup(groupIndex + 1, true);
         } else {
-            close();
+            int to = nextGroup();
+            if (to >= 0) switchGroup(to, true);
+            else close();                                   // nothing new left to watch
         }
+    }
+
+    /** The next person to show: the very next one, or (newOnly) the next one with something unseen. */
+    private int nextGroup() {
+        for (int j = groupIndex + 1; j < groups.size(); j++) {
+            StoryGroup g = groups.get(j);
+            if (!newOnly || (!g.isMe && g.hasUnseen)) return j;
+        }
+        return -1;
     }
 
     private void prev() {
@@ -235,6 +251,7 @@ public class StoryViewerActivity extends BaseActivity {
 
     private void close() {
         stopTimer();
+        StoryTrayCache.seenLast();                          // before the feed resumes and redraws the tray
         finish();
         overridePendingTransition(R.anim.stay, R.anim.story_close);
     }
@@ -607,6 +624,8 @@ public class StoryViewerActivity extends BaseActivity {
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         stopTimer();
+        // Any other way out (e.g. opening a profile, then back): same re-order, once nothing uses the list.
+        if (isFinishing()) StoryTrayCache.seenLast();
         super.onDestroy();
     }
 }

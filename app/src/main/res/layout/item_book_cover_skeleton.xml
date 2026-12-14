@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One shimmering placeholder book: a 2:3 cover and two lines (item_book_cover's shape). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:orientation="vertical"
+    android:paddingHorizontal="6dp"
+    android:paddingTop="@dimen/space_sm"
+    android:paddingBottom="@dimen/space_md">
+
+    <in.mohammad.ramiz.confess.ui.books.CoverSkeletonView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_skeleton_block" />
+
+    <View
+        android:layout_width="56dp"
+        android:layout_height="8dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/bg_skeleton_block" />
+</LinearLayout>

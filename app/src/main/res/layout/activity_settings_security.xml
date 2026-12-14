@@ -122,6 +122,17 @@
                     android:id="@+id/privacyScreen"
                     layout="@layout/view_setting_row" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginStart="56dp"
+                    android:background="@color/hairline" />
+
+                <!-- Google Analytics on / off (core/Analytics) -->
+                <include
+                    android:id="@+id/usageStats"
+                    layout="@layout/view_setting_row" />
+
             </LinearLayout>
 
             <TextView

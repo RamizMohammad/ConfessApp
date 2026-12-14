@@ -77,7 +77,7 @@ public class NavBarSettingsActivity extends BaseActivity {
             navOrder.addAll(NavBar.defaultOrder());
             picked.clear();
             pendingDrop = null;
-            syncTabChoice();
+            syncTabChoice(true);
             NavBar.setOrder(this, navOrder);
             navAdapter.notifyDataSetChanged();
             refreshNavPreview();
@@ -115,7 +115,6 @@ public class NavBarSettingsActivity extends BaseActivity {
     private final List<String> picked = new ArrayList<>();
     /** An extra the reader unticked: the next pick takes its place. */
     private String pendingDrop;
-    private boolean syncing;
 
     private static final List<String> EXTRAS =
             java.util.Arrays.asList(NavBar.MESSAGES, NavBar.BOOKS, NavBar.LETTY);
@@ -124,33 +123,36 @@ public class NavBarSettingsActivity extends BaseActivity {
         // Without Letty there are exactly two extras, so both are always in: nothing to choose.
         b.navTabsBox.setVisibility(NavBar.lettyAvailable() ? android.view.View.VISIBLE : android.view.View.GONE);
         if (!NavBar.lettyAvailable()) return;
-        syncTabChoice();
-        b.navTabs.addOnButtonCheckedListener((g, id, checked) -> {
-            if (syncing) return;
-            String key = id == b.navTabBooks.getId() ? NavBar.BOOKS
-                    : id == b.navTabLetty.getId() ? NavBar.LETTY : NavBar.MESSAGES;
-            if (!checked) {
-                // The bar always has four: an unticked tab stays until another is picked for its place.
-                if (navOrder.contains(key)) pendingDrop = key;
-                return;
-            }
-            if (navOrder.contains(key)) {                        // re-ticked before picking another
-                if (key.equals(pendingDrop)) pendingDrop = null;
-                return;
-            }
-            String drop = pendingDrop != null && navOrder.contains(pendingDrop) ? pendingDrop : oldestPick();
-            pendingDrop = null;
-            if (drop == null) { syncTabChoice(); return; }
-            navOrder.set(navOrder.indexOf(drop), key);           // the new tab takes the dropped one's place
-            picked.remove(drop);
-            picked.add(key);
-            NavBar.setOrder(this, navOrder);
-            if (drop.equals(previewTab)) previewTab = NavBar.FEED;
-            Haptics.tick(this);
-            navAdapter.notifyDataSetChanged();
-            refreshNavPreview();
-            syncTabChoice();
-        });
+        b.navTabMessages.setOnClickListener(v -> onTabTapped(NavBar.MESSAGES));
+        b.navTabBooks.setOnClickListener(v -> onTabTapped(NavBar.BOOKS));
+        b.navTabLetty.setOnClickListener(v -> onTabTapped(NavBar.LETTY));
+        syncTabChoice(false);
+    }
+
+    /**
+     * The bar always has four tabs, so two of the three extras are always picked:
+     *   tap a picked one   → it's let go (its pill fades) but stays in the bar until another is picked
+     *   tap it again       → kept after all
+     *   tap the third one  → takes the place of the one let go, or else of the oldest pick
+     */
+    private void onTabTapped(String key) {
+        Haptics.tick(this);
+        if (navOrder.contains(key)) {
+            pendingDrop = key.equals(pendingDrop) ? null : key;
+            syncTabChoice(true);
+            return;
+        }
+        String drop = pendingDrop != null && navOrder.contains(pendingDrop) ? pendingDrop : oldestPick();
+        pendingDrop = null;
+        if (drop == null) { syncTabChoice(true); return; }
+        navOrder.set(navOrder.indexOf(drop), key);               // the new tab takes the dropped one's place
+        picked.remove(drop);
+        picked.add(key);
+        NavBar.setOrder(this, navOrder);
+        if (drop.equals(previewTab)) previewTab = NavBar.FEED;
+        navAdapter.notifyDataSetChanged();
+        refreshNavPreview();
+        syncTabChoice(true);
     }
 
     private String oldestPick() {
@@ -159,14 +161,14 @@ public class NavBarSettingsActivity extends BaseActivity {
         return null;
     }
 
-    /** Ticks = what's really in the bar; the Books note only while Books is out of it. */
-    private void syncTabChoice() {
+    /** Pills = what's really in the bar (minus one being let go); the Books note only while Books is out of it. */
+    private void syncTabChoice(boolean animate) {
         if (picked.isEmpty()) for (String k : navOrder) if (EXTRAS.contains(k)) picked.add(k);
-        syncing = true;
-        b.navTabMessages.setChecked(navOrder.contains(NavBar.MESSAGES));
-        b.navTabBooks.setChecked(navOrder.contains(NavBar.BOOKS));
-        b.navTabLetty.setChecked(navOrder.contains(NavBar.LETTY));
-        syncing = false;
+        List<android.view.View> on = new ArrayList<>();
+        if (navOrder.contains(NavBar.MESSAGES) && !NavBar.MESSAGES.equals(pendingDrop)) on.add(b.navTabMessages);
+        if (navOrder.contains(NavBar.BOOKS) && !NavBar.BOOKS.equals(pendingDrop)) on.add(b.navTabBooks);
+        if (navOrder.contains(NavBar.LETTY) && !NavBar.LETTY.equals(pendingDrop)) on.add(b.navTabLetty);
+        b.navTabs.setPicked(on, animate);
         b.navTabsBooksNote.setVisibility(navOrder.contains(NavBar.BOOKS)
                 ? android.view.View.GONE : android.view.View.VISIBLE);
     }
@@ -201,6 +203,7 @@ public class NavBarSettingsActivity extends BaseActivity {
         b.navGlass.setValue(NavBar.glassOpacity(this));
         b.navGlass.addOnChangeListener((slider, value, fromUser) -> {
             if (!fromUser) return;
+            Haptics.tick(this);                                    // a tick per 5 % step, like the other controls
             NavBar.setGlassOpacity(this, Math.round(value));
             NavBar.applyLook(this, b.navPreview);                 // live while dragging
         });

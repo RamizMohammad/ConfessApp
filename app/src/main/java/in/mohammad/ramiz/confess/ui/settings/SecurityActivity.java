@@ -76,6 +76,16 @@ public class SecurityActivity extends BaseActivity {
         SettingRows.toggle(b.bio);
         SettingRows.toggle(b.privacyScreen);
         SettingRows.subtitle(b.privacyScreen, R.string.settings_privacy_screen_sub);
+        SettingRows.setup(b.usageStats, R.drawable.ic_chart, R.string.settings_usage_stats);
+        SettingRows.subtitle(b.usageStats, R.string.settings_usage_stats_sub);
+        SettingRows.toggle(b.usageStats);
+        b.usageStats.toggle.setChecked(in.mohammad.ramiz.confess.core.Analytics.enabled(this));
+        b.usageStats.row.setOnClickListener(v -> {
+            boolean on = !in.mohammad.ramiz.confess.core.Analytics.enabled(this);
+            in.mohammad.ramiz.confess.core.Analytics.setEnabled(this, on);
+            b.usageStats.toggle.setChecked(on);
+            Haptics.tick(this);
+        });
         SettingRows.chevron(b.autolock);
         SettingRows.chevron(b.changePassword);
         SettingRows.setup(b.devices, R.drawable.ic_smartphone, R.string.devices_row);

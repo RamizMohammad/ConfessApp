@@ -12,6 +12,13 @@
         allowBackup=false: the session token must never land in a cloud
         backup or device transfer. Nothing else on-device needs backing up.
     -->
+    <!-- Share with friends: the WhatsApp / Instagram buttons show only when those apps are installed
+         (Android 11+ hides other apps unless they're named here). -->
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.instagram.android" />
+    </queries>
+
     <application
         android:name=".ConfessApp"
         android:allowBackup="false"
@@ -25,6 +32,16 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Confess">
+
+        <!-- Google Analytics (core/Analytics): off until ConfessApp switches it on from the reader's
+             choice (Settings → Lock & privacy → Share usage stats). No advertising ID, no Android ID,
+             no ad storage or personalisation — Confess runs no ads. -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_ssaid_collection_enabled" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
 
         <!-- Entry: splash + router (Section 2) -->
         <activity
@@ -281,6 +298,23 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Me → Share with friends (invite card) -->
+        <activity
+            android:name=".ui.invite.ShareInviteActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Hands the share-card picture (cache/share/ only) to the app it's shared with -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+
         <activity
             android:name=".ui.settings.FeatureRequestActivity"
             android:exported="false"

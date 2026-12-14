@@ -402,12 +402,49 @@ public final class NavBar {
 
     private static void sizeLens(@NonNull ViewBottomBarBinding b, @NonNull View tab) {
         float dp = tab.getResources().getDisplayMetrics().density;
+        fitLabels(b);
         int w = Math.max(Math.round(40 * dp), tab.getWidth() - Math.round(6 * dp));
+        // A label wider than the tab (WHISPERS on a narrow / docked bar) still sits inside the lens:
+        // it grows to the label plus a margin, a little past the tab if it must.
+        TextView label = labelFor(b, tab);
+        if (label != null && label.getVisibility() == View.VISIBLE) {
+            int need = Math.round(textWidth(label) * label.getTextScaleX() + 20 * dp);
+            w = Math.max(w, Math.min(need, tab.getWidth() + Math.round(12 * dp)));
+        }
         ViewGroup.LayoutParams lp = b.indicator.getLayoutParams();
         if (lp.width != w) {
             lp.width = w;
             b.indicator.setLayoutParams(lp);
         }
+    }
+
+    /** Labels too wide for their tab are condensed (down to 78 %) instead of running out of it. */
+    private static void fitLabels(@NonNull ViewBottomBarBinding b) {
+        float dp = b.getRoot().getResources().getDisplayMetrics().density;
+        for (String key : ALL_TABS) {
+            View t = tab(b, key);
+            TextView label = labelView(b, key);
+            if (t.getWidth() == 0) continue;
+            float avail = t.getWidth() - 10 * dp;
+            float w = textWidth(label);
+            label.setTextScaleX(w > avail && w > 0 ? Math.max(0.78f, avail / w) : 1f);
+        }
+    }
+
+    /** The label's text width as drawn (all caps, letter spacing included), at normal scale. */
+    private static float textWidth(@NonNull TextView label) {
+        CharSequence text = label.getText();
+        if (text == null || text.length() == 0) return 0f;
+        String drawn = label.isAllCaps() ? text.toString().toUpperCase(java.util.Locale.getDefault()) : text.toString();
+        android.text.TextPaint p = new android.text.TextPaint(label.getPaint());
+        p.setTextScaleX(1f);
+        return p.measureText(drawn);
+    }
+
+    @Nullable
+    private static TextView labelFor(@NonNull ViewBottomBarBinding b, @NonNull View tab) {
+        for (String key : ALL_TABS) if (tab(b, key) == tab) return labelView(b, key);
+        return null;
     }
 
     /** Lens left edge (in the bar) that centres it under {@code tab}. */
