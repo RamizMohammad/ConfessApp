@@ -48,6 +48,9 @@ import in.mohammad.ramiz.confess.ui.nav.Nav;
  */
 public class HomeActivity extends BaseActivity {
 
+    /** The account whose Whispers keys were checked (and made if missing) this launch. */
+    @androidx.annotation.Nullable private static String dmCheckedFor;
+
     private static final String TAG_FEED = NavBar.FEED;
     private static final String TAG_BOOKS = NavBar.BOOKS;
     private static final String TAG_ME = NavBar.ME;
@@ -127,12 +130,26 @@ public class HomeActivity extends BaseActivity {
         in.mohammad.ramiz.confess.core.AppUpdates.onHomeResume(this);
         trackTab(tab);
         in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).refreshBadge();   // the Messages tab's dot
+        // Whispers is on for everyone: this phone gets its keys right away (once per launch, quietly),
+        // not only when the Messages tab is first opened — so anyone can message (or request) you.
+        in.mohammad.ramiz.confess.data.model.Me dmMe = SessionManager.get().cachedMe();
+        String dmWho = dmMe != null ? dmMe.alias : null;
+        if (dmWho != null && !dmWho.equals(dmCheckedFor) && !SessionManager.get().needsUnlock()) {
+            dmCheckedFor = dmWho;
+            in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).ensureOn(null);
+        }
         // Tapped a push: open that confession (only once unlocked).
         if (!SessionManager.get().needsUnlock()) {
             String[] link = DeepLink.consume();
             if (link != null) Nav.post(this, link[0], "1".equals(link[1]));
             String who = DeepLink.consumeAlias();
             if (who != null) Nav.profile(this, who);
+            String storiesOf = DeepLink.consumeStoriesOf();
+            if (storiesOf != null) {
+                in.mohammad.ramiz.confess.data.model.Me meNow = SessionManager.get().cachedMe();
+                String whose = storiesOf.isEmpty() ? (meNow != null ? meNow.alias : null) : storiesOf;
+                if (whose != null) Nav.storiesOfAlias(this, whose);
+            }
             if (DeepLink.consumeActivity()) Nav.notifications(this);
             String dmChat = DeepLink.consumeDmConversation();
             if (dmChat != null) Nav.chat(this, dmChat, null);
@@ -143,7 +160,7 @@ public class HomeActivity extends BaseActivity {
                 else Nav.reader(this, chapter.bookId, chapter.chapterNo);
             }
             // The feature tour, once per install / update — not over a notification just opened.
-            boolean openedLink = link != null || who != null || chapter != null || dmChat != null;
+            boolean openedLink = link != null || who != null || chapter != null || dmChat != null || storiesOf != null;
             if (!openedLink && in.mohammad.ramiz.confess.ui.tour.Tour.maybeShow(this)) return;
             checkBiometricAfterReset();
             in.mohammad.ramiz.confess.core.GuidelinesReminder.maybeShow(this);

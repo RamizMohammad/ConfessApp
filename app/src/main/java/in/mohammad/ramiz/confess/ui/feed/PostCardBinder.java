@@ -37,6 +37,11 @@ public final class PostCardBinder {
 
         /** Tapped the writer's aura or alias. Screens that can't open profiles ignore it. */
         default void onAuthor(@NonNull Post post) { }
+
+        /** "Add to story": the story editor opens with this confession on it as a card. */
+        default void onAddToStory(@NonNull Post post, @NonNull View from) {
+            in.mohammad.ramiz.confess.ui.nav.Nav.addToStory(from.getContext(), post.postId);
+        }
     }
 
     private PostCardBinder() { }
@@ -44,6 +49,10 @@ public final class PostCardBinder {
     public static void bind(@NonNull ItemConfessionCardBinding b, @NonNull Post post, @NonNull Listener l) {
         Context ctx = b.getRoot().getContext();
         b.card.setCardBackgroundColor(in.mohammad.ramiz.confess.ui.components.PaperTone.paper(ctx));
+        // Super dark: shadows don't show on black, so a faint hairline lifts the card off the page
+        boolean sd = in.mohammad.ramiz.confess.data.theme.ThemeTokens.superDark();
+        b.card.setStrokeColor(0x1FFFFFFF);
+        b.card.setStrokeWidth(sd ? Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density)) : 0);
         String alias = post.author != null && post.author.alias != null ? post.author.alias : "";
 
         b.avatar.setAvatar(post.author != null ? post.author.avatar : null);
@@ -84,6 +93,13 @@ public final class PostCardBinder {
         b.more.setIconResource(post.isMine ? R.drawable.ic_trash : R.drawable.ic_flag);
         b.more.setContentDescription(ctx.getString(post.isMine ? R.string.cd_delete_menu : R.string.cd_report_menu));
         b.more.setOnClickListener(v -> l.onMore(post, v));
+        // Add to story: not for a burst stack (it stands for several) or a sensitive one that isn't mine
+        boolean shareable = post.postId != null && post.burst == null && (!post.sensitive || post.isMine);
+        b.storyAdd.setVisibility(shareable ? View.VISIBLE : View.GONE);
+        b.storyAdd.setOnClickListener(v -> {
+            in.mohammad.ramiz.confess.core.Haptics.tick(ctx);
+            l.onAddToStory(post, v);
+        });
         View.OnClickListener author = v -> l.onAuthor(post);
         b.avatar.setOnClickListener(author);
         b.alias.setOnClickListener(author);

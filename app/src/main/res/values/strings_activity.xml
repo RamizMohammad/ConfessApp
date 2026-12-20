@@ -6,9 +6,9 @@
     <string name="notif_filter_all">All</string>
     <string name="notif_filter_felt">Felt</string>
     <string name="notif_filter_responses">Responses</string>
-    <string name="notif_today">TODAY</string>
-    <string name="notif_week">THIS WEEK</string>
-    <string name="notif_earlier">EARLIER</string>
+    <string name="notif_today">Today</string>
+    <string name="notif_week">This week</string>
+    <string name="notif_earlier">Earlier</string>
     <string name="notif_new_count">%1$d new</string>
     <string name="notif_felt"> felt your confession</string>
     <string name="notif_responded"> responded to your confession</string>
@@ -41,4 +41,8 @@
     <string name="push_eyebrow_streak">Streak on fire</string>
     <string name="push_eyebrow_streak_count">🔥 %d-day streak</string>
     <string name="push_cta_default">Open Confess</string>
+
+    <!-- Notifications page (custom look) -->
+    <string name="notif_waiting">New echoes waiting</string>
+    <string name="notif_caught_up">All caught up</string>
 </resources>

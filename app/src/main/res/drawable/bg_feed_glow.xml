@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Feed: the page colour with the soft amber lamp from the top (the same glow as Whispers and Books). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/ink" />
+    </item>
+    <item
+        android:gravity="top|fill_horizontal"
+        android:height="440dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0"
+                android:endColor="#00E8A04C"
+                android:gradientRadius="70%p"
+                android:startColor="#33E8A04C"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

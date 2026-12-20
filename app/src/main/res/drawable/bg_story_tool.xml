@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A story editor tool button: a dark see-through disc that reads on light and dark stories. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33EDE6DA">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#73000000" />
+        </shape>
+    </item>
+</ripple>

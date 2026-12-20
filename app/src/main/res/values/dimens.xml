@@ -2,6 +2,8 @@
 <resources>
     <!-- Layout -->
     <dimen name="margin_screen">20dp</dimen>
+    <!-- Confession cards sit a little wider than the screen margin -->
+    <dimen name="card_margin_h">12dp</dimen>
     <dimen name="gutter">16dp</dimen>
 
     <!-- Spacing scale -->

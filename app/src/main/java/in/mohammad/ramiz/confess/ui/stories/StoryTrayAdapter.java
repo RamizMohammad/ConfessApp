@@ -14,11 +14,14 @@ import java.util.List;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.data.model.Me;
 import in.mohammad.ramiz.confess.data.model.StoryGroup;
+import in.mohammad.ramiz.confess.data.repo.StoryRepository;
+import in.mohammad.ramiz.confess.data.model.Story;
 import in.mohammad.ramiz.confess.databinding.ItemStoryBubbleBinding;
 
 /**
  * The tray: "Your story" first (with + to add), then everyone with a live story.
- * Unseen → amber ring; all seen → hairline ring.
+ * Unseen → amber ring, or green when an unseen one is for Close friends; all seen → hairline ring.
+ * My own live stories always show the coloured ring (green if any is for Close friends).
  */
 public final class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapter.Holder> {
 
@@ -74,7 +77,7 @@ public final class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapte
         }
         StoryGroup g = groups.get(groupIndex);
         h.b.avatar.setAvatar(g.author != null ? g.author.avatar : null);
-        h.b.ring.setBackgroundResource(g.hasUnseen ? R.drawable.bg_story_ring_unseen : R.drawable.bg_story_ring_seen);
+        h.b.ring.setBackgroundResource(ring(g));
         h.b.label.setText(g.isMe ? h.itemView.getContext().getString(R.string.story_yours)
                 : (g.author != null ? g.author.alias : ""));
         h.b.add.setVisibility(g.isMe ? View.VISIBLE : View.GONE);
@@ -83,6 +86,27 @@ public final class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapte
         h.b.bubble.setContentDescription(h.itemView.getContext().getString(
                 g.hasUnseen ? R.string.story_cd_unseen : R.string.story_cd_seen,
                 g.isMe ? h.itemView.getContext().getString(R.string.story_yours) : "@" + (g.author != null ? g.author.alias : "")));
+    }
+
+    /** Which ring: mine while live → coloured; others → coloured only while something is unseen. */
+    private static int ring(@NonNull StoryGroup g) {
+        boolean live = g.stories != null && !g.stories.isEmpty();
+        if (g.isMe) {
+            if (!live) return R.drawable.bg_story_ring_seen;
+            return anyClose(g, false) ? R.drawable.bg_story_ring_close : R.drawable.bg_story_ring_unseen;
+        }
+        if (!g.hasUnseen) return R.drawable.bg_story_ring_seen;
+        return anyClose(g, true) ? R.drawable.bg_story_ring_close : R.drawable.bg_story_ring_unseen;
+    }
+
+    /** A story for Close friends among them (only the unseen ones, when asked). */
+    private static boolean anyClose(@NonNull StoryGroup g, boolean unseenOnly) {
+        if (g.stories == null) return false;
+        for (Story s : g.stories) {
+            if (unseenOnly && s.seen) continue;
+            if (StoryRepository.CLOSE.equals(s.audience)) return true;
+        }
+        return false;
     }
 
     static final class Holder extends RecyclerView.ViewHolder {

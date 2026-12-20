@@ -171,6 +171,7 @@ public class MeFragment extends Fragment {
         b.banner.setBanner(Banner.resolve(me.banner, me.avatar, me.alias));
         b.avatar.setAvatar(me.avatar);
         b.avatar.setStoryAlias(me.alias);
+        b.highlights.load(me.alias);
         b.alias.setText("@" + me.alias);
 
         boolean hasAbout = me.about != null && !me.about.trim().isEmpty();

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Story viewer: the "Reply to @alias…" pill — a see-through outline over the story. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#330F0E13" />
+    <stroke android:width="1.5dp" android:color="#99EDE6DA" />
+    <corners android:radius="24dp" />
+</shape>

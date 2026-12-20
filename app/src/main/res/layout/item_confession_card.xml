@@ -10,7 +10,7 @@
     android:stateListAnimator="@animator/press_scale"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/margin_screen"
+    android:layout_marginHorizontal="@dimen/card_margin_h"
     android:layout_marginVertical="@dimen/space_sm"
     android:outlineSpotShadowColor="#000000"
     android:outlineAmbientShadowColor="#000000"
@@ -251,6 +251,21 @@
                 app:iconTint="@color/paper_meta"
                 app:rippleColor="@color/paper_rule"
                 tools:text="86" />
+
+            <!-- Put this confession on my story -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/storyAdd"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="2dp"
+                android:minWidth="40dp"
+                android:minHeight="40dp"
+                android:contentDescription="@string/cd_add_to_story"
+                app:icon="@drawable/ic_story_add"
+                app:iconSize="@dimen/icon_size_sm"
+                app:iconTint="@color/paper_meta"
+                app:rippleColor="@color/paper_rule" />
 
             <Space
                 android:layout_width="0dp"

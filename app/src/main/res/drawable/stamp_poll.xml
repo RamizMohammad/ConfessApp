@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stamps panel art: stamp_poll (Confess, original). 48×48, two-tone ink + accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF3D7BE0" android:pathData="M10,7h28a5,5 0 0 1 5,5v24a5,5 0 0 1 -5,5H10a5,5 0 0 1 -5,-5V12a5,5 0 0 1 5,-5z" />
+    <path android:fillColor="#FFFBF7EF" android:pathData="M12,13h24a2.5,2.5 0 0 1 0,5H12a2.5,2.5 0 0 1 0,-5z" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M12,13h16a2.5,2.5 0 0 1 0,5H12a2.5,2.5 0 0 1 0,-5z" />
+    <path android:fillColor="#80FBF7EF" android:pathData="M12,21.5h24a2.5,2.5 0 0 1 0,5H12a2.5,2.5 0 0 1 0,-5z" />
+    <path android:fillColor="#80FBF7EF" android:pathData="M12,30h24a2.5,2.5 0 0 1 0,5H12a2.5,2.5 0 0 1 0,-5z" />
+    <path android:fillColor="#FFFBF7EF" android:pathData="M12,21.5h9a2.5,2.5 0 0 1 0,5h-9a2.5,2.5 0 0 1 0,-5z" />
+    <path android:fillColor="#FFFBF7EF" android:pathData="M12,30h5a2.5,2.5 0 0 1 0,5h-5a2.5,2.5 0 0 1 0,-5z" />
+</vector>

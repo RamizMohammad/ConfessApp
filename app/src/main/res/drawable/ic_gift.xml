@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A wrapped gift (rewards). Line icon, 1.5 stroke like the rest. Tint with app:tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <path
+        android:pathData="M4,9.5h16v3H4z M5.5,12.5v8h13v-8 M12,9.5v11 M12,9.5c-1.2,-3.4 -5.5,-4.4 -5.5,-1.9 0,1.2 1.6,1.9 5.5,1.9z M12,9.5c1.2,-3.4 5.5,-4.4 5.5,-1.9 0,1.2 -1.6,1.9 -5.5,1.9z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

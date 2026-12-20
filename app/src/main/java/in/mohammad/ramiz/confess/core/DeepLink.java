@@ -15,6 +15,8 @@ public final class DeepLink {
     public static final String EXTRA_TO_RESPONSES = "deeplink_to_responses";
     /** "X started following you" → their profile. */
     public static final String EXTRA_ALIAS = "deeplink_alias";
+    /** Open this person's stories ("" = mine) — story mention / answer / countdown / add yours pushes. */
+    public static final String EXTRA_STORIES_OF = "deeplink_stories_of";
 
     /** "While you were away" → the activity screen. */
     public static final String EXTRA_ACTIVITY = "deeplink_activity";
@@ -46,6 +48,7 @@ public final class DeepLink {
     @Nullable private static String postId;
     private static boolean activity;
     @Nullable private static String alias;
+    @Nullable private static String storiesOf;
     private static boolean toResponses;
     @Nullable private static String dmConversation;
     private static boolean dmDevices;
@@ -63,6 +66,12 @@ public final class DeepLink {
         // FCM data keys ("type", "postId", "alias") as extras instead.
         String type = intent.getStringExtra("type");
         if (intent.getBooleanExtra(EXTRA_ACTIVITY, false) || "digest".equals(type)) activity = true;
+        String stories = intent.getStringExtra(EXTRA_STORIES_OF);
+        if (stories == null && type != null && type.startsWith("story_") && !"story_reaction".equals(type)) {
+            // Shown by Android while the app was closed: the raw FCM keys.
+            stories = "story_answer".equals(type) ? "" : intent.getStringExtra("alias");
+        }
+        if (stories != null) storiesOf = stories;
         String who = intent.getStringExtra(EXTRA_ALIAS);
         if (who == null && "follow".equals(type)) who = intent.getStringExtra("alias");
         if (who != null) alias = who;
@@ -141,5 +150,13 @@ public final class DeepLink {
         String a = alias;
         alias = null;
         return a;
+    }
+
+    /** Stories to open ("" = mine), cleared on read. */
+    @Nullable
+    public static String consumeStoriesOf() {
+        String s = storiesOf;
+        storiesOf = null;
+        return s;
     }
 }

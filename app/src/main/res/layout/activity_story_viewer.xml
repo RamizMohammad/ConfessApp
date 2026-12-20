@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Story viewer: the coloured card full screen, segmented progress on top,
+  Story viewer: the story's canvas full screen (text cards are drawn as a one-text canvas), segmented progress on top,
   who + when, ⋯ / close. Tap right → next, left → back, hold → pause,
   swipe down → close. On my own stories: "Seen by N" at the bottom.
 -->
@@ -25,17 +25,19 @@
             android:clickable="true"
             android:focusable="true">
 
-            <TextView
-                android:id="@+id/text"
+            <in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView
+                android:id="@+id/canvas"
                 android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <ProgressBar
+                android:id="@+id/loading"
+                style="?android:attr/progressBarStyle"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:fontFamily="@font/newsreader"
-                android:gravity="center"
-                android:lineSpacingMultiplier="1.15"
-                android:paddingHorizontal="@dimen/space_32"
-                android:textSize="28sp"
-                tools:text="Some nights the quiet is louder than anything I could say." />
+                android:indeterminateTint="@color/amber"
+                android:visibility="gone" />
         </FrameLayout>
 
         <!-- Top: progress · header -->
@@ -123,6 +125,25 @@
                     app:icon="@drawable/ic_close"
                     app:iconTint="@color/paper" />
             </LinearLayout>
+
+            <!-- Add yours prompt / highlight name / who it's shared with -->
+            <TextView
+                android:id="@+id/context"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_xs"
+                android:layout_marginTop="@dimen/space_xs"
+                android:background="@drawable/bg_story_context"
+                android:drawablePadding="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textColor="@color/paper"
+                android:visibility="gone"
+                tools:text="Add yours · your 3 AM thought"
+                tools:visibility="visible" />
         </LinearLayout>
 
         <!-- Reaction burst (centre of the card) -->
@@ -135,7 +156,7 @@
             android:textSize="96sp"
             android:visibility="gone" />
 
-        <!-- Bottom: mine → "Seen by N"; theirs → quick reactions -->
+        <!-- Bottom: mine → "Seen by N"; theirs → reply · like (hold for more) -->
         <FrameLayout
             android:id="@+id/bottom"
             android:layout_width="match_parent"
@@ -159,18 +180,102 @@
                 app:iconTint="@color/paper"
                 tools:text="Seen by 12" />
 
+            <!-- Theirs: hold-the-heart emoji picker over a reply pill · heart (→ send while typing) -->
             <LinearLayout
-                android:id="@+id/reactions"
-                android:layout_width="wrap_content"
+                android:id="@+id/theirs"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_reaction_bar"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="4dp"
+                android:layout_gravity="bottom"
+                android:orientation="vertical"
                 android:visibility="gone"
-                tools:visibility="visible" />
+                tools:visibility="visible">
+
+                <LinearLayout
+                    android:id="@+id/picker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@drawable/bg_reaction_bar"
+                    android:elevation="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp"
+                    android:paddingVertical="4dp"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <LinearLayout
+                    android:id="@+id/replyBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="14dp">
+
+                    <EditText
+                        android:id="@+id/reply"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_story_reply"
+                        android:hint="@string/story_reply_hint_plain"
+                        android:imeOptions="actionSend"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences|textMultiLine"
+                        android:maxLength="500"
+                        android:maxLines="4"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="18dp"
+                        android:paddingVertical="10dp"
+                        android:textColor="@color/paper"
+                        android:textColorHint="#B3EDE6DA"
+                        android:textCursorDrawable="@drawable/cursor_amber"
+                        android:textSize="15sp" />
+
+                    <FrameLayout
+                        android:id="@+id/like"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="6dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:clickable="true"
+                        android:contentDescription="@string/story_like_cd"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/likeIcon"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_heart"
+                            app:tint="@color/paper" />
+
+                        <TextView
+                            android:id="@+id/likeEmoji"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:textSize="26sp"
+                            android:visibility="gone" />
+                    </FrameLayout>
+
+                    <ImageView
+                        android:id="@+id/send"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_story_send"
+                        android:contentDescription="@string/story_reply_send_cd"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_send"
+                        android:visibility="gone"
+                        app:tint="@color/ink" />
+                </LinearLayout>
+            </LinearLayout>
         </FrameLayout>
     </FrameLayout>
 </FrameLayout>

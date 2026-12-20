@@ -53,6 +53,7 @@ public class AppearanceActivity extends BaseActivity {
         EdgeInsets.padTop(b.topBar);
         EdgeInsets.padBottom(b.scroll, false);
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        setUpSuperDark();
         setUpPaperTone();
         setUpCardText();
         setUpBursts();
@@ -60,6 +61,46 @@ public class AppearanceActivity extends BaseActivity {
         if (SECTION_ME.equals(getIntent().getStringExtra(EXTRA_SECTION))) {
             b.scroll.post(() -> b.scroll.smoothScrollTo(0, Math.max(0, b.meSectionLabel.getTop() - b.topBar.getHeight())));
         }
+    }
+
+    // ── Super dark ────────────────────────────────────────────────────────
+
+    /** Pure black backgrounds. This screen redraws at once; the others as you go back to them. */
+    private void setUpSuperDark() {
+        b.superDark.setChecked(in.mohammad.ramiz.confess.data.theme.SuperDark.on(this));
+        setUpSuperDarkAuto();
+        b.superDarkRow.setOnClickListener(v -> b.superDark.toggle());
+        b.superDark.setOnCheckedChangeListener((sw, on) -> {
+            if (on == in.mohammad.ramiz.confess.data.theme.SuperDark.on(this)) return;
+            in.mohammad.ramiz.confess.core.Haptics.click(this);
+            in.mohammad.ramiz.confess.data.theme.SuperDark.set(this, on);
+            // Let the switch finish its slide, then redraw this screen with a soft fade
+            b.superDark.postDelayed(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                getWindow().setWindowAnimations(android.R.style.Animation_Toast);
+                recreate();
+            }, 220);
+        });
+    }
+
+    /** "Pause in bright light": only with a light sensor; only means something while super dark is on. */
+    private void setUpSuperDarkAuto() {
+        boolean sensor = in.mohammad.ramiz.confess.data.theme.SuperDark.hasLightSensor(this);
+        b.superDarkAutoRow.setVisibility(sensor ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (!sensor) return;
+        boolean on = in.mohammad.ramiz.confess.data.theme.SuperDark.on(this);
+        b.superDarkAuto.setChecked(in.mohammad.ramiz.confess.data.theme.SuperDark.autoBright(this));
+        b.superDarkAuto.setEnabled(on);
+        b.superDarkAutoRow.setAlpha(on ? 1f : 0.5f);
+        b.superDarkAutoSub.setText(on && in.mohammad.ramiz.confess.data.theme.SuperDark.paused()
+                ? R.string.super_dark_auto_paused_now : R.string.super_dark_auto_sub);
+        b.superDarkAutoRow.setOnClickListener(v -> { if (b.superDark.isChecked()) b.superDarkAuto.toggle(); });
+        b.superDarkAuto.setOnCheckedChangeListener((sw, auto) -> {
+            in.mohammad.ramiz.confess.core.Haptics.tick(this);
+            boolean wasPaused = in.mohammad.ramiz.confess.data.theme.SuperDark.paused();
+            in.mohammad.ramiz.confess.data.theme.SuperDark.setAutoBright(this, auto);
+            if (wasPaused && !auto) recreate();              // it was paused: back to super dark now
+        });
     }
 
     // ── Appearance: Me page ───────────────────────────────────────────────

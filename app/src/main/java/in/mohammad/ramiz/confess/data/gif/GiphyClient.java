@@ -42,6 +42,8 @@ public final class GiphyClient {
 
     public static final int PAGE = 24;
     private static final HttpUrl BASE = HttpUrl.get("https://api.giphy.com/v1/gifs/");
+    /** GIPHY stickers (transparent) — the story editor's sticker picker. */
+    private static final HttpUrl STICKERS = HttpUrl.get("https://api.giphy.com/v1/stickers/");
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static volatile OkHttpClient http;
 
@@ -61,14 +63,20 @@ public final class GiphyClient {
     /** Trending GIFs (query empty) or a search. Cancel the returned call when it's no longer wanted. */
     @NonNull
     public static Call load(@Nullable String query, int offset, @NonNull Callback cb) {
+        return load(query, offset, false, cb);
+    }
+
+    /** {@code stickers}: GIPHY's transparent stickers instead of GIFs (same ids, same rating rules). */
+    @NonNull
+    public static Call load(@Nullable String query, int offset, boolean stickers, @NonNull Callback cb) {
         String q = normalise(query);
-        HttpUrl.Builder url = BASE.newBuilder()
+        HttpUrl.Builder url = (stickers ? STICKERS : BASE).newBuilder()
                 .addPathSegment(q.isEmpty() ? "trending" : "search")
                 .addQueryParameter("api_key", BuildConfig.GIPHY_API_KEY.trim())
                 .addQueryParameter("limit", String.valueOf(PAGE))
                 .addQueryParameter("offset", String.valueOf(offset))
                 .addQueryParameter("rating", "pg-13")
-                .addQueryParameter("bundle", "messaging_non_clips");
+                .addQueryParameter("bundle", stickers ? "sticker_layering" : "messaging_non_clips");
         if (!q.isEmpty()) url.addQueryParameter("q", q).addQueryParameter("lang", "en");
         Call call = client().newCall(new Request.Builder().url(url.build()).get().build());
         call.enqueue(new okhttp3.Callback() {

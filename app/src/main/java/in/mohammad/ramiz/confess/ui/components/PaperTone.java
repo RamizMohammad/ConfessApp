@@ -27,6 +27,9 @@ import in.mohammad.ramiz.confess.R;
  *               or a fixed tone 0 = dark ink … 100 = light cream.
  *
  * Kept on this phone; Settings → Appearance and the reader's Aa sheet both change it.
+ *
+ * Super dark overrides both: the paper becomes a near-black plate a step above the page (so a card
+ * still stands out) and the text a soft, low-brightness white — no bright paper on a black screen.
  */
 public final class PaperTone {
 
@@ -42,7 +45,15 @@ public final class PaperTone {
     private static int paperCached = -1;
     private static int textCached = Integer.MIN_VALUE;
 
+    /** Super dark: the card plate (a step above true black) and its dimmed white text. */
+    @ColorInt public static final int SUPER_DARK_PAPER = 0xFF161519;
+    @ColorInt public static final int SUPER_DARK_INK = 0xFFC9C4BC;
+
     private PaperTone() { }
+
+    private static boolean superDark() {
+        return in.mohammad.ramiz.confess.data.theme.ThemeTokens.superDark();
+    }
 
     // ── Settings ──────────────────────────────────────────────────────────
 
@@ -72,7 +83,7 @@ public final class PaperTone {
 
     /** Settings changed since a screen drew with `stamp`? (paper and text in one number) */
     public static int stamp(@NonNull Context ctx) {
-        return get(ctx) * 1000 + text(ctx) + 1;
+        return (get(ctx) * 1000 + text(ctx) + 1) * (superDark() ? -1 : 1);
     }
 
     // ── Colours ───────────────────────────────────────────────────────────
@@ -91,6 +102,7 @@ public final class PaperTone {
     /** The confession paper at the current tone. */
     @ColorInt
     public static int paper(@NonNull Context ctx) {
+        if (superDark()) return SUPER_DARK_PAPER;
         return tint(ctx, ContextCompat.getColor(ctx, R.color.paper));
     }
 
@@ -109,6 +121,7 @@ public final class PaperTone {
 
     @ColorInt
     public static int ink(@NonNull Context ctx, @ColorInt int darkInk, @ColorInt int background) {
+        if (superDark()) return SUPER_DARK_INK;
         return ink(darkInk, background, text(ctx));
     }
 

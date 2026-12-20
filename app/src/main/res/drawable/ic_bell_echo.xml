@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Echoes: Confess's own bell — a soft, rounded bell with its clapper, and two little echo arcs
+     ringing out at the shoulders. Line icon, 1.5 stroke like the rest. Tint with app:tint / iconTint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="?attr/colorControlNormal">
+    <!-- the bell -->
+    <path
+        android:pathData="M6.75,10.25a5.25,5.25 0,0 1,10.5 0v4.1c0,0.8 0.35,1.55 0.95,2.1l0.55,0.55H5.25l0.55,-0.55c0.6,-0.55 0.95,-1.3 0.95,-2.1z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- its loop on top -->
+    <path
+        android:pathData="M12,3.1v1.9"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+    <!-- the clapper -->
+    <path
+        android:pathData="M10.2,19.6a2,2 0,0 0 3.6,0"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- echoes -->
+    <path
+        android:pathData="M19.7,4.9a7,7 0,0 1,1.8 4.3M4.3,4.9a7,7 0,0 0,-1.8 4.3"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+</vector>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Journey: 4 weeks of daily tasks, points (never money) -->
+    <string name="journey_title">Your Journey</string>
+    <string name="journey_chip">Week %1$d of 4 · Day %2$d</string>
+    <string name="journey_chip_done">Journey complete</string>
+    <string name="journey_points_label">points</string>
+    <string name="journey_done_count">%1$d of 28 done</string>
+    <string name="journey_today_kicker">TODAY · DAY %1$d</string>
+    <string name="journey_today_done">Done — see you tomorrow for the next one.</string>
+    <string name="journey_do_it">Do it</string>
+    <string name="journey_finished_kicker">ALL 4 WEEKS</string>
+    <string name="journey_finished_title">You made it through</string>
+    <string name="journey_finished_body">Your points are safe. A new Journey is on its way.</string>
+    <string name="journey_week_tab">Week %1$d · %2$d/7</string>
+    <string name="journey_week_theme">Week %1$d · %2$s</string>
+    <string name="journey_week_bonus_title">Week bonus</string>
+    <string name="journey_week_bonus_hint">Finish all 7 of this week</string>
+    <string name="journey_week_bonus_got">Earned — the whole week, done</string>
+    <string name="journey_unlocks_day">Unlocks on day %1$d</string>
+    <string name="journey_missed">Missed — that one\'s gone</string>
+    <string name="journey_earned">+%1$d points</string>
+    <string name="journey_rewards_title">Rewards</string>
+    <string name="journey_coming_soon">Coming soon</string>
+    <string name="journey_rewards_body">Swap points for coupons from brands we love. No money — we\'d rather be honest.</string>
+    <string name="journey_rewards_dialog_title">Rewards are coming</string>
+    <string name="journey_rewards_note">Points aren\'t money and can\'t be cashed out. Soon you\'ll be able to swap them for coupons from brands we love — we\'ll tell you the moment it opens.</string>
+    <string name="journey_rewards_ok">Got it</string>
+    <string name="journey_footer">One task unlocks each day. You can catch up on any task during its week (check-ins are that day only). Each full week adds 50 points, all four weeks 200 more. We check tasks against what you did — no buttons to farm.</string>
+
+    <!-- The feed's "today's task" pill -->
+    <string name="journey_pill_today">Day %1$d · %2$s</string>
+    <string name="journey_pill_done">Today\'s task done · %1$d points</string>
+    <string name="journey_pill_cd">Your Journey. Today: %1$s</string>
+
+    <!-- Leaving the app -->
+    <string name="exit_title">Leaving already?</string>
+    <string name="exit_body_task">Today\'s task is still open: %1$s, for +%2$d points.</string>
+    <string name="exit_body_done">You\'ve done today\'s task. Day %1$d unlocks tomorrow.</string>
+    <string name="exit_body_plain">Are you sure you want to close Confess?</string>
+    <string name="exit_do_task">Do today\'s task</string>
+    <string name="exit_stay">Stay</string>
+    <string name="exit_leave">Exit</string>
+</resources>

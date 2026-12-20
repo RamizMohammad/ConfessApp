@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Story editor (6.2 · server 4.12): canvas, stickers, drawing, audiences, highlights, close friends. -->
+<resources>
+    <!-- Editor tools -->
+    <string name="story_tool_text">Add text</string>
+    <string name="story_tool_sticker">Stamps</string>
+    <string name="story_tool_draw">Draw</string>
+    <string name="story_tool_bg">Background</string>
+    <string name="story_done">Done</string>
+    <string name="story_share_short">Share</string>
+    <string name="story_save_short">Save</string>
+    <string name="story_text_fonts">Fonts</string>
+    <string name="story_text_colour">Text colour</string>
+    <string name="story_bin">Drop here to delete</string>
+    <string name="story_text_hint">Say it…</string>
+    <string name="story_text_align">Alignment</string>
+    <string name="story_text_fill">Text background</string>
+    <string name="story_text_size">Text size</string>
+    <string name="story_draw_undo">Undo</string>
+    <string name="story_draw_width">Brush size</string>
+    <string name="story_brush_pen">Pen</string>
+    <string name="story_brush_marker">Marker</string>
+    <string name="story_brush_neon">Neon</string>
+    <string name="story_brush_eraser">Eraser</string>
+    <string name="story_bg_title">Background</string>
+    <string name="story_bg_colours">Confess colours</string>
+    <string name="story_bg_washes">Washes</string>
+    <string name="story_bg_any">Any colour</string>
+    <string name="story_layer_front">Bring to front</string>
+    <string name="story_layer_back">Send to back</string>
+    <string name="story_layer_delete">Delete</string>
+    <string name="story_interactive_full">Five asks is the most one story can hold. Drag one to the bin first.</string>
+    <string name="story_interactive_dup">This story already has one of these. Tap it to change it.</string>
+    <string name="story_too_much">That\'s as much as one story can hold.</string>
+    <string name="story_empty">Add some text, a sticker or a drawing first.</string>
+    <string name="story_save_edit">Save changes</string>
+    <string name="story_edited">Story updated</string>
+    <string name="story_discard_edit_title">Discard your changes?</string>
+    <string name="story_time_edited">%1$s · edited</string>
+    <string name="story_context_chain">Add yours · %1$s</string>
+
+    <!-- Audience -->
+    <string name="story_audience_title">Who can see this story?</string>
+    <string name="story_audience_everyone">Everyone</string>
+    <string name="story_audience_everyone_sub">Anyone on Confess</string>
+    <string name="story_audience_followers">Followers</string>
+    <string name="story_audience_followers_sub">Only people who follow you</string>
+    <string name="story_audience_close">Close friends</string>
+    <string name="story_audience_close_sub">Only people on your list. They aren\'t told they\'re on it.</string>
+    <string name="story_close_friends_edit">Edit close friends list</string>
+    <string name="story_audience_saved">Updated who can see it</string>
+
+    <!-- Viewer menu (mine) -->
+    <string name="story_menu_edit">Edit story</string>
+    <string name="story_menu_audience">Who can see it</string>
+    <string name="story_menu_highlight">Add to highlight</string>
+
+    <!-- Stamps (the sticker panel: Confess is letters, so stickers are stamps) -->
+    <string name="stamps_title">Stamps</string>
+    <string name="stamps_sub">Stick something on your story</string>
+    <string name="stamps_ask">Ask &amp; play</string>
+    <string name="stamps_ask_note">one per story</string>
+    <string name="stamps_decorate">Decorate</string>
+    <string name="stamps_giphy">GIFs and stickers powered by GIPHY</string>
+    <string name="stamps_none">No stamp by that name</string>
+
+    <!-- Sticker sheet -->
+    <string name="sticker_search">Search stamps</string>
+    <string name="sticker_mention">Mention</string>
+    <string name="sticker_poll">Poll</string>
+    <string name="sticker_questions">Questions</string>
+    <string name="sticker_question">Question</string>
+    <string name="sticker_slider">Slider</string>
+    <string name="sticker_react">Quick reaction</string>
+    <string name="sticker_countdown">Countdown</string>
+    <string name="sticker_addyours">Add yours</string>
+    <string name="sticker_avatar">Avatar</string>
+    <string name="sticker_emoji">Emoji</string>
+    <string name="sticker_letty">Letty</string>
+    <string name="sticker_gifs">GIFs</string>
+    <string name="sticker_stickers">Stickers</string>
+    <string name="sticker_giphy">From GIPHY</string>
+    <string name="sticker_gifs_sub">Moving pictures</string>
+    <string name="sticker_stickers_sub">Cut-outs to layer on top</string>
+
+    <!-- Sticker forms -->
+    <string name="sticker_form_done">Done</string>
+    <string name="sticker_form_colour">Colour</string>
+    <string name="sticker_form_empty">Write something first</string>
+    <string name="sticker_poll_q_hint">Ask a question (optional)</string>
+    <string name="sticker_poll_choice_hint">Choice %1$d</string>
+    <string name="sticker_poll_yes">Yes</string>
+    <string name="sticker_poll_no">No</string>
+    <string name="sticker_poll_add_choice">+ Add a choice</string>
+    <string name="sticker_poll_need_two">A poll needs at least two choices.</string>
+    <string name="sticker_poll_same">Make the choices different.</string>
+    <string name="sticker_slider_q_hint">Ask something (optional)</string>
+    <string name="sticker_slider_emoji">Slide with %1$s</string>
+    <string name="sticker_question_q_hint">What do you want to ask?</string>
+    <string name="sticker_question_default">Ask me anything</string>
+    <string name="sticker_question_note">Answers come only to you, and never show who sent them.</string>
+    <string name="sticker_countdown_name_hint">What are you counting down to?</string>
+    <string name="sticker_countdown_ends">Ends</string>
+    <string name="sticker_countdown_book">Link one of your books (optional)</string>
+    <string name="sticker_countdown_no_book">No book</string>
+    <string name="sticker_countdown_no_books">No published books yet</string>
+    <string name="sticker_countdown_chapter">New chapter of %1$s</string>
+    <string name="sticker_countdown_range">Pick a time between a minute and 30 days from now.</string>
+    <string name="sticker_addyours_hint">Start a prompt: “Your 3 AM thought”</string>
+    <string name="sticker_addyours_note">Others answer with their own story. Everyone who joins shows up together.</string>
+    <string name="sticker_addyours_note_joined">You\'re adding yours to this prompt. Add text, a GIF or a drawing to the story.</string>
+    <string name="sticker_react_note">People tap it to send you this emoji.</string>
+    <string name="sticker_mention_hint">\@alias</string>
+    <string name="sticker_mention_note">They\'ll get a notification if they can see this story.</string>
+    <string name="sticker_mention_bad">That isn\'t an alias</string>
+
+    <!-- Stickers on a story -->
+    <string name="sticker_question_hint">Type something…</string>
+    <string name="sticker_question_sent">Sent ✓ · Tap to send another</string>
+    <string name="sticker_question_send">Send anonymously</string>
+    <string name="sticker_question_private">Only they see your answer, and never who sent it.</string>
+    <string name="sticker_question_sent_toast">Sent. They\'ll never know it was you.</string>
+    <plurals name="sticker_question_answers">
+        <item quantity="one">%d answer</item>
+        <item quantity="other">%d answers</item>
+    </plurals>
+    <string name="sticker_countdown_remind">Remind me</string>
+    <string name="sticker_countdown_reminded">✓ Reminding you</string>
+    <string name="sticker_countdown_will_remind">We\'ll remind you when it ends.</string>
+    <string name="sticker_countdown_done">It\'s here ✨</string>
+    <string name="sticker_countdown_done_short">Ended</string>
+    <plurals name="sticker_countdown_reminders">
+        <item quantity="one">%d reminder set</item>
+        <item quantity="other">%d reminders set</item>
+    </plurals>
+    <string name="sticker_addyours_button">Add yours</string>
+    <plurals name="sticker_addyours_count">
+        <item quantity="one">%d joined ›</item>
+        <item quantity="other">%d joined ›</item>
+    </plurals>
+    <string name="sticker_react_tap">Tap to react</string>
+    <string name="sticker_react_sent">Sent</string>
+    <plurals name="sticker_react_count">
+        <item quantity="one">%d reaction</item>
+        <item quantity="other">%d reactions</item>
+    </plurals>
+
+    <!-- Results (mine) -->
+    <string name="story_results">Results</string>
+    <string name="story_results_loading">Loading…</string>
+    <string name="story_results_more">Load more</string>
+    <string name="story_results_no_answers">No answers yet</string>
+    <string name="story_results_anonymous">no names, ever</string>
+    <string name="story_results_average">Average %1$s</string>
+    <string name="story_results_see_chain">See everyone who added theirs</string>
+    <string name="story_results_share">Share</string>
+    <string name="story_results_delete">Delete</string>
+    <plurals name="story_results_votes">
+        <item quantity="one">%d vote</item>
+        <item quantity="other">%d votes</item>
+    </plurals>
+    <plurals name="story_results_slid">
+        <item quantity="one">%d person answered</item>
+        <item quantity="other">%d people answered</item>
+    </plurals>
+
+    <!-- Highlights -->
+    <string name="highlight_new_short">New</string>
+    <string name="highlight_new">New highlight</string>
+    <string name="highlight_new_label">Or start a new one</string>
+    <string name="highlight_create">Create highlight</string>
+    <string name="highlight_name_hint">Name (up to 20 characters)</string>
+    <string name="highlight_pick">Pick the stories to keep on your profile.</string>
+    <string name="highlight_pick_one">Pick at least one story.</string>
+    <string name="highlight_need_story">Share a story first. Highlights keep your stories on your profile after 24 hours.</string>
+    <string name="highlight_add_title">Add to highlight</string>
+    <string name="highlight_add_note">It stays on your profile after 24 hours, for the same people who can see the story.</string>
+    <string name="highlight_added">Added to %1$s</string>
+    <string name="highlight_already">Already in %1$s</string>
+    <string name="highlight_rename">Rename</string>
+    <string name="highlight_delete">Delete highlight</string>
+    <string name="highlight_delete_title">Delete “%1$s”?</string>
+    <string name="highlight_delete_body">The stories in it are removed from your profile.</string>
+    <string name="highlight_remove_story">Remove from highlight</string>
+    <string name="highlight_removed">Removed from the highlight</string>
+
+    <!-- Close friends -->
+    <string name="close_friends_title">Close friends</string>
+    <string name="close_friends_note">Stories you share to Close friends reach only these people. Nobody is told they\'re on your list.</string>
+    <string name="close_friends_search">Search people</string>
+    <string name="close_friends_add">Add</string>
+    <string name="close_friends_remove">Remove</string>
+    <string name="close_friends_empty">Follow people to add them here, or search above.</string>
+    <string name="close_friends_no_match">No one by that alias</string>
+    <string name="close_friends_on_label">On your list</string>
+    <string name="close_friends_follow_label">People you follow</string>
+    <string name="close_friends_results_label">Results</string>
+    <string name="close_friends_row_on">Sees your close-friends stories</string>
+    <string name="close_friends_row_off">Not on your list</string>
+    <string name="close_friends_added">Added</string>
+    <string name="close_friends_empty_title">Your inner circle</string>
+    <string name="close_friends_empty_body">Add the people you trust. Only they will see what you share to Close friends.</string>
+    <plurals name="close_friends_count">
+        <item quantity="one">%d close friend</item>
+        <item quantity="other">%d close friends</item>
+    </plurals>
+
+    <!-- Vibes: the sticker panel -->
+    <string name="vibes_title">Add vibes</string>
+    <string name="vibes_sub">%1$d of %2$d asks · one of each</string>
+    <string name="vibes_search">search vibes</string>
+    <string name="vibes_none">Nothing matches that.</string>
+    <string name="vibes_ask">Ask &amp; play</string>
+    <string name="vibes_decorate">Decorate</string>
+    <string name="vibes_new">new</string>
+    <string name="vibes_added">added</string>
+    <string name="vibes_ask_me">Ask me</string>
+    <string name="vibes_location_note">city only · never exact</string>
+    <string name="vibes_addyours_note">start a chain · others reply with a story</string>
+    <string name="vibes_giphy">powered by GIPHY</string>
+    <string name="sticker_location">Location</string>
+
+    <!-- Location sticker -->
+    <string name="location_title">Add a place</string>
+    <string name="location_note">Only the city name goes on your story — never where you are exactly.</string>
+    <string name="location_mine">Use my city</string>
+    <string name="location_search">Search a city</string>
+    <string name="location_finding">Finding your city…</string>
+    <string name="location_searching">Searching…</string>
+    <string name="location_none">No city by that name.</string>
+    <string name="location_denied">Without location you can still search for a city.</string>
+    <string name="location_unavailable">Couldn\'t find your city. Try searching for it.</string>
+
+    <!-- Story viewer: like · reply -->
+    <string name="story_reply_hint">Reply to \@%1$s…</string>
+    <string name="story_reply_hint_plain">Send a reply…</string>
+    <string name="story_reply_send_cd">Send reply</string>
+    <string name="story_like_cd">Like. Hold for more reactions</string>
+    <string name="story_unlike_cd">Take back your reaction. Hold for more reactions</string>
+    <string name="story_reply_quote">Replied to your story · “%1$s”</string>
+    <string name="story_reply_quote_plain">Replied to your story</string>
+    <string name="story_reply_sent">Sent to \@%1$s</string>
+    <string name="story_reply_failed">Couldn\'t send your reply. Try again.</string>
+    <string name="story_reply_pending">Approve this phone in Whispers first, then you can reply.</string>
+
+    <!-- A confession on a story -->
+    <string name="cd_add_to_story">Add to your story</string>
+    <string name="story_post_mark">Confess</string>
+    <string name="story_post_to">To %1$s,</string>
+    <string name="story_post_counts">♥ %1$s   ·   💬 %2$s</string>
+    <string name="story_post_gone">This confession is no longer available.</string>
+    <string name="story_post_sensitive">A sensitive confession. Tap to read it.</string>
+    <string name="story_post_gif">A GIF confession. Tap to see it.</string>
+    <string name="story_post_cd">A shared confession. Double-tap to open it.</string>
+
+    <!-- A book on a story -->
+    <string name="book_share_story">Share to your story</string>
+    <string name="story_book_kicker">A BOOK ON CONFESS</string>
+    <string name="story_book_by">by \@%1$s</string>
+    <plurals name="story_book_chapters">
+        <item quantity="one">%d chapter</item>
+        <item quantity="other">%d chapters</item>
+    </plurals>
+    <string name="story_book_ongoing">Ongoing</string>
+    <string name="story_book_complete">Complete</string>
+    <string name="story_book_read">Read  ›</string>
+    <string name="story_book_gone">This book is no longer available.</string>
+    <string name="story_book_cd">A shared book. Double-tap to open it.</string>
+
+    <!-- Feed header -->
+    <string name="cd_feed_scope">Confess. Showing %1$s. Double-tap to switch</string>
+</resources>

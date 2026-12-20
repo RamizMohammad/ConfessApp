@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Journey: 4 weeks, 7 tasks a week (one unlocks a day), points — premium page like Whispers / Books:
+    the lamp · hero (italic title, Letty partying, "Week 2 of 4 · Day 9") · points card with progress ·
+    today's task (amber, with a "Do it" button) · week tabs · that week's 7 tasks + its bonus ·
+    Rewards, coming soon (and honestly: points aren't money).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="440dp"
+        android:background="@drawable/bg_letty_glow"
+        android:importantForAccessibility="no" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_xl">
+
+            <!-- Hero -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="228dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <View android:layout_width="5dp" android:layout_height="5dp" android:layout_gravity="top|end"
+                    android:layout_marginTop="60dp" android:layout_marginEnd="168dp" android:alpha="0.55"
+                    android:background="@drawable/dot_amber" />
+                <View android:layout_width="3dp" android:layout_height="3dp" android:layout_gravity="top|end"
+                    android:layout_marginTop="140dp" android:layout_marginEnd="16dp" android:alpha="0.45"
+                    android:background="@drawable/dot_amber" />
+                <View android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="top|end"
+                    android:layout_marginTop="44dp" android:layout_marginEnd="40dp" android:alpha="0.35"
+                    android:background="@drawable/dot_amber" />
+
+                <ImageView
+                    android:id="@+id/letty"
+                    android:layout_width="124dp"
+                    android:layout_height="112dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="40dp"
+                    android:layout_marginEnd="@dimen/margin_screen"
+                    android:importantForAccessibility="no"
+                    android:rotation="5"
+                    android:src="@drawable/letty_pose_party" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/margin_screen"
+                    android:paddingBottom="@dimen/space_md">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/newsreader"
+                        android:includeFontPadding="false"
+                        android:text="@string/journey_title"
+                        android:textColor="@color/text_primary"
+                        android:textSize="42sp"
+                        android:textStyle="italic" />
+
+                    <TextView
+                        android:id="@+id/chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:background="@drawable/bg_letty_chip"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/amber"
+                        android:textSize="12sp"
+                        app:drawableStartCompat="@drawable/ic_sparkles"
+                        app:drawableTint="@color/amber"
+                        tools:text="Week 2 of 4 · Day 9" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- Points -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_screen"
+                android:background="@drawable/bg_dm_card"
+                android:orientation="vertical"
+                android:padding="@dimen/space_md">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="bottom"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/points"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/newsreader"
+                        android:includeFontPadding="false"
+                        android:textColor="@color/amber"
+                        android:textSize="44sp"
+                        tools:text="240" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginBottom="6dp"
+                        android:layout_weight="1"
+                        android:text="@string/journey_points_label"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/doneCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:textAppearance="@style/TextAppearance.Confess.Meta"
+                        android:textColor="@color/text_secondary"
+                        tools:text="7 of 28 done" />
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:max="1000"
+                    app:indicatorColor="@color/amber"
+                    app:trackColor="@color/hairline"
+                    app:trackCornerRadius="4dp"
+                    app:trackThickness="6dp" />
+            </LinearLayout>
+
+            <!-- Today -->
+            <LinearLayout
+                android:id="@+id/todayCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/space_md"
+                android:background="@drawable/bg_journey_today"
+                android:orientation="vertical"
+                android:padding="@dimen/space_md">
+
+                <TextView
+                    android:id="@+id/todayKicker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.12"
+                    android:textColor="@color/amber"
+                    android:textSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="TODAY · DAY 9" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/todayTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/newsreader"
+                            android:textColor="@color/text_primary"
+                            android:textSize="22sp"
+                            tools:text="Follow a book" />
+
+                        <TextView
+                            android:id="@+id/todayHint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="13sp"
+                            tools:text="Find a story to keep up with" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/todayPoints"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:background="@drawable/bg_letty_chip"
+                        android:gravity="center"
+                        android:paddingHorizontal="10dp"
+                        android:textColor="@color/amber"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="+15" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/todayGo"
+                    style="@style/Widget.Confess.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/journey_do_it"
+                    app:cornerRadius="999dp" />
+            </LinearLayout>
+
+            <!-- Weeks -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/weekTabs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="@dimen/margin_screen" />
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/weekTheme"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/space_md"
+                android:fontFamily="@font/newsreader"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp"
+                android:textStyle="italic"
+                tools:text="Open up" />
+
+            <LinearLayout
+                android:id="@+id/tasks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/space_sm"
+                android:background="@drawable/bg_dm_card"
+                android:orientation="vertical"
+                android:paddingVertical="@dimen/space_xs" />
+
+            <!-- Rewards: coming soon (honest) -->
+            <LinearLayout
+                android:id="@+id/rewards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/space_lg"
+                android:background="@drawable/bg_journey_rewards"
+                android:foreground="@drawable/bg_row_ripple"
+                android:orientation="horizontal"
+                android:padding="@dimen/space_md">
+
+                <FrameLayout
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_letty_avatar">
+
+                    <ImageView
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_gift"
+                        app:tint="@color/amber" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_md"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/newsreader"
+                            android:text="@string/journey_rewards_title"
+                            android:textColor="@color/text_primary"
+                            android:textSize="20sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_letty_chip"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="@string/journey_coming_soon"
+                            android:textAllCaps="true"
+                            android:textColor="@color/amber"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/journey_rewards_body"
+                        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/margin_screen"
+                android:layout_marginTop="@dimen/space_md"
+                android:text="@string/journey_footer"
+                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textColor="@color/text_muted" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Back, floating over the hero -->
+    <FrameLayout
+        android:id="@+id/topBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/space_sm">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/action_back"
+            app:icon="@drawable/ic_arrow_left"
+            app:iconTint="@color/text_primary" />
+    </FrameLayout>
+</FrameLayout>

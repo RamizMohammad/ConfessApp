@@ -140,6 +140,7 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         b.bannerBox.setClickable(h.isMe);
         b.avatar.setAvatar(h.avatar);
         b.avatar.setStoryAlias(h.alias);
+        b.highlights.load(h.blocked ? null : h.alias);
         b.alias.setText("@" + h.alias);
 
         boolean hasAbout = h.about != null && !h.about.trim().isEmpty();

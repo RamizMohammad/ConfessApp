@@ -78,7 +78,37 @@ public final class Nav {
                 ActivityOptionsCompat.makeCustomAnimation(ctx, R.anim.story_open, R.anim.stay).toBundle());
     }
 
+    /** One person's live stories, fetched (a push, a mention sticker). */
+    public static void storiesOfAlias(@NonNull Context ctx, @NonNull String alias) {
+        ctx.startActivity(new Intent(ctx, StoryViewerActivity.class).putExtra(StoryViewerActivity.EXTRA_ALIAS, alias),
+                ActivityOptionsCompat.makeCustomAnimation(ctx, R.anim.story_open, R.anim.stay).toBundle());
+    }
+
+    /** An Add yours chain: every live story that added theirs. */
+    public static void storyChain(@NonNull Context ctx, @NonNull String chainId) {
+        ctx.startActivity(new Intent(ctx, StoryViewerActivity.class).putExtra(StoryViewerActivity.EXTRA_CHAIN, chainId),
+                ActivityOptionsCompat.makeCustomAnimation(ctx, R.anim.story_open, R.anim.stay).toBundle());
+    }
+
+    /** A highlight's kept stories. */
+    public static void highlight(@NonNull Context ctx, @NonNull String highlightId) {
+        ctx.startActivity(new Intent(ctx, StoryViewerActivity.class).putExtra(StoryViewerActivity.EXTRA_HIGHLIGHT, highlightId),
+                ActivityOptionsCompat.makeCustomAnimation(ctx, R.anim.story_open, R.anim.stay).toBundle());
+    }
+
     /** New 24-hour story. */
+    /** Put a confession on my story: the editor opens with it as a card. */
+    public static void addToStory(@NonNull Context ctx, @NonNull String postId) {
+        ctx.startActivity(new Intent(ctx, StoryComposeActivity.class)
+                .putExtra(StoryComposeActivity.EXTRA_POST_ID, postId), composeAnimation(ctx).toBundle());
+    }
+
+    /** Put a book on my story: the editor opens with it as a card. */
+    public static void bookToStory(@NonNull Context ctx, @NonNull String bookId) {
+        ctx.startActivity(new Intent(ctx, StoryComposeActivity.class)
+                .putExtra(StoryComposeActivity.EXTRA_BOOK_ID, bookId), composeAnimation(ctx).toBundle());
+    }
+
     public static void composeStory(@NonNull Context ctx) {
         ctx.startActivity(new Intent(ctx, StoryComposeActivity.class), composeAnimation(ctx).toBundle());
     }

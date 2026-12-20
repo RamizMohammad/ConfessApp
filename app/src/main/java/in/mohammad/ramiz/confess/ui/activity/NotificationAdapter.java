@@ -149,8 +149,11 @@ public class NotificationAdapter extends ListAdapter<NotificationAdapter.Row, Re
         b.avatar.setStoryAlias(n.actor != null ? n.actor.alias : null);
         b.badge.setImageResource(like ? R.drawable.ic_heart_filled : follow ? R.drawable.ic_user
                 : letter ? R.drawable.ic_letters : mention ? R.drawable.ic_at_sign : R.drawable.ic_message);
-        b.badge.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx,
-                like || follow || mention ? R.color.amber : letter ? R.color.sage : R.color.text_secondary)));
+        // The badge is filled in the kind's colour, the icon in ink: felt brick · response sage ·
+        // follow plum · mention amber · a new letter gold
+        int kind = like ? 0xFFD2553F : follow ? 0xFF8E7CC3 : mention ? 0xFFE8A04C : letter ? 0xFFF6C76A : 0xFF8FB39A;
+        b.badge.setBackgroundTintList(ColorStateList.valueOf(kind));
+        b.badge.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.ink)));
 
         SpannableStringBuilder line = new SpannableStringBuilder(alias);
         line.setSpan(new ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.amber)), 0, alias.length(),
@@ -169,10 +172,13 @@ public class NotificationAdapter extends ListAdapter<NotificationAdapter.Row, Re
         b.context.setVisibility(showContext ? View.VISIBLE : View.GONE);
         if (showContext) b.context.setText(ctx.getString(R.string.notif_on, n.postExcerpt.trim()));
 
-        // Unread: amber edge, raised card, brighter line.
-        b.unreadEdge.setVisibility(n.read ? View.INVISIBLE : View.VISIBLE);
-        b.card.setCardBackgroundColor(ContextCompat.getColor(ctx, n.read ? R.color.ink : R.color.surface_raised));
+        // Unread: a soft amber plate, an amber hairline and a dot; read: flat on the page, quieter.
+        b.unreadEdge.setVisibility(n.read ? View.GONE : View.VISIBLE);
+        b.card.setCardBackgroundColor(n.read ? 0x00000000 : 0x14E8A04C);
+        b.card.setStrokeColor(0x40E8A04C);
+        b.card.setStrokeWidth(n.read ? 0 : Math.max(1, Math.round(ctx.getResources().getDisplayMetrics().density)));
         b.line.setTextColor(ContextCompat.getColor(ctx, n.read ? R.color.text_secondary : R.color.text_primary));
+        b.avatar.setAlpha(n.read ? 0.85f : 1f);
 
         b.card.setContentDescription(ctx.getString(like ? R.string.notif_cd_felt
                 : follow ? R.string.notif_cd_followed : letter ? R.string.notif_cd_new_letter

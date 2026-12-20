@@ -220,4 +220,13 @@
     <string name="nsound_test_body">Felt, responses and new letters will come in like this.</string>
     <string name="nsound_off_warning">Sound is switched off for Confess on this phone, so notifications arrive silently.</string>
     <string name="nsound_fix">Turn on</string>
+
+    <!-- Appearance → Screen -->
+    <string name="settings_section_screen">Screen</string>
+    <string name="super_dark">Super dark</string>
+    <string name="super_dark_sub">Pure black backgrounds, near-black cards and soft white text — easiest on OLED screens and at night.</string>
+    <string name="super_dark_auto">Pause in bright light</string>
+    <string name="super_dark_auto_sub">Uses the light sensor: open Confess in sunlight and super dark steps aside for that visit, then comes back the next time you open it somewhere dimmer.</string>
+    <string name="super_dark_auto_paused_now">Paused right now — it was very bright when you opened Confess. It comes back the next time you open the app somewhere dimmer.</string>
+    <string name="super_dark_paused">Too bright for super dark — paused for now</string>
 </resources>

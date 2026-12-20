@@ -718,6 +718,29 @@ public final class DmEngine {
         }, done);
     }
 
+    /**
+     * A reply to someone's story, sent as an ordinary (end-to-end encrypted) text in our chat. It quotes
+     * the story ("Replied to your story · …") the way a reply quotes a message: target is
+     * {@code story:<id>} — no message has that id, so both sides show the quote line. Older apps too.
+     */
+    public void sendStoryReply(@NonNull DmModels.Conv conv, @NonNull String storyId, @NonNull String quote,
+                               @NonNull String text, @Nullable Done<DmMessage> done) {
+        async(() -> {
+            String t = text.trim();
+            if (t.length() > TEXT_MAX) t = t.substring(0, TEXT_MAX);
+            if (t.isEmpty()) throw new IllegalArgumentException("empty message");
+            JsonObject pl = payload("text", conv.timerSeconds);
+            pl.addProperty("text", t);
+            pl.addProperty("target", "story:" + storyId);
+            pl.addProperty("quote", quote.length() > 80 ? quote.substring(0, 80) + "…" : quote);
+            DmMessage m = localCopy(conv, pl);
+            store().putMessage(m);
+            DmEvents.changed();
+            push(conv, m, pl);
+            return store().message(m.id);
+        }, done);
+    }
+
     /** Try a failed (or stuck) message again with the same id. */
     public void retry(@NonNull DmModels.Conv conv, @NonNull DmMessage m) {
         async(() -> {

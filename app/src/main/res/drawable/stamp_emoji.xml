@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stamps panel art: stamp_emoji (Confess, original). 48×48, two-tone ink + accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFFFC93C" android:pathData="M24,5a19,19 0 1 1 -0.01,0z" />
+    <path android:fillColor="#FFE8A04C" android:pathData="M24,5a19,19 0 0 1 0,38a19,19 0 0 0 0,-38z" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M17.5,17.5a2.3,3 0 1 1 -0.01,0z" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M30.5,17.5a2.3,3 0 1 1 -0.01,0z" />
+    <path android:fillColor="#66E0457B" android:pathData="M13,26a3,2 0 1 1 -0.01,0z" />
+    <path android:fillColor="#66E0457B" android:pathData="M35,26a3,2 0 1 1 -0.01,0z" />
+    <path android:strokeColor="#FF1B1A20" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M16.5,28c4,5 11,5 15,0" />
+</vector>

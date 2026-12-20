@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stamps panel art: stamp_gif (Confess, original). 48×48, two-tone ink + accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FFE8A04C" android:pathData="M8,10h32a4,4 0 0 1 4,4v20a4,4 0 0 1 -4,4H8a4,4 0 0 1 -4,-4V14a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M8,14h2v3H8z M8,22h2v3H8z M8,30h2v3H8z M38,14h2v3h-2z M38,22h2v3h-2z M38,30h2v3h-2z" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M20,17.5v13l11,-6.5z" />
+    <path android:strokeColor="#4D1B1A20" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M12,42h8" />
+    <path android:strokeColor="#4D1B1A20" android:strokeWidth="2" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,42h12" />
+</vector>

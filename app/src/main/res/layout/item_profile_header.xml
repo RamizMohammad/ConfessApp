@@ -292,6 +292,14 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Highlights: kept stories (hidden when they have none) -->
+        <in.mohammad.ramiz.confess.ui.stories.HighlightsRow
+            android:id="@+id/highlights"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:visibility="gone" />
+
         <!-- Their confession graph, in their look (hidden when they keep it to themselves) -->
         <LinearLayout
             android:id="@+id/graphCard"

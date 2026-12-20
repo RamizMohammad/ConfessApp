@@ -119,7 +119,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         });
 
         // Top bar
-        b.wordmark.setOnClickListener(v -> scrollToTop());
+        b.brand.setOnClickListener(this::showScopeMenu);   // the wordmark is the Everyone / Following dropdown
         b.bell.setOnClickListener(v -> Nav.notifications(requireContext()));
         b.search.setOnClickListener(v -> Nav.search(requireContext()));
         ActivityEvents.pings().observe(getViewLifecycleOwner(), t -> vm.refreshUnread());
@@ -140,18 +140,6 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             Boolean tray = a == null ? null : a.storyTray();
             b.stories.setVisibility(Boolean.FALSE.equals(tray) ? View.GONE : View.VISIBLE);
         });
-        b.scope.scopeAll.setOnClickListener(v -> selectScope(PostRepository.SCOPE_ALL));
-        b.scope.scopeFollowing.setOnClickListener(v -> selectScope(PostRepository.SCOPE_FOLLOWING));
-        // Books beside Everyone / Following: its Home page, or the shelf's own screen when Books isn't in the bar.
-        b.books.setOnClickListener(v -> {
-            in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
-            if (requireActivity() instanceof in.mohammad.ramiz.confess.ui.home.HomeActivity) {
-                ((in.mohammad.ramiz.confess.ui.home.HomeActivity) requireActivity()).openBooks();
-            } else {
-                startActivity(new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
-            }
-        });
-        showBooksButton();
 
         // Messages + report results
         vm.messages().observe(getViewLifecycleOwner(), e -> {
@@ -188,15 +176,42 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.setBursts(burstMode != Bursts.SEPARATE);
         vm.refreshUnread();
         loadStories();
-        showBooksButton();                                           // the bar may have changed in Settings
     }
 
-    /** Only while Books isn't one of the bottom bar's tabs (Settings → Bottom bar). */
-    private void showBooksButton() {
+    /**
+     * The wordmark's dropdown: Everyone · Following (the current one ticked), and Books while it isn't
+     * one of the bottom bar's tabs (Settings → Bottom bar) — it used to sit beside the old toggle.
+     */
+    private void showScopeMenu(@NonNull View anchor) {
         if (b == null) return;
-        boolean inBar = in.mohammad.ramiz.confess.ui.home.NavBar.inBar(requireContext(),
+        boolean everyone = PostRepository.SCOPE_ALL.equals(scope);
+        b.scopeChevron.animate().rotation(180f).setDuration(160).start();
+        in.mohammad.ramiz.confess.ui.components.PopMenu menu = in.mohammad.ramiz.confess.ui.components.PopMenu.at(anchor)
+                .centered()
+                .choice(R.drawable.ic_globe, R.string.scope_everyone, everyone, () -> selectScope(PostRepository.SCOPE_ALL))
+                .choice(R.drawable.ic_users, R.string.scope_following, !everyone, () -> selectScope(PostRepository.SCOPE_FOLLOWING));
+        boolean booksInBar = in.mohammad.ramiz.confess.ui.home.NavBar.inBar(requireContext(),
                 in.mohammad.ramiz.confess.ui.home.NavBar.BOOKS);
-        b.books.setVisibility(inBar ? View.GONE : View.VISIBLE);
+        if (!booksInBar) menu.item(R.drawable.ic_book, R.string.tab_books, this::openBooks);
+        menu.show();
+        // The chevron turns back once the dropdown is gone (it closes on any tap)
+        anchor.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (b == null) return;
+                if (anchor.hasWindowFocus()) b.scopeChevron.animate().rotation(0f).setDuration(160).start();
+                else anchor.postDelayed(this, 120);
+            }
+        }, 200);
+    }
+
+    /** Books: its Home page, or the shelf's own screen when Books isn't in the bar. */
+    private void openBooks() {
+        in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
+        if (requireActivity() instanceof in.mohammad.ramiz.confess.ui.home.HomeActivity) {
+            ((in.mohammad.ramiz.confess.ui.home.HomeActivity) requireActivity()).openBooks();
+        } else {
+            startActivity(new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
+        }
     }
 
     @Override
@@ -305,8 +320,9 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     private void showSortTabs() {
         boolean everyone = PostRepository.SCOPE_ALL.equals(scope);
-        b.scope.scopeAll.setSelected(everyone);
-        b.scope.scopeFollowing.setSelected(!everyone);
+        b.scopeLabel.setVisibility(everyone ? View.GONE : View.VISIBLE);
+        b.brand.setContentDescription(getString(R.string.cd_feed_scope,
+                getString(everyone ? R.string.scope_everyone : R.string.scope_following)));
     }
 
     // ── Render ───────────────────────────────────────────────────────────────

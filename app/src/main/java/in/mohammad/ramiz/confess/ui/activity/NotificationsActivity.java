@@ -50,6 +50,15 @@ public class NotificationsActivity extends BaseActivity implements NotificationA
         b = ActivityNotificationsBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeInsets.padTop(b.topBar);
+        // The bar's small title fades in as the hero scrolls away under it
+        b.appBar.addOnOffsetChangedListener((bar, off) -> {
+            float gone = b.hero.getHeight() == 0 ? 0f : Math.min(1f, -off / (float) (b.hero.getHeight() * 0.7f));
+            b.barTitle.setAlpha(gone);
+            b.letty.setTranslationY(-off * 0.35f);                  // a little parallax on Letty
+        });
+        b.letty.setAlpha(0f);
+        b.letty.setTranslationY(-10f * getResources().getDisplayMetrics().density);
+        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(420).start();
         EdgeInsets.padBottom(b.list, false);
 
         vm = new ViewModelProvider(this).get(NotificationsViewModel.class);
@@ -128,6 +137,7 @@ public class NotificationsActivity extends BaseActivity implements NotificationA
         b.refresh.setEnabled(!loading);
 
         b.titleDot.setVisibility(s.anyUnread ? View.VISIBLE : View.GONE);
+        b.subtitle.setText(s.anyUnread ? R.string.notif_waiting : R.string.notif_caught_up);
         b.markAll.setVisibility(s.anyUnread ? View.VISIBLE : View.GONE);
 
         boolean filteredEmpty = s.screen == NotificationsViewModel.Screen.CONTENT && s.items.isEmpty()

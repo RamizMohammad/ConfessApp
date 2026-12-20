@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Journey: the Rewards card — a raised plate with a dashed amber edge ("coming soon"). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/surface_raised" />
+    <stroke android:width="1dp" android:color="#73E8A04C" android:dashWidth="6dp" android:dashGap="4dp" />
+    <corners android:radius="22dp" />
+</shape>

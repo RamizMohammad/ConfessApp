@@ -1,108 +1,440 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- New story: one coloured card, a line or two of text (≤ 100), pick a background, share for 24 h. -->
+<!--
+  Story editor (Instagram-style). The canvas fills the screen; every control sits on a dark see-through
+  disc / pill so it reads on light and dark stories alike. No scrims.
+
+   normal:  ✕ ·························· Aa  ☺  ✎  ◐        bottom: [◉ Everyone ▾]  [Share →]
+   text:    dimmed canvas, ≡ A ◑ Aa ············ Done      left: size wedge   bottom: fonts | colours
+   draw:    ↶ ······ ✎ ▮ ✦ ⌫ ······ Done                    left: width wedge  bottom: colours
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink">
 
-    <LinearLayout
+    <in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView
+        android:id="@+id/canvas"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="match_parent" />
 
-        <!-- Top bar: close · counter -->
-        <FrameLayout
-            android:id="@+id/topBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/toolbar_height"
-            android:paddingHorizontal="@dimen/space_sm">
+    <!-- ── Normal: close · tools ─────────────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_sm">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/close"
-                style="@style/Widget.Confess.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="start|center_vertical"
-                android:contentDescription="@string/cd_story_close"
-                app:icon="@drawable/ic_close" />
+        <ImageButton
+            android:id="@+id/close"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_story_tool"
+            android:contentDescription="@string/action_cancel"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close"
+            app:tint="@color/paper" />
 
-            <TextView
-                android:id="@+id/counter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginEnd="@dimen/space_md"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/text_secondary" />
-        </FrameLayout>
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
 
-        <!-- The card -->
-        <FrameLayout
-            android:id="@+id/card"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginHorizontal="@dimen/space_md"
-            android:layout_weight="1">
+        <TextView
+            android:id="@+id/toolText"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_story_tool"
+            android:contentDescription="@string/story_tool_text"
+            android:fontFamily="@font/newsreader"
+            android:gravity="center"
+            android:text="Aa"
+            android:textColor="@color/paper"
+            android:textSize="17sp"
+            tools:ignore="HardcodedText" />
 
-            <EditText
-                android:id="@+id/input"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:background="@null"
-                android:fontFamily="@font/newsreader"
-                android:gravity="center"
-                android:hint="@string/story_compose_hint"
-                android:importantForAutofill="no"
-                android:inputType="textMultiLine|textCapSentences"
-                android:lineSpacingExtra="6sp"
-                android:maxLength="100"
-                android:maxLines="4"
-                android:padding="@dimen/space_lg"
-                android:textSize="28sp"
-                android:textStyle="italic" />
-        </FrameLayout>
+        <ImageButton
+            android:id="@+id/toolSticker"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_story_tool"
+            android:contentDescription="@string/story_tool_sticker"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_smile"
+            app:tint="@color/paper" />
 
-        <!-- Backgrounds -->
+        <ImageButton
+            android:id="@+id/toolDraw"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_story_tool"
+            android:contentDescription="@string/story_tool_draw"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_pencil"
+            app:tint="@color/paper" />
+
+        <ImageButton
+            android:id="@+id/toolBg"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_story_tool"
+            android:contentDescription="@string/story_tool_bg"
+            android:padding="9dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_palette"
+            app:tint="@color/paper" />
+    </LinearLayout>
+
+    <!-- ── Draw: undo · brushes · done ───────────────────────────────────── -->
+    <LinearLayout
+        android:id="@+id/drawBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_sm"
+        android:visibility="gone">
+
+        <ImageButton
+            android:id="@+id/drawUndo"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_story_tool"
+            android:contentDescription="@string/story_draw_undo"
+            android:padding="10dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_undo"
+            app:tint="@color/paper" />
+
         <LinearLayout
-            android:id="@+id/swatches"
-            android:layout_width="wrap_content"
+            android:id="@+id/brushes"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="@dimen/space_md"
+            android:layout_weight="1"
+            android:gravity="center"
             android:orientation="horizontal" />
 
         <TextView
+            android:id="@+id/drawDone"
+            style="@style/StoryEditorDone"
+            android:text="@string/story_done" />
+    </LinearLayout>
+
+    <!-- Draw: brush width (left edge) -->
+    <in.mohammad.ramiz.confess.ui.stories.editor.VerticalSlider
+        android:id="@+id/drawWidth"
+        android:layout_width="40dp"
+        android:layout_height="260dp"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="6dp"
+        android:contentDescription="@string/story_draw_width"
+        android:visibility="gone" />
+
+    <!-- The bin (while something is dragged) -->
+    <ImageView
+        android:id="@+id/bin"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="64dp"
+        android:background="@drawable/bg_story_bin"
+        android:contentDescription="@string/story_bin"
+        android:padding="18dp"
+        android:src="@drawable/ic_trash"
+        android:visibility="gone"
+        app:tint="@color/paper" />
+
+    <!-- ── Bottom: (draw) colours · (normal) audience + share ────────────── -->
+    <LinearLayout
+        android:id="@+id/bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_md">
+
+        <TextView
             android:id="@+id/error"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/space_sm"
+            android:background="@drawable/bg_story_pill"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="8dp"
+            android:textAppearance="@style/TextAppearance.Confess.Meta"
+            android:textColor="#FFFFB4A6"
+            android:visibility="gone" />
+
+        <in.mohammad.ramiz.confess.ui.stories.editor.ColorStrip
+            android:id="@+id/drawColors"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/margin_screen"
-            android:layout_marginTop="@dimen/space_sm"
-            android:gravity="center"
-            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-            android:textColor="@color/brick"
             android:visibility="gone" />
 
         <LinearLayout
-            android:id="@+id/bottom"
+            android:id="@+id/shareRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingTop="@dimen/space_md"
-            android:paddingBottom="@dimen/space_md">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+            <!-- Who sees it: avatar · Everyone ▾ -->
+            <LinearLayout
+                android:id="@+id/audience"
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_story_pill"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="5dp"
+                android:paddingEnd="14dp">
+
+                <FrameLayout
+                    android:layout_width="36dp"
+                    android:layout_height="36dp">
+
+                    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                        android:id="@+id/myAvatar"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp" />
+
+                    <ImageView
+                        android:id="@+id/audienceBadge"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_story_tool_on"
+                        android:contentDescription="@null"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_users"
+                        app:tint="@color/paper_ink" />
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/audienceLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/manrope"
+                    android:text="@string/story_audience_everyone"
+                    android:textColor="@color/paper"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_down"
+                    app:tint="@color/paper" />
+            </LinearLayout>
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- Share → -->
+            <LinearLayout
                 android:id="@+id/share"
-                style="@style/Widget.Confess.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:enabled="false"
-                android:text="@string/story_share"
-                app:icon="@drawable/ic_send"
-                app:iconGravity="textStart" />
+                android:layout_width="wrap_content"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_story_done"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="20dp"
+                android:paddingEnd="14dp">
+
+                <TextView
+                    android:id="@+id/shareLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/manrope"
+                    android:text="@string/story_share_short"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="8dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_arrow_right"
+                    app:tint="@color/paper_ink" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
+
+    <!-- ── Text editing ──────────────────────────────────────────────────── -->
+    <FrameLayout
+        android:id="@+id/textOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#C70F0E13"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/textTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingVertical="@dimen/space_sm">
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <!-- fonts | colours (which row shows at the bottom) -->
+            <ImageButton
+                android:id="@+id/textFonts"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_story_tool_on"
+                android:contentDescription="@string/story_text_fonts"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_type"
+                app:tint="@color/paper_ink" />
+
+            <View
+                android:id="@+id/textColorBtn"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@string/story_text_colour" />
+
+            <TextView
+                android:id="@+id/textFill"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_story_tool"
+                android:contentDescription="@string/story_text_fill"
+                android:fontFamily="@font/manrope"
+                android:gravity="center"
+                android:text="A"
+                android:textColor="@color/paper"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                tools:ignore="HardcodedText" />
+
+            <ImageButton
+                android:id="@+id/textAlign"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_story_tool"
+                android:contentDescription="@string/story_text_align"
+                android:padding="10dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_align_center"
+                app:tint="@color/paper" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/textDone"
+                style="@style/StoryEditorDone"
+                android:text="@string/story_done" />
+        </LinearLayout>
+
+        <!-- Text size (left edge) -->
+        <in.mohammad.ramiz.confess.ui.stories.editor.VerticalSlider
+            android:id="@+id/textSize"
+            android:layout_width="40dp"
+            android:layout_height="240dp"
+            android:layout_gravity="start|center_vertical"
+            android:layout_marginStart="6dp"
+            android:contentDescription="@string/story_text_size" />
+
+        <EditText
+            android:id="@+id/textInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginHorizontal="52dp"
+            android:background="@null"
+            android:gravity="center"
+            android:hint="@string/story_text_hint"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences"
+            android:maxLength="120"
+            android:textColorHint="#80EDE6DA"
+            android:textCursorDrawable="@null" />
+
+        <!-- Just above the keyboard: fonts, or colours -->
+        <FrameLayout
+            android:id="@+id/textBottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingBottom="@dimen/space_sm">
+
+            <HorizontalScrollView
+                android:id="@+id/fontsScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clipToPadding="false"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/fonts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp" />
+            </HorizontalScrollView>
+
+            <in.mohammad.ramiz.confess.ui.stories.editor.ColorStrip
+                android:id="@+id/textColors"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <!-- Sharing… -->
+    <FrameLayout
+        android:id="@+id/busy"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#990F0E13"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indicatorColor="@color/amber" />
+    </FrameLayout>
 </FrameLayout>

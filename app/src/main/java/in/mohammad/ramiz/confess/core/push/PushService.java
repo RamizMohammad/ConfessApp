@@ -26,7 +26,8 @@ import in.mohammad.ramiz.confess.ui.entry.LauncherActivity;
  * notification block itself). Marketing pushes (nudge · digest · winback · new_post) with a
  * "template" arrive data-only on this build, so they're always built here and drawn with
  * {@link PushTemplates}. {title, body, type, postId?, alias?}; type = like · milestone ·
- * comment · follow · story_reaction · poll_result (activity) · following_post · new_post
+ * comment · follow · story_reaction · story_mention · story_answer · story_chain · poll_result (activity) ·
+ * story_countdown (reminder) · following_post · new_post
  * (new confessions) · nudge · digest (reminders). Tapping opens the confession / profile /
  * activity screen. Activity on my own words is hidden on a secure lock screen.
  */
@@ -93,6 +94,7 @@ public class PushService extends FirebaseMessagingService {
         boolean activity = "like".equals(type) || "comment".equals(type) || "follow".equals(type)
                 || "mention".equals(type)
                 || "story_reaction".equals(type) || "poll_result".equals(type) || "milestone".equals(type)
+                || "story_mention".equals(type) || "story_answer".equals(type) || "story_chain".equals(type)
                 || releaseFailed;
         boolean marketing = "nudge".equals(type) || "digest".equals(type) || "winback".equals(type)
                 || "new_post".equals(type) || "streak".equals(type);
@@ -115,6 +117,10 @@ public class PushService extends FirebaseMessagingService {
                     .putExtra(DeepLink.EXTRA_TO_RESPONSES, "comment".equals(type));
         }
         if ("follow".equals(type) && alias != null) open.putExtra(DeepLink.EXTRA_ALIAS, alias);
+        // Story pushes open the stories: theirs (mention · add yours · countdown) or mine (an answer).
+        if ("story_answer".equals(type)) open.putExtra(DeepLink.EXTRA_STORIES_OF, "");
+        else if (("story_mention".equals(type) || "story_chain".equals(type) || "story_countdown".equals(type))
+                && alias != null) open.putExtra(DeepLink.EXTRA_STORIES_OF, alias);
         if (digest) open.putExtra(DeepLink.EXTRA_ACTIVITY, true);
         if ((bookChapter || releaseFailed) && bookId != null) {
             int no = 0;

@@ -166,6 +166,15 @@
                         app:tint="@color/text_primary" />
                 </FrameLayout>
 
+                <!-- My highlights (with "New") -->
+                <in.mohammad.ramiz.confess.ui.stories.HighlightsRow
+                    android:id="@+id/highlights"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:paddingHorizontal="@dimen/margin_screen"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/content"
                     android:layout_width="match_parent"

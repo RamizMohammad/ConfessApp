@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Story bubble with a Close friends story: a green ring (sage → deep green sweep), like the amber one. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient android:type="sweep" android:startColor="@color/sage" android:centerColor="#FF3F8F63"
+                android:endColor="@color/sage" />
+        </shape>
+    </item>
+    <item android:bottom="2.5dp" android:left="2.5dp" android:right="2.5dp" android:top="2.5dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/ink" />
+        </shape>
+    </item>
+</layer-list>

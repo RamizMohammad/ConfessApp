@@ -4,27 +4,34 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
-import in.mohammad.ramiz.confess.ui.feed.Reactions;
-import android.view.animation.AccelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
-import android.widget.TextView;
-import android.view.Gravity;
-import android.util.TypedValue;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewConfiguration;
+import android.view.animation.AccelerateInterpolator;
 import android.view.animation.LinearInterpolator;
+import android.view.animation.OvershootInterpolator;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.JsonObject;
 
@@ -35,50 +42,80 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Formats;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
+import in.mohammad.ramiz.confess.data.api.ApiClient;
 import in.mohammad.ramiz.confess.data.api.ApiException;
+import in.mohammad.ramiz.confess.data.api.ErrorCode;
+import in.mohammad.ramiz.confess.data.dm.DmEngine;
+import in.mohammad.ramiz.confess.data.dm.DmEvents;
+import in.mohammad.ramiz.confess.data.dm.DmMessage;
+import in.mohammad.ramiz.confess.data.dm.DmModels;
 import in.mohammad.ramiz.confess.data.model.Story;
+import in.mohammad.ramiz.confess.data.model.StoryCanvas;
+import in.mohammad.ramiz.confess.data.model.StoryExtras;
 import in.mohammad.ramiz.confess.data.model.StoryGroup;
+import in.mohammad.ramiz.confess.data.model.StoryTray;
+import in.mohammad.ramiz.confess.data.repo.HighlightRepository;
 import in.mohammad.ramiz.confess.data.repo.StoryRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityStoryViewerBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.ChoiceSheet;
+import in.mohammad.ramiz.confess.ui.compose.Moderation;
+import in.mohammad.ramiz.confess.ui.feed.Reactions;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
+import in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView;
+import in.mohammad.ramiz.confess.ui.stories.canvas.StoryPalette;
+import in.mohammad.ramiz.confess.ui.stories.editor.Sheets;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
  * Full-screen stories, one person after another (the order of the feed tray).
- *  - 5 s per story; tap right → next, tap left → back, hold → pause, swipe down → close
+ *  - 5 s per story (8 s with an interactive sticker); tap right → next, tap left → back, hold → pause,
+ *    swipe down → close
  *  - opening someone starts at their first unseen story; each one shown is marked seen
  *  - like Instagram: started on someone with something new → moving on skips people whose
  *    stories you've all seen (and closes when nothing new is left); started on an all-seen ring →
  *    plays on through the rest. On close the tray puts people you've now seen after the new ones.
- *  - mine: "Seen by N" (who viewed) and Delete; others: Report (hides it for me)
+ *  - stickers are live: vote, slide, answer (anonymously), remind me, add yours, quick reaction, mentions
+ *  - mine: "Seen by N", sticker results, ⋯ → edit · who can see · add to highlight · delete;
+ *    others: Report (hides it for me)
+ *
+ * Besides the tray it plays one person ({@link #EXTRA_ALIAS}, from a push), an Add yours chain
+ * ({@link #EXTRA_CHAIN}) or a highlight ({@link #EXTRA_HIGHLIGHT}, read-only copies).
  */
-public class StoryViewerActivity extends BaseActivity {
+public class StoryViewerActivity extends BaseActivity implements StoryCanvasView.Listener {
 
     public static final String EXTRA_GROUP = "group";
     /** Only that person (opened from an avatar ring), not the whole tray. */
     public static final String EXTRA_SINGLE = "single";
+    public static final String EXTRA_ALIAS = "alias";
+    public static final String EXTRA_CHAIN = "chain";
+    public static final String EXTRA_HIGHLIGHT = "highlight";
     private static final String STATE_GROUP = "g";
     private static final String STATE_STORY = "s";
 
     private static final long STORY_MS = 5_000;
+    private static final long STICKER_STORY_MS = 8_000;
     private static final long HOLD_MS = 180;
 
     private ActivityStoryViewerBinding b;
     private final StoryRepository repo = new StoryRepository();
+    private final HighlightRepository highlights = new HighlightRepository();
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** The cache's own list (or just one of its groups) — seen flags / removals here show up in the tray. */
-    private List<StoryGroup> groups;
-    private boolean single;
+    private List<StoryGroup> groups = new ArrayList<>();
+    private boolean single, fromTray = true;
     private int groupIndex, storyIndex;
     /** Opened on someone with unseen stories: moving on skips people who have nothing new. */
     private boolean newOnly;
     private final List<View> fills = new ArrayList<>();
     @Nullable private ValueAnimator timer;
+    @Nullable private String chainId, chainPrompt, highlightId, highlightTitle;
 
     // Pause reasons — playback runs only when none is set.
-    private boolean held, overlay, backgrounded;
+    private boolean held, overlay, backgrounded, interacting;
+    /** Typing a reply / the hold-the-heart picker is open: the story waits. */
+    private boolean replying, picking;
 
     // Touch
     private float downX, downY;
@@ -90,56 +127,149 @@ public class StoryViewerActivity extends BaseActivity {
         updatePlayback();
     };
 
+    private ActivityResultLauncher<Intent> editLauncher;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         b = ActivityStoryViewerBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeInsets.padTop(b.top);
-        EdgeInsets.padBottom(b.bottom, false);
+        EdgeInsets.padBottom(b.bottom, true);              // the reply bar rides above the keyboard
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        b.canvas.setMode(StoryCanvasView.MODE_VIEW);
+        b.canvas.setListener(this);
 
-        groups = StoryTrayCache.get();
-        single = getIntent().getBooleanExtra(EXTRA_SINGLE, false);
-        int requested = getIntent().getIntExtra(EXTRA_GROUP, 0);
-        if (single) {
-            StoryGroup only = requested >= 0 && requested < groups.size() ? groups.get(requested) : null;
-            groups = new ArrayList<>();
-            if (only != null) groups.add(only);
-            requested = 0;
+        editLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+            setOverlay(false);
+            if (r.getResultCode() != RESULT_OK || r.getData() == null || groups.isEmpty()) return;
+            Story edited = ApiClient.gson().fromJson(r.getData().getStringExtra(StoryComposeActivity.RESULT_STORY), Story.class);
+            Story s = current();
+            if (edited == null || s == null || !s.id.equals(edited.id)) return;
+            s.text = edited.text;
+            s.style = edited.style;
+            s.canvas = edited.canvas;
+            s.audience = edited.audience;
+            s.stickers = edited.stickers;
+            s.editedAt = edited.editedAt;
+            if (fromTray) StoryTrayCache.changed();
+            show(storyIndex);
+        });
+
+        b.close.setOnClickListener(v -> close());
+        b.more.setOnClickListener(this::showMenu);
+        b.seenBy.setOnClickListener(v -> showViewers());
+        buildReplyBar();
+        setupTouch();
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override public void handleOnBackPressed() {
+                if (picking) hidePicker();                    // back closes the picker / keyboard first
+                else if (replying) stopReplying(false);
+                else close();
+            }
+        });
+
+        Intent in = getIntent();
+        String alias = in.getStringExtra(EXTRA_ALIAS);
+        chainId = in.getStringExtra(EXTRA_CHAIN);
+        highlightId = in.getStringExtra(EXTRA_HIGHLIGHT);
+        if (alias == null && chainId == null && highlightId == null) {
+            groups = StoryTrayCache.get();
+            single = in.getBooleanExtra(EXTRA_SINGLE, false);
+            int requested = in.getIntExtra(EXTRA_GROUP, 0);
+            if (single) {
+                StoryGroup only = requested >= 0 && requested < groups.size() ? groups.get(requested) : null;
+                groups = new ArrayList<>();
+                if (only != null) groups.add(only);
+                requested = 0;
+            }
+            begin(savedInstanceState, requested);
+            return;
         }
+        fromTray = false;
+        single = true;
+        b.loading.setVisibility(View.VISIBLE);
+        b.bottom.setVisibility(View.GONE);
+        if (alias != null) {
+            repo.of(alias, new ApiCallback<StoryTray>() {
+                @Override public void onSuccess(StoryTray t) { loaded(t.people, savedInstanceState); }
+                @Override public void onError(ApiException e) { failed(e); }
+            });
+        } else if (chainId != null) {
+            single = false;
+            repo.chain(chainId, new ApiCallback<StoryExtras.Chain>() {
+                @Override public void onSuccess(StoryExtras.Chain c) {
+                    chainPrompt = c.chain != null ? c.chain.prompt : null;
+                    loaded(c.people, savedInstanceState);
+                }
+                @Override public void onError(ApiException e) { failed(e); }
+            });
+        } else {
+            highlights.get(highlightId, new ApiCallback<StoryExtras.HighlightDetail>() {
+                @Override public void onSuccess(StoryExtras.HighlightDetail d) {
+                    highlightTitle = d.highlight != null ? d.highlight.title : null;
+                    StoryGroup g = new StoryGroup();
+                    g.author = d.author;
+                    g.isMe = d.isMe;
+                    for (StoryExtras.HighlightItem it : d.items) g.stories.add(it.asStory());
+                    List<StoryGroup> one = new ArrayList<>();
+                    one.add(g);
+                    loaded(one, savedInstanceState);
+                }
+                @Override public void onError(ApiException e) { failed(e); }
+            });
+        }
+    }
+
+    private void loaded(@Nullable List<StoryGroup> people, @Nullable Bundle state) {
+        if (isFinishing() || isDestroyed()) return;
+        b.loading.setVisibility(View.GONE);
+        groups = people != null ? new ArrayList<>(people) : new ArrayList<>();
+        begin(state, 0);
+    }
+
+    private void failed(@NonNull ApiException e) {
+        if (isFinishing() || isDestroyed()) return;
+        Toast.makeText(this, e.is(ErrorCode.NOT_FOUND) ? getString(R.string.story_ended) : e.userMessage(this),
+                Toast.LENGTH_SHORT).show();
+        finish();
+    }
+
+    private void begin(@Nullable Bundle state, int requested) {
         dropEmptyGroups();
         if (groups.isEmpty()) {
+            if (!fromTray) Toast.makeText(this, R.string.story_ended, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
-        if (savedInstanceState != null) {
-            groupIndex = single ? 0 : savedInstanceState.getInt(STATE_GROUP, 0);
-            storyIndex = savedInstanceState.getInt(STATE_STORY, 0);
+        if (state != null) {
+            groupIndex = single ? 0 : state.getInt(STATE_GROUP, 0);
+            storyIndex = state.getInt(STATE_STORY, 0);
         } else {
             groupIndex = requested;
             storyIndex = -1;
         }
         groupIndex = Math.max(0, Math.min(groupIndex, groups.size() - 1));
         StoryGroup first = groups.get(groupIndex);
-        newOnly = !first.isMe && first.hasUnseen;                // before anything is marked seen
-
-        b.close.setOnClickListener(v -> close());
-        b.more.setOnClickListener(this::showMenu);
-        b.seenBy.setOnClickListener(v -> showViewers());
-        buildReactions();
-        setupTouch();
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override public void handleOnBackPressed() { close(); }
-        });
-
+        newOnly = fromTray && !first.isMe && first.hasUnseen;     // before anything is marked seen
         openGroup(groupIndex, storyIndex);
+    }
+
+    private boolean inHighlight() {
+        return highlightId != null;
     }
 
     // ── Navigation ───────────────────────────────────────────────────────────
 
     private StoryGroup group() {
         return groups.get(groupIndex);
+    }
+
+    @Nullable
+    private Story current() {
+        if (groups.isEmpty() || groupIndex >= groups.size()) return null;
+        List<Story> list = group().stories;
+        return storyIndex >= 0 && storyIndex < list.size() ? list.get(storyIndex) : null;
     }
 
     /** startAt < 0 → first unseen (or the first one if all are seen / it's mine). */
@@ -167,30 +297,54 @@ public class StoryViewerActivity extends BaseActivity {
 
         for (int i = 0; i < fills.size(); i++) fills.get(i).setScaleX(i < index ? 1f : 0f);
 
-        b.card.setBackground(StoryStyles.card(this, s.style, 0f));
-        b.text.setTextColor(StoryStyles.text(this, s.style));
-        b.text.setText(s.text);
-        b.text.setAlpha(0f);
-        b.text.animate().alpha(1f).setDuration(160).start();
-        b.time.setText(Formats.relative(s.createdAt));
+        StoryCanvas c = s.isCanvas() ? s.canvas
+                : StoryCanvas.fromText(s.text, s.style, StoryPalette.hex(StoryStyles.text(this, s.style)));
+        b.canvas.setStory(c, g.author != null ? g.author.avatar : null, s.stickers, g.isMe);
+        b.canvas.setAlpha(0f);
+        b.canvas.animate().alpha(1f).setDuration(160).start();
+        String when = Formats.relative(s.createdAt);
+        b.time.setText(s.editedAt != null ? getString(R.string.story_time_edited, when) : when);
         b.card.setContentDescription(s.text);
+        bindContext(s);
 
         b.bottom.setVisibility(View.VISIBLE);
-        if (g.isMe) {
+        hidePicker();
+        if (replying) stopReplying(false);
+        b.reply.setText("");
+        if (inHighlight()) {
+            b.seenBy.setVisibility(View.GONE);
+            b.theirs.setVisibility(View.GONE);
+        } else if (g.isMe) {
             int n = s.viewCount == null ? 0 : s.viewCount;
             int reacted = s.reactionCount == null ? 0 : s.reactionCount;
             b.seenBy.setText(n == 0 ? getString(R.string.story_seen_by_none)
                     : reacted > 0 ? getString(R.string.story_seen_by_reacted, n, reacted)
                     : getString(R.string.story_seen_by, n));
             b.seenBy.setVisibility(View.VISIBLE);
-            b.reactions.setVisibility(View.GONE);
+            b.theirs.setVisibility(View.GONE);
         } else {
             b.seenBy.setVisibility(View.GONE);
-            b.reactions.setVisibility(View.VISIBLE);
-            renderReactions(s);
+            b.theirs.setVisibility(View.VISIBLE);
+            String alias = g.author != null ? g.author.alias : null;
+            b.reply.setHint(alias != null ? getString(R.string.story_reply_hint, alias) : getString(R.string.story_reply_hint_plain));
+            renderLike(s);
             markSeen(g, s);
         }
         startTimer();
+    }
+
+    /** The label under the header: the Add yours prompt, the highlight's name, or who it's shared with. */
+    private void bindContext(@NonNull Story s) {
+        CharSequence label = null;
+        if (chainPrompt != null) label = getString(R.string.story_context_chain, chainPrompt);
+        else if (highlightTitle != null) label = highlightTitle;
+        else if (StoryRepository.CLOSE.equals(s.audience)) label = getString(R.string.story_audience_close);
+        else if (StoryRepository.FOLLOWERS.equals(s.audience) && group().isMe) label = getString(R.string.story_audience_followers);
+        b.context.setText(label);
+        b.context.setVisibility(label != null ? View.VISIBLE : View.GONE);
+        b.context.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                StoryRepository.CLOSE.equals(s.audience) && chainPrompt == null && highlightTitle == null ? R.drawable.ic_star_small : 0,
+                0, 0, 0);
     }
 
     private void next() {
@@ -235,8 +389,8 @@ public class StoryViewerActivity extends BaseActivity {
     }
 
     private void bindHeader(@NonNull StoryGroup g) {
-        b.more.setIconResource(g.isMe ? R.drawable.ic_trash : R.drawable.ic_flag);
-        b.more.setContentDescription(getString(g.isMe ? R.string.story_delete : R.string.story_report));
+        b.more.setIconResource(g.isMe ? R.drawable.ic_more : R.drawable.ic_flag);
+        b.more.setContentDescription(getString(g.isMe ? R.string.cd_story_more : R.string.story_report));
         String alias = g.author != null ? g.author.alias : null;
         b.avatar.setAvatar(g.author != null ? g.author.avatar : null);
         b.alias.setText(g.isMe ? getString(R.string.story_yours) : "@" + (alias == null ? "" : alias));
@@ -251,7 +405,7 @@ public class StoryViewerActivity extends BaseActivity {
 
     private void close() {
         stopTimer();
-        StoryTrayCache.seenLast();                          // before the feed resumes and redraws the tray
+        if (fromTray) StoryTrayCache.seenLast();            // before the feed resumes and redraws the tray
         finish();
         overridePendingTransition(R.anim.stay, R.anim.story_close);
     }
@@ -283,9 +437,11 @@ public class StoryViewerActivity extends BaseActivity {
 
     private void startTimer() {
         stopTimer();
+        if (storyIndex < 0 || storyIndex >= fills.size()) return;
         View fill = fills.get(storyIndex);
+        Story s = current();
         ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(STORY_MS);
+        a.setDuration(s != null && s.stickers != null && !s.stickers.isEmpty() ? STICKER_STORY_MS : STORY_MS);
         a.setInterpolator(new LinearInterpolator());
         a.addUpdateListener(an -> fill.setScaleX((float) an.getAnimatedValue()));
         a.addListener(new AnimatorListenerAdapter() {
@@ -310,7 +466,7 @@ public class StoryViewerActivity extends BaseActivity {
 
     private void updatePlayback() {
         if (timer == null) return;
-        if (held || overlay || backgrounded) timer.pause();
+        if (held || overlay || backgrounded || interacting || replying || picking) timer.pause();
         else timer.resume();
     }
 
@@ -354,6 +510,7 @@ public class StoryViewerActivity extends BaseActivity {
                 case MotionEvent.ACTION_UP: {
                     handler.removeCallbacks(holdStart);
                     float dy = e.getRawY() - downY;
+                    if (groups.isEmpty()) return true;
                     if (dragging) {
                         dragging = false;
                         if (dy > b.root.getHeight() * 0.18f) {
@@ -395,30 +552,287 @@ public class StoryViewerActivity extends BaseActivity {
     // ── Seen ─────────────────────────────────────────────────────────────────
 
     private void markSeen(@NonNull StoryGroup g, @NonNull Story s) {
-        if (s.seen) return;
+        if (s.seen || s.highlightItem != null) return;
         s.seen = true;
         boolean any = false;
         for (Story x : g.stories) if (!x.seen) { any = true; break; }
         g.hasUnseen = any;
-        StoryTrayCache.changed();
+        if (fromTray) StoryTrayCache.changed();
         repo.markSeen(s.id, new ApiCallback<JsonObject>() {
             @Override public void onSuccess(JsonObject data) { }
             @Override public void onError(ApiException e) { }   // best effort — the ring catches up on next load
         });
     }
 
-    // ── Menu: delete (mine) / report (theirs) ────────────────────────────────
+    // ── Stickers ─────────────────────────────────────────────────────────────
 
-    /** Mine → bin (delete); theirs → flag (report). One tap, straight to the confirm dialog. */
-    private void showMenu(@NonNull View anchor) {
+    /** Server answered: keep the new state on the story (the tray shares the object) and redraw it. */
+    private void applySticker(@NonNull Story s, @NonNull String kind, @Nullable StoryExtras.Answered a) {
+        if (a == null || a.sticker == null || isFinishing() || isDestroyed()) return;
+        s.stickerMap().put(kind, a.sticker);
+        if (s == current()) b.canvas.setSticker(kind, a.sticker);
+    }
+
+    private ApiCallback<StoryExtras.Answered> answered(@NonNull Story s, @NonNull String kind, boolean restart) {
+        return new ApiCallback<StoryExtras.Answered>() {
+            @Override public void onSuccess(StoryExtras.Answered a) {
+                applySticker(s, kind, a);
+                if (restart && s == current()) startTimer();            // let them see the result land
+            }
+            @Override public void onError(ApiException e) {
+                if (isFinishing() || isDestroyed()) return;
+                if (s == current()) b.canvas.setSticker(kind, s.sticker(kind));   // undo the optimistic look
+                Toast.makeText(StoryViewerActivity.this, e.is(ErrorCode.CONTENT_FLAGGED)
+                        ? getString(Moderation.reason(e)) : e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+            }
+        };
+    }
+
+    private boolean readOnly() {
+        Story s = current();
+        return s == null || s.highlightItem != null || groups.isEmpty() || group().isMe;
+    }
+
+    @Override
+    public void onVote(int option) {
+        Story s = current();
+        if (s == null || readOnly()) return;
+        Haptics.click(this);
+        repo.vote(s.id, option, answered(s, StoryCanvas.POLL, true));
+    }
+
+    @Override
+    public void onSlide(float value) {
+        Story s = current();
+        if (s == null || readOnly()) return;
+        Haptics.click(this);
+        repo.slide(s.id, value, answered(s, StoryCanvas.SLIDER, true));
+    }
+
+    @Override
+    public void onInteracting(boolean on) {
+        interacting = on;
+        updatePlayback();
+    }
+
+    @Override
+    public void onRemind(boolean on) {
+        Story s = current();
+        if (s == null || readOnly()) return;
+        Haptics.click(this);
+        if (on) Toast.makeText(this, R.string.sticker_countdown_will_remind, Toast.LENGTH_SHORT).show();
+        repo.toggle(s.id, StoryCanvas.COUNTDOWN, on, answered(s, StoryCanvas.COUNTDOWN, false));
+    }
+
+    @Override
+    public void onReact(boolean on) {
+        Story s = current();
+        if (s == null || readOnly()) return;
+        StoryCanvas.Layer l = s.canvas != null ? s.canvas.interactive(StoryCanvas.REACT) : null;
+        if (on && l != null && l.e != null) burst(l.e);
+        Haptics.click(this);
+        repo.toggle(s.id, StoryCanvas.REACT, on, answered(s, StoryCanvas.REACT, false));
+    }
+
+    @Override
+    public void onMention(@NonNull String alias) {
+        Nav.profile(this, alias);
+    }
+
+    @Override
+    public void onOpenPost(@NonNull String postId) {
         Haptics.tick(this);
-        setOverlay(true);                                   // the dialogs resume playback on dismiss
-        if (group().isMe) confirmDelete();
-        else confirmReport();
+        Nav.post(this, postId, false);                      // the story waits (onPause) until they're back
+    }
+
+    @Override
+    public void onOpenBook(@NonNull String bookId) {
+        Haptics.tick(this);
+        Nav.book(this, bookId);
+    }
+
+    @Override
+    public void onAnswer() {
+        Story s = current();
+        if (s == null || readOnly() || s.canvas == null) return;
+        StoryCanvas.Layer l = s.canvas.interactive(StoryCanvas.QUESTION);
+        if (l == null) return;
+        setOverlay(true);
+        LinearLayout col = Sheets.column(this);
+        col.addView(Sheets.title(this, l.q == null ? "" : l.q));
+        col.addView(Sheets.note(this, getString(R.string.sticker_question_private)));
+        EditText field = Sheets.field(this, getString(R.string.sticker_question_hint), null, 200, true);
+        col.addView(field, Sheets.gap(this, 4));
+        MaterialButton send = Sheets.primary(this, getString(R.string.sticker_question_send));
+        col.addView(send, Sheets.gap(this, 16));
+        BottomSheetDialog d = Sheets.sheet(this, col);
+        d.setOnDismissListener(x -> setOverlay(false));
+        send.setOnClickListener(v -> {
+            String text = field.getText() == null ? "" : field.getText().toString().trim();
+            if (text.isEmpty()) return;
+            send.setEnabled(false);
+            repo.answer(s.id, text, new ApiCallback<StoryExtras.Answered>() {
+                @Override public void onSuccess(StoryExtras.Answered a) {
+                    applySticker(s, StoryCanvas.QUESTION, a);
+                    Toast.makeText(StoryViewerActivity.this, R.string.sticker_question_sent_toast, Toast.LENGTH_SHORT).show();
+                    d.dismiss();
+                }
+                @Override public void onError(ApiException e) {
+                    send.setEnabled(true);
+                    field.setError(e.is(ErrorCode.CONTENT_FLAGGED) ? getString(Moderation.reason(e))
+                            : e.serverMessage != null && e.is(ErrorCode.VALIDATION_ERROR) ? e.serverMessage
+                            : e.userMessage(StoryViewerActivity.this));
+                }
+            });
+        });
+        d.show();
+        field.requestFocus();
+    }
+
+    @Override
+    public void onAddYours() {
+        Story s = current();
+        if (s == null || s.canvas == null) return;
+        StoryCanvas.Layer l = s.canvas.interactive(StoryCanvas.ADD_YOURS);
+        String chain = chainOf(s, l);
+        if (chain == null || l == null) return;
+        setOverlay(true);
+        editLauncher.launch(new Intent(this, StoryComposeActivity.class)
+                .putExtra(StoryComposeActivity.EXTRA_CHAIN_ID, chain)
+                .putExtra(StoryComposeActivity.EXTRA_CHAIN_PROMPT, l.prompt));
+    }
+
+    @Override
+    public void onOpenChain() {
+        Story s = current();
+        if (s == null || s.canvas == null) return;
+        String chain = chainOf(s, s.canvas.interactive(StoryCanvas.ADD_YOURS));
+        if (chain == null) return;
+        if (chain.equals(chainId)) return;                        // already watching it
+        Nav.storyChain(this, chain);
+    }
+
+    /** The story's Add yours chain: from the server's sticker state, else the layer. */
+    @Nullable
+    private static String chainOf(@NonNull Story s, @Nullable StoryCanvas.Layer l) {
+        in.mohammad.ramiz.confess.data.model.StorySticker st = s.sticker(StoryCanvas.ADD_YOURS);
+        if (st != null && st.chainId != null) return st.chainId;
+        return l != null ? l.chain : null;
+    }
+
+    @Override
+    public void onMyResults(@NonNull String kind) {
+        Story s = current();
+        if (s == null || s.highlightItem != null) return;
+        setOverlay(true);
+        StoryResultsSheet.show(this, repo, s, kind, new StoryResultsSheet.Callbacks() {
+            @Override public void onShareAnswer(@NonNull String q, @NonNull String a) {
+                setOverlay(true);
+                editLauncher.launch(new Intent(StoryViewerActivity.this, StoryComposeActivity.class)
+                        .putExtra(StoryComposeActivity.EXTRA_QA_Q, q)
+                        .putExtra(StoryComposeActivity.EXTRA_QA_A, a));
+            }
+            @Override public void onOpenChain() {
+                StoryViewerActivity.this.onOpenChain();
+            }
+            @Override public void onDismiss() {
+                setOverlay(false);
+            }
+        });
+    }
+
+    // ── Menu ─────────────────────────────────────────────────────────────────
+
+    private void showMenu(@NonNull View anchor) {
+        Story s = current();
+        if (s == null) return;
+        Haptics.tick(this);
+        setOverlay(true);
+        if (inHighlight()) {
+            if (group().isMe) highlightMenu(s);
+            else confirmReport();
+            return;
+        }
+        if (!group().isMe) {
+            confirmReport();
+            return;
+        }
+        ChoiceSheet.with(this)
+                .option(R.drawable.ic_pencil, R.string.story_menu_edit, 0, false, () -> {
+                    setOverlay(true);
+                    editLauncher.launch(StoryComposeActivity.editIntent(this, s,
+                            StoryPalette.hex(StoryStyles.text(this, s.style))));
+                })
+                .option(R.drawable.ic_users, R.string.story_menu_audience, 0, false, () -> changeAudience(s))
+                .option(R.drawable.ic_highlight_add, R.string.story_menu_highlight, 0, false, () -> {
+                    setOverlay(true);
+                    AddToHighlightSheet.show(this, s.id, () -> setOverlay(false));
+                })
+                .danger(R.drawable.ic_trash, getString(R.string.story_delete), null, this::confirmDelete)
+                .onDismiss(() -> setOverlay(false))
+                .show();
+    }
+
+    private void changeAudience(@NonNull Story s) {
+        setOverlay(true);
+        String now = s.audience == null ? StoryRepository.EVERYONE : s.audience;
+        ChoiceSheet.with(this)
+                .title(R.string.story_audience_title)
+                .option(R.drawable.ic_users, R.string.story_audience_everyone, R.string.story_audience_everyone_sub,
+                        StoryRepository.EVERYONE.equals(now), () -> setAudience(s, StoryRepository.EVERYONE))
+                .option(R.drawable.ic_user, R.string.story_audience_followers, R.string.story_audience_followers_sub,
+                        StoryRepository.FOLLOWERS.equals(now), () -> setAudience(s, StoryRepository.FOLLOWERS))
+                .option(R.drawable.ic_star, R.string.story_audience_close, R.string.story_audience_close_sub,
+                        StoryRepository.CLOSE.equals(now), () -> setAudience(s, StoryRepository.CLOSE))
+                .onDismiss(() -> setOverlay(false))
+                .show();
+    }
+
+    private void setAudience(@NonNull Story s, @NonNull String audience) {
+        if (audience.equals(s.audience)) return;
+        repo.edit(s.id, null, audience, new ApiCallback<Story>() {
+            @Override public void onSuccess(Story st) {
+                s.audience = st.audience;
+                s.editedAt = st.editedAt;
+                if (fromTray) StoryTrayCache.changed();
+                if (s == current()) bindContext(s);
+                Toast.makeText(StoryViewerActivity.this, R.string.story_audience_saved, Toast.LENGTH_SHORT).show();
+            }
+            @Override public void onError(ApiException e) {
+                Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void highlightMenu(@NonNull Story s) {
+        ChoiceSheet.with(this)
+                .title(highlightTitle != null ? highlightTitle : "")
+                .option(R.drawable.ic_pencil, R.string.highlight_rename, 0, false, () ->
+                        HighlightsRow.rename(this, highlightId, highlightTitle, t -> {
+                            highlightTitle = t;
+                            bindContext(s);
+                        }))
+                .danger(R.drawable.ic_trash, getString(R.string.highlight_remove_story), null, () -> {
+                    if (s.highlightItem == null || highlightId == null) return;
+                    highlights.remove(highlightId, s.highlightItem, new ApiCallback<StoryExtras.HighlightRemoved>() {
+                        @Override public void onSuccess(StoryExtras.HighlightRemoved r) {
+                            Toast.makeText(StoryViewerActivity.this, R.string.highlight_removed, Toast.LENGTH_SHORT).show();
+                            HighlightsRow.changed();
+                            removeStory(s);
+                        }
+                        @Override public void onError(ApiException e) {
+                            Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                })
+                .onDismiss(() -> setOverlay(false))
+                .show();
     }
 
     private void confirmDelete() {
-        Story s = group().stories.get(storyIndex);
+        Story s = current();
+        if (s == null) return;
+        setOverlay(true);
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.story_delete_title)
                 .setMessage(R.string.story_delete_body)
@@ -440,18 +854,19 @@ public class StoryViewerActivity extends BaseActivity {
     }
 
     private void confirmReport() {
-        Story s = group().stories.get(storyIndex);
+        Story s = current();
+        if (s == null) return;
         String[] codes = {"hate_or_harassment", "reveals_identity", "threat_or_self_harm", "spam", "other"};
         CharSequence[] labels = {
                 getString(R.string.report_hate), getString(R.string.report_personal),
                 getString(R.string.report_threat), getString(R.string.report_spam), getString(R.string.report_other)};
         int[] icons = {R.drawable.ic_ban, R.drawable.ic_eye_off, R.drawable.ic_alert, R.drawable.ic_mail_open, R.drawable.ic_flag};
-        in.mohammad.ramiz.confess.ui.components.ChoiceSheet sheet = in.mohammad.ramiz.confess.ui.components.ChoiceSheet.with(this)
+        ChoiceSheet sheet = ChoiceSheet.with(this)
                 .title(R.string.story_report_title)
                 .subtitle(R.string.story_report_sub);
         for (int i = 0; i < labels.length; i++) sheet.option(icons[i], labels[i], null, false, null);
         sheet.confirm(R.string.story_report_send, true, which -> {
-                    repo.report(s.id, codes[which], new ApiCallback<JsonObject>() {
+                    ApiCallback<JsonObject> cb = new ApiCallback<JsonObject>() {
                         @Override public void onSuccess(JsonObject data) {
                             Toast.makeText(StoryViewerActivity.this, R.string.story_reported, Toast.LENGTH_SHORT).show();
                             removeStory(s);
@@ -459,7 +874,9 @@ public class StoryViewerActivity extends BaseActivity {
                         @Override public void onError(ApiException e) {
                             Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
                         }
-                    });
+                    };
+                    if (s.highlightItem != null) highlights.report(s.highlightItem, codes[which], cb);
+                    else repo.report(s.id, codes[which], cb);
                 })
                 .onDismiss(() -> setOverlay(false))
                 .show();
@@ -478,8 +895,10 @@ public class StoryViewerActivity extends BaseActivity {
         for (Story x : g.stories) if (!x.seen) { any = true; break; }
         g.hasUnseen = any;
 
-        if (g.stories.isEmpty() && single) StoryTrayCache.get().remove(g);
-        StoryTrayCache.changed();
+        if (fromTray) {
+            if (g.stories.isEmpty() && single) StoryTrayCache.get().remove(g);
+            StoryTrayCache.changed();
+        }
 
         if (!g.stories.isEmpty()) {
             if (gi == groupIndex) openGroup(groupIndex, Math.min(storyIndex, g.stories.size() - 1));
@@ -495,38 +914,176 @@ public class StoryViewerActivity extends BaseActivity {
         }
     }
 
-    // ── Viewers ──────────────────────────────────────────────────────────────
+    // ── Like · reply (others' stories) ───────────────────────────────────────
+    //
+    // Like Instagram: tap the heart to like (❤️ = "felt"), tap again to take it back. Hold it and the
+    // other reactions pop up above it — slide onto one and let go, or tap one. Typing in "Reply to
+    // @alias…" pauses the story; Send delivers it to their Whispers (end-to-end encrypted), quoting
+    // the story. The heart becomes Send while there's text.
 
-    // ── Reactions (others' stories) ──────────────────────────────────────────
+    private final List<TextView> pickerViews = new ArrayList<>();
+    /** The picker emoji the finger is over while sliding from a hold (-1: none). */
+    private int pickerHover = -1;
+    private boolean likeHeld;
 
-    private final List<TextView> reactionViews = new ArrayList<>();
-
-    private void buildReactions() {
+    @SuppressLint("ClickableViewAccessibility")
+    private void buildReplyBar() {
         float d = getResources().getDisplayMetrics().density;
         int size = Math.round(46 * d);
         for (String key : Reactions.KEYS) {
             TextView e = new TextView(this);
             e.setText(Reactions.emoji(key));
-            e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24);
+            e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
             e.setGravity(Gravity.CENTER);
             e.setLayoutParams(new LinearLayout.LayoutParams(size, size));
             e.setContentDescription(getString(R.string.story_react_cd, getString(Reactions.label(key))));
-            e.setOnClickListener(v -> react(key, v));
-            b.reactions.addView(e);
-            reactionViews.add(e);
+            e.setOnClickListener(v -> {
+                hidePicker();
+                react(key, b.like);
+            });
+            b.picker.addView(e);
+            pickerViews.add(e);
+        }
+
+        b.like.setOnClickListener(v -> {
+            Story s = current();
+            if (s == null) return;
+            react(s.myReaction != null ? s.myReaction : Reactions.FELT, b.like);   // again = take it back
+        });
+        b.like.setOnLongClickListener(v -> {
+            Haptics.click(this);
+            likeHeld = true;
+            showPicker();
+            return true;
+        });
+        b.like.setOnTouchListener((v, e) -> {
+            if (!likeHeld) return false;                       // a normal tap / the long-press timer
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_MOVE:
+                    hover(pickerAt(e.getRawX(), e.getRawY()));
+                    return true;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL: {
+                    likeHeld = false;
+                    v.setPressed(false);                        // the long-press took the touch: clear the ripple
+                    int i = pickerHover;
+                    hover(-1);
+                    if (i >= 0 && e.getActionMasked() == MotionEvent.ACTION_UP) {
+                        hidePicker();
+                        react(Reactions.KEYS[i], b.like);
+                    }                                           // let go elsewhere: the picker stays to tap
+                    return true;
+                }
+                default:
+                    return true;
+            }
+        });
+
+        b.reply.setOnFocusChangeListener((v, has) -> {
+            if (has) startReplying();
+        });
+        b.reply.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int c, int n) { }
+            @Override public void onTextChanged(CharSequence t, int a, int c, int n) { }
+            @Override public void afterTextChanged(android.text.Editable t) {
+                boolean typed = t.toString().trim().length() > 0;
+                if (typed == (b.send.getVisibility() == View.VISIBLE)) return;
+                b.send.setVisibility(typed ? View.VISIBLE : View.GONE);
+                b.like.setVisibility(typed ? View.GONE : View.VISIBLE);
+                View in = typed ? b.send : b.like;
+                in.setScaleX(0.6f);
+                in.setScaleY(0.6f);
+                in.animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(new OvershootInterpolator(2f)).start();
+            }
+        });
+        b.reply.setOnEditorActionListener((v, action, ev) -> {
+            if (action == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) {
+                sendReply();
+                return true;
+            }
+            return false;
+        });
+        b.send.setOnClickListener(v -> sendReply());
+    }
+
+    private void renderLike(@NonNull Story s) {
+        String mine = s.myReaction;
+        boolean heart = mine == null || Reactions.FELT.equals(mine);
+        b.likeIcon.setVisibility(heart ? View.VISIBLE : View.GONE);
+        b.likeEmoji.setVisibility(heart ? View.GONE : View.VISIBLE);
+        if (heart) {
+            b.likeIcon.setImageResource(mine == null ? R.drawable.ic_heart : R.drawable.ic_heart_filled);
+            b.likeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                    ContextCompat.getColor(this, mine == null ? R.color.paper : R.color.brick)));
+        } else {
+            b.likeEmoji.setText(Reactions.emoji(mine));
+        }
+        b.like.setContentDescription(getString(mine == null ? R.string.story_like_cd : R.string.story_unlike_cd));
+        for (int i = 0; i < pickerViews.size(); i++) {
+            boolean on = Reactions.KEYS[i].equals(mine);
+            pickerViews.get(i).setBackgroundResource(on ? R.drawable.bg_reaction_selected : 0);
         }
     }
 
-    private void renderReactions(@NonNull Story s) {
-        for (int i = 0; i < reactionViews.size(); i++) {
-            boolean mine = Reactions.KEYS[i].equals(s.myReaction);
-            TextView v = reactionViews.get(i);
-            v.setBackgroundResource(mine ? R.drawable.bg_reaction_selected : 0);
-            v.setAlpha(s.myReaction == null || mine ? 1f : 0.6f);
+    private void showPicker() {
+        if (picking) return;
+        picking = true;
+        updatePlayback();
+        b.picker.setVisibility(View.VISIBLE);
+        b.picker.setPivotX(b.picker.getWidth() > 0 ? b.picker.getWidth() : 9999);
+        b.picker.setPivotY(b.picker.getHeight());
+        b.picker.setScaleX(0.6f);
+        b.picker.setScaleY(0.6f);
+        b.picker.setAlpha(0f);
+        b.picker.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(200)
+                .setInterpolator(new OvershootInterpolator(1.6f)).start();
+        for (int i = 0; i < pickerViews.size(); i++) {            // the emoji pop in one by one
+            TextView e = pickerViews.get(i);
+            e.setScaleX(0f);
+            e.setScaleY(0f);
+            e.setTranslationY(12 * getResources().getDisplayMetrics().density);
+            e.animate().scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(30L * i).setDuration(220)
+                    .setInterpolator(new OvershootInterpolator(2.2f)).start();
         }
     }
 
-    /** Tap a reaction: send it (tap my current one again to take it back), with a burst. */
+    private void hidePicker() {
+        likeHeld = false;
+        pickerHover = -1;
+        if (!picking) return;
+        picking = false;
+        updatePlayback();
+        b.picker.animate().scaleX(0.7f).scaleY(0.7f).alpha(0f).setDuration(140)
+                .withEndAction(() -> b.picker.setVisibility(View.GONE)).start();
+    }
+
+    /** Which picker emoji is under this screen point (-1: none, or below the picker). */
+    private int pickerAt(float rawX, float rawY) {
+        int[] at = new int[2];
+        for (int i = 0; i < pickerViews.size(); i++) {
+            View v = pickerViews.get(i);
+            v.getLocationOnScreen(at);
+            float slack = v.getHeight() * 0.6f;                     // forgiving above and below
+            if (rawX >= at[0] && rawX < at[0] + v.getWidth() && rawY >= at[1] - slack
+                    && rawY < at[1] + v.getHeight() + slack) return i;
+        }
+        return -1;
+    }
+
+    private void hover(int i) {
+        if (i == pickerHover) return;
+        if (pickerHover >= 0) pickerViews.get(pickerHover).animate().scaleX(1f).scaleY(1f).translationY(0f)
+                .setStartDelay(0).setDuration(120).start();
+        pickerHover = i;
+        if (i >= 0) {
+            Haptics.tick(this);
+            pickerViews.get(i).animate().scaleX(1.45f).scaleY(1.45f)
+                    .translationY(-10 * getResources().getDisplayMetrics().density)
+                    .setStartDelay(0).setDuration(120).start();
+        }
+    }
+
+    /** Like / react (the same reaction again takes it back), with a burst. */
     private void react(@NonNull String key, @NonNull View from) {
         StoryGroup g = group();
         if (g.isMe) return;
@@ -534,12 +1091,12 @@ public class StoryViewerActivity extends BaseActivity {
         String before = s.myReaction;
         String want = key.equals(before) ? null : key;
         s.myReaction = want;                                   // optimistic (the tray cache shares this object)
-        renderReactions(s);
+        renderLike(s);
         Haptics.click(this);
-        from.animate().scaleX(1.4f).scaleY(1.4f).setDuration(110)
+        from.animate().scaleX(1.35f).scaleY(1.35f).setDuration(110)
                 .withEndAction(() -> from.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
         if (want != null) {
-            burst(want);
+            burst(Reactions.emoji(want));
             startTimer();                                      // restart this story so they see it land
         }
         repo.react(s.id, want, new ApiCallback<JsonObject>() {
@@ -547,18 +1104,140 @@ public class StoryViewerActivity extends BaseActivity {
             @Override public void onError(ApiException e) {
                 if (isFinishing() || isDestroyed()) return;
                 s.myReaction = before;                          // undo
-                if (group().stories.indexOf(s) == storyIndex) renderReactions(s);
+                if (group().stories.indexOf(s) == storyIndex) renderLike(s);
                 Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    /** The chosen emoji pops in the middle of the card and floats up. */
-    private void burst(@NonNull String key) {
+    private void startReplying() {
+        if (replying) return;
+        replying = true;
+        hidePicker();
+        updatePlayback();
+        b.top.animate().alpha(0.35f).setDuration(150).start();
+    }
+
+    /** Leave the reply box (keep = keep what's typed for later). */
+    private void stopReplying(boolean keep) {
+        replying = false;
+        if (!keep) b.reply.setText("");
+        b.reply.clearFocus();
+        android.view.inputmethod.InputMethodManager imm = getSystemService(android.view.inputmethod.InputMethodManager.class);
+        if (imm != null) imm.hideSoftInputFromWindow(b.reply.getWindowToken(), 0);
+        b.top.animate().alpha(1f).setDuration(150).start();
+        updatePlayback();
+    }
+
+    /** Send the reply to their Whispers, quoting this story. */
+    private void sendReply() {
+        StoryGroup g = group();
+        Story s = current();
+        String text = b.reply.getText() == null ? "" : b.reply.getText().toString().trim();
+        if (s == null || g.isMe || g.author == null || g.author.alias == null || text.isEmpty()) return;
+        String alias = g.author.alias;
+        String words = s.text == null || s.text.startsWith("✨") ? "" : s.text.trim().replaceAll("\\s+", " ");
+        if (words.length() > 50) words = words.substring(0, 50) + "…";
+        String quote = words.isEmpty() ? getString(R.string.story_reply_quote_plain)
+                : getString(R.string.story_reply_quote, words);
+        Haptics.click(this);
+        stopReplying(false);
+        sentToast(alias);
+        DmEngine dm = DmEngine.get(this);
+        DmEngine.Done<DmModels.Conv> opened = new DmEngine.Done<DmModels.Conv>() {
+            @Override public void ok(DmModels.Conv conv) {
+                dm.sendStoryReply(conv, s.id, quote, text, new DmEngine.Done<DmMessage>() {
+                    @Override public void ok(DmMessage m) {
+                        if (m != null && m.state == DmMessage.FAILED) replyFailed(alias, text);
+                    }
+                    @Override public void fail(@NonNull ApiException e) { replyFailed(alias, text); }
+                });
+            }
+            @Override public void fail(@NonNull ApiException e) {
+                if (isFinishing() || isDestroyed()) return;
+                String msg = e.is("DM_NOT_ALLOWED") ? getString(R.string.dm_cant_send, alias)
+                        : e.is("DM_REQUEST_LIMIT") && !e.serverMessage.isEmpty() ? e.serverMessage
+                        : getString(R.string.story_reply_failed);
+                Toast.makeText(StoryViewerActivity.this, msg, Toast.LENGTH_LONG).show();
+            }
+        };
+        // Messages need this phone's keys; the first time, they're made on the spot.
+        dm.ensureOn(new DmEngine.Done<DmEvents.Setup>() {
+            @Override public void ok(DmEvents.Setup st) {
+                if (st == DmEvents.Setup.ACTIVE) dm.start(alias, opened);
+                else if (!isFinishing()) Toast.makeText(StoryViewerActivity.this,
+                        st == DmEvents.Setup.PENDING ? R.string.story_reply_pending : R.string.story_reply_failed,
+                        Toast.LENGTH_LONG).show();
+            }
+            @Override public void fail(@NonNull ApiException e) { opened.fail(e); }
+        });
+    }
+
+    private void replyFailed(@NonNull String alias, @NonNull String text) {
+        if (isFinishing() || isDestroyed()) return;
+        Toast.makeText(this, R.string.story_reply_failed, Toast.LENGTH_LONG).show();
+        if (b.reply.getText() == null || b.reply.getText().length() == 0) b.reply.setText(text);   // nothing lost
+    }
+
+    /** "Sent to @alias" floats up over the bar for a moment. */
+    private void sentToast(@NonNull String alias) {
+        TextView t = new TextView(this);
+        t.setText(getString(R.string.story_reply_sent, alias));
+        t.setTextColor(ContextCompat.getColor(this, R.color.ink));
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(ContextCompat.getColor(this, R.color.amber));
+        bg.setCornerRadius(999f);
+        t.setBackground(bg);
+        float d = getResources().getDisplayMetrics().density;
+        t.setPadding(Math.round(14 * d), Math.round(7 * d), Math.round(14 * d), Math.round(7 * d));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM);
+        lp.bottomMargin = b.bottom.getHeight() + Math.round(8 * d);
+        ((FrameLayout) b.bottom.getParent()).addView(t, lp);
+        t.setAlpha(0f);
+        t.setTranslationY(16 * d);
+        t.animate().alpha(1f).translationY(0f).setDuration(200).withEndAction(() ->
+                t.animate().alpha(0f).translationY(-12 * d).setStartDelay(1100).setDuration(260)
+                        .withEndAction(() -> ((ViewGroup) t.getParent()).removeView(t)).start()).start();
+    }
+
+    /** While typing a reply, a tap anywhere else just closes the keyboard (it doesn't skip the story). */
+    private boolean swallowing;
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN && (replying || picking)
+                && !inside(b.replyBar, e) && !inside(b.picker, e)) {
+            swallowing = true;
+            if (picking) hidePicker();
+            if (replying) stopReplying(true);
+            return true;
+        }
+        if (swallowing) {
+            if (e.getActionMasked() == MotionEvent.ACTION_UP || e.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+                swallowing = false;
+            }
+            return true;
+        }
+        return super.dispatchTouchEvent(e);
+    }
+
+    private static boolean inside(@NonNull View v, @NonNull MotionEvent e) {
+        if (v.getVisibility() != View.VISIBLE) return false;
+        int[] at = new int[2];
+        v.getLocationOnScreen(at);
+        return e.getRawX() >= at[0] && e.getRawX() < at[0] + v.getWidth()
+                && e.getRawY() >= at[1] && e.getRawY() < at[1] + v.getHeight();
+    }
+
+    /** The emoji pops in the middle of the card and floats up. */
+    private void burst(@NonNull String emoji) {
         float d = getResources().getDisplayMetrics().density;
         TextView v = b.burst;
         v.animate().cancel();
-        v.setText(Reactions.emoji(key));
+        v.setText(emoji);
         v.setVisibility(View.VISIBLE);
         v.setAlpha(0f);
         v.setScaleX(0.2f);
@@ -575,10 +1254,12 @@ public class StoryViewerActivity extends BaseActivity {
                 .start();
     }
 
+    // ── Viewers ──────────────────────────────────────────────────────────────
+
     private void showViewers() {
         StoryGroup g = group();
-        if (!g.isMe) return;
-        Story s = g.stories.get(storyIndex);
+        Story s = current();
+        if (!g.isMe || s == null) return;
         setOverlay(true);
         StoryViewersSheet sheet = new StoryViewersSheet(this, repo, s.id, s.viewCount == null ? 0 : s.viewCount);
         sheet.setOnDismiss(() -> setOverlay(false));
@@ -625,7 +1306,7 @@ public class StoryViewerActivity extends BaseActivity {
         handler.removeCallbacksAndMessages(null);
         stopTimer();
         // Any other way out (e.g. opening a profile, then back): same re-order, once nothing uses the list.
-        if (isFinishing()) StoryTrayCache.seenLast();
+        if (isFinishing() && fromTray) StoryTrayCache.seenLast();
         super.onDestroy();
     }
 }

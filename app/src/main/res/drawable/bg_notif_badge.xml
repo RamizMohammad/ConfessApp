@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Little round badge on the avatar (heart / speech bubble). Tinted in code. -->
+<!-- Little round badge on the avatar: filled in the kind's colour (set in code), ringed in the page colour. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <solid android:color="@color/surface_high" />
-    <stroke android:width="2dp" android:color="@color/surface_raised" />
+    <solid android:color="@color/amber" />
+    <stroke android:width="2dp" android:color="@color/ink" />
 </shape>

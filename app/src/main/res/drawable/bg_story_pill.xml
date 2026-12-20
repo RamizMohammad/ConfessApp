@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Story editor: a dark see-through pill / circle that reads on any background (light or dark). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33EDE6DA">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#73000000" />
+            <corners android:radius="999dp" />
+        </shape>
+    </item>
+</ripple>

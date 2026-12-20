@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stamps panel art: stamp_countdown (Confess, original). 48×48, two-tone ink + accent. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF1B1A20" android:pathData="M11,6.5a6,6 0 0 1 7,1.5L9,16a6,6 0 0 1 2,-9.5z" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M37,6.5a6,6 0 0 0 -7,1.5l9,8a6,6 0 0 0 -2,-9.5z" />
+    <path android:strokeColor="#FF1B1A20" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M15,40l-3,4" />
+    <path android:strokeColor="#FF1B1A20" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M33,40l3,4" />
+    <path android:fillColor="#FFE8A04C" android:pathData="M24,10a15.5,15.5 0 1 1 -0.01,0z" />
+    <path android:fillColor="#FFFBF7EF" android:pathData="M24,14.5a11,11 0 1 1 -0.01,0z" />
+    <path android:strokeColor="#FF1B1A20" android:strokeWidth="2.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M24,18v7.5l5,3" />
+    <path android:fillColor="#FF1B1A20" android:pathData="M24,23.8a1.8,1.8 0 1 1 -0.01,0z" />
+</vector>

@@ -245,6 +245,12 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
          */
         private boolean committing = false;
         private int submitGen = 0;
+        /**
+         * The paper / text look its pages were drawn with. The feed redraws its rows when the look
+         * changes, but this slider's own adapter gets the same list back and sees "no change", so it
+         * would keep pages in the old paper tone beside freshly redrawn cards. Compared on every bind.
+         */
+        private int lookDrawn = Integer.MIN_VALUE;
 
         SliderHolder(@NonNull ItemBurstSliderBinding b, @NonNull ViewGroup outer) {
             super(b.getRoot());
@@ -403,6 +409,15 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             group = g;
             entry = g.entry();
             b.label.setText(itemView.getContext().getString(R.string.burst_slider_label, g.alias(), g.total));
+            // Paper tone, text tone, super dark or card text changed since these pages were drawn → redraw
+            // them (and re-measure: a new text size changes every card's height).
+            Context c = itemView.getContext();
+            int look = PaperTone.stamp(c) * 1000 + CardText.stamp(c);
+            if (lookDrawn != Integer.MIN_VALUE && look != lookDrawn) {
+                heights.clear();
+                pagesAdapter.notifyDataSetChanged();
+            }
+            lookDrawn = look;
             if (fresh) {
                 Integer saved = sliderPage.get(g.id);
                 page = saved == null ? 0 : saved;                       // oldest first

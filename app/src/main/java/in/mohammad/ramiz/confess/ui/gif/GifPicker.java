@@ -66,11 +66,19 @@ public final class GifPicker {
 
     /** {@code onClosed}: runs when the sheet goes away (after {@code listener} if a GIF was picked). */
     public static void show(@NonNull Context ctx, @NonNull Listener listener, @Nullable Runnable onClosed) {
-        new GifPicker(ctx, listener, onClosed);
+        new GifPicker(ctx, listener, onClosed, false);
     }
 
-    private GifPicker(@NonNull Context ctx, @NonNull Listener listener, @Nullable Runnable onClosed) {
+    /** GIPHY stickers (transparent) — for the story editor. */
+    public static void showStickers(@NonNull Context ctx, @NonNull Listener listener, @Nullable Runnable onClosed) {
+        new GifPicker(ctx, listener, onClosed, true);
+    }
+
+    private final boolean stickers;
+
+    private GifPicker(@NonNull Context ctx, @NonNull Listener listener, @Nullable Runnable onClosed, boolean stickers) {
         this.ctx = ctx;
+        this.stickers = stickers;
         this.listener = listener;
         b = DialogGifPickerBinding.inflate(LayoutInflater.from(ctx));
         dialog = new BottomSheetDialog(ctx);
@@ -163,7 +171,7 @@ public final class GifPicker {
             b.state.setVisibility(View.GONE);
         }
         loading = true;
-        call = GiphyClient.load(query, nextOffset, new GiphyClient.Callback() {
+        call = GiphyClient.load(query, nextOffset, stickers, new GiphyClient.Callback() {
             @Override
             public void onResult(@NonNull List<Gif> page, int next, boolean hasMore) {
                 loading = false;

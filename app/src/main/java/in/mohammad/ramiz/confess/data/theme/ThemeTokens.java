@@ -23,6 +23,10 @@ import in.mohammad.ramiz.confess.R;
  *
  * Fed by {@link AppearanceRepo}; read by ui/theme (ThemedResources for colours set in code,
  * ThemeInflaterFactory for colours set in XML).
+ *
+ * Super dark (Settings → Appearance, {@link SuperDark}) is a layer on top: the page, plates,
+ * pressed rows and hairlines go to (near) pure black — over the built-in look or any live theme's
+ * backgrounds; the theme's accent and the paper cards are left alone.
  */
 public final class ThemeTokens {
 
@@ -39,27 +43,51 @@ public final class ThemeTokens {
             R.color.amber, R.color.amber_pressed,
     };
 
+    /** Super dark: built-in background tokens → near pure black (true black page for OLED). */
+    private static final int[] DARK_RES = {R.color.ink, R.color.surface_raised, R.color.surface_high, R.color.hairline};
+    private static final int[] DARK_TO = {0x000000, 0x0B0B0E, 0x151418, 0x1E1D23};
+
     private static volatile Map<Integer, Integer> map = Collections.emptyMap();
     private static volatile String stamp = "";
     @Nullable private static volatile Appearance current;
+    private static volatile boolean superDark;
 
     private ThemeTokens() { }
 
     /** Called by AppearanceRepo whenever the effective theme changes (null = built-in look). */
     static synchronized void set(@NonNull Context app, @Nullable Appearance a) {
         current = a;
-        stamp = a == null ? "" : a.stamp();
-        if (a == null) {
-            map = Collections.emptyMap();
-            return;
-        }
-        Map<String, Integer> pal = a.palette();
+        rebuild(app);
+    }
+
+    /** Super dark on / off (from {@link SuperDark}; screens pick it up as they're drawn or come back). */
+    static synchronized void setSuperDark(@NonNull Context app, boolean on) {
+        superDark = on;
+        rebuild(app);
+    }
+
+    public static boolean superDark() {
+        return superDark;
+    }
+
+    private static void rebuild(@NonNull Context app) {
+        Appearance a = current;
+        String s = a == null ? "" : a.stamp();
+        stamp = superDark ? s + "#superdark" : s;
         Map<Integer, Integer> m = new HashMap<>();
-        for (int i = 0; i < TOKENS.length; i++) {
-            Integer to = pal.get(TOKENS[i][0]);
-            if (to == null) continue;
-            int from = ContextCompat.getColor(app, RES[i]) & 0xFFFFFF;
-            m.put(from, to & 0xFFFFFF);
+        if (a != null) {
+            Map<String, Integer> pal = a.palette();
+            for (int i = 0; i < TOKENS.length; i++) {
+                Integer to = pal.get(TOKENS[i][0]);
+                if (to == null) continue;
+                int from = ContextCompat.getColor(app, RES[i]) & 0xFFFFFF;
+                m.put(from, to & 0xFFFFFF);
+            }
+        }
+        if (superDark) {
+            for (int i = 0; i < DARK_RES.length; i++) {
+                m.put(ContextCompat.getColor(app, DARK_RES[i]) & 0xFFFFFF, DARK_TO[i]);
+            }
         }
         map = m.isEmpty() ? Collections.emptyMap() : m;
     }

@@ -331,6 +331,10 @@ public interface ConfessApi {
     @DELETE("api/v2/comments/{commentId}")
     Call<JsonObject> deleteComment(@Path("commentId") String commentId);
 
+    // ── Journey (4 weeks of daily tasks, points) ──────────────────────────
+    @GET("api/v2/journey")
+    Call<in.mohammad.ramiz.confess.data.model.Journey> journey();
+
     // ── Stories ───────────────────────────────────────────────────────────
     @GET("api/v2/stories")
     Call<StoryTray> storyTray();
@@ -355,6 +359,68 @@ public interface ConfessApi {
 
     @POST("api/v2/stories/{id}/report")
     Call<JsonObject> reportStory(@Path("id") String id, @Body ReportRequest body);
+
+    // Story editor (server 4.12): edit · stickers · one person / a chain · close friends · highlights
+    @retrofit2.http.PATCH("api/v2/stories/{id}")
+    Call<Story> editStory(@Path("id") String id, @Body CreateStoryRequest.Edit body);
+
+    @POST("api/v2/stories/{id}/respond")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.Answered> respondStory(
+            @Path("id") String id, @Body CreateStoryRequest.Respond body);
+
+    @DELETE("api/v2/stories/{id}/respond")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.Answered> unrespondStory(
+            @Path("id") String id, @Query("kind") String kind);
+
+    @GET("api/v2/stories/{id}/responses")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.Responses> storyResponses(
+            @Path("id") String id, @Query("kind") String kind, @Query("cursor") @Nullable String cursor);
+
+    @DELETE("api/v2/stories/{id}/answers/{answerId}")
+    Call<JsonObject> deleteStoryAnswer(@Path("id") String id, @Path("answerId") String answerId);
+
+    @GET("api/v2/stories/of/{alias}")
+    Call<StoryTray> storiesOf(@Path("alias") String alias);
+
+    @GET("api/v2/stories/chains/{id}")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.Chain> storyChain(@Path("id") String id);
+
+    @GET("api/v2/stories/close-friends")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.CloseFriends> closeFriends();
+
+    @retrofit2.http.PUT("api/v2/stories/close-friends/{alias}")
+    Call<JsonObject> addCloseFriend(@Path("alias") String alias);
+
+    @DELETE("api/v2/stories/close-friends/{alias}")
+    Call<JsonObject> removeCloseFriend(@Path("alias") String alias);
+
+    @GET("api/v2/highlights/of/{alias}")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.Highlights> highlightsOf(@Path("alias") String alias);
+
+    @GET("api/v2/highlights/{id}")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.HighlightDetail> highlight(@Path("id") String id);
+
+    @POST("api/v2/highlights")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.Highlight> createHighlight(
+            @Body in.mohammad.ramiz.confess.data.model.StoryExtras.HighlightCreate body);
+
+    @POST("api/v2/highlights/{id}/items")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.HighlightAdded> addToHighlight(
+            @Path("id") String id, @Body in.mohammad.ramiz.confess.data.model.StoryExtras.HighlightAdd body);
+
+    @retrofit2.http.PATCH("api/v2/highlights/{id}")
+    Call<JsonObject> renameHighlight(@Path("id") String id,
+                                     @Body in.mohammad.ramiz.confess.data.model.StoryExtras.HighlightRename body);
+
+    @DELETE("api/v2/highlights/{id}")
+    Call<JsonObject> deleteHighlight(@Path("id") String id);
+
+    @DELETE("api/v2/highlights/{id}/items/{itemId}")
+    Call<in.mohammad.ramiz.confess.data.model.StoryExtras.HighlightRemoved> removeFromHighlight(
+            @Path("id") String id, @Path("itemId") String itemId);
+
+    @POST("api/v2/highlights/items/{itemId}/report")
+    Call<JsonObject> reportHighlightItem(@Path("itemId") String itemId, @Body ReportRequest body);
 
     // ── Notifications ─────────────────────────────────────────────────────
     @GET("api/v2/notifications")

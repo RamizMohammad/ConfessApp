@@ -45,11 +45,11 @@ public final class ThemeInflaterFactory implements LayoutInflater.Factory2 {
     public View onCreateView(@Nullable View parent, @NonNull String name, @NonNull Context context,
                              @NonNull AttributeSet attrs) {
         View v = activity.getDelegate().createView(parent, name, context, attrs);
-        if (v == null && ThemeTokens.current() != null && !isFragment(name)) v = create(name, context, attrs);
-        if (v != null && ThemeTokens.current() != null) {
-            Recolor.view(v);
-            if (v instanceof TextView) texts((TextView) v, attrs);
-        }
+        // Recolour when anything remaps colours — a live theme or Super dark; theme texts only with a theme.
+        boolean recolour = ThemeTokens.recolouring();
+        if (v == null && recolour && !isFragment(name)) v = create(name, context, attrs);
+        if (v != null && recolour) Recolor.view(v);
+        if (v instanceof TextView && ThemeTokens.current() != null) texts((TextView) v, attrs);
         return v;
     }
 

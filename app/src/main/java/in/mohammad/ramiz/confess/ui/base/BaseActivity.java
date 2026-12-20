@@ -35,6 +35,8 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     /** The theme this screen was drawn with ("" = built-in). */
     private String themeStamp = "";
+    /** Whether it was drawn super dark (a change redraws every screen when it comes back, not only Home). */
+    private boolean drawnSuperDark;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -45,6 +47,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         ThemeInflaterFactory.install(this);         // before super: AppCompat keeps a factory that's already there
         themeStamp = ThemeTokens.stamp();
+        drawnSuperDark = ThemeTokens.superDark();
         super.onCreate(savedInstanceState);
         Recolor.drawable(getWindow().getDecorView().getBackground() == null ? null
                 : getWindow().getDecorView().getBackground().mutate());
@@ -80,7 +83,8 @@ public abstract class BaseActivity extends AppCompatActivity {
     @Override
     protected void onRestart() {
         super.onRestart();
-        if (recreateOnThemeChange() && !themeStamp.equals(ThemeTokens.stamp())) recreate();
+        if (drawnSuperDark != ThemeTokens.superDark()) recreate();               // the reader switched it
+        else if (recreateOnThemeChange() && !themeStamp.equals(ThemeTokens.stamp())) recreate();
     }
 
     /** Home returns true: back in front after a theme started / ended, it redraws with the new look. */

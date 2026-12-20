@@ -223,12 +223,16 @@ public class BookActivity extends BaseActivity implements ReportSheet.Outcome {
 
     private void showMenu(@NonNull View anchor) {
         if (detail == null) return;
+        // Share to story: once it's out (not a draft, not hidden)
+        boolean shareable = !detail.book.isDraft() && !Boolean.TRUE.equals(detail.book.hidden);
+        in.mohammad.ramiz.confess.ui.components.PopMenu menu = in.mohammad.ramiz.confess.ui.components.PopMenu.at(anchor);
+        if (shareable) menu.item(R.drawable.ic_story_add, R.string.book_share_story, () -> Nav.bookToStory(this, bookId));
         if (detail.book.isMine) {
-            in.mohammad.ramiz.confess.ui.components.PopMenu.at(anchor).item(R.drawable.ic_feather, R.string.book_open_desk, () -> Nav.bookEditor(this, bookId)).show();
+            menu.item(R.drawable.ic_feather, R.string.book_open_desk, () -> Nav.bookEditor(this, bookId));
         } else {
-            in.mohammad.ramiz.confess.ui.components.PopMenu.at(anchor).danger(R.drawable.ic_flag, R.string.book_report,
-                    () -> ReportSheet.showBook(getSupportFragmentManager(), bookId)).show();
+            menu.danger(R.drawable.ic_flag, R.string.book_report, () -> ReportSheet.showBook(getSupportFragmentManager(), bookId));
         }
+        menu.show();
     }
 
     // ── ReportSheet.Outcome ───────────────────────────────────────────────
