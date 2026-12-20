@@ -307,22 +307,24 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         storyRingR = outer - glowPad - stroke / 2f;
         float avatarR = storyRingR - stroke / 2f - gap;
         storyScale = 1f - storyProgress * (1f - avatarR / outer);
-        storyStroke = drawnState == StoryRings.UNSEEN ? stroke : Math.max(1f * density, stroke * 0.7f);
+        storyStroke = drawnState == StoryRings.UNSEEN || drawnState == StoryRings.CLOSE ? stroke : Math.max(1f * density, stroke * 0.7f);
         updateStoryPaint(glowPad);
     }
 
     private void updateStoryPaint(float glowPad) {
         int amber = ContextCompat.getColor(getContext(), R.color.amber);
         storyPaint.setStrokeWidth(storyStroke);
-        if (drawnState == StoryRings.UNSEEN) {
-            int gold = ContextCompat.getColor(getContext(), R.color.story_gold);
+        if (drawnState == StoryRings.UNSEEN || drawnState == StoryRings.CLOSE) {
+            boolean close = drawnState == StoryRings.CLOSE;
+            int base = close ? ContextCompat.getColor(getContext(), R.color.sage) : amber;
+            int gold = close ? 0xFF3F8F63 : ContextCompat.getColor(getContext(), R.color.story_gold);
             SweepGradient sweep = new SweepGradient(cx, cy,
-                    new int[]{amber, gold, amber, gold, amber}, null);
+                    new int[]{base, gold, base, gold, base}, null);
             Matrix m = new Matrix();
             m.setRotate(-90f, cx, cy);
             sweep.setLocalMatrix(m);
             storyPaint.setShader(sweep);
-            storyPaint.setShadowLayer(glowPad * 1.4f, 0f, 0f, (amber & 0x00FFFFFF) | (Math.round(0xC0 * storyProgress) << 24));
+            storyPaint.setShadowLayer(glowPad * 1.4f, 0f, 0f, (base & 0x00FFFFFF) | (Math.round(0xC0 * storyProgress) << 24));
             storyPaint.setAlpha(Math.round(255 * storyProgress));
         } else {
             storyPaint.setShader(null);

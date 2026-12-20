@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under a pinned bottom button: the page fades into ink so the button reads over the list. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="90" android:startColor="@color/ink" android:centerColor="#E60F0E13" android:endColor="#000F0E13" />
+</shape>

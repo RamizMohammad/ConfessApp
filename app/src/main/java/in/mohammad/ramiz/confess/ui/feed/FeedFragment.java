@@ -80,6 +80,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        if (state == null) feedTrace = in.mohammad.ramiz.confess.core.Telemetry.trace("feed_first_load");
         // The feed is always newest-first; Everyone / Following is the only switch.
         scope = state != null ? state.getString(STATE_SCOPE, PostRepository.SCOPE_ALL)
                 : requireContext().getSharedPreferences("feed", android.content.Context.MODE_PRIVATE)
@@ -176,6 +177,24 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.setBursts(burstMode != Bursts.SEPARATE);
         vm.refreshUnread();
         loadStories();
+        loadJourney();
+        showHints();
+    }
+
+    /** What's new on the feed, drawn on it (once, for people who updated). */
+    private void showHints() {
+        if (b == null) return;
+        in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(requireActivity(),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_drawer", 30, null, R.string.hint_drawer),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_journey", 30, () -> b != null ? b.journeyPill : null, R.string.hint_journey_pill),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_scope", 30, () -> b != null ? b.brand : null, R.string.hint_scope),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_story_add", 30,
+                        () -> b != null ? b.list.findViewById(R.id.storyAdd) : null, R.string.hint_story_add).round());
+    }
+
+    /** The pill under the stories: today's Journey task, or "done" with the points; gone once it's over. */
+    private void loadJourney() {
+        in.mohammad.ramiz.confess.ui.journey.JourneyPill.bind(b.journeyPill, b.journeyText, b.journeyPoints);
     }
 
     /**
@@ -299,8 +318,10 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         if (b == null || storyAdapter == null) return;
         storyAdapter.submit(SessionManager.get().cachedMe(), StoryTrayCache.get());
         if (storyCall != null) storyCall.cancel();
+        com.google.firebase.perf.metrics.Trace trayTrace = in.mohammad.ramiz.confess.core.Telemetry.trace("story_tray_load");
         storyCall = stories.tray(new ApiCallback<StoryTray>() {
             @Override public void onSuccess(StoryTray tray) {
+                in.mohammad.ramiz.confess.core.Telemetry.stop(trayTrace, "ok");
                 storyCall = null;
                 StoryTrayCache.set(tray.people);
                 if (b != null && storyAdapter != null) {
@@ -308,6 +329,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
                 }
             }
             @Override public void onError(ApiException e) {
+                in.mohammad.ramiz.confess.core.Telemetry.stop(trayTrace, "error");
                 storyCall = null;                     // the feed itself shows connection problems
             }
         });
@@ -327,6 +349,9 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     // ── Render ───────────────────────────────────────────────────────────────
 
+    /** Performance: from the feed opening to its first page on screen. */
+    @Nullable private com.google.firebase.perf.metrics.Trace feedTrace;
+
     /** The first page eases in once; later updates don't animate. */
     private boolean listEntered = false;
 
@@ -336,6 +361,11 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         shown = s;
 
         boolean loading = s.screen == FeedState.Screen.LOADING;
+        if (!loading && feedTrace != null) {                 // the first real page (or empty / error)
+            in.mohammad.ramiz.confess.core.Telemetry.stop(feedTrace,
+                    s.screen == FeedState.Screen.ERROR ? "error" : "ok");
+            feedTrace = null;
+        }
         b.skeleton.setVisibility(loading ? View.VISIBLE : View.GONE);
         if (loading) b.skeleton.startShimmer(); else b.skeleton.stopShimmer();
 

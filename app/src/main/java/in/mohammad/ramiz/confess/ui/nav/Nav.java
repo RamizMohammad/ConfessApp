@@ -159,6 +159,11 @@ public final class Nav {
     }
 
     /** People search by alias. */
+    /** The Journey: 4 weeks of daily tasks and points. */
+    public static void journey(@NonNull Context ctx) {
+        ctx.startActivity(new Intent(ctx, in.mohammad.ramiz.confess.ui.journey.JourneyActivity.class));
+    }
+
     public static void search(@NonNull Context ctx) {
         ctx.startActivity(new Intent(ctx, SearchActivity.class));
     }

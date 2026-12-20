@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home's side drawer (swipe right on the feed) -->
+    <string name="drawer_cd">Menu</string>
+    <string name="drawer_view_profile">View your profile</string>
+    <string name="drawer_section_pages">Pages</string>
+    <string name="drawer_section_quick">Quick settings</string>
+    <string name="drawer_section_more">More</string>
+    <string name="drawer_home">Home</string>
+    <string name="drawer_books">Books</string>
+    <string name="drawer_whispers">Whispers</string>
+    <string name="drawer_notifications">Notifications</string>
+    <string name="drawer_search">Search</string>
+    <string name="drawer_map">Confession map</string>
+    <string name="drawer_journey">Your Journey</string>
+    <string name="drawer_letters">My letters</string>
+    <string name="drawer_drafts">Drafts</string>
+    <string name="drawer_my_books">Books I\'m writing</string>
+    <string name="drawer_close_friends">Close friends</string>
+    <string name="drawer_letty">Letty</string>
+    <string name="drawer_super_dark">Super dark</string>
+    <string name="drawer_appearance">Appearance</string>
+    <string name="drawer_notif_settings">Notification settings</string>
+    <string name="drawer_messages_settings">Message settings</string>
+    <string name="drawer_security">Lock and security</string>
+    <string name="drawer_bottom_bar">Bottom bar</string>
+    <string name="drawer_all_settings">All settings</string>
+    <string name="drawer_feature">Suggest a feature</string>
+    <string name="drawer_footer">Confess · version %1$s</string>
+</resources>

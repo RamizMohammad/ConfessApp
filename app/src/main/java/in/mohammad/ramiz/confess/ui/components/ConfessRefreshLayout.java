@@ -51,6 +51,10 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
     private final Paint arc = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF ring = new RectF();
+    private final Paint gapGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint edgeLine = new Paint();
+    private int gapGlowW = -1;
+    private float gapGlowCy = Float.NaN;
     private final float dp;
     private int lastTop = Integer.MIN_VALUE;
     private long spinStart;
@@ -104,6 +108,7 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
         arc.setColor(amber);
         glow.setColor((amber & 0x00FFFFFF) | 0x26000000);
         amberColor = amber;
+        edgeLine.setColor(amber);
         quietColor = ContextCompat.getColor(context, R.color.text_secondary);
         label.setTextAlign(Paint.Align.CENTER);
         label.setTextSize(12f * getResources().getDisplayMetrics().scaledDensity);
@@ -203,12 +208,29 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
     /** The spring: how far the list sits for a pull of {@code raw} px (ever less per extra px). */
     private float spring(float raw) {
         float limit = 190f * dp;                                   // it never goes past this
-        return limit * (1f - (float) Math.exp(-raw * 1.35f / limit));
+        float range = Math.max(1f, getProgressViewEndOffset() - getProgressViewStartOffset());
+        // Plus room for whatever covers our top edge (status bar, camera cutout), eased in with the
+        // pull, so at the release point the loader sits fully below the notch.
+        return limit * (1f - (float) Math.exp(-raw * 1.35f / limit)) + covered() * Math.min(1f, raw / range);
     }
 
     /** The gap while refreshing: what the spring gives at the release point. */
     private float restGap() {
         return spring(getProgressViewEndOffset() - getProgressViewStartOffset());
+    }
+
+    private final int[] onScreen = new int[2];
+
+    /** How much of our top edge sits under the status bar or a camera cutout (0 when we start below). */
+    private float covered() {
+        android.view.WindowInsets wi = getRootWindowInsets();
+        if (wi == null) return 0f;
+        int top = wi.getInsets(android.view.WindowInsets.Type.systemBars()
+                | android.view.WindowInsets.Type.displayCutout()).top;
+        if (top <= 0) return 0f;
+        getLocationOnScreen(onScreen);
+        float y = onScreen[1] - getTranslationY();
+        return Math.max(0f, top - y);
     }
 
     /** Keep the list on its spring; pop the disc once per pull when the release point is reached. */
@@ -308,6 +330,27 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
         View list = content();
         float gap = list != null ? list.getTranslationY() + drawShift : 0f;
         float cy = list != null ? gap - (r + 38f * dp) : s.getTop() + s.getHeight() / 2f;   // label just above the list
+        float cover = covered();
+        cy = Math.max(cy, cover + r + 10f * dp);                      // never under the notch / status bar
+
+        // The gap the pull opens: an amber glow from the lamp (the loader) instead of plain black
+        if (gap > 1f) {
+            float strength = refreshing ? 1f : Math.min(1f, pull);
+            int a = Math.round(0x47 * strength * scale);
+            if (a > 0) {
+                if (gapGlowW != getWidth() || Math.abs(gapGlowCy - cy) > 0.5f) {
+                    gapGlowW = getWidth();
+                    gapGlowCy = cy;
+                    gapGlow.setShader(new android.graphics.RadialGradient(cx, cy, Math.max(getWidth() * 0.75f, 1f),
+                            new int[]{amberColor | 0xFF000000, (amberColor & 0x00FFFFFF) | 0x55000000, amberColor & 0x00FFFFFF},
+                            new float[]{0f, 0.45f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+                }
+                gapGlow.setAlpha(a);
+                canvas.drawRect(0f, 0f, getWidth(), gap, gapGlow);
+                edgeLine.setAlpha(Math.round(0x40 * strength));      // a soft amber lip on the list's edge
+                canvas.drawRect(0f, gap - Math.max(1f, dp), getWidth(), gap, edgeLine);
+            }
+        }
 
         // The label under the disc: pull → release → refreshing
         String say = refreshing ? getContext().getString(R.string.refresh_refreshing)

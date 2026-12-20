@@ -1,0 +1,64 @@
+{
+  "_readme": "What's new, per release. Add one entry for each new versionCode (newest first). On the first open after an update, the app shows every entry newer than the last one the reader saw. icon: sparkles, swipe, moon, story, star, chats, heart, bell, shield, book, palette. action (optional, adds 'Try it'): journey, drawer, super_dark, story, close_friends, whispers, notifications, crash_reports, books.",
+  "releases": [
+    {
+      "version": 30,
+      "name": "6.2.0",
+      "title": "Stories get stickers, and a Journey begins",
+      "features": [
+        {
+          "icon": "sparkles",
+          "title": "Your Journey",
+          "body": "A new task unlocks every day for 4 weeks. Do it, earn points, and get bonus points for every full week. Rewards are coming soon: coupons from brands we love. Points aren't money.",
+          "action": "journey"
+        },
+        {
+          "icon": "swipe",
+          "title": "A menu, one swipe away",
+          "body": "On the feed, swipe right to open the side menu: every page, quick settings and your Journey in one place.",
+          "action": "drawer"
+        },
+        {
+          "icon": "story",
+          "title": "Stickers on your stories",
+          "body": "Add up to 5 stickers to a story (poll, slider, question, countdown, Add yours, reactions) plus your city. You can also share a confession or a book you love to your story.",
+          "action": "story"
+        },
+        {
+          "icon": "heart",
+          "title": "Like and reply to stories",
+          "body": "Tap the heart to like a story, or hold it for more reactions. Replies arrive privately in Whispers."
+        },
+        {
+          "icon": "star",
+          "title": "Close friends ring",
+          "body": "Stories you share only with close friends now show a green ring, everywhere you see that person.",
+          "action": "close_friends"
+        },
+        {
+          "icon": "chats",
+          "title": "Whispers for everyone",
+          "body": "Anyone can message you now. People you don't follow land in your requests first, and you choose whether to accept.",
+          "action": "whispers"
+        },
+        {
+          "icon": "moon",
+          "title": "Super dark mode",
+          "body": "Pure black, easier on your eyes at night. It can pause by itself in bright light.",
+          "action": "super_dark"
+        },
+        {
+          "icon": "bell",
+          "title": "A fresh feed and notifications",
+          "body": "A new feed header, Everyone and Following in one menu, a calmer notifications page and a softer pull to refresh."
+        },
+        {
+          "icon": "shield",
+          "title": "Crash reports, your call",
+          "body": "When Confess crashes, it can send the technical details so we can fix it. Never your words, alias or location. Switch it off any time in Lock and privacy.",
+          "action": "crash_reports"
+        }
+      ]
+    }
+  ]
+}

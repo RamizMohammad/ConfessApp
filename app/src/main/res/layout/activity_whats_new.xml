@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What's new in this update — premium page like the Journey: the lamp · Letty waving · italic title ·
+    version chip · the release's line · one card per new feature ("Try it" where it has a place) ·
+    "Got it" pinned at the bottom.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink">
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="440dp"
+        android:background="@drawable/bg_letty_glow"
+        android:importantForAccessibility="no" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_xl">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="220dp">
+
+                <View android:layout_width="5dp" android:layout_height="5dp" android:layout_gravity="top|end"
+                    android:layout_marginTop="64dp" android:layout_marginEnd="170dp" android:alpha="0.55"
+                    android:background="@drawable/dot_amber" />
+                <View android:layout_width="3dp" android:layout_height="3dp" android:layout_gravity="top|end"
+                    android:layout_marginTop="136dp" android:layout_marginEnd="18dp" android:alpha="0.45"
+                    android:background="@drawable/dot_amber" />
+
+                <ImageView
+                    android:id="@+id/letty"
+                    android:layout_width="124dp"
+                    android:layout_height="112dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="40dp"
+                    android:layout_marginEnd="@dimen/margin_screen"
+                    android:importantForAccessibility="no"
+                    android:rotation="-4"
+                    android:src="@drawable/letty_pose_wave" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/margin_screen"
+                    android:paddingBottom="@dimen/space_sm">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/newsreader"
+                        android:includeFontPadding="false"
+                        android:text="@string/whatsnew_title"
+                        android:textColor="@color/text_primary"
+                        android:textSize="42sp"
+                        android:textStyle="italic" />
+
+                    <TextView
+                        android:id="@+id/chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="28dp"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:background="@drawable/bg_letty_chip"
+                        android:drawablePadding="6dp"
+                        android:gravity="center_vertical"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/amber"
+                        android:textSize="12sp"
+                        app:drawableStartCompat="@drawable/ic_sparkles"
+                        app:drawableTint="@color/amber"
+                        tools:text="Version 6.2.0" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <!-- One block per release: its line, then its feature cards (filled in code) -->
+            <LinearLayout
+                android:id="@+id/releases"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/margin_screen" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <FrameLayout
+        android:id="@+id/topBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/space_sm">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/action_close"
+            app:icon="@drawable/ic_close"
+            app:iconTint="@color/text_primary" />
+    </FrameLayout>
+
+    <!-- Pinned: Got it -->
+    <FrameLayout
+        android:id="@+id/bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_fade_up_ink"
+        android:paddingHorizontal="@dimen/margin_screen"
+        android:paddingTop="@dimen/space_lg"
+        android:paddingBottom="@dimen/space_md">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/done"
+            style="@style/Widget.Confess.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/whatsnew_done"
+            app:cornerRadius="999dp" />
+    </FrameLayout>
+</FrameLayout>

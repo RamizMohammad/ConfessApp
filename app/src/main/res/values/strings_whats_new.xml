@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What's new (after an update; side menu; Settings) -->
+    <string name="whatsnew_title">What\'s new</string>
+    <string name="whatsnew_version">Version %1$s</string>
+    <string name="whatsnew_release_head">%1$s · %2$s</string>
+    <string name="whatsnew_try">Try it</string>
+    <string name="whatsnew_done">Got it</string>
+    <string name="drawer_whats_new">What\'s new</string>
+</resources>

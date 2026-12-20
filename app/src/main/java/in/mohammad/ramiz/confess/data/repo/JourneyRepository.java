@@ -25,12 +25,15 @@ public final class JourneyRepository {
     }
 
     public static void load(@Nullable ApiCallback<Journey> cb) {
+        com.google.firebase.perf.metrics.Trace trace = in.mohammad.ramiz.confess.core.Telemetry.trace("journey_load");
         Calls.enqueue(ApiClient.api().journey(), new ApiCallback<Journey>() {
             @Override public void onSuccess(Journey j) {
+                in.mohammad.ramiz.confess.core.Telemetry.stop(trace, "ok");
                 last = j;
                 if (cb != null) cb.onSuccess(j);
             }
             @Override public void onError(@NonNull ApiException e) {
+                in.mohammad.ramiz.confess.core.Telemetry.stop(trace, "error");
                 if (cb != null) cb.onError(e);
             }
         });

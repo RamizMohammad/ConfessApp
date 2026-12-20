@@ -125,6 +125,23 @@ public class MeFragment extends Fragment {
     /** The cards ease in the first time Me is actually on screen (Home's pager resumes only that page). */
     private boolean cardsEntered = false;
 
+    /** The Journey card: right under Following · Letters · Followers, wherever the page puts them. */
+    private void placeJourneyCard() {
+        if (b == null) return;
+        View card = b.journeyCard.getRoot();
+        android.view.ViewGroup content = b.content;
+        if (card.getParent() == content && b.sectionPeople.getParent() == content) {
+            int want = content.indexOfChild(b.sectionPeople) + 1;
+            if (content.indexOfChild(card) != want) {
+                content.removeView(card);
+                content.addView(card, Math.min(content.indexOfChild(b.sectionPeople) + 1, content.getChildCount()));
+            }
+        }
+        in.mohammad.ramiz.confess.ui.journey.JourneyCard.bind(b.journeyCard);
+        in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(requireActivity(),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("me_journey", 30, () -> b != null ? b.journeyCard.getRoot() : null, R.string.hint_me_journey));
+    }
+
     private void enterCards() {
         if (cardsEntered || b == null) return;
         cardsEntered = true;
@@ -145,6 +162,7 @@ public class MeFragment extends Fragment {
         super.onResume();
         loadInviteCount();
         if (b != null) MePage.apply(requireContext(), b);   // back from Appearance → Me page
+        placeJourneyCard();
         renderMapCard();
         Me cached = SessionManager.get().cachedMe();
         if (cached != null) renderDrafts(cached.id);

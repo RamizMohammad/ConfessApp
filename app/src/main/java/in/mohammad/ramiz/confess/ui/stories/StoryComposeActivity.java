@@ -146,6 +146,13 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
     private final StickerTray.State trayState = new StickerTray.State();
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(this,
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("compose_stickers", 30, () -> b.toolSticker, R.string.hint_compose_stickers).round());
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         b = ActivityStoryComposeBinding.inflate(getLayoutInflater());

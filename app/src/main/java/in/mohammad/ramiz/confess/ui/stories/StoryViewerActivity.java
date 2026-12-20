@@ -466,7 +466,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void updatePlayback() {
         if (timer == null) return;
-        if (held || overlay || backgrounded || interacting || replying || picking) timer.pause();
+        if (held || overlay || backgrounded || interacting || replying || picking || hinting) timer.pause();
         else timer.resume();
     }
 
@@ -1292,7 +1292,17 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         super.onResume();
         backgrounded = false;
         updatePlayback();
+        // What's new here: like (hold for more) and reply — the story waits meanwhile
+        in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(this, showing -> {
+                    hinting = showing;
+                    updatePlayback();
+                },
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("story_like", 30, () -> b.like, R.string.hint_story_like).round(),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("story_reply", 30, () -> b.reply, R.string.hint_story_reply));
     }
+
+    /** Doodle hints are on screen: the story holds still. */
+    private boolean hinting;
 
     @Override
     protected void onSaveInstanceState(@NonNull Bundle out) {

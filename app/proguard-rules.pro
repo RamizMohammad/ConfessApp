@@ -53,3 +53,7 @@
 -keep class in.mohammad.ramiz.confess.letty.android.LettyNative { native <methods>; }
 -keep interface in.mohammad.ramiz.confess.letty.android.LettyNative$Sink { *; }
 -keepclassmembers class * implements in.mohammad.ramiz.confess.letty.android.LettyNative$Sink { void onPiece(byte[]); }
+
+# Crashlytics: readable stack traces (line numbers; R8's mapping is uploaded by the Crashlytics plugin)
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends java.lang.Exception

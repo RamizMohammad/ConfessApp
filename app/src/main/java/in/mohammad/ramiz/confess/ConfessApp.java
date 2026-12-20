@@ -17,6 +17,8 @@ public class ConfessApp extends Application {
     public void onCreate() {
         super.onCreate();
         appContext = getApplicationContext();
+        in.mohammad.ramiz.confess.core.Telemetry.init(this);
+        in.mohammad.ramiz.confess.ui.hints.DoodleHints.init(this);   // which version this person updated from   // crash reports + performance (the reader's choice)
         in.mohammad.ramiz.confess.core.Analytics.init(this);   // the reader's choice before anything is sent
         in.mohammad.ramiz.confess.data.local.LocalStore.init(this);   // before the session: sign-out wipes it
         SessionManager.init(this);

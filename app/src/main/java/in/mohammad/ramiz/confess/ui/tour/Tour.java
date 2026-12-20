@@ -127,20 +127,13 @@ public final class Tour {
     }
 
     /**
-     * On Home: show the tour if this version's hasn't been seen. True when it opened (the caller
-     * then leaves other prompts for later).
+     * On Home. The tour no longer opens by itself (new installs or updates): what's new is pointed
+     * out on the screens themselves (ui/hints/DoodleHints). It stays in Settings → Take the tour.
+     * Always false (other prompts go ahead).
      */
     public static boolean maybeShow(@NonNull Activity from) {
-        int seen = seenVersion(from);
-        if (seen >= BuildConfig.VERSION_CODE) return false;
-        if (seen > 0 && whatsNew(seen).isEmpty()) {
-            markSeen(from);                              // an update with nothing new to show
-            return false;
-        }
-        from.startActivity(new Intent(from, TourActivity.class)
-                .putExtra(TourActivity.EXTRA_MODE, seen == 0 ? TourActivity.MODE_FULL : TourActivity.MODE_NEW));
-        from.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
-        return true;
+        if (seenVersion(from) < BuildConfig.VERSION_CODE) markSeen(from);
+        return false;
     }
 
     /** Settings → Take the tour. */

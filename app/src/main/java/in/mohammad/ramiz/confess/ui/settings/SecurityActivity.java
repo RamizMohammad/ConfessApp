@@ -86,6 +86,16 @@ public class SecurityActivity extends BaseActivity {
             b.usageStats.toggle.setChecked(on);
             Haptics.tick(this);
         });
+        SettingRows.setup(b.crashReports, R.drawable.ic_bug, R.string.settings_crash_reports);
+        SettingRows.subtitle(b.crashReports, R.string.settings_crash_reports_sub);
+        SettingRows.toggle(b.crashReports);
+        b.crashReports.toggle.setChecked(in.mohammad.ramiz.confess.core.Telemetry.enabled(this));
+        b.crashReports.row.setOnClickListener(v -> {
+            boolean on = !in.mohammad.ramiz.confess.core.Telemetry.enabled(this);
+            in.mohammad.ramiz.confess.core.Telemetry.setEnabled(this, on);
+            b.crashReports.toggle.setChecked(on);
+            Haptics.tick(this);
+        });
         SettingRows.chevron(b.autolock);
         SettingRows.chevron(b.changePassword);
         SettingRows.setup(b.devices, R.drawable.ic_smartphone, R.string.devices_row);

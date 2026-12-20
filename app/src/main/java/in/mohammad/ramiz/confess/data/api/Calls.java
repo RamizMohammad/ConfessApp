@@ -52,6 +52,10 @@ public final class Calls {
                     cb.onError(ApiException.insecure(t));
                     return;
                 }
+                if (!(t instanceof IOException)) {
+                    // Not the network: an answer we couldn't read (or a bug). Worth a report.
+                    in.mohammad.ramiz.confess.core.Telemetry.nonFatal(t);
+                }
                 cb.onError(t instanceof IOException ? ApiException.offline(t) : ApiException.unknown(t));
             }
         });

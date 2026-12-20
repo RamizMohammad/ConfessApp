@@ -37,6 +37,10 @@
              choice (Settings → Lock & privacy → Share usage stats). No advertising ID, no Android ID,
              no ad storage or personalisation — Confess runs no ads. -->
         <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <!-- Crashlytics + Performance (core/Telemetry): off until ConfessApp applies the reader's choice
+             (Settings → Lock & privacy → Send crash reports). Debug builds never send. -->
+        <meta-data android:name="firebase_crashlytics_collection_enabled" android:value="false" />
+        <meta-data android:name="firebase_performance_collection_enabled" android:value="false" />
         <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
         <meta-data android:name="google_analytics_ssaid_collection_enabled" android:value="false" />
         <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
@@ -252,6 +256,11 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.whatsnew.WhatsNewActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <activity
             android:name=".ui.journey.JourneyActivity"
             android:exported="false"

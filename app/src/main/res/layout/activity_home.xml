@@ -28,4 +28,10 @@
         android:layout_gravity="bottom"
         android:layout_marginHorizontal="@dimen/floating_bar_margin_h"
         android:layout_marginBottom="@dimen/floating_bar_margin_bottom" />
+
+    <!-- Side drawer, over everything (the bar too). No button: swipe right on the feed. -->
+    <in.mohammad.ramiz.confess.ui.home.SideDrawer
+        android:id="@+id/drawer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 </FrameLayout>

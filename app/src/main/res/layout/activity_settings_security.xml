@@ -133,6 +133,11 @@
                     android:id="@+id/usageStats"
                     layout="@layout/view_setting_row" />
 
+                <!-- Crashlytics + Performance on / off (core/Telemetry) -->
+                <include
+                    android:id="@+id/crashReports"
+                    layout="@layout/view_setting_row" />
+
             </LinearLayout>
 
             <TextView

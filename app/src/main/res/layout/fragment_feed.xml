@@ -158,6 +158,58 @@
                 android:paddingBottom="@dimen/space_sm"
                 app:layout_scrollFlags="scroll" />
 
+            <!-- The Journey: today's task (tap → the Journey). Hidden until it loads, and once it's over. -->
+            <LinearLayout
+                android:id="@+id/journeyPill"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:background="@drawable/bg_journey_pill"
+                android:foreground="@drawable/bg_row_ripple"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="14dp"
+                android:visibility="gone"
+                app:layout_scrollFlags="scroll">
+
+                <ImageView
+                    android:id="@+id/journeyIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_sparkles"
+                    app:tint="@color/amber" />
+
+                <TextView
+                    android:id="@+id/journeyText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/journeyPoints"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textColor="@color/amber"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron_right"
+                    app:tint="@color/text_muted" />
+            </LinearLayout>
+
             <!-- Everyone / Following (and Books, when it isn't in the bottom bar) live in the wordmark's dropdown -->
             <View
                 android:layout_width="match_parent"

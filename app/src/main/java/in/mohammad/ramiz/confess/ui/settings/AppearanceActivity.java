@@ -74,11 +74,10 @@ public class AppearanceActivity extends BaseActivity {
             if (on == in.mohammad.ramiz.confess.data.theme.SuperDark.on(this)) return;
             in.mohammad.ramiz.confess.core.Haptics.click(this);
             in.mohammad.ramiz.confess.data.theme.SuperDark.set(this, on);
-            // Let the switch finish its slide, then redraw this screen with a soft fade
+            // Let the switch finish its slide, then redraw: the new look opens from the switch
             b.superDark.postDelayed(() -> {
                 if (isFinishing() || isDestroyed()) return;
-                getWindow().setWindowAnimations(android.R.style.Animation_Toast);
-                recreate();
+                in.mohammad.ramiz.confess.ui.base.ThemeSwitch.recreate(this, b.superDark);
             }, 220);
         });
     }
@@ -99,7 +98,11 @@ public class AppearanceActivity extends BaseActivity {
             in.mohammad.ramiz.confess.core.Haptics.tick(this);
             boolean wasPaused = in.mohammad.ramiz.confess.data.theme.SuperDark.paused();
             in.mohammad.ramiz.confess.data.theme.SuperDark.setAutoBright(this, auto);
-            if (wasPaused && !auto) recreate();              // it was paused: back to super dark now
+            if (wasPaused && !auto) {                        // it was paused: back to super dark now
+                b.superDarkAuto.postDelayed(() -> {
+                    if (!isFinishing() && !isDestroyed()) in.mohammad.ramiz.confess.ui.base.ThemeSwitch.recreate(this, b.superDarkAuto);
+                }, 220);
+            }
         });
     }
 

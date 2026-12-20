@@ -28,6 +28,13 @@
     <string name="journey_rewards_ok">Got it</string>
     <string name="journey_footer">One task unlocks each day. You can catch up on any task during its week (check-ins are that day only). Each full week adds 50 points, all four weeks 200 more. We check tasks against what you did — no buttons to farm.</string>
 
+    <!-- The Me page's progress card -->
+    <string name="journey_pts">pts</string>
+    <string name="journey_card_today">Today · %1$s</string>
+    <string name="journey_card_today_done">Today\'s task is done · back tomorrow</string>
+    <string name="journey_card_done">All 4 weeks done · %1$d of 28 tasks</string>
+    <string name="journey_card_cd">Your Journey, %1$d points. %2$s</string>
+
     <!-- The feed's "today's task" pill -->
     <string name="journey_pill_today">Day %1$d · %2$s</string>
     <string name="journey_pill_done">Today\'s task done · %1$d points</string>

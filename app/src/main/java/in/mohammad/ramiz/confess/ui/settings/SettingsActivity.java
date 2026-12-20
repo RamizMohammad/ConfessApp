@@ -95,6 +95,10 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.chevron(b.tour);
         SettingRows.subtitle(b.tour, R.string.settings_tour_sub);
         b.tour.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.tour.Tour.open(this));
+        SettingRows.setup(b.whatsNew, R.drawable.ic_sparkles, R.string.drawer_whats_new);
+        SettingRows.chevron(b.whatsNew);
+        SettingRows.value(b.whatsNew, getString(R.string.whatsnew_version, BuildConfig.VERSION_NAME));
+        b.whatsNew.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.whatsnew.WhatsNewActivity.open(this, true));
         // Letty (beta): internal test builds only (LETTY_BETA=true in secrets.properties)
         // (release builds show "coming soon" on the Letty tab instead: NavBar.lettyReal)
         boolean letty = in.mohammad.ramiz.confess.ui.home.NavBar.lettyReal();
@@ -160,6 +164,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         render(me != null ? me : SessionManager.get().cachedMe());   // back from a sub-screen: new summaries
+        in.mohammad.ramiz.confess.ui.journey.JourneyPill.bind(b.journeyPill, b.journeyText, b.journeyPoints);
         refresh();
     }
 
@@ -198,6 +203,7 @@ public class SettingsActivity extends BaseActivity {
         if (m == null) return;
         me = m;
         b.avatar.setAvatar(m.avatar);
+        b.avatar.setStoryAlias(m.alias);                 // my story ring (green while one is for Close friends)
         b.alias.setText("@" + m.alias);
         b.push.toggle.setChecked(m.pushEnabled);
         // Lock & privacy: "Off" / "On" / "On · fingerprint"

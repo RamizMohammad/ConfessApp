@@ -27,6 +27,8 @@ if (secret("CERT_PINS").isEmpty()) {
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)   // crash reports + Release Monitoring (uploads the R8 mapping)
+    alias(libs.plugins.firebase.perf)          // network request timings
 }
 
 android {
@@ -37,8 +39,8 @@ android {
         applicationId = "in.mohammad.ramiz.confess"
         minSdk = 31
         targetSdk = 36
-        versionCode = 29
-        versionName = "6.1.0"
+        versionCode = 30
+        versionName = "6.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -152,8 +154,26 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)
     implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.perf)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)
 }
+
+
+// What's new: every release should have notes in assets/whats_new.json for its versionCode,
+// or updaters see nothing new. Warns (doesn't fail) when they're missing.
+val whatsNewCode = android.defaultConfig.versionCode ?: 0
+val whatsNewFile = file("src/main/assets/whats_new.json")
+val checkWhatsNew = tasks.register("checkWhatsNew") {
+    inputs.file(whatsNewFile)
+    doLast {
+        val text = whatsNewFile.readText()
+        if (!Regex("\"version\"\\s*:\\s*$whatsNewCode\\b").containsMatchIn(text)) {
+            logger.warn("w: What's new has no entry for versionCode $whatsNewCode — add one to app/src/main/assets/whats_new.json")
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkWhatsNew) }

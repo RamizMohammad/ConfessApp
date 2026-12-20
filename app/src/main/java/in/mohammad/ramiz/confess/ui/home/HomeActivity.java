@@ -102,15 +102,55 @@ public class HomeActivity extends BaseActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (!TAG_FEED.equals(tab)) {
+                if (b.drawer.isOpen()) {
+                    b.drawer.close(true);
+                } else if (!TAG_FEED.equals(tab)) {
                     select(TAG_FEED);
                 } else {
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
-                    setEnabled(true);
+                    askToLeave(() -> {
+                        setEnabled(false);
+                        getOnBackPressedDispatcher().onBackPressed();
+                        setEnabled(true);
+                    });
                 }
             }
         });
+    }
+
+    private boolean leaving;
+
+    /**
+     * Back on the feed: "Leaving already?" — with today's Journey task when it's still open (a nudge
+     * to do it), "see you tomorrow" when it's done, a plain check when the Journey isn't loaded.
+     */
+    private void askToLeave(@NonNull Runnable exit) {
+        if (leaving) return;
+        in.mohammad.ramiz.confess.data.model.Journey j =
+                in.mohammad.ramiz.confess.data.repo.JourneyRepository.last();
+        in.mohammad.ramiz.confess.data.model.Journey.Today t = j != null && !j.finished ? j.today : null;
+        leaving = true;
+        in.mohammad.ramiz.confess.ui.components.ConfessDialog d =
+                in.mohammad.ramiz.confess.ui.components.ConfessDialog.with(this)
+                        .title(R.string.exit_title)
+                        .onDismiss(() -> leaving = false);
+        if (t != null && !t.done) {
+            d.icon(R.drawable.ic_sparkles)
+                    .body(getString(R.string.exit_body_task, t.title, t.points))
+                    .primary(R.string.exit_do_task, x -> {
+                        x.dismiss();
+                        in.mohammad.ramiz.confess.ui.nav.Nav.journey(this);
+                    })
+                    .secondary(R.string.exit_leave, exit);
+        } else if (t != null) {
+            d.body(getString(R.string.exit_body_done, Math.min(28, t.day + 1)))
+                    .primary(R.string.exit_stay, in.mohammad.ramiz.confess.ui.components.ConfessDialog::dismiss)
+                    .secondary(R.string.exit_leave, exit);
+        } else {
+            d.body(R.string.exit_body_plain)
+                    .primary(R.string.exit_stay, in.mohammad.ramiz.confess.ui.components.ConfessDialog::dismiss)
+                    .secondary(R.string.exit_leave, exit);
+        }
+        d.show();
     }
 
     @Override
@@ -126,6 +166,23 @@ public class HomeActivity extends BaseActivity {
             b.pager.setCurrentItem(Math.max(0, pages.indexOf(tab)), false);
         }
         NavBar.render(this, b.bottomBar, tab, false);
+        // Back from What's new: its "Try it" for something on Home
+        String fromNews = in.mohammad.ramiz.confess.ui.whatsnew.WhatsNewActivity.pendingAction;
+        if (fromNews != null) {
+            in.mohammad.ramiz.confess.ui.whatsnew.WhatsNewActivity.pendingAction = null;
+            if ("drawer".equals(fromNews)) {
+                select(TAG_FEED);
+                b.drawer.postDelayed(() -> { if (!isFinishing()) b.drawer.open(); }, 250);
+            } else if ("books".equals(fromNews)) {
+                openBooks();
+            }
+        }
+        // Back from the Journey's "Do it": the tab where that task gets done
+        String wanted = in.mohammad.ramiz.confess.ui.journey.JourneyActivity.pendingTab;
+        if (wanted != null) {
+            in.mohammad.ramiz.confess.ui.journey.JourneyActivity.pendingTab = null;
+            openTab(wanted);
+        }
         // A finished background update → Restart; a required one or one left half-way → Play's screen.
         in.mohammad.ramiz.confess.core.AppUpdates.onHomeResume(this);
         trackTab(tab);
@@ -304,6 +361,7 @@ public class HomeActivity extends BaseActivity {
     /** Google Analytics: which home page is on screen (feed · letty · messages · books · me). */
     private void trackTab(String key) {
         in.mohammad.ramiz.confess.core.Analytics.screen("home_" + key, "HomeActivity");
+        in.mohammad.ramiz.confess.core.Telemetry.key("tab", key);
     }
 
     private void select(String next) {
@@ -341,6 +399,8 @@ public class HomeActivity extends BaseActivity {
         View inner = b.pager.getChildAt(0);
         if (inner != null) inner.setOverScrollMode(View.OVER_SCROLL_NEVER);
         b.gate.attach(b.pager);
+        b.gate.attachDrawer(b.drawer);
+        b.drawer.setHost(this::openTab);
         int start = Math.max(0, pages.indexOf(tab));
         b.pager.setCurrentItem(start, false);
 

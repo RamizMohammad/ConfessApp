@@ -21,7 +21,7 @@ import in.mohammad.ramiz.confess.ui.nav.Nav;
 
 /**
  * Who has a live story right now (from the tray), so every avatar in the app can
- * wear the ring: glowing amber = something new, soft amber = all seen.
+ * wear the ring: glowing amber = something new, green = for Close friends, soft amber = all seen.
  * Avatars subscribe while attached and redraw when the tray changes.
  */
 public final class StoryRings {
@@ -29,6 +29,8 @@ public final class StoryRings {
     public static final int NONE = 0;
     public static final int SEEN = 1;
     public static final int UNSEEN = 2;
+    /** Something for Close friends (new to me, or mine while live): the green ring. */
+    public static final int CLOSE = 3;
 
     public interface Listener {
         void onStoryRingsChanged();
@@ -57,7 +59,15 @@ public final class StoryRings {
         states.clear();
         for (StoryGroup g : groups) {
             if (g == null || g.author == null || g.author.alias == null || g.stories == null || g.stories.isEmpty()) continue;
-            states.put(key(g.author.alias), g.hasUnseen ? UNSEEN : SEEN);
+            boolean close = false;
+            for (in.mohammad.ramiz.confess.data.model.Story st : g.stories) {
+                if (st != null && in.mohammad.ramiz.confess.data.repo.StoryRepository.CLOSE.equals(st.audience)
+                        && (g.isMe || !st.seen)) {
+                    close = true;
+                    break;
+                }
+            }
+            states.put(key(g.author.alias), close ? CLOSE : g.hasUnseen ? UNSEEN : SEEN);
         }
         if (Looper.myLooper() != Looper.getMainLooper()) return;
         for (Listener l : new ArrayList<>(listeners)) {

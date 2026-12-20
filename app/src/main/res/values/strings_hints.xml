@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Hints: what's new, shown on the screen itself. Each is "Title\nOne line". -->
+    <string name="hint_skip">Skip</string>
+    <string name="hint_next">Next</string>
+    <string name="hint_done">Got it</string>
+    <string name="hint_counter">%1$d of %2$d</string>
+    <string name="hint_drawer">Swipe right for the menu\nEvery page and quick settings, one swipe away.</string>
+    <string name="hint_journey_pill">Today\'s task\nOne small task a day for four weeks. Each one earns points.</string>
+    <string name="hint_scope">Everyone or Following\nSwitch your feed from here.</string>
+    <string name="hint_story_add">Add to your story\nShare any confession to your story in one tap.</string>
+    <string name="hint_me_journey">Your Journey\nYour points, this week\'s days and today\'s task, all in one place.</string>
+    <string name="hint_story_like">Like a story\nTap the heart, or hold it for more reactions.</string>
+    <string name="hint_story_reply">Reply privately\nYour reply goes to their Whispers, not the story.</string>
+    <string name="hint_compose_stickers">Stickers\nAdd up to five (polls, questions, countdowns and more) plus your city.</string>
+</resources>

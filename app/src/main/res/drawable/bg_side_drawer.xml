@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Side drawer panel: the app's ink, rounded on the open (right) edge, with a hairline there. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/hairline" />
+            <corners android:bottomRightRadius="28dp" android:topRightRadius="28dp" />
+        </shape>
+    </item>
+    <item android:right="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/ink" />
+            <corners android:bottomRightRadius="27dp" android:topRightRadius="27dp" />
+        </shape>
+    </item>
+</layer-list>

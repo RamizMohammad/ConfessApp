@@ -52,6 +52,7 @@ public abstract class BaseActivity extends AppCompatActivity {
         Recolor.drawable(getWindow().getDecorView().getBackground() == null ? null
                 : getWindow().getDecorView().getBackground().mutate());
         EdgeInsets.edgeToEdge(this);
+        ThemeSwitch.attach(this);                   // mid super-dark switch: the night-sky scene finishes over this one
         applySecureFlag();                          // before the first frame (recents thumbnail)
         if (requiresSession()) {
             SessionEvents.expiredEvents().observe(this, event -> {

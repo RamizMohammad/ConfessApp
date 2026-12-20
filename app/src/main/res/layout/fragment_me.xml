@@ -338,6 +338,12 @@
                         </LinearLayout>
                     </LinearLayout>
 
+                    <!-- The Journey's progress card (not a movable section: MeFragment keeps it right under
+                         Following · Letters · Followers) -->
+                    <include
+                        android:id="@+id/journeyCard"
+                        layout="@layout/view_journey_card" />
+
                     <!-- Confess Map (a Me-page section: sits above the graph by default).
                          Behind the row: a tilted mini map of my area (MapCardPreview), shaded so the
                          row stays readable. -->
