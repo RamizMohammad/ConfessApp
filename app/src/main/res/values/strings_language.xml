@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "1" in each translated folder (the translation script sets it): that language is ready to pick. Keep "0" here. -->
+    <string name="lang_ready" translatable="true">0</string>
+
+    <string name="language_title">Language</string>
+    <string name="language_sub">Confess in your language. Confessions and messages stay in the language they were written in.</string>
+    <string name="language_search">Search languages</string>
+    <string name="language_phone">Phone\'s language</string>
+    <string name="language_phone_sub">Follows your phone · now %1$s</string>
+    <string name="language_phone_off">Tap to follow your phone again</string>
+    <string name="language_suggested">Suggested</string>
+    <string name="language_all">All languages</string>
+    <string name="language_soon">Soon</string>
+    <string name="language_soon_cd">%1$s, coming soon</string>
+    <string name="language_none">No language matches that.</string>
+    <string name="language_footer">Translations are new. If something reads oddly in your language, tell us from Settings → Suggest a feature.</string>
+    <string name="settings_language_row">Language</string>
+</resources>

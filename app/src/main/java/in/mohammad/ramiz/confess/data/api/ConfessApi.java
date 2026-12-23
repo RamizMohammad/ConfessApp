@@ -298,6 +298,16 @@ public interface ConfessApi {
     Call<PostPage> myPosts(@Query("cursor") @Nullable String cursor,
                            @Query("limit") @Nullable Integer limit);
 
+    /** A confession's translation into lang (everyone's, else this reader's own phone's); translation null if none. */
+    @GET("api/v2/posts/{postId}/translation")
+    Call<in.mohammad.ramiz.confess.data.model.PostTranslation> postTranslation(
+            @Path("postId") String postId, @Query("lang") String lang);
+
+    /** Share this phone's translation (ML Kit) of a confession. */
+    @PUT("api/v2/posts/{postId}/translation")
+    Call<in.mohammad.ramiz.confess.data.model.PostTranslation> sharePostTranslation(
+            @Path("postId") String postId, @Body in.mohammad.ramiz.confess.data.model.PostTranslation.Request body);
+
     @GET("api/v2/posts/{postId}")
     Call<Post> post(@Path("postId") String postId);
 

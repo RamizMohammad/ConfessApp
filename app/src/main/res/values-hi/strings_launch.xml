@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="launch_loading_title">आपका अनुभव तैयार हो रहा है</string>
+    <string name="launch_loading_sub">एक सेकंड रुकिए, Letty सब तैयार कर रही है।</string>
+    <string name="launch_step_internet">आपका इंटरनेट जाँच रहे हैं</string>
+    <string name="launch_step_server">Confess से जुड़ रहे हैं</string>
+    <string name="launch_internet_ok">जुड़ गए</string>
+    <string name="launch_internet_slow">आपका कनेक्शन धीमा है, थोड़ा ज़्यादा समय लग सकता है</string>
+    <string name="launch_internet_unverified">जुड़े हैं, पर इंटरनेट रुक-रुक कर चल रहा है</string>
+    <string name="launch_server_waiting">इंतज़ार…</string>
+    <string name="launch_server_working">जुड़ रहे हैं…</string>
+    <string name="launch_server_still">अब भी कोशिश जारी है, इंतज़ार के लिए शुक्रिया</string>
+    <string name="launch_server_ok">जुड़ गए</string>
+</resources>

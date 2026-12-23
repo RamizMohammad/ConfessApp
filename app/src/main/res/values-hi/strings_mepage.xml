@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="settings_mepage">Me पेज</string>
+    <string name="mepage_sub">सेक्शन को अपने क्रम में खींचें और जो ज़रूरी नहीं उन्हें बंद करें। सेटिंग हमेशा सबसे नीचे रहती है।</string>
+    <string name="mepage_people">फ़ॉलोइंग और फ़ॉलोअर</string>
+    <string name="mepage_shown">दिख रहे</string>
+    <string name="mepage_hidden">छिपे हुए</string>
+    <string name="mepage_reset">पहले वाले पेज पर वापस</string>
+    <string name="mepage_arrange">यह पेज सजाएँ</string>
+    <string name="cd_show_section">Me पेज पर %1$s दिखाएँ</string>
+</resources>

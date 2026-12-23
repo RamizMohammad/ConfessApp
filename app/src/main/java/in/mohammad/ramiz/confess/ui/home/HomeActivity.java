@@ -156,6 +156,7 @@ public class HomeActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        in.mohammad.ramiz.confess.ui.avatar.AuraRetirement.check(this);      // still on a retired aura → new avatar
         // Back from Settings → Bottom bar: the reader may have changed the bar.
         NavBar.applyLook(this, b.bottomBar);
         applyDock(dockFor(tab), true);                                  // applyLook set the reader's shape

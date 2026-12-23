@@ -171,6 +171,16 @@
                     android:id="@+id/appearance"
                     layout="@layout/view_setting_row" />
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/hairline"
+                    android:layout_marginStart="56dp"
+                    android:background="@color/hairline" />
+
+                <include
+                    android:id="@+id/language"
+                    layout="@layout/view_setting_row" />
+
             </LinearLayout>
 
             <!-- Bottom bar: its own card (tab order, floating / docked, glass / solid) -->

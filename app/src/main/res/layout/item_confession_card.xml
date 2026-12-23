@@ -148,6 +148,23 @@
                 android:visibility="gone" />
         </FrameLayout>
 
+        <!-- Written in another language than the app's: Translate (on the phone, ML Kit) / See original -->
+        <TextView
+            android:id="@+id/translate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:drawableStart="@drawable/ic_globe"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/paper_meta"
+            android:gravity="center_vertical"
+            android:minHeight="32dp"
+            android:text="@string/translate_action"
+            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+            android:textColor="@color/paper_meta"
+            android:visibility="gone" />
+
         <!-- GIF confession: the GIPHY GIF under the words (blurred with them when sensitive). -->
         <in.mohammad.ramiz.confess.ui.components.AspectImageView
             android:id="@+id/gif"

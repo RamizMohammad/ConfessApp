@@ -71,6 +71,9 @@ public class SettingsActivity extends BaseActivity {
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         SettingRows.setup(b.appearance, R.drawable.ic_eye, R.string.settings_appearance_row);
+        SettingRows.setup(b.language, R.drawable.ic_globe, R.string.settings_language_row);
+        SettingRows.chevron(b.language);
+        b.language.row.setOnClickListener(v -> startActivity(new android.content.Intent(this, LanguageActivity.class)));
         SettingRows.setup(b.navBar, R.drawable.ic_dock, R.string.settings_navbar);
         SettingRows.subtitle(b.navBar, R.string.settings_navbar_row_sub);
         SettingRows.setup(b.reading, R.drawable.ic_book_open, R.string.settings_reading_row);
@@ -164,6 +167,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         render(me != null ? me : SessionManager.get().cachedMe());   // back from a sub-screen: new summaries
+        SettingRows.value(b.language, in.mohammad.ramiz.confess.data.locale.AppLanguage.current(this).nativeName);
         in.mohammad.ramiz.confess.ui.journey.JourneyPill.bind(b.journeyPill, b.journeyText, b.journeyPoints);
         refresh();
     }

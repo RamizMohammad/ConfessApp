@@ -323,6 +323,8 @@ public class SideDrawer extends FrameLayout {
 
         section(R.string.drawer_section_quick);
         superDarkRow();
+        row(R.drawable.ic_globe, R.string.settings_language_row,
+                () -> start(in.mohammad.ramiz.confess.ui.settings.LanguageActivity.class));
         row(R.drawable.ic_palette, R.string.drawer_appearance,
                 () -> start(in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.class));
         row(R.drawable.ic_bell, R.string.drawer_notif_settings, () -> Nav.notificationSettings(c));

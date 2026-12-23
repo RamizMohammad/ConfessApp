@@ -78,6 +78,7 @@ public final class PostCardBinder {
         in.mohammad.ramiz.confess.ui.components.PaperTone.apply(b.card);                     // text + icons follow the paper / text tone
         in.mohammad.ramiz.confess.ui.theme.ThemeUi.ornament(b.card);                         // live theme's ornament (or none)
         bindSensitive(b, post);
+        ConfessionTranslator.bind(b, post);              // "Translate" when it's in another language
         bindScore(b, post);
         bindTaps(b, post, l, true);
         b.responses.setOnClickListener(v -> l.onOpen(post, true));

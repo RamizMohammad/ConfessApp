@@ -188,7 +188,7 @@ public class WelcomeActivity extends BaseActivity {
             p.postId = "sample-" + i;
             p.author = new Author();
             p.author.alias = aliases[i % aliases.length];
-            p.author.avatar = String.format(java.util.Locale.ROOT, "aura_%02d", (i * 5) % 12 + 1);
+            p.author.avatar = in.mohammad.ramiz.confess.ui.components.AvatarGallery.spec(i * 5);   // sample faces
             p.text = texts[i];
             String mood = i < moods.length ? moods[i] : "";
             p.mood = mood.isEmpty() ? null : mood;

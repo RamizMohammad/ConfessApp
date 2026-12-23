@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Avatar studio: big live preview · part chips (Skin, Hair, …) · a grid of choices ·
+  Avatar studio: big live preview · Looks + part chips (Skin, Face, Hair, …) · a grid of choices ·
   "Use this avatar". Shuffle in the top bar for a random look.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -45,17 +45,30 @@
             app:icon="@drawable/ic_shuffle" />
     </FrameLayout>
 
-    <!-- Preview -->
-    <FrameLayout
+    <!-- Preview (a moving backdrop plays here) + the look's name when it's one of the ready-made ones -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="208dp">
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/space_sm"
+        android:paddingBottom="@dimen/space_sm">
 
         <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
             android:id="@+id/preview"
             android:layout_width="184dp"
-            android:layout_height="184dp"
-            android:layout_gravity="center" />
-    </FrameLayout>
+            android:layout_height="184dp" />
+
+        <TextView
+            android:id="@+id/lookName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:minHeight="18dp"
+            android:textAppearance="@style/TextAppearance.Confess.Meta"
+            android:textColor="@color/text_secondary"
+            android:textStyle="italic" />
+    </LinearLayout>
 
     <!-- Parts -->
     <HorizontalScrollView

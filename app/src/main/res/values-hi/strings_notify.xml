@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="notify_ask_title">जानिए जब आपके शब्द किसी तक पहुँचें</string>
+    <string name="notify_ask_body">जब कोई आपका कन्फ़ेशन महसूस करे, उस पर जवाब दे या आपको फ़ॉलो करे, और जब आपकी पढ़ी किताब में नया चैप्टर आए, तब एक हल्का-सा इशारा पाइए। इसके सिवा कुछ नहीं। कौन-से चाहिए, यह आप सेटिंग में चुनें।</string>
+    <string name="notify_ask_allow">नोटिफ़िकेशन चालू करें</string>
+    <string name="notify_ask_later">अभी नहीं</string>
+    <string name="notify_ask_blocked_body">इस फ़ोन पर Confess के नोटिफ़िकेशन बंद हैं, इसलिए आपको पता नहीं चलेगा जब कोई आपके शब्द महसूस करे या जवाब दे। आप इन्हें फ़ोन की सेटिंग में चालू कर सकते हैं।</string>
+    <string name="notify_ask_open_settings">सेटिंग खोलें</string>
+    <string name="notify_ask_on">नोटिफ़िकेशन चालू हैं। आपको पता चलेगा जब आपके शब्द किसी तक पहुँचेंगे।</string>
+</resources>

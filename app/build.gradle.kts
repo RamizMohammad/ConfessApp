@@ -77,6 +77,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Settings → System → Languages: en-XA (long, accented) and ar-XB (right-to-left) show
+            // any text still in plain English, cut off or laid out the wrong way.
+            isPseudoLocalesEnabled = true
+        }
         release {
             isDebuggable = false
             isMinifyEnabled = true
@@ -86,6 +91,12 @@ android {
                 "proguard-rules.pro"
             )
         }
+    }
+
+    lint {
+        // Translations are filled by scripts/translate_strings.py; a string it leaves out falls back to
+        // English on purpose, so a missing one is a warning, not a build error.
+        warning += "MissingTranslation"
     }
 
     buildFeatures {
@@ -156,6 +167,9 @@ dependencies {
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
     implementation(libs.firebase.perf)
+    // Translate confessions on the phone (language packs download on first use)
+    implementation(libs.mlkit.translate)
+    implementation(libs.mlkit.language.id)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

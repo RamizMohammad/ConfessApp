@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="drawer_cd">मेन्यू</string>
+    <string name="drawer_view_profile">अपनी प्रोफ़ाइल देखें</string>
+    <string name="drawer_section_pages">पेज</string>
+    <string name="drawer_section_quick">क्विक सेटिंग</string>
+    <string name="drawer_section_more">और</string>
+    <string name="drawer_home">होम</string>
+    <string name="drawer_books">Books</string>
+    <string name="drawer_whispers">Whispers</string>
+    <string name="drawer_notifications">नोटिफ़िकेशन</string>
+    <string name="drawer_search">खोजें</string>
+    <string name="drawer_map">कन्फ़ेशन मैप</string>
+    <string name="drawer_journey">आपकी Journey</string>
+    <string name="drawer_letters">मेरी चिट्ठियाँ</string>
+    <string name="drawer_drafts">ड्राफ़्ट</string>
+    <string name="drawer_my_books">मेरी लिखी जा रही किताबें</string>
+    <string name="drawer_close_friends">क्लोज़ फ़्रेंड्स</string>
+    <string name="drawer_letty">Letty</string>
+    <string name="drawer_super_dark">सुपर डार्क</string>
+    <string name="drawer_appearance">दिखावट</string>
+    <string name="drawer_notif_settings">नोटिफ़िकेशन सेटिंग</string>
+    <string name="drawer_messages_settings">मैसेज सेटिंग</string>
+    <string name="drawer_security">लॉक और सुरक्षा</string>
+    <string name="drawer_bottom_bar">नीचे की बार</string>
+    <string name="drawer_all_settings">सभी सेटिंग</string>
+    <string name="drawer_feature">फ़ीचर सुझाएँ</string>
+    <string name="drawer_footer">Confess · वर्ज़न %1$s</string>
+</resources>

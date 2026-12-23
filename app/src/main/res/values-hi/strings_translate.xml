@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="translate_action">अनुवाद करें</string>
+    <string name="translate_original">मूल देखें</string>
+    <string name="translate_from">%1$s से अनुवादित · %2$s</string>
+    <string name="translate_working">अनुवाद हो रहा है…</string>
+    <string name="translate_downloading">%1$s तैयार हो रही है (सिर्फ़ पहली बार)…</string>
+    <string name="translate_failed">इसका अनुवाद नहीं हो सका। Wi-Fi पर फिर कोशिश करें।</string>
+</resources>

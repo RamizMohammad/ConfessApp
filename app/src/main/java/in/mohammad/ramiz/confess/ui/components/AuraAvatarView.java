@@ -14,6 +14,8 @@ import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.graphics.SweepGradient;
 import android.graphics.drawable.Drawable;
+import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.SoundEffectConstants;
 import android.view.View;
@@ -82,6 +84,16 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     /** Designed avatar, drawn by AvatarRenderer at this view's size. */
     @Nullable private AvatarSpec customSpec;
 
+    // Moving backdrop (AvatarSpec.Part.MOTION): big avatars draw the backdrop and the person as two
+    // layers with the motion live between them; small ones (lists) show one still frame.
+    private static final float LIVE_MIN_DP = 56f;
+    private static final long FRAME_MS = 33L;                  // ~30 fps is plenty for drifting stars
+    private boolean live;
+    private long liveStart;
+    private final Paint liveBackPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint liveFigurePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Runnable liveTick = this::invalidate;
+
     // Story ring
     private static final long STORY_ANIM_MS = 260;
     private final Paint storyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -132,7 +144,10 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
 
     // ── Public API ──────────────────────────────────────────────────────────
 
-    /** Server avatar value: "aura_01"…"aura_12" (or anything — falls back by hash). */
+    /**
+     * Server avatar value: a designed avatar ("av1:…"), an old uploaded photo (https://…), or a
+     * retired aura ("aura_01"…"aura_12", still drawn for people whose app hasn't swapped it yet).
+     */
     public void setAvatar(@Nullable String value) {
         setAura(Aura.resolve(value));
         if (AvatarSpec.isSpec(value)) {                       // a designed avatar ("av1:…")
@@ -147,6 +162,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         }
         if (customSpec != null) {
             customSpec = null;
+            live = false;
             photo = null;
             updatePhotoShader();
         }
@@ -157,6 +173,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     /** Show a photo picked on this phone (Edit profile preview, before upload). */
     public void setLocalPhoto(@Nullable Bitmap bitmap) {
         customSpec = null;
+        live = false;
         cancelPhoto();
         photoUrl = null;
         photo = bitmap;
@@ -205,8 +222,37 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
 
     private void renderCustom() {
         if (customSpec == null || r <= 0) return;
-        photo = AvatarRenderer.bitmap(customSpec, Math.round(r * 2));
+        int px = Math.round(r * 2);
+        photo = AvatarRenderer.bitmap(customSpec, px);
+        live = customSpec.moves() && px >= LIVE_MIN_DP * density && motionAllowed();
+        if (live) {
+            liveBackPaint.setShader(layerShader(AvatarRenderer.backdropBitmap(customSpec, px)));
+            liveFigurePaint.setShader(layerShader(AvatarRenderer.figureBitmap(customSpec, px)));
+            if (liveStart == 0L) liveStart = SystemClock.uptimeMillis();
+        } else {
+            liveBackPaint.setShader(null);
+            liveFigurePaint.setShader(null);
+            removeCallbacks(liveTick);
+        }
         updatePhotoShader();
+    }
+
+    /** One layer of a moving avatar, laid over this view's circle. */
+    private BitmapShader layerShader(@NonNull Bitmap layer) {
+        BitmapShader shader = new BitmapShader(layer, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+        Matrix m = new Matrix();
+        float scale = r * 2f / layer.getWidth();
+        m.setScale(scale, scale);
+        m.postTranslate(cx - r, cy - r);
+        shader.setLocalMatrix(m);
+        return shader;
+    }
+
+    /** Still when the phone's animations are off or battery saver is on. */
+    private boolean motionAllowed() {
+        if (!ValueAnimator.areAnimatorsEnabled()) return false;
+        PowerManager pm = getContext().getSystemService(PowerManager.class);
+        return pm == null || !pm.isPowerSaveMode();
     }
 
     private void cancelPhoto() {
@@ -365,7 +411,15 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     }
 
     @Override
+    public void onVisibilityAggregated(boolean isVisible) {
+        super.onVisibilityAggregated(isVisible);
+        if (!isVisible) removeCallbacks(liveTick);
+        else if (live) invalidate();                     // picks the motion up again
+    }
+
+    @Override
     protected void onDetachedFromWindow() {
+        removeCallbacks(liveTick);
         StoryRings.removeListener(this);
         if (storyAnim != null) {
             storyAnim.cancel();
@@ -482,6 +536,26 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     }
 
     private void drawAvatar(@NonNull Canvas canvas) {
+        if (live && customSpec != null && liveBackPaint.getShader() != null && liveFigurePaint.getShader() != null) {
+            canvas.drawCircle(cx, cy, r, liveBackPaint);
+            int save = canvas.save();
+            canvas.clipPath(clip);
+            canvas.translate(cx - r, cy - r);
+            canvas.scale(r * 2f / 100f, r * 2f / 100f);
+            float t = (SystemClock.uptimeMillis() - liveStart) / 1000f;
+            AvatarMotion.draw(canvas, customSpec.get(AvatarSpec.Part.MOTION), customSpec.hashCode(),
+                    AvatarRenderer.lightBackdrop(customSpec.get(AvatarSpec.Part.BACKDROP)), t);
+            canvas.restoreToCount(save);
+            canvas.drawCircle(cx, cy, r, liveFigurePaint);
+            canvas.drawCircle(cx, cy, r - rim.getStrokeWidth() / 2f, rim);
+            if (selectedRing) {
+                float ringR = r + (RING_GAP_DP + RING_WIDTH_DP / 2f) * density;
+                canvas.drawCircle(cx, cy, ringR, ring);
+            }
+            removeCallbacks(liveTick);
+            if (isAttachedToWindow() && isShown()) postOnAnimationDelayed(liveTick, FRAME_MS);
+            return;
+        }
         if (photo != null && photoPaint.getShader() != null) {
             canvas.drawCircle(cx, cy, r, photoPaint);
             canvas.drawCircle(cx, cy, r - rim.getStrokeWidth() / 2f, rim);

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="error_rate_limited">थोड़ा धीरे — एक मिनट बाद फिर कोशिश करें।</string>
+    <string name="error_content_flagged">यह पोस्ट नहीं हो सकता। यह हमारी गाइडलाइन के ख़िलाफ़ है।</string>
+    <string name="error_moderation_unavailable">अभी हम आपके शब्द जाँच नहीं पाए। थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="error_alias_taken">यह नाम पहले से लिया जा चुका है।</string>
+    <string name="error_account_exists">इस Google अकाउंट का Confess अकाउंट पहले से है।</string>
+    <string name="error_wrong_password">यह सही नहीं है। फिर से कोशिश करें।</string>
+    <string name="error_comments_disabled">लिखने वाले ने इस कन्फ़ेशन पर जवाब बंद कर दिए हैं।</string>
+    <string name="error_not_found">यह अब मौजूद नहीं है।</string>
+    <string name="error_session">आपका सेशन ख़त्म हो गया। कृपया फिर से साइन इन करें।</string>
+    <string name="error_insecure_connection">यह कनेक्शन वेरिफ़ाई नहीं हो सका, इसलिए कुछ भेजा या दिखाया नहीं गया। कोई प्रॉक्सी, VPN या पब्लिक Wi-Fi रुकावट डाल रहा हो सकता है। दूसरा नेटवर्क आज़माएँ।</string>
+    <string name="error_integrity_failed">यह फ़ोन या Confess की यह कॉपी वेरिफ़ाई नहीं हो सकी। आगे बढ़ने के लिए Google Play से Confess इंस्टॉल करें।</string>
+    <string name="error_blocked">यहाँ से बहुत सारी अजीब रिक्वेस्ट आईं। कुछ देर बाद फिर कोशिश करें।</string>
+    <string name="tampered_title">Confess की यह कॉपी बदली गई है</string>
+    <string name="tampered_body">इस पर हमारा साइन नहीं है, इसलिए इस पर आपके अकाउंट का भरोसा नहीं किया जा सकता। Google Play से Confess इंस्टॉल करें।</string>
+    <string name="tampered_action">Google Play खोलें</string>
+</resources>

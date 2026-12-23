@@ -40,7 +40,7 @@
     <string name="settings_push_system_sub">Choose which kinds reach you in Android settings</string>
 
     <string name="settings_section_profile">PROFILE</string>
-    <string name="settings_edit_profile">Aura &amp; about</string>
+    <string name="settings_edit_profile">Avatar &amp; about</string>
     <string name="settings_edit_profile_sub">Change how you appear</string>
 
     <string name="settings_section_support">SUPPORT</string>
@@ -102,14 +102,16 @@
     <string name="password_changed">Password changed.</string>
 
     <!-- Edit profile (S13) -->
-    <string name="edit_title">Aura &amp; about</string>
+    <string name="edit_title">Avatar &amp; about</string>
     <string name="edit_lead">“Change how you appear in the dark. Your letters stay yours.”</string>
     <string name="edit_preview">PREVIEW</string>
     <string name="edit_about_label">ABOUT</string>
     <string name="edit_about_hint">A line about you (optional)</string>
     <string name="edit_alias_label">ALIAS</string>
     <string name="edit_alias_note">Aliases can\'t be changed — they keep your letters and responses linked.</string>
-    <string name="edit_aura_label">OR CHOOSE AN AURA</string>
+    <string name="edit_aura_label">OR PICK A READY-MADE LOOK</string>
+    <!-- Edit profile: the account still has a retired aura (the app swaps it on Home) -->
+    <string name="edit_aura_retired">Your aura (retired)</string>
     <string name="edit_photo_label">PROFILE PHOTO</string>
     <string name="edit_photo_pick">Choose a photo</string>
     <string name="edit_photo_change">Change photo</string>
@@ -153,7 +155,7 @@
     <string name="settings_reading_value">%1$d · %2$s</string>
     <string name="settings_section_people">PEOPLE</string>
     <string name="settings_section_paper">PAPER &amp; TEXT</string>
-    <string name="settings_profile_card_sub">Your aura &amp; about</string>
+    <string name="settings_profile_card_sub">Your avatar &amp; about</string>
     <string name="settings_appearance_row">Paper, text &amp; bursts</string>
     <string name="settings_appearance_sub">How cards and book pages look</string>
     <string name="settings_appearance_bright">Bright</string>

@@ -213,7 +213,9 @@ public final class ApiClient {
     private static final Interceptor headers = chain -> {
         Request.Builder rb = chain.request().newBuilder()
                 .header("x-api-key", BuildConfig.CLIENT_API)
-                .header("Accept", "application/json");
+                .header("Accept", "application/json")
+                // The app's language (Settings → Language, else the phone's), so the server can answer in it
+                .header("Accept-Language", in.mohammad.ramiz.confess.data.locale.AppLanguage.headerTag());
         return chain.proceed(rb.build());
     };
 

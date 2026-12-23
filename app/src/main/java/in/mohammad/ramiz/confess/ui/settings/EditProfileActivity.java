@@ -32,18 +32,19 @@ import in.mohammad.ramiz.confess.databinding.ActivityEditProfileBinding;
 import in.mohammad.ramiz.confess.databinding.ItemAuraTileBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.avatar.AvatarStudioActivity;
-import in.mohammad.ramiz.confess.ui.components.Aura;
+import in.mohammad.ramiz.confess.ui.components.AvatarGallery;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.PhotoPrep;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 
 /**
- * S13 · Avatar, aura & about. Old: ProfilePage (6 avatar PNGs) + UpdateAbout.
+ * S13 · Avatar & about. Old: ProfilePage (6 avatar PNGs) + UpdateAbout.
  *
  *  - avatar: designed in AvatarStudioActivity (illustrated, never a photo) → "av1:…" → POST users/me/avatar.
  *    Photo uploads are gone from the app; an old uploaded photo still shows until replaced.
- *  - aura: the 12 presets → POST users/me/avatar
+ *  - ready-made looks: 12 of AvatarGallery in a grid (all of them in the studio). Auras were retired in 6.3;
+ *    one that hasn't been swapped yet still shows until another avatar is picked.
  *  - about: moderated, 451 shows inline
  * Saves only what changed. The alias is fixed (no endpoint to change it).
  */
@@ -54,8 +55,8 @@ public class EditProfileActivity extends BaseActivity {
     private final List<ItemAuraTileBinding> tiles = new ArrayList<>();
     private String originalAvatar = "";
     private String originalAbout = "";
-    /** Chosen aura, or null while a designed avatar (or an old photo) is the avatar. */
-    @Nullable private Aura selected;
+    /** The looks shown in the grid (indexes into AvatarGallery). */
+    private final List<Integer> shown = new ArrayList<>();
     /** A designed avatar ("av1:…"), or null. */
     @Nullable private String designed;
     private boolean saving;
@@ -85,10 +86,8 @@ public class EditProfileActivity extends BaseActivity {
         buildGrid();
         if (AvatarSpec.isSpec(originalAvatar)) {
             showDesigned(originalAvatar, false);
-        } else if (PhotoPrep.isPhoto(originalAvatar)) {
-            showCurrentPhoto();
         } else {
-            select(Aura.resolve(originalAvatar), false);
+            showCurrentPhoto();                            // an old photo, or an aura not swapped yet
         }
         if (savedInstanceState == null) b.aboutInput.setText(originalAbout);
         b.aboutInput.addTextChangedListener(new SimpleTextWatcher(t -> {
@@ -102,8 +101,6 @@ public class EditProfileActivity extends BaseActivity {
 
         b.pickPhoto.setOnClickListener(v -> studio.launch(AvatarStudioActivity.intent(this,
                 designed != null ? designed : (AvatarSpec.isSpec(originalAvatar) ? originalAvatar : null), false)));
-        b.removePhoto.setOnClickListener(v -> select(Aura.resolve(
-                Aura.fromId(originalAvatar) != null ? originalAvatar : "aura_04"), true));
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         b.save.setOnClickListener(v -> save());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -114,70 +111,64 @@ public class EditProfileActivity extends BaseActivity {
     // ── Designed avatar ──────────────────────────────────────────────────────
 
     private void showDesigned(@NonNull String spec, boolean fromUser) {
-        designed = spec;
-        selected = null;
-        markTiles(null);
-        b.preview.setAvatar(spec);
-        b.auraName.setText(R.string.avs_name);
-        b.removePhoto.setVisibility(View.VISIBLE);
-        b.pickPhoto.setText(R.string.avs_edit);
+        designed = AvatarSpec.parse(spec).encode();
+        int look = AvatarGallery.indexOf(designed);
+        markTiles(look);
+        b.preview.setAvatar(designed);
+        b.auraName.setText(look >= 0 ? AvatarGallery.name(this, look) : getString(R.string.avs_name));
+        b.pickPhoto.setText(look >= 0 ? R.string.avs_make_it_yours : R.string.avs_edit);
         b.photoError.setVisibility(View.GONE);
         if (fromUser) pop();
         updateSave();
     }
 
-    /** The account still uses an old uploaded photo: show it, nothing selected in the grid. */
+    /** The account still uses an old uploaded photo (or an aura): show it, nothing selected in the grid. */
     private void showCurrentPhoto() {
-        selected = null;
         designed = null;
-        markTiles(null);
+        markTiles(-1);
         b.preview.setAvatar(originalAvatar);
-        b.auraName.setText(R.string.edit_photo_name);
-        b.removePhoto.setVisibility(View.VISIBLE);
+        b.auraName.setText(PhotoPrep.isPhoto(originalAvatar) ? R.string.edit_photo_name : R.string.edit_aura_retired);
         b.pickPhoto.setText(R.string.avs_design);
     }
 
-    // ── Aura grid (same tiles as onboarding) ─────────────────────────────────
+    // ── Ready-made looks (same tiles as onboarding) ──────────────────────────
 
     private void buildGrid() {
+        List<Integer> all = new ArrayList<>();
+        for (int i = 0; i < AvatarGallery.size(); i++) all.add(i);
+        java.util.Collections.shuffle(all, new java.util.Random());
+        int mine = AvatarGallery.indexOf(originalAvatar);
+        if (mine >= 0) {                                    // their look first, so it shows as picked
+            all.remove(Integer.valueOf(mine));
+            all.add(0, mine);
+        }
+        shown.addAll(all.subList(0, Math.min(12, all.size())));
         int m = Math.round(5 * getResources().getDisplayMetrics().density);
-        for (Aura aura : Aura.values()) {
+        for (int look : shown) {
             ItemAuraTileBinding tile = ItemAuraTileBinding.inflate(LayoutInflater.from(this), b.grid, false);
-            tile.aura.setAura(aura);
-            tile.label.setText(getString(R.string.avatar_short, aura.number()));
-            tile.getRoot().setContentDescription(getString(R.string.avatar_label, aura.number(), aura.displayName));
+            String name = AvatarGallery.name(this, look);
+            tile.aura.setAvatar(AvatarGallery.spec(look));
+            tile.label.setText(name);
+            tile.getRoot().setContentDescription(name);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
             lp.width = 0;
             lp.setMargins(m, m, m, m);
             tile.getRoot().setLayoutParams(lp);
-            tile.getRoot().setOnClickListener(v -> select(aura, true));
+            tile.getRoot().setOnClickListener(v -> showDesigned(AvatarGallery.spec(look), true));
             tiles.add(tile);
             b.grid.addView(tile.getRoot());
         }
     }
 
-    private void markTiles(@Nullable Aura aura) {
-        for (ItemAuraTileBinding t : tiles) {
-            boolean on = t.aura.getAura() == aura;
+    private void markTiles(int look) {
+        for (int i = 0; i < tiles.size(); i++) {
+            boolean on = shown.get(i) == look;
+            ItemAuraTileBinding t = tiles.get(i);
             t.getRoot().setSelected(on);
             t.check.setVisibility(on ? View.VISIBLE : View.GONE);
             t.label.setTextColor(getColor(on ? R.color.amber : R.color.text_secondary));
         }
-    }
-
-    /** An aura replaces a designed avatar or an old photo. */
-    private void select(Aura aura, boolean fromUser) {
-        selected = aura;
-        designed = null;
-        markTiles(aura);
-        b.preview.setAvatar(aura.id);
-        b.auraName.setText(getString(R.string.avatar_label, aura.number(), aura.displayName));
-        b.removePhoto.setVisibility(View.GONE);
-        b.pickPhoto.setText(R.string.avs_design);
-        b.photoError.setVisibility(View.GONE);
-        if (fromUser) pop();
-        updateSave();
     }
 
     private void pop() {
@@ -199,10 +190,10 @@ public class EditProfileActivity extends BaseActivity {
         b.previewAbout.setText("“" + a + "”");
     }
 
-    /** The value to save ("aura_04" / "av1:…"), or null when the avatar didn't change. */
+    /** The value to save ("av1:…"), or null when the avatar didn't change. */
     @Nullable
     private String newAvatar() {
-        String v = designed != null ? designed : selected != null ? selected.id : null;
+        String v = designed;
         return v == null || v.equalsIgnoreCase(originalAvatar) ? null : v;
     }
 
@@ -289,7 +280,6 @@ public class EditProfileActivity extends BaseActivity {
         b.save.setText(on ? label : R.string.edit_save);
         b.aboutInput.setEnabled(!on);
         b.pickPhoto.setEnabled(!on);
-        b.removePhoto.setEnabled(!on);
         b.grid.setEnabled(!on);
         updateSave();
     }

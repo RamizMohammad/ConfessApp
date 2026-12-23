@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
@@ -43,6 +44,8 @@ public final class ConfessDialog {
 
     private final Context ctx;
     @DrawableRes private int icon;
+    /** An avatar ("av1:…") shown big in place of the icon disc. */
+    @Nullable private String avatar;
     @Nullable private CharSequence title, body, primaryLabel, secondaryLabel;
     @StringRes private int passwordHint;
     private boolean danger, cancelable = true;
@@ -62,6 +65,9 @@ public final class ConfessDialog {
     }
 
     @NonNull public ConfessDialog icon(@DrawableRes int res) { icon = res; return this; }
+
+    /** Shows this avatar (96 dp, moving backdrop and all) instead of the icon disc. */
+    @NonNull public ConfessDialog avatar(@Nullable String value) { avatar = value; return this; }
     @NonNull public ConfessDialog title(@StringRes int res) { title = ctx.getString(res); return this; }
     @NonNull public ConfessDialog body(@StringRes int res) { body = ctx.getString(res); return this; }
     @NonNull public ConfessDialog body(@Nullable CharSequence text) { body = text; return this; }
@@ -113,7 +119,22 @@ public final class ConfessDialog {
                     | (passwordHint != 0 ? WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE : 0));
         }
 
-        if (icon != 0) b.icon.setImageResource(icon); else b.iconDisc.setVisibility(View.GONE);
+        if (avatar != null) {
+            float dp = ctx.getResources().getDisplayMetrics().density;
+            AuraAvatarView face = new AuraAvatarView(ctx);
+            face.setAvatar(avatar);
+            b.iconDisc.removeAllViews();
+            b.iconDisc.setBackground(null);
+            ViewGroup.LayoutParams lp = b.iconDisc.getLayoutParams();
+            lp.width = lp.height = Math.round(96 * dp);
+            b.iconDisc.setLayoutParams(lp);
+            b.iconDisc.addView(face, new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        } else if (icon != 0) {
+            b.icon.setImageResource(icon);
+        } else {
+            b.iconDisc.setVisibility(View.GONE);
+        }
         b.title.setText(title);
         if (body != null) {
             b.body.setVisibility(View.VISIBLE);

@@ -64,7 +64,8 @@ What's new in Confess 6.2
 - `app/src/main/assets/whats_new.json`: the 6.2 notes for the in-app What's new list. A release build warns if a versionCode has no entry.
 
 ### Store listing
-- **Feature graphic and screenshots:** to make. Suggested: Journey · story stickers · super dark (moon) · side menu · story like and reply · Whispers requests.
+- **Feature graphic:** feature-graphic.png (1024×500) · feature-graphic@2x.png
+- **Screenshots (1080×1920):** screenshot-01-journey.png · screenshot-02-story-stickers.png · screenshot-03-like-and-reply.png · screenshot-04-share-to-story.png · screenshot-05-whispers-requests.png · screenshot-06-super-dark.png · screenshot-07-side-menu.png · screenshot-08-fresh-feed.png
 - **Data safety, before publishing:**
   - App info and performance → Crash logs: collected, not shared, optional (Send crash reports).
   - App info and performance → Diagnostics: collected, not shared, optional.

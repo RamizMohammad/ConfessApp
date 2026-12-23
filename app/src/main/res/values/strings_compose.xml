@@ -23,7 +23,7 @@
 
     <string name="compose_release">Release into the dark</string>
     <string name="compose_checking">Reading your words…</string>
-    <string name="compose_footnote">Only your alias and aura are shown.\nYou can delete it anytime.</string>
+    <string name="compose_footnote">Only your alias and avatar are shown.\nYou can delete it anytime.</string>
     <string name="compose_released">Released. Your words are out there now.</string>
 
     <!-- Moderation -->
@@ -70,5 +70,5 @@
     <string name="compose_options_label">BEFORE IT GOES OUT</string>
     <string name="compose_options_title">How should it land?</string>
     <string name="compose_options_back">Edit</string>
-    <string name="compose_options_note">Only your alias and aura are shown. You can delete it anytime.</string>
+    <string name="compose_options_note">Only your alias and avatar are shown. You can delete it anytime.</string>
 </resources>

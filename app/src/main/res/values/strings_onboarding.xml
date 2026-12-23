@@ -34,19 +34,18 @@
     <string name="bio_prompt_title">Confirm it\'s you</string>
     <string name="bio_prompt_subtitle">Use your fingerprint to unlock Confess</string>
     <string name="bio_failed">Biometric unlock wasn\'t turned on.</string>
-    <string name="alias_next">Next: choose aura</string>
+    <string name="alias_next">Next: choose your avatar</string>
 
     <!-- S5 Avatar -->
     <string name="avatar_title">Pick a face that isn\'t yours.</string>
-    <string name="avatar_subtitle">An abstract aura to carry your words into the dark.</string>
-    <string name="avatar_assigned">Your aura</string>
-    <string name="avatar_label">Aura %1$02d · %2$s</string>
-    <string name="avatar_short">Aura %1$02d</string>
-    <string name="avatar_random">Random aura</string>
-    <string name="avatar_collection">Aura collection (12)</string>
+    <string name="avatar_subtitle">An illustrated face to carry your words into the dark. Pick a look, shuffle, or design your own.</string>
+    <string name="avatar_assigned">Your avatar</string>
+    <string name="avatar_random">Random avatar</string>
+    <string name="avatar_collection">Ready-made looks</string>
+    <string name="avatar_all_looks">See all looks</string>
     <string name="about_label">A line about you · optional</string>
     <string name="about_hint">Writing what I can only say at night…</string>
-    <string name="avatar_privacy">Your aura isn\'t linked to your Google account. Everyone else only ever sees this and your alias.</string>
+    <string name="avatar_privacy">Your avatar isn\'t linked to your Google account. Everyone else only ever sees this and your alias.</string>
     <string name="avatar_enter">Enter Confess</string>
     <string name="avatar_creating">Creating your space…</string>
     <string name="register_alias_taken">Someone just took that alias. Pick another one.</string>

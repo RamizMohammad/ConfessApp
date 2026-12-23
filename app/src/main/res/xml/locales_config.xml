@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages Confess offers (Android 13+ lists these under System settings > Apps > Confess > Language).
+     Keep in step with data/locale/AppLanguage.ALL and scripts/translate_strings.py. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="hi" />
+    <locale android:name="bn" />
+    <locale android:name="mr" />
+    <locale android:name="ta" />
+    <locale android:name="te" />
+    <locale android:name="kn" />
+    <locale android:name="gu" />
+    <locale android:name="ml" />
+    <locale android:name="pa" />
+    <locale android:name="ur" />
+    <locale android:name="es-419" />
+    <locale android:name="es" />
+    <locale android:name="pt-BR" />
+    <locale android:name="fr" />
+    <locale android:name="de" />
+    <locale android:name="it" />
+    <locale android:name="nl" />
+    <locale android:name="pl" />
+    <locale android:name="ru" />
+    <locale android:name="uk" />
+    <locale android:name="tr" />
+    <locale android:name="ar" />
+    <locale android:name="fa" />
+    <locale android:name="id" />
+    <locale android:name="ms" />
+    <locale android:name="fil" />
+    <locale android:name="vi" />
+    <locale android:name="th" />
+    <locale android:name="ja" />
+    <locale android:name="ko" />
+    <locale android:name="zh-Hans" />
+    <locale android:name="zh-Hant" />
+    <locale android:name="sw" />
+</locale-config>

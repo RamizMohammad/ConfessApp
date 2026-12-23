@@ -12,7 +12,7 @@
     <string name="cd_tour_page">Page %1$d of %2$d</string>
 
     <string name="tour_welcome_title">Welcome to Confess</string>
-    <string name="tour_welcome_body">Say what you can\'t say anywhere else. Only your alias and aura are ever shown.</string>
+    <string name="tour_welcome_body">Say what you can\'t say anywhere else. Only your alias and avatar are ever shown.</string>
     <string name="tour_welcome_p1">Here\'s a quick look at what you can do</string>
     <string name="tour_welcome_p2">Swipe or tap Next. Skip any time</string>
 

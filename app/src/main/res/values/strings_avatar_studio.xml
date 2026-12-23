@@ -5,7 +5,6 @@
     <string name="avs_use">Use this avatar</string>
     <string name="avs_design">Design your avatar</string>
     <string name="avs_edit">Edit your avatar</string>
-    <string name="avs_use_aura">Use aura</string>
     <string name="avs_label">AVATAR</string>
     <string name="avs_name">Your avatar</string>
     <string name="avs_note">Make a little you — not the real you. Illustrated avatars keep Confess anonymous.</string>
@@ -23,4 +22,62 @@
     <string name="avs_hat">Headwear</string>
     <string name="avs_outfit">Outfit</string>
     <string name="avs_backdrop">Backdrop</string>
+    <string name="avs_face">Face</string>
+    <string name="avs_eye_color">Eye colour</string>
+    <string name="avs_nose">Nose</string>
+    <string name="avs_marks">Details</string>
+    <string name="avs_earrings">Earrings</string>
+    <string name="avs_outfit_style">Clothes</string>
+    <string name="avs_pattern">Pattern</string>
+    <string name="avs_motion">Motion</string>
+    <!-- The hair colour part when a hijab or turban covers the hair: it picks the cloth instead -->
+    <string name="avs_cloth_color">Scarf colour</string>
+    <string name="avs_looks">Looks</string>
+    <string name="avs_make_it_yours">Make it yours</string>
+
+    <!-- Ready-made avatars (AvatarGallery), in the same order as its list. Add new ones at the end. -->
+    <string-array name="avatar_looks">
+        <item>Night owl</item>
+        <item>Chai break</item>
+        <item>Quiet reader</item>
+        <item>3 a.m. coder</item>
+        <item>Monsoon</item>
+        <item>Sunday nap</item>
+        <item>Skater</item>
+        <item>Night shift</item>
+        <item>Dhaba dreamer</item>
+        <item>Chalk and sunflowers</item>
+        <item>Old soul</item>
+        <item>Filmy</item>
+        <item>Space buns</item>
+        <item>Rainy window</item>
+        <item>Gym mornings</item>
+        <item>Poet</item>
+        <item>Bookworm</item>
+        <item>Night drive</item>
+        <item>Festival</item>
+        <item>Snow day</item>
+        <item>Lo-fi</item>
+        <item>Daydreamer</item>
+        <item>Rebel</item>
+        <item>Cozy</item>
+        <item>Stargazer</item>
+        <item>Ocean</item>
+        <item>Late bloomer</item>
+        <item>Gentle giant</item>
+        <item>Ink and paper</item>
+        <item>Firefly</item>
+        <item>Introvert</item>
+        <item>Sunflower</item>
+        <item>Calm</item>
+        <item>Party</item>
+        <item>Wanderer</item>
+        <item>Hopeful</item>
+    </string-array>
+
+    <!-- First open after auras were retired (6.3): they've been given a new avatar -->
+    <string name="aura_retired_title">Meet your new avatar</string>
+    <string name="aura_retired_body">Auras are retiring. We picked an illustrated avatar for you. Keep it, or make it yours: there are lots of new faces, hair, outfits and backdrops, and some of them move.</string>
+    <string name="aura_retired_edit">Make it yours</string>
+    <string name="aura_retired_keep">Keep it</string>
 </resources>

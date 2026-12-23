@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="app_name">Confess</string>
+    <string name="tagline_line1">अपने मन की बात कहो</string>
+    <string name="tagline_line2">बिना किसी गिल्ट के।</string>
+    <string name="tagline_sub">क्योंकि हम समाज नहीं हैं।</string>
+    <string name="action_back">वापस</string>
+    <string name="action_close">बंद करें</string>
+    <string name="action_cancel">रद्द करें</string>
+    <string name="action_continue">आगे बढ़ें</string>
+    <string name="action_retry">फिर से कोशिश करें</string>
+    <string name="action_more">और विकल्प</string>
+    <string name="action_save">सेव करें</string>
+    <string name="action_delete">डिलीट करें</string>
+    <string name="cd_felt">महसूस किया</string>
+    <string name="cd_responses">जवाब</string>
+    <string name="comments_closed">कमेंट बंद हैं</string>
+    <string name="read_more">और पढ़ें</string>
+    <string name="error_generic">हमारी तरफ़ कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
+    <string name="error_offline">आप ऑफ़लाइन हैं। आपके शब्द इंतज़ार करेंगे।</string>
+    <string name="sensitive_cover">संवेदनशील · पढ़ने के लिए टैप करें</string>
+    <string name="sensitive_mine">दूसरों को यह धुंधला दिखता है — यह संवेदनशील हो सकता है</string>
+    <string name="score_explain">संवेदनशीलता %1$d / 100। %2$d या उससे ज़्यादा होने पर कन्फ़ेशन तब तक धुंधला रहता है जब तक कोई उसे टैप न करे।</string>
+    <string name="score_explain_blurred">संवेदनशीलता %1$d / 100 — पढ़ने वालों के लिए टैप करने तक धुंधला (%2$d से)।</string>
+    <string name="cd_score">संवेदनशीलता स्कोर 100 में से %1$d</string>
+    <string name="cd_sensitive">संवेदनशील कन्फ़ेशन, धुंधला है। पढ़ने के लिए टैप करें।</string>
+    <string name="refresh_pull">रिफ़्रेश करने के लिए खींचें</string>
+    <string name="refresh_release">रिफ़्रेश करने के लिए छोड़ें</string>
+    <string name="refresh_refreshing">रिफ़्रेश हो रहा है…</string>
+</resources>

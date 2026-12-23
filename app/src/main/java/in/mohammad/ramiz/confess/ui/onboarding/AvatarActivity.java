@@ -28,13 +28,14 @@ import in.mohammad.ramiz.confess.ui.auth.OnboardingDraft;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.base.Router;
 import in.mohammad.ramiz.confess.ui.avatar.AvatarStudioActivity;
-import in.mohammad.ramiz.confess.ui.components.Aura;
+import in.mohammad.ramiz.confess.ui.components.AvatarGallery;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
- * S5 · Pick a face that isn't yours. Old: ProfilePage (6 preset PNGs) — now 12
- * generative auras. Last onboarding step: creates the account (POST auth/register).
+ * S5 · Pick a face that isn't yours: a ready-made illustrated look (12 of them here, all in the
+ * studio), a random one, or one designed from scratch. Auras were retired in 6.3.
+ * Last onboarding step: creates the account (POST auth/register).
  *
  *   201            → session saved, unlocked → home
  *   ALIAS_TAKEN    → someone took it meanwhile → back to the alias step
@@ -48,10 +49,11 @@ public class AvatarActivity extends BaseActivity {
     private ActivityAvatarBinding b;
     private final List<ItemAuraTileBinding> tiles = new ArrayList<>();
     private final AuthRepository auth = new AuthRepository();
-    /** The aura picked in the grid, or null while a designed avatar is chosen. */
-    @Nullable private Aura selected;
-    /** What will be sent: an aura id or a designed avatar ("av1:…"). */
-    private String chosen = "aura_04";
+    /** The looks shown in the grid (indexes into AvatarGallery), shuffled once per visit. */
+    private final List<Integer> shown = new ArrayList<>();
+    private final SecureRandom random = new SecureRandom();
+    /** What will be sent: a designed avatar ("av1:…"). */
+    private String chosen = AvatarGallery.spec(0);
 
     private final androidx.activity.result.ActivityResultLauncher<Intent> studio = registerForActivityResult(
             new androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(), res -> {
@@ -86,76 +88,58 @@ public class AvatarActivity extends BaseActivity {
 
         b.previewAlias.setText("@" + draft.alias);
         buildGrid();
-        Aura initial = Aura.fromId(draft.avatar);
-        if (AvatarSpec.isSpec(draft.avatar)) selectDesigned(draft.avatar, false);
-        else select(initial != null ? initial : Aura.values()[new SecureRandom().nextInt(Aura.values().length)], false);
-        b.design.setOnClickListener(v -> studio.launch(AvatarStudioActivity.intent(this,
-                AvatarSpec.isSpec(chosen) ? chosen : null, true)));
+        if (AvatarSpec.isSpec(draft.avatar)) selectDesigned(draft.avatar, false);   // came back to this step
+        else selectDesigned(AvatarGallery.spec(shown.get(0)), false);
+        b.design.setOnClickListener(v -> studio.launch(AvatarStudioActivity.intent(this, chosen, true)));
+        b.allLooks.setOnClickListener(v -> studio.launch(AvatarStudioActivity.looks(this, chosen, true)));
         b.aboutInput.setText(draft.about);
 
         b.random.setOnClickListener(v -> {
-            Aura[] all = Aura.values();
-            Aura next;
-            do { next = all[new SecureRandom().nextInt(all.length)]; } while (next == selected);
-            select(next, true);
+            b.random.animate().rotationBy(180f).setDuration(260).start();
+            selectDesigned(AvatarSpec.random(random).encode(), true);
         });
         b.enter.setOnClickListener(v -> register());
     }
 
-    // ── Aura grid ────────────────────────────────────────────────────────────
+    // ── Ready-made looks ─────────────────────────────────────────────────────
 
     private void buildGrid() {
-        for (Aura aura : Aura.values()) {
+        List<Integer> all = new ArrayList<>();
+        for (int i = 0; i < AvatarGallery.size(); i++) all.add(i);
+        java.util.Collections.shuffle(all, random);
+        shown.addAll(all.subList(0, Math.min(12, all.size())));
+        for (int look : shown) {
             ItemAuraTileBinding tile = ItemAuraTileBinding.inflate(LayoutInflater.from(this), b.grid, false);
-            tile.aura.setAura(aura);
-            tile.label.setText(getString(R.string.avatar_short, aura.number()));
-            tile.getRoot().setContentDescription(getString(R.string.avatar_label, aura.number(), aura.displayName));
+            String name = AvatarGallery.name(this, look);
+            tile.aura.setAvatar(AvatarGallery.spec(look));
+            tile.label.setText(name);
+            tile.getRoot().setContentDescription(name);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                     GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
             lp.width = 0;
             int m = Math.round(5 * getResources().getDisplayMetrics().density);
             lp.setMargins(m, m, m, m);
             tile.getRoot().setLayoutParams(lp);
-            tile.getRoot().setOnClickListener(v -> select(aura, true));
+            tile.getRoot().setOnClickListener(v -> selectDesigned(AvatarGallery.spec(look), true));
             tiles.add(tile);
             b.grid.addView(tile.getRoot());
         }
     }
 
-    /** A designed avatar from the studio: no aura tile is selected. */
+    /** Any designed avatar: a look from the grid, a random one, or one from the studio. */
     private void selectDesigned(String spec, boolean fromUser) {
-        selected = null;
-        chosen = spec;
-        for (ItemAuraTileBinding t : tiles) {
-            t.getRoot().setSelected(false);
-            t.check.setVisibility(View.GONE);
-            t.label.setTextColor(getColor(R.color.text_secondary));
-        }
-        b.preview.setAvatar(spec);
-        b.previewName.setText(R.string.avs_name);
-        b.design.setText(R.string.avs_edit);
-        if (fromUser) {
-            Haptics.click(this);
-            b.preview.setScaleX(0.9f);
-            b.preview.setScaleY(0.9f);
-            b.preview.animate().scaleX(1f).scaleY(1f).setDuration(220).start();
-        }
-        OnboardingDraft draft = OnboardingDraft.get();
-        if (draft != null) draft.avatar = spec;
-    }
-
-    private void select(Aura aura, boolean fromUser) {
-        selected = aura;
-        chosen = aura.id;
-        b.design.setText(R.string.avs_design);
-        for (ItemAuraTileBinding t : tiles) {
-            boolean on = t.aura.getAura() == aura;
+        chosen = AvatarSpec.parse(spec).encode();
+        int look = AvatarGallery.indexOf(chosen);
+        for (int i = 0; i < tiles.size(); i++) {
+            boolean on = shown.get(i) == look;
+            ItemAuraTileBinding t = tiles.get(i);
             t.getRoot().setSelected(on);
             t.check.setVisibility(on ? View.VISIBLE : View.GONE);
             t.label.setTextColor(getColor(on ? R.color.amber : R.color.text_secondary));
         }
-        b.preview.setAvatar(aura.id);
-        b.previewName.setText(getString(R.string.avatar_label, aura.number(), aura.displayName));
+        b.preview.setAvatar(chosen);
+        b.previewName.setText(look >= 0 ? AvatarGallery.name(this, look) : getString(R.string.avs_name));
+        b.design.setText(look >= 0 ? R.string.avs_make_it_yours : R.string.avs_edit);
         if (fromUser) {
             Haptics.tick(this);
             b.preview.setScaleX(0.9f);
@@ -163,7 +147,7 @@ public class AvatarActivity extends BaseActivity {
             b.preview.animate().scaleX(1f).scaleY(1f).setDuration(220).start();
         }
         OnboardingDraft draft = OnboardingDraft.get();
-        if (draft != null) draft.avatar = aura.id;
+        if (draft != null) draft.avatar = chosen;
     }
 
     // ── Register ─────────────────────────────────────────────────────────────
@@ -247,6 +231,7 @@ public class AvatarActivity extends BaseActivity {
         b.enter.setText(on ? R.string.avatar_creating : R.string.avatar_enter);
         b.random.setEnabled(!on);
         b.design.setEnabled(!on);
+        b.allLooks.setEnabled(!on);
         b.stepBar.back.setEnabled(!on);
     }
 

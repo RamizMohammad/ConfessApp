@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One aura in the S5 collection grid. Selected → bg_plate_amber + check badge. -->
+<!-- One ready-made look in the sign-up / Edit profile grid. Selected → bg_plate_amber + check badge. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/tile"
@@ -26,6 +26,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/space_xs"
             android:textAppearance="@style/TextAppearance.Confess.Meta"
             android:textColor="@color/text_secondary" />
     </LinearLayout>

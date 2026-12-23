@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
+<resources>
+    <string name="settings_navbar">नीचे की बार</string>
+    <string name="navbar_intro">अपने टैब सजाएँ और चुनें कि बार कैसी दिखे। बदलाव प्रीव्यू में तुरंत दिखते हैं।</string>
+    <string name="navbar_section">टैब और लुक</string>
+    <string name="settings_navbar_row_sub">टैब का क्रम, फ़्लोटिंग या डॉक, ग्लास</string>
+    <string name="settings_navbar_value_glass">%1$s · ग्लास %2$d%%</string>
+    <string name="settings_navbar_value_solid">%1$s · सॉलिड</string>
+    <string name="navbar_sub">टैब को अपने क्रम में खींचें। Confess हमेशा बीच में रहता है।</string>
+    <string name="navbar_left">Confess के बाईं ओर</string>
+    <string name="navbar_right">Confess के दाईं ओर</string>
+    <string name="navbar_preview_hint">आज़माने के लिए प्रीव्यू में किसी टैब पर टैप करें</string>
+    <string name="navbar_reset">पहले वाले क्रम पर वापस</string>
+    <string name="navbar_labels">आइकन के नीचे नाम</string>
+    <string name="navbar_labels_always">हमेशा</string>
+    <string name="navbar_labels_selected">चुने हुए पर</string>
+    <string name="navbar_labels_never">कभी नहीं</string>
+    <string name="navbar_animate">एनिमेटेड आइकन</string>
+    <string name="navbar_animate_sub">टैब बदलने पर आइकन खुद बनते हुए दिखते हैं। फ़ोन के एनिमेशन बंद हों तो स्थिर रहते हैं।</string>
+    <string name="cd_drag_tab">%1$s को खिसकाने के लिए खींचें</string>
+    <string name="navbar_style">बार कहाँ रहे</string>
+    <string name="navbar_style_floating">फ़्लोटिंग</string>
+    <string name="navbar_style_attached">डॉक</string>
+    <string name="navbar_material">किस चीज़ की बनी हो</string>
+    <string name="navbar_material_glass">ग्लास</string>
+    <string name="navbar_material_solid">सॉलिड</string>
+    <string name="navbar_glass">ग्लास की पारदर्शिता</string>
+    <string name="navbar_glass_sub">बार के पार पेज कितना दिखे।</string>
+    <string name="navbar_glass_clear">साफ़</string>
+    <string name="navbar_glass_dense">धुंधला</string>
+    <string name="tab_letty">Letty</string>
+    <string name="navbar_tabs">बार में टैब</string>
+    <string name="navbar_tabs_sub">Feed और Me हमेशा रहते हैं। दो और चुनें: नया टैब उस टैब की जगह ले लेगा जिसे आप हटाएँगे।</string>
+    <string name="navbar_tabs_books_note">बार में Books नहीं है? वह Everyone / Following के बगल वाला किताब का बटन है।</string>
+    <string name="cd_feed_books">Books</string>
+</resources>

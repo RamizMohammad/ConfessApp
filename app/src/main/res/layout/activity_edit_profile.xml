@@ -146,21 +146,6 @@
                         app:icon="@drawable/ic_user"
                         app:iconGravity="textStart"
                         app:iconSize="@dimen/icon_size_sm" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/removePhoto"
-                        style="@style/Widget.Confess.Button.Ghost"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:minHeight="44dp"
-                        android:text="@string/avs_use_aura"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:visibility="gone"
-                        app:icon="@drawable/ic_close"
-                        app:iconGravity="textStart"
-                        app:iconSize="@dimen/icon_size_sm"
-                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <TextView

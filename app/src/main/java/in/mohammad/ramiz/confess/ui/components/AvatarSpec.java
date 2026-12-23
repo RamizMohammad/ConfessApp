@@ -9,9 +9,13 @@ import java.util.Random;
 import in.mohammad.ramiz.confess.R;
 
 /**
- * A designed avatar, stored in the same {@code avatar} field as auras and photos:
- * {@code "av1:k2.h3.c1.e0.b1.m2.f0.g0.x0.o3.d5"} — one letter per part, one number per choice.
- * The server checks exactly these keys and ranges (app/schemas/user.py), so keep them in sync.
+ * A designed avatar, stored in the user's {@code avatar} field:
+ * {@code "av1:k2.a0.h3.c1.e0.i0.b1.n0.m2.s0.f0.r0.g0.x0.y0.o3.d5.p0.z0"} — one letter per part,
+ * one number per choice. The server checks exactly these letters and ranges (app/schemas/user.py,
+ * AVATAR_PARTS), so keep them in sync.
+ *
+ * Backward compatible on purpose: apps before 6.3 skip letters they don't know and show choice 0
+ * for numbers past their range, so a new avatar still draws on an old phone, only plainer.
  *
  * Illustrated and non-photographic on purpose: it shows a mood, never who you are.
  */
@@ -19,31 +23,46 @@ public final class AvatarSpec {
 
     public static final String PREFIX = "av1:";
 
-    /** One customisable part. */
+    /** How the studio shows a part's choices. */
+    public enum Kind { FACE, SWATCH, BACKDROP }
+
+    /** One customisable part, in the studio's order. */
     public enum Part {
-        SKIN('k', 8, R.string.avs_skin, true),
-        HAIR('h', 10, R.string.avs_hair, false),
-        HAIR_COLOR('c', 10, R.string.avs_hair_color, true),
-        EYES('e', 6, R.string.avs_eyes, false),
-        BROWS('b', 4, R.string.avs_brows, false),
-        MOUTH('m', 6, R.string.avs_mouth, false),
-        BEARD('f', 5, R.string.avs_beard, false),
-        GLASSES('g', 4, R.string.avs_glasses, false),
-        HAT('x', 5, R.string.avs_hat, false),
-        OUTFIT('o', 10, R.string.avs_outfit, true),
-        BACKDROP('d', 12, R.string.avs_backdrop, true);
+        SKIN('k', 12, R.string.avs_skin, Kind.SWATCH),
+        FACE('a', 5, R.string.avs_face, Kind.FACE),
+        HAIR('h', 20, R.string.avs_hair, Kind.FACE),
+        HAIR_COLOR('c', 16, R.string.avs_hair_color, Kind.SWATCH),
+        EYES('e', 12, R.string.avs_eyes, Kind.FACE),
+        EYE_COLOR('i', 6, R.string.avs_eye_color, Kind.SWATCH),
+        BROWS('b', 7, R.string.avs_brows, Kind.FACE),
+        NOSE('n', 5, R.string.avs_nose, Kind.FACE),
+        MOUTH('m', 12, R.string.avs_mouth, Kind.FACE),
+        MARKS('s', 7, R.string.avs_marks, Kind.FACE),
+        BEARD('f', 8, R.string.avs_beard, Kind.FACE),
+        EARRINGS('r', 6, R.string.avs_earrings, Kind.FACE),
+        GLASSES('g', 8, R.string.avs_glasses, Kind.FACE),
+        HAT('x', 12, R.string.avs_hat, Kind.FACE),
+        OUTFIT_STYLE('y', 8, R.string.avs_outfit_style, Kind.FACE),
+        OUTFIT('o', 18, R.string.avs_outfit, Kind.SWATCH),
+        BACKDROP('d', 24, R.string.avs_backdrop, Kind.BACKDROP),
+        PATTERN('p', 12, R.string.avs_pattern, Kind.BACKDROP),
+        MOTION('z', 7, R.string.avs_motion, Kind.BACKDROP);
 
         public final char key;
         public final int count;
         @StringRes public final int label;
-        /** Shown as colour swatches rather than little avatars. */
-        public final boolean swatch;
+        public final Kind kind;
 
-        Part(char key, int count, @StringRes int label, boolean swatch) {
+        Part(char key, int count, @StringRes int label, Kind kind) {
             this.key = key;
             this.count = count;
             this.label = label;
-            this.swatch = swatch;
+            this.kind = kind;
+        }
+
+        /** Shown as colour swatches rather than little avatars. */
+        public boolean swatch() {
+            return kind == Kind.SWATCH;
         }
     }
 
@@ -115,15 +134,24 @@ public final class AvatarSpec {
         return sb.toString();
     }
 
-    /** A pleasant random look (no beard/glasses/hat most of the time). */
+    /** True when the backdrop moves (drawn live in big avatars). */
+    public boolean moves() {
+        return get(Part.MOTION) != 0;
+    }
+
+    /** A pleasant random look: the extras (beard, glasses, hat, marks…) only some of the time. */
     @NonNull
     public static AvatarSpec random(@NonNull Random r) {
         AvatarSpec s = new AvatarSpec();
         for (Part p : Part.values()) s.v[p.ordinal()] = r.nextInt(p.count);
-        if (r.nextInt(3) > 0) s.v[Part.BEARD.ordinal()] = 0;
-        if (r.nextInt(3) > 0) s.v[Part.GLASSES.ordinal()] = 0;
-        if (r.nextInt(3) > 0) s.v[Part.HAT.ordinal()] = 0;
-        if (s.v[Part.HAIR_COLOR.ordinal()] >= 7 && r.nextBoolean()) s.v[Part.HAIR_COLOR.ordinal()] = r.nextInt(5);
+        int[] rare = {Part.BEARD.ordinal(), Part.GLASSES.ordinal(), Part.HAT.ordinal(), Part.MARKS.ordinal(),
+                Part.EARRINGS.ordinal(), Part.PATTERN.ordinal(), Part.MOTION.ordinal()};
+        for (int i : rare) if (r.nextInt(3) > 0) s.v[i] = 0;
+        if (r.nextInt(3) > 0) s.v[Part.EYE_COLOR.ordinal()] = 0;
+        if (r.nextInt(2) > 0) s.v[Part.NOSE.ordinal()] = 0;
+        int hc = s.v[Part.HAIR_COLOR.ordinal()];
+        boolean bright = (hc >= 7 && hc <= 9) || hc == 12 || hc == 13;        // red, blue, violet, pink, teal
+        if (bright && r.nextBoolean()) s.v[Part.HAIR_COLOR.ordinal()] = r.nextInt(5);
         return s;
     }
 
