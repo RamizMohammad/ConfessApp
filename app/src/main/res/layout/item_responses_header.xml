@@ -6,8 +6,8 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/margin_screen"
-    android:paddingTop="@dimen/space_12"
+    android:paddingHorizontal="@dimen/space_md"
+    android:paddingTop="@dimen/space_md"
     android:paddingBottom="@dimen/space_sm">
 
     <TextView

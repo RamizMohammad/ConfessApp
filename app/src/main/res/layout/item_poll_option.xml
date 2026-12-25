@@ -10,7 +10,6 @@
     android:minHeight="52dp"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/margin_screen"
     android:paddingVertical="6dp">
 
     <LinearLayout

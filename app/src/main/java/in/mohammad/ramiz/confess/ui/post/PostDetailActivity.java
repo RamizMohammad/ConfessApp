@@ -235,10 +235,6 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         if (loading) b.skeleton.startShimmer(); else b.skeleton.stopShimmer();
         b.list.setVisibility(content ? View.VISIBLE : View.INVISIBLE);
         b.more.setEnabled(content);
-        if (content) {                                   // mine → bin (delete) · theirs → flag (report)
-            b.more.setIconResource(s.post.isMine ? R.drawable.ic_trash : R.drawable.ic_flag);
-            b.more.setContentDescription(getString(s.post.isMine ? R.string.cd_delete_menu : R.string.cd_report_menu));
-        }
 
         if (s.screen == PostDetailViewModel.Screen.GONE) {
             showState(R.drawable.ic_mail_open, getString(R.string.detail_gone_title),

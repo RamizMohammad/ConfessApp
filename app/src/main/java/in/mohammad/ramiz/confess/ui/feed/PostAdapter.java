@@ -537,14 +537,12 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             entry = g.entry();
             Context ctx = itemView.getContext();
             Post newest = g.head;
-            b.card.setLine(false);                                  // its own two lines, one under the other
-            b.card.setLight(R.color.light_plum, PostRowView.MOOD);
             CardText.apply(b.preview);
             String alias = g.alias();
             b.avatar.setAvatar(newest.author != null ? newest.author.avatar : null);
             b.avatar.setStoryAlias(alias);
             b.alias.setText(alias);
-            b.time.setText(Formats.relative(newest.createdAt));
+            b.time.setText(Formats.brief(newest.createdAt));
             View.OnClickListener open = v -> {
                 if (bursts != null && group != null) bursts.onOpenBurst(group);
             };

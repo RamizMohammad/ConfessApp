@@ -20,11 +20,11 @@ import in.mohammad.ramiz.confess.databinding.ItemPopupRowBinding;
 import in.mohammad.ramiz.confess.databinding.PopupPostMenuBinding;
 
 /**
- * The card's ⋯ menu — our own popup instead of the system PopupMenu.
- *   mine   → Delete confession
- *   theirs → Report confession · Report @alias · Block @alias
+ * The menu behind a confession's arrow — our own popup instead of the system PopupMenu.
+ *   mine   → Add to your story · Delete confession
+ *   theirs → Add to your story · Report confession · Report @alias · Block @alias
  * plus {@link #showPerson} for a profile's flag: Report @alias · Block / Unblock @alias.
- * Opens beside the ⋯ (above it when there's no room below) and right-aligned to it.
+ * Opens under the arrow (above it when there's no room below) and right-aligned to it.
  */
 public final class PostMenu {
 
@@ -70,6 +70,13 @@ public final class PostMenu {
         window.setBackgroundDrawable(in.mohammad.ramiz.confess.ui.components.PopMenu.background(ctx));   // shape → shadow outline
 
         String alias = post.author != null ? post.author.alias : null;
+        // Not for a burst (it stands for several) or a sensitive one that isn't mine
+        if (post.postId != null && post.burst == null && (!post.sensitive || post.isMine)) {
+            row(b, ctx, R.drawable.ic_story_add, ctx.getString(R.string.cd_add_to_story), R.color.text_primary, () -> {
+                window.dismiss();
+                in.mohammad.ramiz.confess.ui.nav.Nav.addToStory(ctx, post.postId);
+            });
+        }
         if (post.isMine) {
             row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.menu_delete), R.color.brick_text, () -> {
                 window.dismiss();

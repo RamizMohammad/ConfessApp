@@ -41,7 +41,8 @@
     <!-- Avatars -->
     <dimen name="avatar_xs">28dp</dimen>
     <dimen name="avatar_sm">36dp</dimen>
-    <dimen name="avatar_post">40dp</dimen>          <!-- the writer beside a confession -->
+    <dimen name="post_text_start">72dp</dimen>      <!-- 16 + avatar_post + 12: where a confession's words begin -->
+    <dimen name="avatar_post">44dp</dimen>          <!-- the writer beside a confession -->
     <dimen name="avatar_md">48dp</dimen>
     <dimen name="avatar_lg">72dp</dimen>
     <dimen name="avatar_xl">112dp</dimen>

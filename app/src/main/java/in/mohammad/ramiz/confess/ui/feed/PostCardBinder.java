@@ -45,10 +45,6 @@ public final class PostCardBinder {
         /** Tapped the writer's aura or alias. Screens that can't open profiles ignore it. */
         default void onAuthor(@NonNull Post post) { }
 
-        /** "Add to story": the story editor opens with this confession on it as a card. */
-        default void onAddToStory(@NonNull Post post, @NonNull View from) {
-            in.mohammad.ramiz.confess.ui.nav.Nav.addToStory(from.getContext(), post.postId);
-        }
     }
 
     private PostCardBinder() { }
@@ -61,7 +57,7 @@ public final class PostCardBinder {
         b.avatar.setStoryAlias(alias);
         b.alias.setText(alias);
         String when = Formats.relative(post.createdAt);
-        b.time.setText(post.isMine ? ctx.getString(R.string.feed_time_you, when) : when);
+        b.time.setText(Formats.brief(post.createdAt));
         // @alias → a link to that profile (taps elsewhere on the text still reach the card).
         b.text.setText(in.mohammad.ramiz.confess.ui.components.Mentions.linkify(ctx, post.text == null ? "" : post.text.trim()));
         in.mohammad.ramiz.confess.ui.components.Mentions.clickable(b.text);
@@ -79,11 +75,12 @@ public final class PostCardBinder {
         b.card.setContentDescription(ctx.getString(R.string.cd_card, alias, when));
         in.mohammad.ramiz.confess.ui.theme.ThemeUi.ornament(b.ornament);                     // live theme's ornament (or none)
         // What moves into the confession's page (Nav.post): the same names there.
+        b.avatar.setTransitionName(post.postId == null ? null : "face:" + post.postId);
         b.head.setTransitionName(post.postId == null ? null : "head:" + post.postId);
         b.textFrame.setTransitionName(post.postId == null ? null : "words:" + post.postId);
         bindSensitive(b, post);
         ConfessionTranslator.bind(b, post);              // "Translate" when it's in another language
-        bindScore(b, post);
+        b.score.setVisibility(View.GONE);                // on its own page only
         bindTaps(b, post, l, true);
         b.responses.setOnClickListener(v -> l.onOpenFrom(post, true, b));
         b.felt.setOnClickListener(v -> {
@@ -94,17 +91,8 @@ public final class PostCardBinder {
             l.onReact(post, r);
             if (!r.equals(Reactions.mine(post))) FeltEffect.play(b, post, r, false);
         });
-        // Mine: the menu only deletes → bin icon. Theirs: report → flag icon.
-        b.more.setIconResource(post.isMine ? R.drawable.ic_trash : R.drawable.ic_flag);
-        b.more.setContentDescription(ctx.getString(post.isMine ? R.string.cd_delete_menu : R.string.cd_report_menu));
+        b.more.setVisibility(View.VISIBLE);
         b.more.setOnClickListener(v -> l.onMore(post, v));
-        // Add to story: not for a burst stack (it stands for several) or a sensitive one that isn't mine
-        boolean shareable = post.postId != null && post.burst == null && (!post.sensitive || post.isMine);
-        b.storyAdd.setVisibility(shareable ? View.VISIBLE : View.GONE);
-        b.storyAdd.setOnClickListener(v -> {
-            in.mohammad.ramiz.confess.core.Haptics.tick(ctx);
-            l.onAddToStory(post, v);
-        });
         View.OnClickListener author = v -> l.onAuthor(post);
         b.avatar.setOnClickListener(author);
         b.alias.setOnClickListener(author);
@@ -112,18 +100,17 @@ public final class PostCardBinder {
     }
 
     /**
-     * On its own page: the whole text at the same size (so it only moves on the way there), no line and no
-     * light of its own (the page has one), no menu (the top bar has it).
+     * On its own page: the whole text at the same size (so it only moves on the way there), the
+     * safety score, no menu (the top bar has it).
      */
     public static void bindDetail(@NonNull ItemConfessionCardBinding b, @NonNull Post post, @NonNull Listener l) {
         bind(b, post, l);
-        b.card.setLine(false);
-        b.card.setLight(0, 0f);
         b.card.setForeground(null);
         b.text.setMaxLines(Integer.MAX_VALUE);
         b.text.setEllipsize(null);
         b.text.setTextIsSelectable(false);           // double-tap = feel it, not "select text"; long-press copies
         b.more.setVisibility(View.GONE);
+        bindScore(b, post);
         bindTaps(b, post, l, false);
     }
 
@@ -188,12 +175,6 @@ public final class PostCardBinder {
     // ── Mood, unsent letter, poll ────────────────────────────────────────────
 
     private static void bindMood(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
-        boolean letter = post.letterTo != null && !post.letterTo.trim().isEmpty();
-        if (Moods.known(post.mood)) {
-            b.card.setLight(in.mohammad.ramiz.confess.ui.components.PageLightView.moodColor(post.mood), PostRowView.MOOD);
-        } else {
-            b.card.setLight(letter ? R.color.light_ember : 0, letter ? PostRowView.LETTER : 0f);
-        }
         if (!Moods.known(post.mood)) {
             b.mood.setVisibility(View.GONE);
             return;
@@ -207,13 +188,6 @@ public final class PostCardBinder {
     private static void bindLetter(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
         boolean letter = post.letterTo != null && !post.letterTo.trim().isEmpty();
         b.letterTo.setVisibility(letter ? View.VISIBLE : View.GONE);
-        // The words sit closer under "To my dad" than under the writer.
-        int top = Math.round((letter ? 4 : 14) * b.getRoot().getResources().getDisplayMetrics().density);
-        android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) b.textFrame.getLayoutParams();
-        if (lp.topMargin != top) {
-            lp.topMargin = top;
-            b.textFrame.setLayoutParams(lp);
-        }
         if (letter) b.letterTo.setText(b.getRoot().getContext().getString(R.string.letter_to, post.letterTo.trim()));
     }
 
@@ -339,7 +313,7 @@ public final class PostCardBinder {
     /** Blur threshold the server uses (SENSITIVE_THRESHOLD) — for the colour and the explanation. */
     private static final int SCORE_BLUR = 85;
 
-    /** The sensitivity score beside the flag: green under 60, amber to 84, red from 85 (blurred). */
+    /** The sensitivity score at the end of the row: green under 60, amber to 84, red from 85 (blurred). */
     private static void bindScore(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
         Integer s = post.riskScore;
         if (s == null) {

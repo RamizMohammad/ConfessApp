@@ -72,8 +72,6 @@
     <string name="reaction_tears">आँसू</string>
     <string name="cd_reacted">आपका रिएक्शन: %1$s</string>
     <string name="cd_react_hint">और रिएक्शन के लिए दबाकर रखें</string>
-    <string name="cd_report_menu">रिपोर्ट या और</string>
-    <string name="cd_delete_menu">डिलीट करें</string>
     <string name="delete_title">यह कन्फ़ेशन डिलीट करें?</string>
     <string name="delete_body">यह अपने जवाबों के साथ सबके लिए गायब हो जाएगा। इसे वापस नहीं लाया जा सकता।</string>
     <string name="deleted">कन्फ़ेशन डिलीट हो गया</string>
@@ -101,7 +99,6 @@
         <item quantity="one">नोटिफ़िकेशन, %1$d नया</item>
         <item quantity="other">नोटिफ़िकेशन, %1$d नए</item>
     </plurals>
-    <string name="cd_feed_sort">पहले दिख रहे हैं: %1$s</string>
     <string name="cd_open_menu">मेन्यू खोलें</string>
     <string name="action_undo_delete">वापस लाएँ</string>
 </resources>

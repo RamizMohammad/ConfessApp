@@ -8,7 +8,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_row_ripple"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/margin_screen"
+    android:paddingStart="@dimen/space_md"
     android:paddingEnd="@dimen/space_sm"
     android:paddingBottom="14dp">
 
@@ -21,7 +21,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_12"
+        android:layout_marginStart="20dp"
         android:layout_weight="1"
         android:orientation="vertical">
 

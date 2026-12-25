@@ -43,10 +43,10 @@ import in.mohammad.ramiz.confess.ui.stories.StoryTrayCache;
  * S7 · Feed tab. Old: HomeFragment.
  *
  *  - logo (opens the side menu) · search · bell with the number of unread notifications
- *  - Everyone · Following, each with its own list and scroll position; Books opens its page. What comes
- *    first (Latest, Most felt this week) is the small choice at the end of the tabs
+ *  - Everyone · Following, each with its own list and scroll position, always newest first. Books and
+ *    today's task are in the side menu, to keep this page to reading
  *  - confessions on the page, no cards: tap → it moves up into its own page, heart → felt (at once;
- *    hold it for more), bin → deleted with Undo, flag → report
+ *    hold it for more); the arrow holds the rest: add to story, report, block, or delete with Undo
  *  - "2 new confessions" under the tabs: looked for quietly when the feed comes back and once a minute
  *    while it's open; nothing moves until it's tapped
  *  - pull to refresh, shimmer on first load, "You're all caught up." at the end
@@ -133,12 +133,8 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.unread().observe(getViewLifecycleOwner(), n -> showUnread(n == null ? 0 : n));
 
         // Tabs (they stay under the top bar once the stories scroll away)
-        b.tabs.set(R.string.scope_everyone, R.string.scope_following, R.string.tab_books);
-        b.tabs.setListener(i -> {
-            if (i == TAB_BOOKS) openBooks();
-            else selectScope(i == TAB_FOLLOWING ? PostRepository.SCOPE_FOLLOWING : PostRepository.SCOPE_ALL);
-        });
-        b.sort.setOnClickListener(this::showSortMenu);
+        b.tabs.set(R.string.scope_everyone, R.string.scope_following);
+        b.tabs.setListener(i -> selectScope(i == TAB_FOLLOWING ? PostRepository.SCOPE_FOLLOWING : PostRepository.SCOPE_ALL));
         b.fresh.setOnClickListener(v -> showNewOnes());
         setupStories();
 
@@ -264,7 +260,6 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.setBursts(burstMode != Bursts.SEPARATE);
         vm.refreshUnread();
         loadStories();
-        loadJourney();
         b.getRoot().removeCallbacks(looker);
         b.getRoot().postDelayed(looker, 400);
         showHints();
@@ -275,39 +270,9 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         if (b == null) return;
         in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(requireActivity(),
                 new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_drawer", 30, null, R.string.hint_drawer),
-                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_journey", 30, () -> b != null ? b.journeyPill : null, R.string.hint_journey_pill),
                 new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_scope", 30, () -> b != null ? b.tabs : null, R.string.hint_scope),
                 new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_story_add", 30,
-                        () -> b != null ? b.list.findViewById(R.id.storyAdd) : null, R.string.hint_story_add).round());
-    }
-
-    /** The pill under the stories: today's Journey task, or "done" with the points; gone once it's over. */
-    private void loadJourney() {
-        in.mohammad.ramiz.confess.ui.journey.JourneyPill.bind(b.journeyPill, b.journeyText, b.journeyPoints);
-    }
-
-    /** What comes first: Latest, or Most felt this week. */
-    private void showSortMenu(@NonNull View anchor) {
-        if (b == null) return;
-        boolean latest = PostRepository.SORT_LATEST.equals(sort);
-        in.mohammad.ramiz.confess.ui.components.PopMenu.at(anchor)
-                .choice(R.drawable.ic_clock, R.string.sort_latest, latest, () -> selectSort(PostRepository.SORT_LATEST))
-                .choice(R.drawable.ic_heart, R.string.sort_top_hint, !latest, () -> selectSort(PostRepository.SORT_TOP))
-                .show();
-    }
-
-    private void selectSort(@NonNull String next) {
-        if (!next.equals(sort)) switchTo(next, scope);
-    }
-
-    /** Books: its Home page, or the shelf's own screen when Books isn't in the bar. */
-    private void openBooks() {
-        in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
-        if (requireActivity() instanceof in.mohammad.ramiz.confess.ui.home.HomeActivity) {
-            ((in.mohammad.ramiz.confess.ui.home.HomeActivity) requireActivity()).openBooks();
-        } else {
-            startActivity(new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
-        }
+                        () -> b != null ? b.list.findViewById(R.id.more) : null, R.string.hint_story_add).round());
     }
 
     @Override
@@ -341,7 +306,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         }, 900);
     }
 
-    private static final int TAB_FOLLOWING = 1, TAB_BOOKS = 2;
+    private static final int TAB_FOLLOWING = 1;
 
     // ── Tabs ─────────────────────────────────────────────────────────────────
 
@@ -425,9 +390,6 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     private void showTabs(boolean animate) {
         b.tabs.select(PostRepository.SCOPE_FOLLOWING.equals(scope) ? TAB_FOLLOWING : 0, animate);
-        String first = getString(PostRepository.SORT_LATEST.equals(sort) ? R.string.sort_latest : R.string.sort_top);
-        b.sort.setText(first);
-        b.sort.setContentDescription(getString(R.string.cd_feed_sort, first));
     }
 
     // ── Render ───────────────────────────────────────────────────────────────

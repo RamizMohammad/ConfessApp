@@ -14,7 +14,7 @@
    "type": "int",
    "min": 16,
    "max": 26,
-   "default": 21,
+   "default": 20,
    "step": 1,
    "unit": "sp",
    "store": {

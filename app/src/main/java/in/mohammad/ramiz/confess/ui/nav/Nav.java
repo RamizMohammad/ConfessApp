@@ -147,6 +147,8 @@ public final class Nav {
             post(ctx, post.postId, toResponses);
             return;
         }
+        androidx.core.util.Pair<android.view.View, String> face =
+                androidx.core.util.Pair.create(row.avatar, row.avatar.getTransitionName());
         androidx.core.util.Pair<android.view.View, String> head =
                 androidx.core.util.Pair.create(row.head, row.head.getTransitionName());
         androidx.core.util.Pair<android.view.View, String> words =
@@ -154,7 +156,7 @@ public final class Nav {
         a.startActivity(new Intent(a, PostDetailActivity.class)
                         .putExtra(EXTRA_POST_ID, post.postId)
                         .putExtra(PostDetailActivity.EXTRA_MOVES, true),
-                ActivityOptionsCompat.makeSceneTransitionAnimation(a, head, words).toBundle());
+                ActivityOptionsCompat.makeSceneTransitionAnimation(a, face, head, words).toBundle());
     }
 
     @androidx.annotation.Nullable

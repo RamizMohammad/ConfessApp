@@ -75,8 +75,6 @@
     <string name="reaction_tears">Tears</string>
     <string name="cd_reacted">You reacted: %1$s</string>
     <string name="cd_react_hint">Long-press for more reactions</string>
-    <string name="cd_report_menu">Report or more</string>
-    <string name="cd_delete_menu">Delete</string>
     <string name="delete_title">Delete this confession?</string>
     <string name="delete_body">It disappears for everyone, along with its responses. This can\'t be undone.</string>
     <string name="deleted">Confession deleted</string>
@@ -111,7 +109,6 @@
         <item quantity="one">Notifications, %1$d new</item>
         <item quantity="other">Notifications, %1$d new</item>
     </plurals>
-    <string name="cd_feed_sort">Showing first: %1$s</string>
     <string name="cd_open_menu">Open menu</string>
     <string name="action_undo_delete">Undo</string>
 </resources>

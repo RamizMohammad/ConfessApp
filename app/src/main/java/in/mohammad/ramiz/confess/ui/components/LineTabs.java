@@ -25,12 +25,11 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * Tabs as plain words with a line of light under the current one that glides when it changes:
+ * Tabs as plain words, each with the same share of the width, and a line of light as wide as the word
+ * under the current one that glides when it changes:
  *
- *   tabs.set(R.string.scope_everyone, R.string.scope_following, R.string.tab_books);
+ *   tabs.set(R.string.scope_everyone, R.string.scope_following);
  *   tabs.setListener(i -> …);      // the screen calls select(i, true) if the tab really changes
- *
- * A tab that leads to another page simply isn't selected by its listener.
  */
 public class LineTabs extends LinearLayout {
 
@@ -54,7 +53,7 @@ public class LineTabs extends LinearLayout {
         super(context, attrs);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER_VERTICAL);
-        thick = 2 * getResources().getDisplayMetrics().density;
+        thick = 3 * getResources().getDisplayMetrics().density;
         setWillNotDraw(false);
     }
 
@@ -72,11 +71,11 @@ public class LineTabs extends LinearLayout {
             t.setGravity(Gravity.CENTER);
             t.setMaxLines(1);
             t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setMinWidth(Math.round(44 * d));
             t.setClickable(true);
             t.setFocusable(true);
-            LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);
-            if (i > 0) lp.setMarginStart(Math.round(20 * d));
+            t.setPadding(Math.round(8 * d), 0, Math.round(8 * d), 0);
+            t.setBackgroundResource(R.drawable.bg_row_ripple);
+            LayoutParams lp = new LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
             final int at = i;
             t.setOnClickListener(v -> {
                 if (listener != null) listener.onTab(at);
@@ -107,10 +106,10 @@ public class LineTabs extends LinearLayout {
         View t = getChildAt(index);
         if (t == null || t.getWidth() == 0) return;                    // placed by the first layout
         if (!move || !animate || !Motion.enabled()) {
-            place(t.getLeft(), t.getRight());
+            place(start(t), end(t));
             return;
         }
-        final float l0 = left, r0 = right, l1 = t.getLeft(), r1 = t.getRight();
+        final float l0 = left, r0 = right, l1 = start(t), r1 = end(t);
         glide = ValueAnimator.ofFloat(0f, 1f);
         glide.setDuration(Motion.PAGE);
         glide.setInterpolator(Motion.arrive());
@@ -131,6 +130,21 @@ public class LineTabs extends LinearLayout {
         }
     }
 
+    /** Where the word itself begins and ends inside its tab. */
+    private static float start(@NonNull View tab) {
+        return (tab.getLeft() + tab.getRight() - word(tab)) / 2f;
+    }
+
+    private static float end(@NonNull View tab) {
+        return (tab.getLeft() + tab.getRight() + word(tab)) / 2f;
+    }
+
+    private static float word(@NonNull View tab) {
+        TextView t = (TextView) tab;
+        float room = t.getWidth() - t.getPaddingLeft() - t.getPaddingRight();
+        return Math.min(room, t.getPaint().measureText(t.getText().toString()));
+    }
+
     private void place(float l, float to) {
         left = l;
         right = to;
@@ -143,7 +157,7 @@ public class LineTabs extends LinearLayout {
     protected void onLayout(boolean changed, int l, int t, int rr, int b) {
         super.onLayout(changed, l, t, rr, b);
         View v = getChildAt(current);
-        if (v != null && (glide == null || !glide.isRunning())) place(v.getLeft(), v.getRight());
+        if (v != null && (glide == null || !glide.isRunning())) place(start(v), end(v));
     }
 
     @Override

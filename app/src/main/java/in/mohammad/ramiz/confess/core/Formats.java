@@ -51,6 +51,21 @@ public final class Formats {
         return (days / 365) + "y ago";
     }
 
+    /** The same, for a confession's one-line header: "now", "5m", "3h", "4d", "2w", "3mo", "1y". */
+    public static String brief(@Nullable String iso) {
+        OffsetDateTime t = parse(iso);
+        if (t == null) return "";
+        long minutes = Math.max(0, Duration.between(t, OffsetDateTime.now(t.getOffset())).toMinutes());
+        long hours = minutes / 60, days = hours / 24;
+        if (minutes < 1) return "now";
+        if (minutes < 60) return minutes + "m";
+        if (hours < 24) return hours + "h";
+        if (days < 7) return days + "d";
+        if (days < 30) return (days / 7) + "w";
+        if (days < 365) return (days / 30) + "mo";
+        return (days / 365) + "y";
+    }
+
     /** "Tonight, 02:48 AM"-style clock for the composer / detail header: "Oct 9 · 02:48". */
     public static String dayTime(@Nullable String iso) {
         OffsetDateTime t = parse(iso);

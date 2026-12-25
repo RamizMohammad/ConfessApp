@@ -165,7 +165,7 @@ final class ResultsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 String alias = p.author != null ? p.author.alias : "";
                 h.avatar.setAvatar(p.author != null ? p.author.avatar : null);
                 h.alias.setText(alias);
-                h.time.setText(Formats.relative(p.createdAt));
+                h.time.setText(Formats.brief(p.createdAt));
                 boolean mood = p.mood != null && !p.mood.isEmpty();
                 h.mood.setVisibility(mood ? View.VISIBLE : View.GONE);
                 if (mood) {

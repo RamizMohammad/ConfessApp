@@ -971,7 +971,7 @@ public class ConfessMapActivity extends BaseActivity {
             String alias = p.author != null ? p.author.alias : "";
             vh.h.avatar.setAvatar(p.author != null ? p.author.avatar : null);
             vh.h.alias.setText(alias);
-            vh.h.time.setText(Formats.relative(p.createdAt));
+            vh.h.time.setText(Formats.brief(p.createdAt));
             boolean mood = p.mood != null && !p.mood.isEmpty();
             vh.h.mood.setVisibility(mood ? View.VISIBLE : View.GONE);
             if (mood) {

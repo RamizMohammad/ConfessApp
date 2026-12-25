@@ -61,6 +61,7 @@
     <color name="line">#3A3844</color>               <!-- fading lines, borders of the second action, switch off -->
     <color name="line_soft">#8C3A3844</color>        <!-- the same line, half way along -->
     <color name="line_none">#003A3844</color>        <!-- … and gone -->
+    <color name="rule">#32303B</color>               <!-- the solid line between confessions, edge to edge -->
     <color name="track">#1B1A21</color>              <!-- the groove a segmented choice slides in -->
     <color name="bar_low">#4A4753</color>            <!-- a poll answer that isn't mine: start … -->
     <color name="bar_high">#7A7686</color>           <!-- … and end of its bar -->
