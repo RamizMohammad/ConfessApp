@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Conmoji: an avatar matched from a selfie. The result is a designed avatar like any other. -->
+<resources>
+    <string name="cm_title">Conmoji</string>
+    <string name="cm_make">Conmoji</string>
+
+    <!-- Release builds, until it ships -->
+    <string name="cm_make_soon">Conmoji · Soon</string>
+    <string name="cm_soon_badge">Coming soon</string>
+    <string name="cm_soon_title">You, as a Conmoji</string>
+    <string name="cm_soon_body">Soon one selfie will turn into a Confess character that really looks like you. We\'re still getting it right.</string>
+    <string name="cm_soon_avatar">Design my avatar</string>
+
+    <string name="cm_intro_title">A Conmoji that looks like you</string>
+    <string name="cm_intro_body">Take one selfie. We match your face, skin and hair to an avatar, and you pick the one that feels right.</string>
+    <string name="cm_selfie">Take a selfie</string>
+    <string name="cm_photo">Choose a photo</string>
+    <string name="cm_by_hand">Make one by hand</string>
+    <string name="cm_privacy">Your picture stays on this phone and isn\'t saved.</string>
+
+    <string name="cm_build">Pick your build</string>
+    <string name="cm_build_option">Build %1$d</string>
+    <string name="cm_which">Which one is most like you?</string>
+    <string name="cm_now">Now</string>
+    <string name="cm_more">More haircuts</string>
+    <string name="cm_skin_check">Is this your skin tone?</string>
+    <string name="cm_retake">Retake</string>
+    <string name="cm_tune">Fine-tune</string>
+    <string name="cm_use">Use this one</string>
+    <string name="cm_option">Option %1$d</string>
+    <string name="cm_skin_option">Skin tone %1$d</string>
+    <string name="cm_discard_title">Leave without your Conmoji?</string>
+
+    <!-- Selfie screen -->
+    <string name="scan_title">Your selfie</string>
+    <string name="scan_step_front">Look straight at the camera</string>
+    <string name="scan_hold">Hold still…</string>
+    <string name="scan_no_face">Fit your face in the oval</string>
+    <string name="scan_getting_ready">Getting ready. This takes a moment the first time.</string>
+    <string name="scan_closer">Come a little closer</string>
+    <string name="scan_further">Move back, so your hair fits too</string>
+    <string name="scan_centre">Centre your face in the oval</string>
+    <string name="scan_building">Making your Conmoji…</string>
+    <string name="scan_privacy">Your picture stays on this phone and isn\'t saved.</string>
+    <string name="scan_photo">Choose a photo instead</string>
+    <string name="scan_photo_failed">Couldn\'t open that photo. Try another.</string>
+    <string name="scan_photo_wait">Still getting ready. Try again in a few seconds.</string>
+    <string name="scan_photo_no_face">No clear face in that photo. Try another.</string>
+    <string name="scan_photo_turned">Pick a photo where you look at the camera</string>
+    <string name="scan_camera_needed">Allow the camera for a selfie, or choose a photo below.</string>
+    <string name="scan_camera_failed">The camera couldn\'t start. You can still choose a photo.</string>
+</resources>

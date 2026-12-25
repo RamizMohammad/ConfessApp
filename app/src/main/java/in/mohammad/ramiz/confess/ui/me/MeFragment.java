@@ -419,8 +419,7 @@ public class MeFragment extends Fragment {
         if (mapPreview != null && MePage.shown(requireContext(), MePage.MAP)) mapPreview.load(b.mapPreview);
         in.mohammad.ramiz.confess.data.model.MapModels.Settings m =
                 in.mohammad.ramiz.confess.data.map.MapRepository.cached();
-        boolean live = m.enabled && !m.ghost;                       // a little amber dot when I'm on the map
-        b.mapSub.setCompoundDrawablesRelativeWithIntrinsicBounds(live ? R.drawable.dot_amber : 0, 0, 0, 0);
+        boolean live = m.enabled && !m.ghost;
         b.mapSub.setTextColor(ContextCompat.getColor(requireContext(), live ? R.color.text_secondary : R.color.text_muted));
         if (!m.enabled) b.mapSub.setText(R.string.map_me_sub_off);
         else if (m.ghost) b.mapSub.setText(R.string.map_me_sub_ghost);

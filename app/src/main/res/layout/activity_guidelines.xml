@@ -30,8 +30,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:drawableStart="@drawable/dot_amber"
-            android:drawablePadding="6dp"
             android:text="@string/guidelines_step"
             android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
             android:textColor="@color/text_secondary" />
@@ -62,7 +60,6 @@
                 style="@style/Confess.Tag"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:drawableStart="@drawable/dot_amber"
                 android:text="@string/guidelines_tag" />
 
             <TextView

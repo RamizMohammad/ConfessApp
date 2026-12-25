@@ -38,8 +38,6 @@
                 android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
                 android:gravity="center_vertical"
                 android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
                 android:textColor="@color/text_secondary" />

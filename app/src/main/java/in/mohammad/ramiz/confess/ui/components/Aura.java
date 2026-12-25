@@ -62,6 +62,9 @@ public enum Aura {
     public static Aura resolve(@Nullable String value) {
         Aura exact = fromId(value);
         if (exact != null) return exact;
+        if (Conmoji.isSpec(value)) {                           // Conmoji → its backdrop
+            return values()[Conmoji.parse(value).backdrop % values().length];
+        }
         if (AvatarSpec.isSpec(value)) {                        // designed avatar → its backdrop
             return values()[AvatarSpec.parse(value).get(AvatarSpec.Part.BACKDROP) % values().length];
         }

@@ -73,7 +73,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="@dimen/space_sm"
-                    android:drawableStart="@drawable/dot_amber"
                     android:text="@string/tour_new"
                     android:visibility="gone" />
 
@@ -105,8 +104,6 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:drawableStart="@drawable/dot_amber"
-                        android:drawablePadding="6dp"
                         android:text="@string/tour_where"
                         android:textAllCaps="true"
                         android:textAppearance="@style/TextAppearance.Confess.MetaSmall"

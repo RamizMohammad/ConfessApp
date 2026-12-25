@@ -14,6 +14,8 @@ public final class OnboardingDraft {
     @Nullable public String googleIdToken;
     @Nullable public String alias;
     @Nullable public String avatar;
+    /** "I am" on the avatar step: female (1), male (2), 0 = not said. Picks the faces offered and is saved as the account's gender. */
+    public int avatarBuild;
     public String about = "";
     @Nullable public String password;
     public boolean biometricEnabled;

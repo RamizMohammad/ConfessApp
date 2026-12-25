@@ -61,7 +61,7 @@ public final class DetailsPrompt {
         s.save.setOnClickListener(v -> {
             s.save.setEnabled(false);
             String phone = live.phone();
-            new UserRepository().saveDetails(live.dobToSend(), phone.isEmpty() ? null : phone, false,
+            new UserRepository().saveDetails(live.dobToSend(), phone.isEmpty() ? null : phone, false, null,
                     new ApiCallback<Me>() {
                         @Override public void onSuccess(Me me) {
                             Haptics.click(a);

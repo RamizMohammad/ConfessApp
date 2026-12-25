@@ -39,6 +39,11 @@
     <!-- S5 Avatar -->
     <string name="avatar_title">Pick a face that isn\'t yours.</string>
     <string name="avatar_subtitle">An illustrated face to carry your words into the dark. Pick a look, shuffle, or design your own.</string>
+    <!-- Two cards: which faces to offer. Optional, and only used on this screen -->
+    <string name="avatar_build_label">I am</string>
+    <string name="avatar_build_note">Optional. We use it to suggest faces and save it to your account. Only you can see it, and you can change it in Edit profile.</string>
+    <string name="avatar_female">Female</string>
+    <string name="avatar_male">Male</string>
     <string name="avatar_assigned">Your avatar</string>
     <string name="avatar_random">Random avatar</string>
     <string name="avatar_collection">Ready-made looks</string>

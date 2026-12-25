@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "spec": "cm1:s{skin}.h{hair}.e{expression}.d{backdrop}.p{pattern}.z{motion}",
+  "app_assets": "app/src/main/assets/conmoji",
+  "portraits": {
+    "path": "2d/e{expression}_s{skin}_h{hair}.webp",
+    "size": 384,
+    "transparent": true
+  },
+  "model": {
+    "glb": "3d/conmoji.glb",
+    "morphs": [
+      "mouthOpen",
+      "mouthSmile"
+    ],
+    "textures": {
+      "Wolf3D_Skin": "3d/textures/skin_{skin}.jpg",
+      "Wolf3D_Body": "3d/textures/body_{skin}.jpg",
+      "Wolf3D_Hair": "3d/textures/hair_{hair}.jpg"
+    }
+  },
+  "viewer": "viewer/index.html (model-viewer 4.4.0, Apache-2.0)",
+  "skin": [
+    "porcelain #F3CDB0",
+    "light #E3B08C",
+    "medium #C98B64",
+    "tan #A86C48",
+    "brown #7C4A2F",
+    "deep #4A2A1B"
+  ],
+  "hair": [
+    "black #1B1311",
+    "espresso #35211A",
+    "brown #5E3A24",
+    "auburn #7B3820",
+    "blonde #C9A25F",
+    "silver #A7A7AA"
+  ],
+  "expression": [
+    "neutral",
+    "smile"
+  ],
+  "source": "source/conmoji.blend (re-render: textures + portraits from the conmoji_options script)",
+  "note": "2d/portraits/*.png and 3d/conmoji_base.glb in this folder are the first draft and are not used by the app"
+}

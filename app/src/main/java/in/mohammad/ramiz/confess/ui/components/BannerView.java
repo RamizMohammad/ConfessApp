@@ -23,8 +23,8 @@ import java.util.Random;
 import in.mohammad.ramiz.confess.R;
 
 /**
- * Draws a {@link Banner}: a deep two-tone wash in the aura's colours, the pattern on top in its
- * glow colour, a soft dark band at the top (status bar / labels stay readable) and, on profiles,
+ * Draws a {@link Banner}: a two-tone wash in its colour (deep, bright or midnight; optionally blended
+ * into a second colour), the pattern on top in its glow colour at the chosen strength, a soft dark band at the top (status bar / labels stay readable) and, on profiles,
  * a fade into the page at the bottom so the avatar sits on it without a hard edge.
  *
  * Every shape comes from a fixed seed per pattern, placed in fractions of the size — the same
@@ -33,9 +33,18 @@ import in.mohammad.ramiz.confess.R;
  */
 public class BannerView extends View {
 
-    private static final long LOOP_MS = 14_000;
+    /** One loop of the animation, by Banner.motion: still · slow · normal · lively. */
+    private static final long[] LOOP_MS = {0, 22_000, 14_000, 8_000};
+    private static final int[] FESTIVE = {0xFFF6C76A, 0xFFF2A7C3, 0xFF8FE0B8, 0xFF8AC4FF, 0xFFC7A6FF};
 
-    @NonNull private Banner banner = Banner.of(Banner.GLOW, Aura.AURA_04);
+    @NonNull private Banner banner = Banner.of(Banner.GLOW, 3);
+    /** The banner's colours after tone: glow (the pattern), mid, base; and the blend's mid / base. */
+    private int gl, md, bs, md2, bs2;
+    /** Pattern strength: multiplies every pattern alpha (scrims and fades stay as they are). */
+    private float boost = 1f;
+    /** Patterns 10–19 are illustrated scenes (BannerScenes), built for this size and colour. */
+    @Nullable private BannerScenes.Scene scene;
+    private boolean sceneStale = true;
     private float corner;
     private boolean fade = true;
     /** Where the fade into the page starts, as a fraction of the height. */
@@ -75,6 +84,7 @@ public class BannerView extends View {
         line.setStrokeJoin(Paint.Join.ROUND);
         fill.setStyle(Paint.Style.FILL);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        colours();
         build();
     }
 
@@ -83,14 +93,47 @@ public class BannerView extends View {
     public void setBanner(@NonNull Banner b) {
         if (b.equals(banner)) return;
         boolean newShapes = b.pattern != banner.pattern;
+        boolean newClock = newShapes || b.motion != banner.motion;
         banner = b;
-        if (newShapes) {
-            build();
+        sceneStale = true;
+        colours();
+        if (newShapes) build();
+        if (newClock) {
             stop();
             start();
         }
         shaders();
         invalidate();
+    }
+
+    /** Palette colour → the three colours drawn, after tone; plus the blend colour. */
+    private void colours() {
+        int[] c = AvatarRenderer.backdropColours(banner.colour);
+        gl = c[0];
+        md = c[1];
+        bs = c[2];
+        switch (banner.tone) {
+            case Banner.TONE_BRIGHT:
+                gl = lighten(gl, 0.12f);
+                md = lighten(md, 0.22f);
+                bs = mix(bs, md, 0.5f);
+                break;
+            case Banner.TONE_MIDNIGHT:
+                md = shade(md, 0.5f);
+                bs = shade(bs, 0.45f);
+                break;
+            default:
+                break;
+        }
+        if (banner.blend >= 0) {
+            int[] d = AvatarRenderer.backdropColours(banner.blend);
+            md2 = banner.tone == Banner.TONE_MIDNIGHT ? shade(d[1], 0.5f) : banner.tone == Banner.TONE_BRIGHT ? lighten(d[1], 0.22f) : d[1];
+            bs2 = banner.tone == Banner.TONE_MIDNIGHT ? shade(d[2], 0.45f) : d[2];
+        } else {
+            md2 = md;
+            bs2 = bs;
+        }
+        boost = banner.strength == Banner.SUBTLE ? 0.45f : banner.strength == Banner.BOLD ? 1.6f : 1f;
     }
 
     @NonNull
@@ -130,9 +173,9 @@ public class BannerView extends View {
 
     private void start() {
         if (!animated || clock != null || !isAttachedToWindow() || !ValueAnimator.areAnimatorsEnabled()) return;
-        if (banner.pattern == Banner.RULED) return;          // paper stays still
+        if (banner.pattern == Banner.RULED || banner.motion == Banner.STILL) return;   // paper stays still
         clock = ValueAnimator.ofFloat(0f, 1f);
-        clock.setDuration(LOOP_MS);
+        clock.setDuration(LOOP_MS[banner.motion]);
         clock.setRepeatCount(ValueAnimator.INFINITE);
         clock.setInterpolator(new LinearInterpolator());
         clock.addUpdateListener(a -> {
@@ -158,7 +201,14 @@ public class BannerView extends View {
     @Override
     protected void onDetachedFromWindow() {
         stop();
+        dropScene();                                         // its bitmaps come back on the next draw
         super.onDetachedFromWindow();
+    }
+
+    private void dropScene() {
+        if (scene != null) scene.release();
+        scene = null;
+        sceneStale = true;
     }
 
     @Override
@@ -237,17 +287,24 @@ public class BannerView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
+        sceneStale = true;
         shaders();
     }
 
     private void shaders() {
         int w = getWidth(), h = getHeight();
         if (w == 0 || h == 0) return;
-        Aura a = banner.colour;
-        wash.setShader(new LinearGradient(0, 0, w * 0.6f, h * 1.4f,
-                new int[]{shade(a.mid, 0.62f), shade(a.mid, 0.38f), a.base}, new float[]{0f, 0.45f, 1f},
-                Shader.TileMode.CLAMP));
-        glowShader = new RadialGradient(0, 0, 1f, new int[]{alpha(a.glow, 150), alpha(a.glow, 40), alpha(a.glow, 0)},
+        float keep = boost;
+        boost = 1f;                                          // the wash and fades never change strength
+        wash.setShader(banner.blend >= 0
+                ? new LinearGradient(0, 0, w, h * 1.2f,
+                        new int[]{shade(md, 0.62f), mix(shade(md, 0.42f), shade(md2, 0.42f), 0.5f), mix(bs, bs2, 0.85f)},
+                        new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP)
+                : new LinearGradient(0, 0, w * 0.6f, h * 1.4f,
+                        new int[]{shade(md, 0.62f), shade(md, 0.38f), bs}, new float[]{0f, 0.45f, 1f},
+                        Shader.TileMode.CLAMP));
+        glowShader = new RadialGradient(0, 0, 1f,
+                new int[]{alpha(gl, Math.round(150 * keep)), alpha(gl, Math.round(40 * keep)), alpha(gl, 0)},
                 new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP);
         glowPaint.setShader(glowShader);
         veil.setShader(new LinearGradient(0, h * 0.45f, 0, h, new int[]{alpha(ink, 0), alpha(ink, 70), alpha(ink, 0)},
@@ -257,6 +314,7 @@ public class BannerView extends View {
                 ? new LinearGradient(0, h * fadeFrom, 0, h, new int[]{alpha(ink, 0), alpha(ink, 140), ink},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP)
                 : new LinearGradient(0, h * 0.5f, 0, h, alpha(ink, 0), alpha(ink, 90), Shader.TileMode.CLAMP));
+        boost = keep;
     }
 
     // ── Drawing ──────────────────────────────────────────────────────────────
@@ -272,10 +330,21 @@ public class BannerView extends View {
             clip.addRoundRect(0, 0, w, h, corner, corner, Path.Direction.CW);
             c.clipPath(clip);
         }
-        c.drawRect(0, 0, w, h, wash);
         float tau = (float) (Math.PI * 2);
-        Aura a = banner.colour;
-        switch (banner.pattern) {
+        float keep = boost;
+        if (BannerScenes.isScene(banner.pattern)) {
+            if (scene == null || sceneStale) {
+                if (scene != null) scene.release();
+                scene = BannerScenes.create(banner.pattern,
+                        new BannerScenes.Palette(gl, md, bs, md2, bs2, boost), w, h, dp);
+                sceneStale = false;
+            }
+            scene.draw(c, clock == null ? 0.3f : t);
+        } else {
+            c.drawRect(0, 0, w, h, wash);
+        }
+        switch (BannerScenes.isScene(banner.pattern) ? -1 : banner.pattern) {
+            case -1: break;
             case Banner.STARS: glow(c, w * 0.75f, h * 0.2f, w * 0.55f); stars(c, w, h, ex.length, 1f); sparkles(c, w, h); break;
             case Banner.WAVES: glow(c, w * 0.2f, h * 0.15f, w * 0.6f); waves(c, w, h, tau); break;
             case Banner.RULED: glow(c, w * 0.85f, h * 0.1f, w * 0.5f); ruled(c, w, h); break;
@@ -288,11 +357,13 @@ public class BannerView extends View {
             default:                                         // GLOW: two soft lights drifting
                 glow(c, w * (0.25f + 0.06f * (float) Math.sin(tau * t)), h * (0.4f + 0.1f * (float) Math.cos(tau * t)), w * 0.7f);
                 glow(c, w * (0.82f - 0.05f * (float) Math.sin(tau * t)), h * 0.2f, w * 0.45f);
-                arcs(c, w, h, a);
+                arcs(c, w, h);
         }
+        boost = 1f;                                          // scrims and fades at their own strength
         c.drawRect(0, 0, w, h * 0.38f, topScrim);
         if (fade && fadeFrom > 0.6f) c.drawRect(0, 0, w, h, veil);
         c.drawRect(0, h * (fade ? fadeFrom : 0.5f), w, h, bottomFade);
+        boost = keep;
         c.restoreToCount(save);
     }
 
@@ -305,10 +376,10 @@ public class BannerView extends View {
     }
 
     /** Faint rings around the first light (GLOW). */
-    private void arcs(Canvas c, int w, int h, Aura a) {
+    private void arcs(Canvas c, int w, int h) {
         line.setStrokeWidth(dp);
         for (int i = 1; i <= 4; i++) {
-            line.setColor(alpha(a.glow, 46 - i * 8));
+            line.setColor(alpha(gl, 46 - i * 8));
             c.drawCircle(w * 0.25f, h * 0.4f, h * 0.28f * i, line);
         }
     }
@@ -319,7 +390,7 @@ public class BannerView extends View {
     }
 
     private void stars(Canvas c, int w, int h, int n, float scale) {
-        int g = banner.colour.glow;
+        int g = gl;
         for (int i = 0; i < n; i++) {
             float r = (0.5f + es[i] * 1.2f) * dp * scale;
             fill.setColor(alpha(lighten(g, 0.5f), (int) ((60 + ea[i] * 190) * twinkle(i, 3))));
@@ -328,7 +399,7 @@ public class BannerView extends View {
     }
 
     private void sparkles(Canvas c, int w, int h) {
-        int g = lighten(banner.colour.glow, 0.6f);
+        int g = lighten(gl, 0.6f);
         for (int i = 0; i < 5; i++) {
             float x = ex[i] * w, y = (0.1f + ey[i] * 0.5f) * h, s = (4f + es[i] * 4f) * dp * twinkle(i, 2);
             fill.setColor(alpha(g, 230));
@@ -344,7 +415,6 @@ public class BannerView extends View {
     }
 
     private void waves(Canvas c, int w, int h, float tau) {
-        Aura a = banner.colour;
         float step = Math.max(4f, 6f * dp);
         for (int i = 0; i < ex.length; i++) {
             float base = h * (0.3f + i * 0.13f), amp = h * (0.05f + 0.03f * es[i]);
@@ -357,24 +427,23 @@ public class BannerView extends View {
             }
             path.lineTo(w, h);
             path.close();
-            fill.setColor(alpha(mix(a.glow, a.mid, i / 4f), 34 + i * 9));
+            fill.setColor(alpha(mix(gl, md, i / 4f), 34 + i * 9));
             c.drawPath(path, fill);
         }
     }
 
     /** Letter paper: ruled lines, a margin, three lines of "handwriting" and a wax seal. */
     private void ruled(Canvas c, int w, int h) {
-        Aura a = banner.colour;
         float gap = 20 * dp;
         line.setStrokeWidth(dp);
-        line.setColor(alpha(a.glow, 34));
+        line.setColor(alpha(gl, 34));
         for (float y = 30 * dp; y < h; y += gap) c.drawLine(0, y, w, y, line);
         float mx = w * 0.12f;
-        line.setColor(alpha(a.glow, 90));
+        line.setColor(alpha(gl, 90));
         c.drawLine(mx, 0, mx, h, line);
         c.drawLine(mx + 3 * dp, 0, mx + 3 * dp, h, line);
         line.setStrokeWidth(1.6f * dp);
-        line.setColor(alpha(lighten(a.glow, 0.3f), 120));
+        line.setColor(alpha(lighten(gl, 0.3f), 120));
         for (int i = 0; i < ex.length; i++) {
             float y = 30 * dp + gap * (i + 1) - 4 * dp, end = mx + 14 * dp + w * (0.25f + 0.35f * ex[i]);
             path.reset();
@@ -385,12 +454,12 @@ public class BannerView extends View {
             c.drawPath(path, line);
         }
         float sx = w * 0.86f, sy = h * 0.34f, sr = 17 * dp;
-        fill.setColor(alpha(a.mid, 235));
+        fill.setColor(alpha(md, 235));
         c.drawCircle(sx, sy, sr, fill);
         line.setStrokeWidth(1.4f * dp);
-        line.setColor(alpha(a.glow, 170));
+        line.setColor(alpha(gl, 170));
         c.drawCircle(sx, sy, sr * 0.68f, line);
-        heart(c, sx, sy, sr * 0.34f, alpha(lighten(a.glow, 0.2f), 220));
+        heart(c, sx, sy, sr * 0.34f, alpha(lighten(gl, 0.2f), 220));
     }
 
     private void heart(Canvas c, float x, float y, float s, int colour) {
@@ -404,7 +473,6 @@ public class BannerView extends View {
     }
 
     private void letters(Canvas c, int w, int h, float tau) {
-        Aura a = banner.colour;
         line.setStrokeWidth(1.5f * dp);
         for (int i = 0; i < ex.length; i++) {
             float s = (18 + es[i] * 18) * dp, hh = s * 0.66f;
@@ -412,7 +480,7 @@ public class BannerView extends View {
             c.save();
             c.translate(ex[i] * w, ey[i] * h * 0.85f + drift);
             c.rotate(-30 + ep[i] * 60);
-            line.setColor(alpha(lighten(a.glow, 0.2f), (int) (50 + ea[i] * 110)));
+            line.setColor(alpha(lighten(gl, 0.2f), (int) (50 + ea[i] * 110)));
             c.drawRoundRect(-s / 2, -hh / 2, s / 2, hh / 2, 2 * dp, 2 * dp, line);
             path.reset();
             path.moveTo(-s / 2, -hh / 2);
@@ -424,7 +492,6 @@ public class BannerView extends View {
     }
 
     private void moon(Canvas c, int w, int h) {
-        Aura a = banner.colour;
         float cx = w * 0.78f, cy = h * 0.32f, r = h * 0.17f;
         glow(c, cx, cy, r * 4.2f);
         stars(c, w, h, ex.length, 0.9f);
@@ -433,10 +500,10 @@ public class BannerView extends View {
         path2.reset();
         path2.addCircle(cx + r * 0.45f, cy - r * 0.2f, r * 0.9f, Path.Direction.CW);
         path.op(path2, Path.Op.DIFFERENCE);
-        fill.setColor(alpha(lighten(a.glow, 0.45f), 245));
+        fill.setColor(alpha(lighten(gl, 0.45f), 245));
         c.drawPath(path, fill);
-        hills(c, w, h, 0.66f, mix(a.mid, a.base, 0.5f), 0.05f);
-        hills(c, w, h, 0.76f, shade(a.base, 0.8f), 0.6f);
+        hills(c, w, h, 0.66f, mix(md, bs, 0.5f), 0.05f);
+        hills(c, w, h, 0.76f, shade(bs, 0.8f), 0.6f);
     }
 
     private void hills(Canvas c, int w, int h, float top, int colour, float shift) {
@@ -452,7 +519,7 @@ public class BannerView extends View {
     }
 
     private void rain(Canvas c, int w, int h) {
-        int g = lighten(banner.colour.glow, 0.3f);
+        int g = lighten(gl, 0.3f);
         line.setStrokeWidth(1.2f * dp);
         for (int i = 0; i < ex.length; i++) {
             float len = (10 + es[i] * 16) * dp, speed = 2f + ep[i] * 2f;
@@ -464,7 +531,7 @@ public class BannerView extends View {
     }
 
     private void constellation(Canvas c, int w, int h, float tau) {
-        int g = lighten(banner.colour.glow, 0.4f);
+        int g = lighten(gl, 0.4f);
         line.setStrokeWidth(dp);
         line.setColor(alpha(g, 70));
         for (int k = 0; k < linkA.length; k++) {
@@ -481,7 +548,6 @@ public class BannerView extends View {
     }
 
     private void dunes(Canvas c, int w, int h, float tau) {
-        Aura a = banner.colour;
         glow(c, w * 0.7f, h * 0.18f, w * 0.5f);
         for (int i = 0; i < ex.length; i++) {
             float top = h * (0.3f + 0.14f * i), sway = clock == null ? 0f : 0.03f * (float) Math.sin(tau * (t + i * 0.25f));
@@ -492,13 +558,13 @@ public class BannerView extends View {
                     w, top - h * 0.04f * ep[i]);
             path.lineTo(w, h);
             path.close();
-            fill.setColor(mix(alpha(a.glow, 120), a.base, i / 3f));
+            fill.setColor(mix(alpha(gl, 120), bs, i / 3f));
             c.drawPath(path, fill);
         }
     }
 
     private void bokeh(Canvas c, int w, int h, float tau) {
-        int g = banner.colour.glow;
+        int g = gl;
         glow(c, w * 0.5f, h * 0.3f, w * 0.6f);
         line.setStrokeWidth(dp);
         for (int i = 0; i < ex.length; i++) {
@@ -515,8 +581,10 @@ public class BannerView extends View {
 
     // ── Colour ───────────────────────────────────────────────────────────────
 
-    private static int alpha(int c, int a) {
-        return (Math.max(0, Math.min(255, a)) << 24) | (c & 0x00FFFFFF);
+    /** {@code c} at alpha {@code a}, scaled by the pattern strength while a pattern is drawn. */
+    private int alpha(int c, int a) {
+        int v = Math.round(a * boost);
+        return (Math.max(0, Math.min(255, v)) << 24) | (c & 0x00FFFFFF);
     }
 
     /** Darker by {@code f} (0 = black, 1 = unchanged); keeps alpha. */

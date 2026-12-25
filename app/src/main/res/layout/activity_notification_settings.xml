@@ -30,8 +30,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/space_xs"
-            android:drawableStart="@drawable/dot_amber"
-            android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:text="@string/nprefs_title"
             android:textAppearance="@style/TextAppearance.Confess.MetaSmall"

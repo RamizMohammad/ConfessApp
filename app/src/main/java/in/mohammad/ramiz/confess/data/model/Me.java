@@ -8,6 +8,8 @@ public class Me {
     public String avatar;
     /** "" = automatic (from the avatar), else "bn1:p3.c5" — see ui.components.Banner. */
     public String banner;
+    /** Scanned Conmoji face numbers (JSON, "" = none); the picture is {@link #avatar}. See ui.conmoji.ConmojiFace. */
+    @androidx.annotation.Nullable public String conmoji;
     public boolean hasPassword;
     public boolean biometricEnabled;
     /** A password reset switched biometrics off; offer to turn it back on. */
@@ -36,6 +38,8 @@ public class Me {
     @androidx.annotation.Nullable public String dob;
     /** E.164, optional. */
     @androidx.annotation.Nullable public String phone;
+    /** {@link Gender}: "female", "male" or "" (null from an older server) = not said. */
+    @androidx.annotation.Nullable public String gender;
     /** No date of birth yet: the app asks (sheet on opening). */
     public boolean needsDob;
 }

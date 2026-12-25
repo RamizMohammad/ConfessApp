@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="banner_title">Your banner</string>
-    <string name="banner_sub">Drawn just for your profile. Pick a pattern and a colour.</string>
+    <string name="banner_sub">The background of your Me page and profile, drawn just for you.</string>
     <string name="banner_pattern">PATTERN</string>
     <string name="banner_colour">COLOUR</string>
+    <string name="banner_blend">BLEND WITH</string>
+    <string name="banner_blend_none">None</string>
+    <string name="banner_mood">MOOD</string>
+    <string name="banner_strength">PATTERN STRENGTH</string>
+    <string name="banner_motion">MOTION</string>
     <string name="banner_auto">Match my avatar</string>
     <string name="banner_auto_on">Matching your avatar</string>
     <string name="banner_label">%1$s · %2$s</string>
     <string name="banner_save">Save banner</string>
     <string name="banner_saved">Banner saved</string>
     <string name="cd_banner_edit">Change banner</string>
+    <!-- Banner.PATTERNS, in order: the 10 originals, then the illustrated scenes. Add new ones at the end. -->
     <string-array name="banner_patterns">
         <item>Glow</item>
         <item>Starfield</item>
@@ -21,5 +27,59 @@
         <item>Constellation</item>
         <item>Dunes</item>
         <item>Bokeh</item>
+        <item>Northern lights</item>
+        <item>City at night</item>
+        <item>Lanterns</item>
+        <item>Blossom hill</item>
+        <item>Beach sunset</item>
+        <item>Retro sun</item>
+        <item>Mountain lake</item>
+        <item>Above the clouds</item>
+        <item>Forest night</item>
+        <item>Milky Way</item>
+    </string-array>
+    <!-- Banner.COLOURS = the avatar backdrop palette (the first 12 are the old aura colours) -->
+    <string-array name="banner_colours">
+        <item>Deep Indigo</item>
+        <item>Dusk Emerald</item>
+        <item>Sapphire Ring</item>
+        <item>Eclipsed Amber</item>
+        <item>Nocturnal Cobalt</item>
+        <item>Bronze Twilight</item>
+        <item>Amethyst Fog</item>
+        <item>Charcoal Pearl</item>
+        <item>Smoky Topaz</item>
+        <item>Midnight Teal</item>
+        <item>Ember Moss</item>
+        <item>Plum Ash</item>
+        <item>Sunset Coral</item>
+        <item>Rose Gold</item>
+        <item>Mint Day</item>
+        <item>Sky</item>
+        <item>Lavender</item>
+        <item>Lemon</item>
+        <item>Peach</item>
+        <item>Ocean</item>
+        <item>Forest</item>
+        <item>Wine</item>
+        <item>Snow</item>
+        <item>Midnight</item>
+    </string-array>
+    <!-- Banner.tone / strength / motion, in order -->
+    <string-array name="banner_moods">
+        <item>Deep</item>
+        <item>Bright</item>
+        <item>Midnight</item>
+    </string-array>
+    <string-array name="banner_strengths">
+        <item>Subtle</item>
+        <item>Normal</item>
+        <item>Bold</item>
+    </string-array>
+    <string-array name="banner_motions">
+        <item>Still</item>
+        <item>Slow</item>
+        <item>Normal</item>
+        <item>Lively</item>
     </string-array>
 </resources>

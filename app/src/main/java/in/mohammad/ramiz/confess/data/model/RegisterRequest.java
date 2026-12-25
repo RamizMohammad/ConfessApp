@@ -17,6 +17,8 @@ public class RegisterRequest {
     @Nullable public String dob;
     /** E.164; null = not given. */
     @Nullable public String phone;
+    /** "female" / "male"; null = not said (optional, private). */
+    @Nullable public String gender;
     /** A friend's share-card code this install came with (Play install referrer); null = none. */
     @Nullable public String inviteCode;
     /** Filled in by AuthRepository just before sending (integrity verdict + session kind). */

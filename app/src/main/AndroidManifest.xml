@@ -246,6 +246,13 @@
             android:exported="false"
             android:screenOrientation="portrait" />
 
+        <!-- Conmoji: pick the avatar most like you. "Coming soon" in release builds; the selfie screen and the
+             camera permission are in src/debug/AndroidManifest.xml until it ships (ConmojiActivity.READY). -->
+        <activity
+            android:name=".ui.avatar.ConmojiActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- Stories -->
         <activity
             android:name=".ui.stories.StoryComposeActivity"

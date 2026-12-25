@@ -505,13 +505,19 @@ public class TourActivity extends BaseActivity {
         a.start();
     }
 
-    /** One point: an amber dot and a line of text. */
+    /** One point: an amber tick and a line of text. */
     private View point(@NonNull String text) {
         TextView t = new TextView(this);
         t.setText(text);
         t.setTextAppearance(R.style.TextAppearance_Confess_BodyMedium);
         t.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
-        t.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.dot_amber, 0, 0, 0);
+        android.graphics.drawable.Drawable tick = ContextCompat.getDrawable(this, R.drawable.ic_check);
+        if (tick != null) {
+            tick = tick.mutate();
+            tick.setBounds(0, 0, dp(18), dp(18));
+            tick.setTint(ContextCompat.getColor(this, R.color.amber));
+            t.setCompoundDrawablesRelative(tick, null, null, null);
+        }
         t.setCompoundDrawablePadding(dp(12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);

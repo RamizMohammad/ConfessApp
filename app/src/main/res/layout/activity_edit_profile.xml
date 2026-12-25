@@ -131,6 +131,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:layout_marginTop="@dimen/space_md"
                     android:orientation="horizontal">
 
@@ -140,10 +141,28 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:minHeight="44dp"
-                        android:text="@string/avs_design"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="@dimen/space_sm"
+                        android:text="@string/avs_design_short"
                         android:textAppearance="@style/TextAppearance.Confess.Meta"
                         app:icon="@drawable/ic_user"
+                        app:iconGravity="textStart"
+                        app:iconSize="@dimen/icon_size_sm" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/conmoji"
+                        style="@style/Widget.Confess.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:layout_weight="1"
+                        android:maxLines="1"
+                        android:minHeight="48dp"
+                        android:paddingHorizontal="@dimen/space_sm"
+                        android:text="@string/cm_make"
+                        android:textAppearance="@style/TextAppearance.Confess.Meta"
+                        app:icon="@drawable/ic_smile"
                         app:iconGravity="textStart"
                         app:iconSize="@dimen/icon_size_sm" />
                 </LinearLayout>
@@ -175,8 +194,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
                 android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
                 android:gravity="center_vertical"
                 android:text="@string/edit_about_label"
                 android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
@@ -208,8 +225,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
                 android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
                 android:gravity="center_vertical"
                 android:text="@string/details_section"
                 android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
@@ -263,6 +278,38 @@
                     android:id="@+id/details"
                     layout="@layout/view_details_form" />
 
+                <!-- Gender (optional): tap the picked one again to remove it -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_md"
+                    android:text="@string/details_gender_label"
+                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                    android:textColor="@color/text_muted" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/gender"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingHorizontal="@dimen/space_sm"
+                    app:selectionRequired="false"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/genderFemale"
+                        style="@style/Widget.Confess.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/avatar_female" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/genderMale"
+                        style="@style/Widget.Confess.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/avatar_male" />
+                </com.google.android.material.chip.ChipGroup>
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/saveDetails"
                     style="@style/Widget.Confess.Button"
@@ -279,8 +326,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_lg"
                 android:layout_marginBottom="@dimen/space_sm"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
                 android:gravity="center_vertical"
                 android:text="@string/edit_aura_label"
                 android:textAppearance="@style/TextAppearance.Confess.MetaSmall"

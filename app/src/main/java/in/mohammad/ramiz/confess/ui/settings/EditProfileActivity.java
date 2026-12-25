@@ -25,6 +25,7 @@ import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiException;
 import in.mohammad.ramiz.confess.data.api.ErrorCode;
+import in.mohammad.ramiz.confess.data.model.Gender;
 import in.mohammad.ramiz.confess.data.model.Me;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
@@ -32,6 +33,8 @@ import in.mohammad.ramiz.confess.databinding.ActivityEditProfileBinding;
 import in.mohammad.ramiz.confess.databinding.ItemAuraTileBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.avatar.AvatarStudioActivity;
+import in.mohammad.ramiz.confess.ui.avatar.ConmojiActivity;
+import in.mohammad.ramiz.confess.ui.components.Conmoji;
 import in.mohammad.ramiz.confess.ui.components.AvatarGallery;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
@@ -68,6 +71,13 @@ public class EditProfileActivity extends BaseActivity {
                 if (AvatarSpec.isSpec(spec)) showDesigned(spec, true);
             });
 
+    private final ActivityResultLauncher<Intent> conmojiMaker = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), res -> {
+                if (res.getResultCode() != RESULT_OK || res.getData() == null) return;
+                String spec = res.getData().getStringExtra(ConmojiActivity.EXTRA_SPEC);
+                if (AvatarSpec.isSpec(spec)) showDesigned(spec, true);
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -84,7 +94,9 @@ public class EditProfileActivity extends BaseActivity {
         b.previewAlias.setText("@" + me.alias);
 
         buildGrid();
-        if (AvatarSpec.isSpec(originalAvatar)) {
+        if (Conmoji.isSpec(originalAvatar)) {              // an early Conmoji: show (and save) it as the avatar it draws
+            showDesigned(Conmoji.parse(originalAvatar).toAvatar().encode(), false);
+        } else if (AvatarSpec.isSpec(originalAvatar)) {
             showDesigned(originalAvatar, false);
         } else {
             showCurrentPhoto();                            // an old photo, or an aura not swapped yet
@@ -100,7 +112,9 @@ public class EditProfileActivity extends BaseActivity {
         setUpDetails(me);
 
         b.pickPhoto.setOnClickListener(v -> studio.launch(AvatarStudioActivity.intent(this,
-                designed != null ? designed : (AvatarSpec.isSpec(originalAvatar) ? originalAvatar : null), false)));
+                AvatarSpec.isSpec(designed) ? designed : (AvatarSpec.isSpec(originalAvatar) ? originalAvatar : null), false)));
+        b.conmoji.setOnClickListener(v -> conmojiMaker.launch(ConmojiActivity.intent(this,
+                designed != null ? designed : originalAvatar, false)));
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         b.save.setOnClickListener(v -> save());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -116,7 +130,7 @@ public class EditProfileActivity extends BaseActivity {
         markTiles(look);
         b.preview.setAvatar(designed);
         b.auraName.setText(look >= 0 ? AvatarGallery.name(this, look) : getString(R.string.avs_name));
-        b.pickPhoto.setText(look >= 0 ? R.string.avs_make_it_yours : R.string.avs_edit);
+        b.pickPhoto.setText(look >= 0 ? R.string.avs_make_it_yours : R.string.avs_edit_short);
         b.photoError.setVisibility(View.GONE);
         if (fromUser) pop();
         updateSave();
@@ -128,7 +142,7 @@ public class EditProfileActivity extends BaseActivity {
         markTiles(-1);
         b.preview.setAvatar(originalAvatar);
         b.auraName.setText(PhotoPrep.isPhoto(originalAvatar) ? R.string.edit_photo_name : R.string.edit_aura_retired);
-        b.pickPhoto.setText(R.string.avs_design);
+        b.pickPhoto.setText(R.string.avs_design_short);
     }
 
     // ── Ready-made looks (same tiles as onboarding) ──────────────────────────
@@ -294,14 +308,16 @@ public class EditProfileActivity extends BaseActivity {
                 .show();
     }
 
-    // ── Your details: email · date of birth · phone (only you see these) ───
+    // ── Your details: email · date of birth · phone · gender (only you see these) ───
 
     private in.mohammad.ramiz.confess.ui.components.DetailsForm details;
     @androidx.annotation.Nullable private String savedPhone;
+    @androidx.annotation.NonNull private String savedGender = Gender.NONE;
 
     private void setUpDetails(@androidx.annotation.NonNull Me me) {
         details = new in.mohammad.ramiz.confess.ui.components.DetailsForm(this, b.details, this::updateSaveDetails);
         renderDetails(me);
+        b.gender.setOnCheckedStateChangeListener((group, ids) -> updateSaveDetails());
         b.saveDetails.setOnClickListener(v -> saveDetails());
         // Fresh from the server: the cached profile may predate email / date of birth / phone.
         users.me(new ApiCallback<Me>() {
@@ -315,24 +331,36 @@ public class EditProfileActivity extends BaseActivity {
         details.setDob(me.dob);
         savedPhone = me.phone;
         details.setPhone(me.phone);
+        savedGender = me.gender == null ? Gender.NONE : me.gender;
+        if (Gender.FEMALE.equals(savedGender)) b.gender.check(R.id.genderFemale);
+        else if (Gender.MALE.equals(savedGender)) b.gender.check(R.id.genderMale);
+        else b.gender.clearCheck();
         updateSaveDetails();
     }
 
-    /** Something new to save: a first date of birth (18+), or a changed / removed phone. */
+    @androidx.annotation.NonNull
+    private String pickedGender() {
+        int id = b.gender.getCheckedChipId();
+        return id == R.id.genderFemale ? Gender.FEMALE : id == R.id.genderMale ? Gender.MALE : Gender.NONE;
+    }
+
+    /** Something new to save: a first date of birth (18+), or a changed / removed phone or gender. */
     private void updateSaveDetails() {
         if (details == null) return;
         boolean newDob = details.dobToSend() != null && details.dobValid();
         String phone = details.phone();
         boolean phoneChanged = details.phoneValid() && !phone.equals(savedPhone == null ? "" : savedPhone);
         boolean dobOk = details.dobLocked() || details.dobToSend() == null || details.dobValid();
-        b.saveDetails.setEnabled((newDob || phoneChanged) && dobOk && details.phoneValid());
+        b.saveDetails.setEnabled((newDob || phoneChanged || !pickedGender().equals(savedGender)) && dobOk && details.phoneValid());
     }
 
     private void saveDetails() {
         String phone = details.phone();
         boolean clear = phone.isEmpty() && savedPhone != null;
+        String gender = pickedGender();
         b.saveDetails.setEnabled(false);
-        users.saveDetails(details.dobToSend(), phone.isEmpty() ? null : phone, clear, new ApiCallback<Me>() {
+        users.saveDetails(details.dobToSend(), phone.isEmpty() ? null : phone, clear,
+                gender.equals(savedGender) ? null : gender, new ApiCallback<Me>() {
             @Override
             public void onSuccess(Me fresh) {
                 if (isFinishing()) return;

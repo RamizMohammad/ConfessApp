@@ -166,6 +166,10 @@ public interface ConfessApi {
     @POST("api/v2/users/me/banner")
     Call<JsonObject> updateBanner(@Body BannerRequest body);
 
+    /** Scanned Conmoji face numbers (JSON). */
+    @POST("api/v2/users/me/conmoji")
+    Call<JsonObject> updateConmoji(@Body in.mohammad.ramiz.confess.data.model.ConmojiRequest body);
+
     @POST("api/v2/users/me/password/verify")
     Call<MatchResult> verifyPassword(@Body PasswordRequest body);
 

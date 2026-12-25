@@ -38,15 +38,6 @@
                 android:clipChildren="false"
                 android:clipToPadding="false">
 
-                <View android:layout_width="5dp" android:layout_height="5dp" android:layout_gravity="top|end"
-                    android:layout_marginTop="64dp" android:layout_marginEnd="170dp" android:alpha="0.55"
-                    android:background="@drawable/dot_amber" />
-                <View android:layout_width="3dp" android:layout_height="3dp" android:layout_gravity="top|end"
-                    android:layout_marginTop="144dp" android:layout_marginEnd="18dp" android:alpha="0.45"
-                    android:background="@drawable/dot_amber" />
-                <View android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="top|end"
-                    android:layout_marginTop="48dp" android:layout_marginEnd="36dp" android:alpha="0.35"
-                    android:background="@drawable/dot_amber" />
 
                 <ImageView
                     android:id="@+id/letty"

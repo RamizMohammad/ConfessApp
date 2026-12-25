@@ -104,6 +104,9 @@ android {
         buildConfig = true
     }
 
+    // Build-time leftovers inside libraries that the app never reads
+    packaging { resources { excludes += setOf("**/*.proto", "DebugProbesKt.bin") } }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -119,7 +122,15 @@ android {
         secret("LETTY_NDK_VERSION").takeIf { it.isNotEmpty() }?.let { ndkVersion = it }
         secret("LETTY_NDK_PATH").takeIf { it.isNotEmpty() }?.let { ndkPath = it }
         // llama.cpp loads its CPU variant libs from nativeLibraryDir, so they must be extracted
-        packaging { jniLibs { useLegacyPackaging = true } }
+        packaging {
+            jniLibs {
+                useLegacyPackaging = true
+                // llama.cpp ships its CPU code in 7 versions and loads the best one it finds. The three
+                // ARMv9 ones are left out to save space: those phones use the armv8.6 one (dotprod, fp16,
+                // i8mm). Delete this line to bring them back.
+                excludes += "**/libggml-cpu-android_armv9*.so"
+            }
+        }
     }
 }
 
@@ -131,6 +142,11 @@ dependencies {
     implementation(libs.core.splashscreen)
     implementation(libs.recyclerview)
     implementation(libs.androidx.browser)
+    implementation(libs.camera.core)                // Conmoji selfie (front camera)
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
+    implementation(libs.mlkit.face)                 // Conmoji selfie: face outlines. The model lives in Play services, not in the APK
     implementation(libs.swiperefreshlayout)
     implementation(libs.viewpager2)                // Home: swipe between Feed · Books · Me
     implementation(libs.lifecycle.viewmodel)

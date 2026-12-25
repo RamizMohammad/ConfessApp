@@ -136,7 +136,6 @@ public class NotificationsActivity extends BaseActivity implements NotificationA
         b.refresh.setRefreshing(s.refreshing);
         b.refresh.setEnabled(!loading);
 
-        b.titleDot.setVisibility(s.anyUnread ? View.VISIBLE : View.GONE);
         b.subtitle.setText(s.anyUnread ? R.string.notif_waiting : R.string.notif_caught_up);
         b.markAll.setVisibility(s.anyUnread ? View.VISIBLE : View.GONE);
 

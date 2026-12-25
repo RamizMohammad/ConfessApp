@@ -38,8 +38,6 @@
                 android:id="@+id/screenTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:drawableStart="@drawable/dot_amber"
-                android:drawablePadding="8dp"
                 android:gravity="center_vertical"
                 android:text="@string/mybooks_title"
                 android:textAppearance="@style/TextAppearance.Confess.MetaSmall"

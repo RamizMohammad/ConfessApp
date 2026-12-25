@@ -51,11 +51,13 @@ public final class UserRepository {
         });
     }
 
-    /** POST users/me/details — date of birth (once, 18+), phone (set / change / clearPhone). Caches the answer. */
+    /** POST users/me/details — date of birth (once, 18+), phone (set / change / clearPhone), gender
+     *  (null = unchanged, "" = remove). Caches the answer. */
     public Call<Me> saveDetails(@androidx.annotation.Nullable String dob, @androidx.annotation.Nullable String phone,
-                                boolean clearPhone, @NonNull ApiCallback<Me> cb) {
+                                boolean clearPhone, @androidx.annotation.Nullable String gender,
+                                @NonNull ApiCallback<Me> cb) {
         return Calls.enqueue(ApiClient.api().saveDetails(
-                new in.mohammad.ramiz.confess.data.model.DetailsRequest(dob, phone, clearPhone)), new ApiCallback<Me>() {
+                new in.mohammad.ramiz.confess.data.model.DetailsRequest(dob, phone, clearPhone, gender)), new ApiCallback<Me>() {
             @Override
             public void onSuccess(Me data) {
                 SessionManager.get().cacheMe(data);
@@ -106,6 +108,11 @@ public final class UserRepository {
         RequestBody body = RequestBody.create(jpeg, MediaType.get("image/jpeg"));
         MultipartBody.Part part = MultipartBody.Part.createFormData("file", "avatar.jpg", body);
         return Calls.enqueue(ApiClient.uploads().uploadAvatar(part), cb);
+    }
+
+    /** Scanned Conmoji face numbers (JSON from ui.conmoji.ConmojiFace), or "" to forget them. */
+    public Call<JsonObject> updateConmoji(@NonNull String json, @NonNull ApiCallback<JsonObject> cb) {
+        return Calls.enqueue(ApiClient.api().updateConmoji(new in.mohammad.ramiz.confess.data.model.ConmojiRequest(json)), cb);
     }
 
     public Call<JsonObject> updateAvatar(@NonNull String avatar, @NonNull ApiCallback<JsonObject> cb) {

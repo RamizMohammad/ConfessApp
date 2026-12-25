@@ -41,6 +41,119 @@
                 android:textAppearance="@style/TextAppearance.Confess.Body"
                 android:textColor="@color/text_secondary" />
 
+            <!-- "I am" female or male (optional; picks the faces offered, saved privately as my gender) -->
+            <TextView
+                style="@style/Confess.SectionLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/avatar_build_label" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:id="@+id/female"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_avatar_option"
+                    android:foreground="@drawable/bg_row_ripple"
+                    android:paddingVertical="@dimen/space_12"
+                    android:stateListAnimator="@animator/press_scale">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                            android:id="@+id/femaleFace"
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/femaleLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/avatar_female"
+                            android:textAppearance="@style/TextAppearance.Confess.BodyMedium" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/femaleCheck"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:background="@drawable/bg_check_badge"
+                        android:importantForAccessibility="no"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_check"
+                        android:visibility="gone"
+                        app:tint="@color/paper_ink" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/male"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_avatar_option"
+                    android:foreground="@drawable/bg_row_ripple"
+                    android:paddingVertical="@dimen/space_12"
+                    android:stateListAnimator="@animator/press_scale">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                            android:id="@+id/maleFace"
+                            android:layout_width="80dp"
+                            android:layout_height="80dp"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/maleLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_sm"
+                            android:text="@string/avatar_male"
+                            android:textAppearance="@style/TextAppearance.Confess.BodyMedium" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/maleCheck"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="top|end"
+                        android:layout_marginEnd="@dimen/space_sm"
+                        android:background="@drawable/bg_check_badge"
+                        android:importantForAccessibility="no"
+                        android:padding="3dp"
+                        android:src="@drawable/ic_check"
+                        android:visibility="gone"
+                        app:tint="@color/paper_ink" />
+                </FrameLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/avatar_build_note"
+                android:textAppearance="@style/TextAppearance.Confess.Meta"
+                android:textColor="@color/text_secondary" />
+
             <!-- Preview -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -67,8 +180,6 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:drawableStart="@drawable/dot_amber"
-                        android:drawablePadding="6dp"
                         android:text="@string/avatar_assigned"
                         android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
                         android:textColor="@color/amber" />
@@ -112,6 +223,20 @@
                 android:text="@string/avs_design"
                 android:textAppearance="@style/TextAppearance.Confess.Meta"
                 app:icon="@drawable/ic_user"
+                app:iconGravity="textStart"
+                app:iconSize="@dimen/icon_size_sm" />
+
+            <!-- Conmoji: an avatar matched from a selfie -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/conmoji"
+                style="@style/Widget.Confess.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:minHeight="44dp"
+                android:text="@string/cm_make"
+                android:textAppearance="@style/TextAppearance.Confess.Meta"
+                app:icon="@drawable/ic_smile"
                 app:iconGravity="textStart"
                 app:iconSize="@dimen/icon_size_sm" />
 

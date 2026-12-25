@@ -18,6 +18,7 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.ui.components.Aura;
 import in.mohammad.ramiz.confess.ui.components.AvatarRenderer;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
+import in.mohammad.ramiz.confess.ui.components.Conmoji;
 
 /**
  * A person's map pin: their avatar (designed avatar, or an aura with their initial) in a ring —
@@ -45,8 +46,9 @@ public final class MapPinArt {
         ringPaint.setColor(me ? ContextCompat.getColor(ctx, R.color.paper) : amber);
         cv.drawCircle(c, c, face + ring, ringPaint);
         Paint facePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        if (AvatarSpec.isSpec(avatar)) {
-            Bitmap art = AvatarRenderer.bitmap(AvatarSpec.parse(avatar), Math.round(face * 2));
+        if (AvatarSpec.isSpec(avatar) || Conmoji.isSpec(avatar)) {
+            AvatarSpec spec = Conmoji.isSpec(avatar) ? Conmoji.parse(avatar).toAvatar() : AvatarSpec.parse(avatar);
+            Bitmap art = AvatarRenderer.bitmap(spec, Math.round(face * 2));
             BitmapShader sh = new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             android.graphics.Matrix mx = new android.graphics.Matrix();
             mx.setTranslate(c - face, c - face);

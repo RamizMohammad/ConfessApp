@@ -100,14 +100,12 @@
             android:layout_height="40dp"
             android:layout_weight="1"
             android:background="@drawable/bg_map_chip"
-            android:drawablePadding="8dp"
             android:ellipsize="end"
             android:gravity="center_vertical"
             android:maxLines="1"
             android:paddingHorizontal="16dp"
             android:textColor="@color/text_primary"
-            android:textSize="13sp"
-            app:drawableStartCompat="@drawable/dot_amber" />
+            android:textSize="13sp" />
 
         <Space android:layout_width="8dp" android:layout_height="1dp" />
 

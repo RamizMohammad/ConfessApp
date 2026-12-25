@@ -18,16 +18,6 @@
         android:clipChildren="false"
         android:clipToPadding="false">
 
-        <!-- A few faint sparks around Letty -->
-        <View android:layout_width="5dp" android:layout_height="5dp" android:layout_gravity="top|end"
-            android:layout_marginTop="24dp" android:layout_marginEnd="170dp" android:alpha="0.55"
-            android:background="@drawable/dot_amber" />
-        <View android:layout_width="3dp" android:layout_height="3dp" android:layout_gravity="top|end"
-            android:layout_marginTop="104dp" android:layout_marginEnd="18dp" android:alpha="0.45"
-            android:background="@drawable/dot_amber" />
-        <View android:layout_width="4dp" android:layout_height="4dp" android:layout_gravity="top|end"
-            android:layout_marginTop="8dp" android:layout_marginEnd="36dp" android:alpha="0.35"
-            android:background="@drawable/dot_amber" />
 
         <ImageView
             android:id="@+id/letty"

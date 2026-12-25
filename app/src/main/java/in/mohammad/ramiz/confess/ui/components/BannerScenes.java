@@ -1,0 +1,1164 @@
+package in.mohammad.ramiz.confess.ui.components;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.RectF;
+import android.graphics.Shader;
+
+import androidx.annotation.NonNull;
+
+import java.util.Random;
+
+/**
+ * The illustrated banner scenes (Banner patterns 10–19): layered landscapes with depth, haze,
+ * light and reflections, all tinted by the banner's colour, drawn in code (nothing to download or
+ * moderate). Each scene paints its still layers once into bitmaps (sky + far, near silhouettes) and
+ * only the moving parts every frame, so a banner costs two bitmaps and a few dozen shapes a frame.
+ *
+ * Time {@code t} runs 0 → 1 once per loop; every motion is periodic in it, so loops never jump.
+ * Shapes come from a fixed seed per scene and are placed in fractions of the size: the same banner
+ * looks the same on every phone, at any aspect ratio (thumbnails, the picker, the Me header).
+ */
+final class BannerScenes {
+
+    private BannerScenes() { }
+
+    static boolean isScene(int pattern) {
+        return pattern >= Banner.AURORA;
+    }
+
+    /** The colours a scene paints with (already toned), and the pattern strength. */
+    static final class Palette {
+        final int glow, mid, base, mid2, base2;
+        final float boost;
+
+        Palette(int glow, int mid, int base, int mid2, int base2, float boost) {
+            this.glow = glow;
+            this.mid = mid;
+            this.base = base;
+            this.mid2 = mid2;
+            this.base2 = base2;
+            this.boost = boost;
+        }
+    }
+
+    @NonNull
+    static Scene create(int pattern, @NonNull Palette k, int w, int h, float dp) {
+        Scene s;
+        switch (pattern) {
+            case Banner.AURORA: s = new NorthernLights(k, w, h, dp); break;
+            case Banner.CITY: s = new CityNight(k, w, h, dp); break;
+            case Banner.LANTERNS: s = new Lanterns(k, w, h, dp); break;
+            case Banner.BLOSSOM: s = new BlossomHill(k, w, h, dp); break;
+            case Banner.BEACH: s = new BeachSunset(k, w, h, dp); break;
+            case Banner.RETRO: s = new Retro(k, w, h, dp); break;
+            case Banner.MOUNTAINS: s = new MountainLake(k, w, h, dp); break;
+            case Banner.CLOUDS: s = new AboveClouds(k, w, h, dp); break;
+            case Banner.FOREST: s = new ForestNight(k, w, h, dp); break;
+            default: s = new MilkyWay(k, w, h, dp); break;
+        }
+        s.build();
+        return s;
+    }
+
+    // ── Base ─────────────────────────────────────────────────────────────────
+
+    abstract static class Scene {
+        final Palette k;
+        final int w, h;
+        final float dp, u;            // u: a "unit" that follows the banner's size (thumbnails stay in proportion)
+        final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final Paint bmp = new Paint(Paint.FILTER_BITMAP_FLAG);
+        final Path path = new Path();
+        Bitmap back, front;
+
+        Scene(Palette k, int w, int h, float dp) {
+            this.k = k;
+            this.w = w;
+            this.h = h;
+            this.dp = dp;
+            this.u = Math.max(w, h * 1.6f) / 400f;
+            fill.setStyle(Paint.Style.FILL);
+            line.setStyle(Paint.Style.STROKE);
+            line.setStrokeCap(Paint.Cap.ROUND);
+            line.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        void build() {
+            back = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            drawBack(new Canvas(back));
+            if (hasFront()) {
+                front = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                drawFront(new Canvas(front));
+            }
+        }
+
+        void draw(@NonNull Canvas c, float t) {
+            c.drawBitmap(back, 0, 0, bmp);
+            mid(c, t);
+            if (front != null) c.drawBitmap(front, 0, 0, bmp);
+            top(c, t);
+        }
+
+        void release() {
+            if (back != null) back.recycle();
+            if (front != null) front.recycle();
+            back = front = null;
+        }
+
+        abstract void drawBack(Canvas c);
+
+        boolean hasFront() { return false; }
+
+        void drawFront(Canvas c) { }
+
+        void mid(Canvas c, float t) { }
+
+        void top(Canvas c, float t) { }
+
+        // ── helpers ──
+
+        int a(int c, float alpha) {
+            return alphaOf(c, Math.round(alpha * k.boost));
+        }
+
+        void vgrad(Canvas c, float y0, float y1, int[] cols, float[] pos) {
+            fill.setShader(new LinearGradient(0, y0, 0, y1, cols, pos, Shader.TileMode.CLAMP));
+            c.drawRect(0, y0, w, y1, fill);
+            fill.setShader(null);
+        }
+
+        void glow(Canvas c, float x, float y, float r, int col, int alpha) {
+            if (r <= 0) return;
+            fill.setShader(new RadialGradient(x, y, r, new int[]{alphaOf(col, alpha), alphaOf(col, alpha / 3), alphaOf(col, 0)},
+                    new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
+            c.drawCircle(x, y, r, fill);
+            fill.setShader(null);
+        }
+
+        /** A field of small stars in [0, maxY), a few of them bright with a soft halo. */
+        void stars(Canvas c, Random r, int n, float maxY, int col, float alphaMul) {
+            for (int i = 0; i < n; i++) {
+                float x = r.nextFloat() * w, y = (float) Math.pow(r.nextFloat(), 1.4) * maxY;
+                float s = (0.35f + r.nextFloat() * r.nextFloat() * 1.1f) * u;
+                fill.setColor(alphaOf(col, Math.round((40 + r.nextFloat() * 180) * alphaMul * k.boost)));
+                c.drawCircle(x, y, s, fill);
+                if (r.nextInt(40) == 0) glow(c, x, y, s * 7, col, Math.round(70 * k.boost));
+            }
+        }
+
+        /** Midpoint displacement: a natural ridge line, values 0–1. */
+        static float[] ridge(Random r, int pow, float rough) {
+            int n = (1 << pow) + 1;
+            float[] v = new float[n];
+            v[0] = r.nextFloat();
+            v[n - 1] = r.nextFloat();
+            float amp = 1f;
+            for (int step = n - 1; step > 1; step /= 2) {
+                for (int i = step / 2; i < n; i += step) {
+                    v[i] = (v[i - step / 2] + v[i + step / 2]) / 2f + (r.nextFloat() * 2 - 1) * amp;
+                }
+                amp *= rough;
+            }
+            float lo = Float.MAX_VALUE, hi = -Float.MAX_VALUE;
+            for (float x : v) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+            for (int i = 0; i < n; i++) v[i] = (v[i] - lo) / Math.max(1e-4f, hi - lo);
+            return v;
+        }
+
+        /** A filled range: the ridge from left to right at base - v·amp, down to {@code bottom}. */
+        Path range(float[] v, float base, float amp, float bottom) {
+            Path p = new Path();
+            p.moveTo(0, bottom);
+            for (int i = 0; i < v.length; i++) p.lineTo(w * i / (float) (v.length - 1), base - v[i] * amp);
+            p.lineTo(w, bottom);
+            p.close();
+            return p;
+        }
+
+        /** A pine: trunk and stacked tiers, pointing up from (x, baseY). */
+        Path pine(float x, float baseY, float tall) {
+            Path p = new Path();
+            float wid = tall * 0.36f;
+            int tiers = 4;
+            for (int i = 0; i < tiers; i++) {
+                float top = baseY - tall + tall * 0.2f * i, bot = baseY - tall * 0.12f - tall * (0.62f - 0.17f * i);
+                float half = wid * (0.45f + 0.18f * i);
+                p.moveTo(x, top);
+                p.lineTo(x + half, bot + tall * 0.06f);
+                p.lineTo(x - half, bot + tall * 0.06f);
+                p.close();
+            }
+            p.addRect(x - tall * 0.025f, baseY - tall * 0.14f, x + tall * 0.025f, baseY, Path.Direction.CW);
+            return p;
+        }
+
+        /** A row of pines along a baseline (with jitter), as one path. */
+        Path forest(Random r, float baseY, float minH, float maxH, float spacing, float jitterY) {
+            Path p = new Path();
+            for (float x = -spacing; x < w + spacing; x += spacing * (0.55f + r.nextFloat() * 0.6f)) {
+                float tall = minH + (maxH - minH) * (float) Math.pow(r.nextFloat(), 1.3);
+                p.addPath(pine(x, baseY + r.nextFloat() * jitterY, tall));
+            }
+            p.addRect(0, baseY - maxH * 0.16f, w, h, Path.Direction.CW);     // undergrowth hides the trunks
+            return p;
+        }
+
+        /** Draws {@code layer} mirrored under the horizon (a still-water reflection), dimmed. */
+        void reflect(Canvas c, Bitmap layer, float horizon, int alpha) {
+            c.save();
+            c.clipRect(0, horizon, w, h);
+            c.scale(1, -1, 0, horizon);
+            Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+            p.setAlpha(alpha);
+            c.drawBitmap(layer, 0, 0, p);
+            c.restore();
+        }
+
+        Bitmap layer() {
+            return Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        }
+    }
+
+    // ── 10 · Northern lights: aurora curtains over snowy peaks and a still lake ──
+
+    static final class NorthernLights extends Scene {
+        final float horizon;
+        final Shader[] curtain = new Shader[2];
+        final Matrix m = new Matrix();
+        final Paint ray = new Paint();
+
+        NorthernLights(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            horizon = h * 0.66f;
+            int c1 = mix(k.glow, 0xFF6CFFB0, 0.6f), c2 = mix(k.glow, 0xFFB896FF, 0.55f);
+            int[] cols = {c1, c2};
+            for (int i = 0; i < 2; i++) {
+                int c = cols[i];
+                curtain[i] = new LinearGradient(0, 0, 0, 1,
+                        new int[]{alphaOf(c, 0), alphaOf(c, 60), alphaOf(lighten(c, 0.2f), 200), alphaOf(lighten(c, 0.6f), 235), alphaOf(c, 0)},
+                        new float[]{0f, 0.35f, 0.78f, 0.9f, 1f}, Shader.TileMode.CLAMP);
+            }
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.55f), mid = mix(k.base, k.mid, 0.55f), hz = mix(k.mid2, k.glow, 0.22f);
+            vgrad(c, 0, horizon, new int[]{top, mid, hz}, new float[]{0f, 0.6f, 1f});
+            stars(c, new Random(101), Math.round(w * h / (900f * u * u) + 80), horizon * 0.9f, 0xFFFFFFFF, 1f);
+            vgrad(c, horizon, h, new int[]{mix(k.mid, k.base, 0.55f), shade(k.base, 0.55f)}, null);
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            Random r = new Random(102);
+            Bitmap land = layer();
+            Canvas lc = new Canvas(land);
+            int rock = mix(k.mid, k.base, 0.6f), snow = mix(0xFFE6EEF6, k.mid, 0.35f);
+            float[] far = ridge(r, 7, 0.55f);
+            Path farP = range(far, horizon - h * 0.02f, h * 0.24f, horizon);
+            fill.setColor(snow);
+            lc.drawPath(farP, fill);
+            lc.save();                                         // rock below the snow line
+            lc.clipRect(0, horizon - h * 0.13f, w, horizon);
+            fill.setColor(rock);
+            lc.drawPath(farP, fill);
+            lc.restore();
+            fill.setShader(new LinearGradient(0, horizon - h * 0.26f, 0, horizon,
+                    alphaOf(k.mid, 0), alphaOf(shade(k.base, 0.7f), 150), Shader.TileMode.CLAMP));
+            lc.drawPath(farP, fill);                           // shade the lower slopes
+            fill.setShader(null);
+            float[] near = ridge(r, 6, 0.5f);
+            fill.setColor(shade(k.base, 0.55f));
+            lc.drawPath(range(near, horizon + h * 0.005f, h * 0.09f, horizon + h * 0.01f), fill);
+            fill.setColor(shade(k.base, 0.4f));
+            lc.drawPath(forest(r, horizon + h * 0.004f, h * 0.025f, h * 0.06f, 5 * u, h * 0.008f), fill);
+            c.drawBitmap(land, 0, 0, bmp);
+            reflect(c, land, horizon, 110);
+            land.recycle();
+            fill.setColor(shade(k.base, 0.3f));                // the shore line keeps the water from melting into the land
+            c.drawRect(0, horizon, w, horizon + Math.max(1, 0.8f * u), fill);
+            vgrad(c, horizon, h, new int[]{alphaOf(k.base, 0), alphaOf(shade(k.base, 0.5f), 200)}, null);
+        }
+
+        private void aurora(Canvas c, float t, float alphaMul) {
+            float tau = (float) (Math.PI * 2), step = Math.max(1.5f, 2.2f * u);
+            for (int j = 0; j < 2; j++) {
+                float baseY = h * (0.36f + 0.07f * j), tall = h * (0.26f - 0.05f * j), amp = h * 0.05f;
+                ray.setShader(curtain[j]);
+                for (float x = 0; x < w; x += step) {
+                    float fx = x / w;
+                    float yb = baseY + amp * (float) Math.sin(tau * (fx * (1.2f + 0.4f * j) + t * (j == 0 ? 1 : -1)) + j * 2)
+                            + amp * 0.4f * (float) Math.sin(tau * (fx * 3.1f - t * 2) + j);
+                    float streak = 0.55f + 0.45f * (float) Math.sin(fx * 90f + j * 4 + tau * t * 3)
+                            * (float) Math.sin(fx * 23f - tau * t);
+                    float edge = Math.min(1f, Math.min(fx, 1 - fx) * 6f);
+                    m.setScale(1, tall);
+                    m.postTranslate(0, yb - tall);
+                    curtain[j].setLocalMatrix(m);
+                    ray.setAlpha(clamp255(Math.round(255 * streak * edge * alphaMul * k.boost)));
+                    c.drawRect(x, yb - tall, x + step + 0.5f, yb + tall * 0.02f, ray);
+                }
+            }
+        }
+
+        @Override void mid(Canvas c, float t) {
+            aurora(c, t, 0.9f);
+            c.save();                                          // and its reflection in the lake
+            c.clipRect(0, horizon, w, h);
+            c.scale(1, -0.75f, 0, horizon);
+            aurora(c, t, 0.32f);
+            c.restore();
+        }
+
+        @Override void top(Canvas c, float t) {
+            Random r = new Random(103);
+            line.setStrokeWidth(Math.max(1, 0.7f * u));
+            for (int i = 0; i < 26; i++) {
+                float y = horizon + h * 0.02f + (float) Math.pow(r.nextFloat(), 1.5) * (h - horizon) * 0.8f;
+                float x = ((r.nextFloat() + t * (1 + r.nextInt(2))) % 1f) * w, len = (6 + r.nextFloat() * 18) * u;
+                float pulse = 0.5f + 0.5f * (float) Math.sin(Math.PI * 2 * (t * 2 + r.nextFloat()));
+                line.setColor(a(mix(k.glow, 0xFF9CFFD0, 0.5f), 70 * pulse));
+                c.drawLine(x, y, x + len, y, line);
+            }
+        }
+    }
+
+    // ── 11 · City at night: layered skyline, a river full of reflections ──
+
+    static final class CityNight extends Scene {
+        final float horizon;
+        float[] beaconX = new float[0], beaconY = new float[0];
+        float[] glowX = new float[0];
+
+        CityNight(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            horizon = h * 0.76f;
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.55f), mid = mix(k.base, k.mid, 0.5f), hz = mix(k.mid2, k.glow, 0.5f);
+            vgrad(c, 0, horizon, new int[]{top, mid, hz}, new float[]{0f, 0.55f, 1f});
+            Random r = new Random(111);
+            stars(c, r, 70, horizon * 0.45f, 0xFFFFFFFF, 0.6f);
+            float mx = w * 0.8f, my = h * 0.2f, mr = 11 * u;
+            glow(c, mx, my, mr * 8, lighten(k.glow, 0.5f), Math.round(90 * k.boost));
+            fill.setColor(lighten(k.glow, 0.75f));
+            c.drawCircle(mx, my, mr, fill);
+            // the far city, almost lost in its own glow
+            skyline(c, r, horizon, h * 0.06f, h * 0.2f, 7 * u, 16 * u, mix(k.mid, k.glow, 0.3f), false, null);
+            vgrad(c, horizon - h * 0.12f, horizon, new int[]{alphaOf(hz, 0), alphaOf(hz, 150)}, null);
+            vgrad(c, horizon, h, new int[]{mix(k.mid, k.base, 0.5f), shade(k.base, 0.45f)}, null);
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            Random r = new Random(112);
+            Bitmap city = layer();
+            Canvas cc = new Canvas(city);
+            skyline(cc, r, horizon, h * 0.12f, h * 0.32f, 9 * u, 22 * u, mix(k.base, k.mid, 0.3f), true, null);
+            java.util.List<float[]> beacons = new java.util.ArrayList<>();
+            skyline(cc, r, horizon, h * 0.16f, h * 0.44f, 14 * u, 32 * u, shade(k.base, 0.5f), true, beacons);
+            beaconX = new float[beacons.size()];
+            beaconY = new float[beacons.size()];
+            for (int i = 0; i < beacons.size(); i++) { beaconX[i] = beacons.get(i)[0]; beaconY[i] = beacons.get(i)[1]; }
+            c.drawBitmap(city, 0, 0, bmp);
+            // reflections: the city smeared down into the river
+            for (int i = 0; i < 2; i++) {
+                c.save();
+                c.clipRect(0, horizon, w, h);
+                c.translate(i * 0.8f * u, i * 2f * u);
+                c.scale(1, -0.9f, 0, horizon);
+                Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
+                p.setAlpha(55);
+                c.drawBitmap(city, 0, 0, p);
+                c.restore();
+            }
+            city.recycle();
+            fill.setColor(shade(k.base, 0.3f));                // embankment
+            c.drawRect(0, horizon - 1.2f * u, w, horizon + 1.6f * u, fill);
+            vgrad(c, horizon, h, new int[]{alphaOf(k.base, 0), alphaOf(shade(k.base, 0.45f), 170)}, null);
+            Random g = new Random(113);
+            glowX = new float[14];
+            for (int i = 0; i < glowX.length; i++) glowX[i] = g.nextFloat() * w;
+        }
+
+        /** One layer of buildings; lit windows if {@code windows}; collects antenna tips in {@code beacons}. */
+        private void skyline(Canvas c, Random r, float ground, float minH, float maxH, float minW, float maxW, int col,
+                             boolean windows, java.util.List<float[]> beacons) {
+            int warm = mix(0xFFFFD08A, k.glow, 0.3f), cool = mix(0xFFDDEBFF, k.glow, 0.2f);
+            float x = -r.nextFloat() * maxW;
+            while (x < w) {
+                float bw = minW + r.nextFloat() * (maxW - minW), bh = minH + (float) Math.pow(r.nextFloat(), 1.6) * (maxH - minH);
+                float top = ground - bh;
+                fill.setColor(col);
+                c.drawRect(x, top, x + bw, ground, fill);
+                int roof = r.nextInt(5);
+                if (roof == 0) {                               // stepped top
+                    c.drawRect(x + bw * 0.2f, top - bh * 0.08f, x + bw * 0.8f, top, fill);
+                    c.drawRect(x + bw * 0.35f, top - bh * 0.14f, x + bw * 0.65f, top, fill);
+                } else if (roof == 1) {                        // spire
+                    path.reset();
+                    path.moveTo(x + bw * 0.3f, top);
+                    path.lineTo(x + bw * 0.5f, top - bh * 0.22f);
+                    path.lineTo(x + bw * 0.7f, top);
+                    path.close();
+                    c.drawPath(path, fill);
+                } else if (roof == 2 && beacons != null) {     // antenna with a light
+                    float ax = x + bw * (0.3f + r.nextFloat() * 0.4f);
+                    c.drawRect(ax - 0.6f * u, top - bh * 0.18f, ax + 0.6f * u, top, fill);
+                    beacons.add(new float[]{ax, top - bh * 0.18f});
+                }
+                if (windows) {
+                    float cell = Math.max(2.2f * u, 3f * dp), win = cell * 0.5f;
+                    for (float wy = top + cell; wy < ground - cell; wy += cell) {
+                        for (float wx = x + cell * 0.6f; wx < x + bw - cell * 0.6f; wx += cell) {
+                            if (r.nextFloat() < 0.32f) {
+                                fill.setColor(alphaOf(r.nextInt(5) == 0 ? cool : warm, 150 + r.nextInt(100)));
+                                c.drawRect(wx, wy, wx + win, wy + win * 1.3f, fill);
+                            }
+                        }
+                    }
+                    fill.setColor(col);
+                }
+                x += bw + r.nextFloat() * 2 * u;
+            }
+        }
+
+        @Override void top(Canvas c, float t) {
+            float tau = (float) (Math.PI * 2);
+            for (int i = 0; i < beaconX.length; i++) {         // antenna lights blink in turn
+                float on = Math.max(0f, (float) Math.sin(tau * (t * 4 + i * 0.37f)));
+                glow(c, beaconX[i], beaconY[i], 5 * u, 0xFFFF4A4A, Math.round(200 * on));
+            }
+            Random r = new Random(114);
+            line.setStrokeWidth(Math.max(1, 0.9f * u));
+            int warm = mix(0xFFFFD08A, k.glow, 0.3f);
+            for (int i = 0; i < 40; i++) {                     // light dancing on the water
+                float x0 = glowX[i % glowX.length] + (r.nextFloat() - 0.5f) * 24 * u;
+                float y = horizon + 3 * u + (float) Math.pow(r.nextFloat(), 1.3) * (h - horizon) * 0.9f;
+                float dx = 4 * u * (float) Math.sin(tau * (t * (1 + r.nextInt(3)) + r.nextFloat()));
+                float len = (3 + r.nextFloat() * 10) * u;
+                line.setColor(a(warm, 60 + 80 * (0.5f + 0.5f * (float) Math.sin(tau * (t * 2 + i * 0.13f)))));
+                c.drawLine(x0 + dx, y, x0 + dx + len, y, line);
+            }
+        }
+    }
+
+    // ── 12 · Lanterns: sky lanterns rising over a lake at dusk ──
+
+    static final class Lanterns extends Scene {
+        final float horizon;
+        final int warm;
+
+        Lanterns(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            horizon = h * 0.72f;
+            warm = mix(0xFFFFB04D, k.glow, 0.25f);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.6f), mid = mix(k.base, k.mid, 0.6f), hz = mix(k.mid2, 0xFFFF9C5A, 0.45f);
+            vgrad(c, 0, horizon, new int[]{top, mid, hz}, new float[]{0f, 0.55f, 1f});
+            stars(c, new Random(121), 90, horizon * 0.5f, 0xFFFFFFFF, 0.7f);
+            glow(c, w * 0.5f, horizon, w * 0.55f, 0xFFFFA65A, Math.round(90 * k.boost));
+            Random r = new Random(122);
+            for (int i = 0; i < 3; i++) {                      // hills, fading into the haze
+                int col = mix(hz, shade(k.base, 0.55f), 0.3f + 0.25f * i);
+                fill.setColor(col);
+                c.drawPath(range(ridge(r, 6, 0.45f), horizon + h * 0.005f, h * (0.12f - 0.03f * i), horizon + 1), fill);
+            }
+            vgrad(c, horizon, h, new int[]{mix(hz, k.base, 0.55f), shade(k.base, 0.5f)}, null);
+            line.setStrokeWidth(Math.max(1, 0.7f * u));
+            Random s = new Random(123);
+            for (int i = 0; i < 18; i++) {                     // ripples
+                float y = horizon + 2 * u + s.nextFloat() * (h - horizon) * 0.9f, x = s.nextFloat() * w;
+                line.setColor(alphaOf(hz, 40 + s.nextInt(40)));
+                c.drawLine(x, y, x + (10 + s.nextFloat() * 30) * u, y, line);
+            }
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            Random r = new Random(124);
+            int dark = shade(k.base, 0.35f);
+            fill.setColor(dark);
+            path.reset();                                      // shores at both sides
+            path.moveTo(0, h);
+            path.lineTo(0, horizon - h * 0.06f);
+            path.cubicTo(w * 0.12f, horizon - h * 0.07f, w * 0.2f, horizon + h * 0.02f, w * 0.32f, h);
+            path.close();
+            c.drawPath(path, fill);
+            path.reset();
+            path.moveTo(w, h);
+            path.lineTo(w, horizon - h * 0.08f);
+            path.cubicTo(w * 0.86f, horizon - h * 0.08f, w * 0.8f, horizon + h * 0.04f, w * 0.7f, h);
+            path.close();
+            c.drawPath(path, fill);
+            for (int i = 0; i < 9; i++) {                      // round trees on the shores
+                boolean left = i < 4;
+                float x = left ? r.nextFloat() * w * 0.16f : w * (0.84f + r.nextFloat() * 0.16f);
+                float y = horizon - h * 0.05f, s = (8 + r.nextFloat() * 10) * u;
+                c.drawCircle(x, y - s, s, fill);
+                c.drawCircle(x + s * 0.6f, y - s * 0.6f, s * 0.7f, fill);
+                c.drawRect(x - 0.8f * u, y - s * 0.4f, x + 0.8f * u, y + 4 * u, fill);
+            }
+        }
+
+        @Override void mid(Canvas c, float t) {
+            Random r = new Random(125);
+            float tau = (float) (Math.PI * 2);
+            for (int i = 0; i < 26; i++) {
+                float depth = r.nextFloat();                   // 0 far · 1 near
+                float s = (2.2f + depth * depth * 7f) * u;
+                int laps = 1 + (depth > 0.6f ? 1 : 0);
+                float p = (r.nextFloat() + t * laps) % 1f;    // 0 just lit … 1 gone
+                float y = horizon - h * 0.04f - p * (horizon + 10 * s);
+                float x = r.nextFloat() * w + 6 * u * (float) Math.sin(tau * (t * 2 + r.nextFloat()));
+                float fade = Math.min(1f, p * 6f) * Math.min(1f, (1 - p) * 3f);
+                lantern(c, x, y, s, fade * (0.45f + 0.55f * depth));
+                float ry = 2 * horizon - y;                    // its reflection
+                if (ry < h) glow(c, x, ry, s * 2.4f, warm, Math.round(70 * fade * depth * k.boost));
+            }
+        }
+
+        private void lantern(Canvas c, float x, float y, float s, float alpha) {
+            glow(c, x, y, s * 4f, warm, Math.round(110 * alpha * k.boost));
+            path.reset();
+            path.moveTo(x - s * 0.55f, y - s);
+            path.lineTo(x + s * 0.55f, y - s);
+            path.lineTo(x + s * 0.42f, y + s * 0.6f);
+            path.quadTo(x, y + s * 0.8f, x - s * 0.42f, y + s * 0.6f);
+            path.close();
+            fill.setShader(new LinearGradient(0, y - s, 0, y + s * 0.8f,
+                    alphaOf(mix(warm, 0xFFFF7A2E, 0.4f), Math.round(255 * alpha)), alphaOf(0xFFFFEBB0, Math.round(255 * alpha)),
+                    Shader.TileMode.CLAMP));
+            c.drawPath(path, fill);
+            fill.setShader(null);
+        }
+    }
+
+    // ── 13 · Blossom hill: a cherry tree on a hill at sunset, petals on the wind ──
+
+    static final class BlossomHill extends Scene {
+        final float sunX, sunY;
+        float treeX, treeY;
+
+        BlossomHill(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            sunX = w * 0.3f;
+            sunY = h * 0.6f;
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = mix(k.base, k.mid, 0.5f), mid = mix(k.mid, 0xFFFF9EB0, 0.35f), hz = mix(k.glow, 0xFFFFD2B0, 0.55f);
+            vgrad(c, 0, h, new int[]{top, mid, hz, mix(hz, k.mid, 0.4f)}, new float[]{0f, 0.45f, 0.72f, 1f});
+            glow(c, sunX, sunY, w * 0.5f, 0xFFFFE2C0, Math.round(130 * k.boost));
+            fill.setColor(lighten(hz, 0.55f));
+            c.drawCircle(sunX, sunY, 18 * u, fill);
+            Random r = new Random(131);
+            for (int i = 0; i < 7; i++) {                      // thin sunset clouds, lit from below
+                float cy = h * (0.18f + r.nextFloat() * 0.35f), cx = r.nextFloat() * w, cw = (60 + r.nextFloat() * 120) * u;
+                fill.setShader(new LinearGradient(0, cy - 3 * u, 0, cy + 4 * u,
+                        alphaOf(mid, 120), alphaOf(lighten(hz, 0.3f), 170), Shader.TileMode.CLAMP));
+                c.drawOval(new RectF(cx - cw / 2, cy - 3 * u, cx + cw / 2, cy + 4 * u), fill);
+                fill.setShader(null);
+            }
+            for (int i = 0; i < 2; i++) {                      // distant mountains in the haze
+                fill.setColor(mix(hz, k.mid, 0.35f + 0.25f * i));
+                c.drawPath(range(ridge(r, 6, 0.5f), h * (0.7f + 0.03f * i), h * (0.16f - 0.04f * i), h), fill);
+            }
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            int dark = shade(mix(k.base, k.base2, 0.4f), 0.45f);
+            fill.setColor(dark);
+            path.reset();                                      // the hill
+            path.moveTo(0, h);
+            path.lineTo(0, h * 0.86f);
+            path.cubicTo(w * 0.35f, h * 0.84f, w * 0.55f, h * 0.7f, w * 0.75f, h * 0.68f);
+            path.cubicTo(w * 0.9f, h * 0.67f, w, h * 0.72f, w, h * 0.74f);
+            path.lineTo(w, h);
+            path.close();
+            c.drawPath(path, fill);
+            treeX = w * 0.7f;
+            treeY = h * 0.695f;
+            Random r = new Random(132);
+            java.util.List<float[]> tips = new java.util.ArrayList<>();
+            line.setColor(dark);
+            branch(c, r, treeX, treeY, -90, Math.min(h * 0.13f, w * 0.12f), 7 * u, 7, tips);
+            int pink = mix(0xFFFFB3C7, k.glow, 0.2f);
+            for (float[] tip : tips) {                         // blossom clusters
+                for (int i = 0; i < 6; i++) {
+                    float bx = tip[0] + (r.nextFloat() - 0.5f) * 12 * u, by = tip[1] + (r.nextFloat() - 0.6f) * 9 * u;
+                    float shadeF = r.nextFloat();
+                    fill.setColor(alphaOf(mix(shade(pink, 0.75f), lighten(pink, 0.35f), shadeF), 200 + r.nextInt(55)));
+                    c.drawCircle(bx, by, (1.3f + r.nextFloat() * 2.2f) * u, fill);
+                }
+            }
+            for (int i = 0; i < 70; i++) {                     // petals on the grass
+                float x = treeX + (r.nextFloat() - 0.5f) * w * 0.5f, y = treeY + r.nextFloat() * (h - treeY) * 0.6f + 2 * u;
+                fill.setColor(alphaOf(pink, 90 + r.nextInt(100)));
+                c.drawCircle(x, y, (0.6f + r.nextFloat()) * u, fill);
+            }
+        }
+
+        private void branch(Canvas c, Random r, float x, float y, float angle, float len, float width, int depth,
+                            java.util.List<float[]> tips) {
+            float rad = (float) Math.toRadians(angle);
+            float x2 = x + (float) Math.cos(rad) * len, y2 = y + (float) Math.sin(rad) * len;
+            line.setStrokeWidth(width);
+            c.drawLine(x, y, x2, y2, line);
+            if (depth == 0 || len < 3 * u) {
+                tips.add(new float[]{x2, y2});
+                return;
+            }
+            int kids = depth > 5 ? 2 : 2 + r.nextInt(2);
+            float lean = (-90 - angle) * 0.25f;                // pull branches back towards upright: a rounder crown
+            for (int i = 0; i < kids; i++) {
+                float spread = 24 + r.nextFloat() * 22;
+                float na = angle + lean + (i - (kids - 1) / 2f) * spread + (r.nextFloat() - 0.5f) * 14;
+                branch(c, r, x2, y2, na, len * (0.68f + r.nextFloat() * 0.12f), width * 0.66f, depth - 1, tips);
+            }
+            if (depth <= 3) tips.add(new float[]{x2, y2});
+        }
+
+        @Override void top(Canvas c, float t) {
+            Random r = new Random(133);
+            int pink = mix(0xFFFFB3C7, k.glow, 0.2f);
+            float tau = (float) (Math.PI * 2);
+            for (int i = 0; i < 30; i++) {
+                float p = (r.nextFloat() + t * (1 + r.nextInt(2))) % 1f;   // drifts from the tree, down and left
+                float x = treeX + (r.nextFloat() - 0.4f) * w * 0.3f - p * w * 0.75f;
+                float y = treeY - h * 0.25f + r.nextFloat() * h * 0.15f + p * h * 0.45f
+                        + 6 * u * (float) Math.sin(tau * (p * 3 + r.nextFloat()));
+                float s = (1.4f + r.nextFloat() * 1.4f) * u, fade = Math.min(1f, (1 - p) * 4f) * Math.min(1f, p * 8f);
+                fill.setColor(a(lighten(pink, 0.2f), 220 * fade));
+                c.save();
+                c.translate(x, y);
+                c.rotate(360f * (t * (1 + r.nextInt(3)) + r.nextFloat()));
+                c.drawOval(new RectF(-s, -s * 0.5f, s, s * 0.5f), fill);
+                c.restore();
+            }
+        }
+    }
+
+    // ── 14 · Beach sunset: the sun on the sea, palms and birds ──
+
+    static final class BeachSunset extends Scene {
+        final float horizon, sunX, sunR;
+
+        BeachSunset(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            horizon = h * 0.62f;
+            sunX = w * 0.42f;
+            sunR = 20 * u;
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = mix(k.base, k.mid, 0.4f), mid = mix(k.mid, 0xFFFF7A6A, 0.4f), hz = mix(k.glow, 0xFFFFC27A, 0.6f);
+            vgrad(c, 0, horizon, new int[]{top, mid, hz, lighten(hz, 0.25f)}, new float[]{0f, 0.45f, 0.85f, 1f});
+            glow(c, sunX, horizon, w * 0.6f, 0xFFFFD49A, Math.round(150 * k.boost));
+            c.save();
+            c.clipRect(0, 0, w, horizon);
+            fill.setColor(lighten(hz, 0.6f));
+            c.drawCircle(sunX, horizon - sunR * 0.25f, sunR, fill);
+            c.restore();
+            Random r = new Random(141);
+            for (int i = 0; i < 8; i++) {                      // long streaky clouds, gold underneath
+                float cy = h * (0.1f + r.nextFloat() * 0.38f), cx = r.nextFloat() * w, cw = (80 + r.nextFloat() * 160) * u;
+                float ch = (2 + r.nextFloat() * 3) * u;
+                fill.setShader(new LinearGradient(0, cy - ch, 0, cy + ch,
+                        alphaOf(shade(mid, 0.8f), 160), alphaOf(lighten(hz, 0.4f), 200), Shader.TileMode.CLAMP));
+                c.drawOval(new RectF(cx - cw / 2, cy - ch, cx + cw / 2, cy + ch), fill);
+                fill.setShader(null);
+            }
+            vgrad(c, horizon, h, new int[]{mix(hz, k.mid, 0.45f), mix(k.mid, k.base, 0.5f), shade(k.base, 0.55f)},
+                    new float[]{0f, 0.4f, 1f});
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            int dark = shade(k.base, 0.3f);
+            fill.setColor(shade(mix(k.mid, k.base, 0.6f), 0.55f));
+            path.reset();                                      // the beach
+            path.moveTo(0, h);
+            path.lineTo(0, h * 0.84f);
+            path.cubicTo(w * 0.25f, h * 0.83f, w * 0.5f, h * 0.9f, w * 0.75f, h);
+            path.close();
+            c.drawPath(path, fill);
+            fill.setColor(dark);
+            palm(c, w * 0.86f, h * 1.02f, h * 0.55f, -14);
+            palm(c, w * 0.96f, h * 1.02f, h * 0.42f, -4);
+            palm(c, w * 0.08f, h * 1.02f, h * 0.36f, 10);
+        }
+
+        private void palm(Canvas c, float x, float y, float tall, float lean) {
+            float rad = (float) Math.toRadians(lean);
+            float tx = x + (float) Math.sin(rad) * tall, ty = y - tall;
+            path.reset();                                      // a curved trunk, thick at the foot
+            float bw = tall * 0.035f, tw = tall * 0.016f;
+            path.moveTo(x - bw, y);
+            path.quadTo(x + (tx - x) * 0.2f - bw, y - tall * 0.5f, tx - tw, ty);
+            path.lineTo(tx + tw, ty);
+            path.quadTo(x + (tx - x) * 0.2f + bw, y - tall * 0.5f, x + bw, y);
+            path.close();
+            c.drawPath(path, fill);
+            for (int i = 0; i < 8; i++) {                      // fronds: curved blades drooping out
+                float ang = (float) Math.toRadians(-170 + i * 24 + lean);
+                float len = tall * (0.32f + 0.06f * (i % 3));
+                float ex = tx + (float) Math.cos(ang) * len, ey = ty + (float) Math.sin(ang) * len * 0.55f + len * 0.35f;
+                float cx = tx + (float) Math.cos(ang) * len * 0.5f, cy = ty + (float) Math.sin(ang) * len * 0.5f - len * 0.12f;
+                path.reset();
+                path.moveTo(tx, ty);
+                path.quadTo(cx, cy - len * 0.06f, ex, ey);
+                path.quadTo(cx, cy + len * 0.08f, tx, ty + len * 0.03f);
+                path.close();
+                c.drawPath(path, fill);
+            }
+            c.drawCircle(tx, ty + tall * 0.01f, tall * 0.03f, fill);
+        }
+
+        @Override void mid(Canvas c, float t) {
+            float tau = (float) (Math.PI * 2);
+            int gold = lighten(mix(k.glow, 0xFFFFC27A, 0.6f), 0.4f);
+            line.setStrokeWidth(Math.max(1, 1.1f * u));
+            Random r = new Random(142);
+            for (float y = horizon + 2 * u; y < h; y += 2.6f * u) { // the sun's path on the water
+                float near = (y - horizon) / (h - horizon);
+                float half = sunR * (0.5f + near * 2.2f) * (0.6f + 0.4f * r.nextFloat());
+                float wob = 3 * u * (float) Math.sin(tau * (t * 2 + near * 3 + r.nextFloat() * 0.2f));
+                float on = 0.45f + 0.55f * (float) Math.sin(tau * (t * 3 + r.nextFloat()));
+                line.setColor(a(gold, 170 * on * (1 - near * 0.6f)));
+                c.drawLine(sunX - half + wob, y, sunX + half * (0.4f + r.nextFloat() * 0.6f) + wob, y, line);
+            }
+            line.setStrokeWidth(Math.max(1, 0.7f * u));
+            for (int i = 0; i < 22; i++) {                     // little wave crests
+                float y = horizon + 4 * u + (float) Math.pow(r.nextFloat(), 1.2) * (h - horizon) * 0.85f;
+                float x = ((r.nextFloat() + t * (1 + r.nextInt(2))) % 1f) * w;
+                line.setColor(a(lighten(gold, 0.2f), 60));
+                c.drawLine(x, y, x + (4 + r.nextFloat() * 10) * u, y, line);
+            }
+        }
+
+        @Override void top(Canvas c, float t) {
+            float tau = (float) (Math.PI * 2);
+            line.setStrokeWidth(Math.max(1, 1.1f * u));
+            line.setColor(shade(k.base, 0.3f));
+            Random r = new Random(143);
+            for (int i = 0; i < 4; i++) {                      // birds gliding across, flapping now and then
+                float p = (r.nextFloat() + t) % 1f;
+                float x = -10 * u + p * (w + 20 * u), y = h * (0.2f + r.nextFloat() * 0.2f) + 4 * u * (float) Math.sin(tau * p * 2);
+                float s = (3 + r.nextFloat() * 2) * u, flap = 0.5f + 0.5f * (float) Math.sin(tau * (t * 8 + i));
+                path.reset();
+                path.moveTo(x - s, y - s * 0.3f * flap);
+                path.quadTo(x - s * 0.4f, y - s * 0.5f * flap, x, y);
+                path.quadTo(x + s * 0.4f, y - s * 0.5f * flap, x + s, y - s * 0.3f * flap);
+                c.drawPath(path, line);
+            }
+        }
+    }
+
+    // ── 15 · Retro sun: synthwave — striped sun, neon mountains, a grid rolling on ──
+
+    static final class Retro extends Scene {
+        final float horizon;
+        final int neon;
+
+        Retro(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            horizon = h * 0.64f;
+            neon = mix(k.glow, 0xFFFF5FA8, 0.45f);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.5f), mid = mix(k.base, k.mid, 0.6f), hz = mix(k.mid2, 0xFFFF5FA8, 0.5f);
+            vgrad(c, 0, horizon, new int[]{top, mid, hz}, new float[]{0f, 0.6f, 1f});
+            stars(c, new Random(151), 110, horizon * 0.7f, 0xFFFFFFFF, 0.8f);
+            float r = Math.min(w * 0.2f, h * 0.3f), cx = w * 0.5f, cy = horizon - r * 0.25f;
+            glow(c, cx, cy, r * 2.4f, neon, Math.round(140 * k.boost));
+            Path sun = new Path();
+            sun.addCircle(cx, cy, r, Path.Direction.CW);
+            Path cuts = new Path();
+            for (int i = 0; i < 6; i++) {
+                float y = cy - r * (0.35f - i * 0.14f), gap = r * (0.02f + i * 0.016f);
+                cuts.addRect(cx - r, y, cx + r, y + gap, Path.Direction.CW);
+            }
+            sun.op(cuts, Path.Op.DIFFERENCE);
+            fill.setShader(new LinearGradient(0, cy - r, 0, cy + r, lighten(mix(k.glow, 0xFFFFE07A, 0.6f), 0.4f),
+                    mix(neon, 0xFFFF3D7F, 0.5f), Shader.TileMode.CLAMP));
+            c.drawPath(sun, fill);
+            fill.setShader(null);
+            Random rr = new Random(152);                       // neon-edged mountains in front of the sun
+            for (int i = 0; i < 2; i++) {
+                float[] v = ridge(rr, 5, 0.6f);
+                Path m = range(v, horizon, h * (0.16f - 0.05f * i), horizon);
+                fill.setColor(shade(k.base, 0.55f - 0.15f * i));
+                c.drawPath(m, fill);
+                line.setStrokeWidth(Math.max(1, 1.2f * u));
+                line.setColor(alphaOf(neon, 170 - 60 * i));
+                Path edge = new Path();
+                for (int j = 0; j < v.length; j++) {
+                    float x = w * j / (float) (v.length - 1), y = horizon - v[j] * h * (0.16f - 0.05f * i);
+                    if (j == 0) edge.moveTo(x, y); else edge.lineTo(x, y);
+                }
+                c.drawPath(edge, line);
+            }
+            vgrad(c, horizon, h, new int[]{shade(k.base, 0.45f), shade(k.base, 0.25f)}, null);
+        }
+
+        @Override void mid(Canvas c, float t) {
+            float cx = w * 0.5f;
+            line.setStrokeWidth(Math.max(1, 1.1f * u));
+            for (int i = 0; i < 12; i++) {                     // rows coming towards you
+                float p = (i + (t * 4) % 1f) / 12f;
+                float y = horizon + (h - horizon) * p * p;
+                line.setColor(a(neon, 40 + 190 * p));
+                c.drawLine(0, y, w, y, line);
+            }
+            for (int j = -12; j <= 12; j++) {
+                line.setColor(a(neon, 150));
+                c.drawLine(cx + j * w * 0.025f, horizon, cx + j * w * 0.2f, h, line);
+            }
+            vgrad(c, horizon, horizon + (h - horizon) * 0.3f,
+                    new int[]{alphaOf(shade(k.base, 0.45f), 220), alphaOf(shade(k.base, 0.45f), 0)}, null);
+            line.setStrokeWidth(Math.max(1.5f, 1.6f * u));
+            line.setColor(a(lighten(neon, 0.4f), 230));
+            c.drawLine(0, horizon, w, horizon, line);
+        }
+    }
+
+    // ── 16 · Mountain lake: ridges fading into haze, a pine shore, the lake mirroring it all ──
+
+    static final class MountainLake extends Scene {
+        final float horizon;
+
+        MountainLake(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            horizon = h * 0.68f;
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.6f), mid = mix(k.base, k.mid, 0.6f), hz = mix(k.mid2, k.glow, 0.45f);
+            vgrad(c, 0, horizon, new int[]{top, mid, hz}, new float[]{0f, 0.55f, 1f});
+            stars(c, new Random(161), 60, horizon * 0.4f, 0xFFFFFFFF, 0.5f);
+            glow(c, w * 0.62f, horizon - h * 0.1f, w * 0.5f, lighten(k.glow, 0.3f), Math.round(120 * k.boost));
+            vgrad(c, horizon, h, new int[]{mix(hz, k.base, 0.5f), shade(k.base, 0.5f)}, null);
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            int hz = mix(k.mid2, k.glow, 0.45f);
+            Random r = new Random(162);
+            Bitmap land = layer();
+            Canvas lc = new Canvas(land);
+            for (int i = 0; i < 4; i++) {                      // far → near, each darker and lower
+                float base = horizon - h * (0.1f - 0.025f * i), amp = h * (0.26f - 0.05f * i);
+                fill.setColor(mix(hz, shade(k.base, 0.45f), 0.25f + 0.2f * i));
+                lc.drawPath(range(ridge(r, 7, 0.52f), base, amp, horizon + 1), fill);
+                if (i < 3) {                                   // mist pooling at its foot
+                    fill.setShader(new LinearGradient(0, base - h * 0.06f, 0, base + h * 0.01f,
+                            alphaOf(hz, 0), alphaOf(hz, 110), Shader.TileMode.CLAMP));
+                    lc.drawRect(0, base - h * 0.06f, w, horizon + 1, fill);
+                    fill.setShader(null);
+                }
+            }
+            fill.setColor(shade(k.base, 0.32f));
+            lc.drawPath(forest(r, horizon, h * 0.025f, h * 0.08f, 4.5f * u, h * 0.006f), fill);
+            c.drawBitmap(land, 0, 0, bmp);
+            reflect(c, land, horizon, 120);
+            land.recycle();
+            vgrad(c, horizon, h, new int[]{alphaOf(k.base, 30), alphaOf(shade(k.base, 0.45f), 210)}, null);
+        }
+
+        @Override void top(Canvas c, float t) {
+            float tau = (float) (Math.PI * 2);
+            int hz = mix(k.mid2, k.glow, 0.45f);
+            for (int i = 0; i < 2; i++) {                      // mist drifting over the far ridges
+                float x = ((t * (i + 1) + i * 0.5f) % 1f) * (w * 1.6f) - w * 0.3f;
+                fill.setShader(new RadialGradient(x, horizon - h * (0.08f + 0.05f * i), w * 0.35f,
+                        alphaOf(hz, Math.round(55 * k.boost)), alphaOf(hz, 0), Shader.TileMode.CLAMP));
+                c.drawOval(new RectF(x - w * 0.35f, horizon - h * (0.13f + 0.05f * i), x + w * 0.35f,
+                        horizon - h * (0.03f + 0.05f * i)), fill);
+                fill.setShader(null);
+            }
+            Random r = new Random(163);
+            line.setStrokeWidth(Math.max(1, 0.7f * u));
+            for (int i = 0; i < 24; i++) {                     // shimmer on the lake
+                float y = horizon + 3 * u + (float) Math.pow(r.nextFloat(), 1.4) * (h - horizon) * 0.85f;
+                float x = ((r.nextFloat() + t * (1 + r.nextInt(2))) % 1f) * w, len = (5 + r.nextFloat() * 16) * u;
+                float pulse = 0.5f + 0.5f * (float) Math.sin(tau * (t * 2 + r.nextFloat()));
+                line.setColor(a(lighten(hz, 0.4f), 80 * pulse));
+                c.drawLine(x, y, x + len, y, line);
+            }
+        }
+    }
+
+    // ── 17 · Above the clouds: a sea of clouds at golden hour, peaks breaking through ──
+
+    static final class AboveClouds extends Scene {
+        final Bitmap[] bands = new Bitmap[3];
+        final float[] bandY = {0.57f, 0.66f, 0.77f};
+
+        AboveClouds(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        @Override void build() {
+            super.build();
+            Random r = new Random(171);
+            int lit = lighten(mix(k.glow, 0xFFFFD9A8, 0.5f), 0.45f);
+            for (int i = 0; i < bands.length; i++) {
+                bands[i] = layer();
+                Canvas c = new Canvas(bands[i]);
+                float baseY = h * bandY[i], rMin = (8 + 5 * i) * u, rMax = (20 + 10 * i) * u;
+                int shadow = mix(mix(k.mid, k.base, 0.35f), lit, 0.15f + 0.2f * i);
+                int top = mix(lit, k.mid, 0.25f - 0.08f * i);
+                float x = 0;
+                java.util.List<float[]> puffs = new java.util.ArrayList<>();
+                while (x < w) {
+                    float rad = rMin + r.nextFloat() * (rMax - rMin);
+                    puffs.add(new float[]{x, baseY + r.nextFloat() * rad * 0.9f - rad * 0.2f, rad});
+                    x += rad * (0.45f + r.nextFloat() * 0.4f);
+                }
+                for (int pass = 0; pass < 2; pass++) {         // shadowed body, then the sunlit tops
+                    for (float[] p : puffs) {
+                        for (int off = -1; off <= 1; off++) {  // wrap, so the band tiles seamlessly
+                            float px = p[0] + off * w;
+                            if (pass == 0) {
+                                fill.setColor(shadow);
+                                c.drawCircle(px, p[1], p[2], fill);
+                            } else {
+                                fill.setShader(new LinearGradient(0, p[1] - p[2], 0, p[1] + p[2] * 0.4f,
+                                        top, alphaOf(shadow, 0), Shader.TileMode.CLAMP));
+                                c.drawCircle(px, p[1] - p[2] * 0.12f, p[2] * 0.92f, fill);
+                                fill.setShader(null);
+                            }
+                        }
+                    }
+                }
+                // the cloud body under the puffs: lit near its top, deepening below (no flat slab)
+                fill.setShader(new LinearGradient(0, baseY + rMax * 0.2f, 0, h,
+                        mix(top, shadow, 0.55f), shade(shadow, 0.92f), Shader.TileMode.CLAMP));
+                c.drawRect(0, baseY + rMax * 0.6f, w, h, fill);
+                fill.setShader(null);
+            }
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = mix(k.base, k.mid, 0.55f), mid = mix(k.mid, 0xFFFFB07A, 0.3f), hz = lighten(mix(k.glow, 0xFFFFD2A0, 0.5f), 0.25f);
+            vgrad(c, 0, h, new int[]{top, mid, hz, hz}, new float[]{0f, 0.35f, 0.6f, 1f});
+            float sx = w * 0.7f, sy = h * 0.46f;
+            fill.setColor(alphaOf(0xFFFFF0D0, Math.round(22 * k.boost)));
+            for (int i = 0; i < 14; i++) {                     // soft rays
+                double a0 = Math.PI * 2 * i / 14, a1 = a0 + 0.09;
+                path.reset();
+                path.moveTo(sx, sy);
+                path.lineTo(sx + (float) Math.cos(a0) * w * 1.4f, sy + (float) Math.sin(a0) * w * 1.4f);
+                path.lineTo(sx + (float) Math.cos(a1) * w * 1.4f, sy + (float) Math.sin(a1) * w * 1.4f);
+                path.close();
+                c.drawPath(path, fill);
+            }
+            glow(c, sx, sy, w * 0.45f, 0xFFFFE6B8, Math.round(170 * k.boost));
+            fill.setColor(0xFFFFF6E4);
+            c.drawCircle(sx, sy, 14 * u, fill);
+            Random r = new Random(172);                        // peaks breaking through, snow lit gold
+            float[] noise = ridge(r, 6, 0.55f), v = new float[noise.length];
+            for (int i = 0; i < v.length; i++) {               // two summits, with a rough ridge line
+                float x = i / (float) (v.length - 1);
+                float m = Math.max(1f - Math.abs(x - 0.32f) * 3.4f, 0.78f * (1f - Math.abs(x - 0.6f) * 3f));
+                v[i] = Math.max(0f, (float) Math.pow(Math.max(0f, m), 1.25)) * 0.85f + noise[i] * 0.16f;
+            }
+            Path peaks = range(v, h * 0.62f, h * 0.36f, h);
+            fill.setShader(new LinearGradient(0, h * 0.26f, 0, h * 0.56f,   // sunlit snow on top, rock below
+                    new int[]{mix(0xFFFFF0DC, hz, 0.3f), mix(0xFFFFF0DC, hz, 0.45f), mix(k.mid, hz, 0.4f)},
+                    new float[]{0f, 0.35f, 1f}, Shader.TileMode.CLAMP));
+            c.drawPath(peaks, fill);
+            fill.setShader(null);
+            fill.setShader(new LinearGradient(0, h * 0.3f, 0, h * 0.6f, alphaOf(hz, 0), alphaOf(hz, 150), Shader.TileMode.CLAMP));
+            c.drawPath(peaks, fill);                           // haze at their feet
+            fill.setShader(null);
+        }
+
+        @Override void mid(Canvas c, float t) {
+            for (int i = 0; i < bands.length; i++) {           // each band drifts at its own speed
+                float off = ((t * (i + 1)) % 1f) * w;
+                c.drawBitmap(bands[i], -off, 0, bmp);
+                c.drawBitmap(bands[i], w - off, 0, bmp);
+            }
+        }
+
+        @Override void release() {
+            super.release();
+            for (int i = 0; i < bands.length; i++) {
+                if (bands[i] != null) bands[i].recycle();
+                bands[i] = null;
+            }
+        }
+    }
+
+    // ── 18 · Forest night: a big moon over misty pine ridges, fireflies in the dark ──
+
+    static final class ForestNight extends Scene {
+        ForestNight(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.5f), mid = mix(k.base, k.mid, 0.5f), hz = mix(k.mid2, k.glow, 0.3f);
+            vgrad(c, 0, h, new int[]{top, mid, hz, hz}, new float[]{0f, 0.45f, 0.72f, 1f});
+            stars(c, new Random(181), 140, h * 0.55f, 0xFFFFFFFF, 0.8f);
+            float mx = w * 0.66f, my = h * 0.3f, mr = 24 * u;
+            glow(c, mx, my, mr * 7, lighten(k.glow, 0.5f), Math.round(110 * k.boost));
+            fill.setColor(lighten(mix(k.glow, 0xFFFFF6DE, 0.6f), 0.4f));
+            c.drawCircle(mx, my, mr, fill);
+            fill.setColor(alphaOf(shade(k.glow, 0.8f), 40));   // a few soft marks on the moon
+            c.drawCircle(mx - mr * 0.3f, my - mr * 0.2f, mr * 0.22f, fill);
+            c.drawCircle(mx + mr * 0.25f, my + mr * 0.3f, mr * 0.16f, fill);
+            Random r = new Random(182);
+            for (int i = 0; i < 4; i++) {                      // ridges of pines, fog between them
+                float baseY = h * (0.6f + i * 0.1f);
+                fill.setColor(mix(hz, shade(k.base, 0.3f), 0.3f + 0.22f * i));
+                c.drawPath(forest(r, baseY, h * (0.06f + 0.03f * i), h * (0.14f + 0.07f * i), (5 + 3 * i) * u, h * 0.02f), fill);
+                if (i < 3) {
+                    fill.setShader(new LinearGradient(0, baseY - h * 0.02f, 0, baseY + h * 0.07f,
+                            alphaOf(hz, 0), alphaOf(hz, 120), Shader.TileMode.CLAMP));
+                    c.drawRect(0, baseY - h * 0.02f, w, h, fill);
+                    fill.setShader(null);
+                }
+            }
+        }
+
+        @Override void top(Canvas c, float t) {
+            Random r = new Random(183);
+            float tau = (float) (Math.PI * 2);
+            int col = mix(0xFFFFE27A, k.glow, 0.25f);
+            for (int i = 0; i < 30; i++) {
+                float x = r.nextFloat() * w + 14 * u * (float) Math.sin(tau * (t * (1 + r.nextInt(2)) + r.nextFloat()));
+                float y = h * (0.62f + r.nextFloat() * 0.36f) + 8 * u * (float) Math.cos(tau * (t + r.nextFloat()));
+                float blink = Math.max(0f, (float) Math.sin(tau * (t * (2 + r.nextInt(3)) + r.nextFloat())));
+                glow(c, x, y, 7 * u, col, Math.round(120 * blink * k.boost));
+                fill.setColor(a(lighten(col, 0.5f), 255 * blink));
+                c.drawCircle(x, y, 1.1f * u, fill);
+            }
+        }
+    }
+
+    // ── 19 · Milky Way: the galaxy's band over a ridge and a lone tree, a shooting star ──
+
+    static final class MilkyWay extends Scene {
+        float[] twX = new float[0], twY = new float[0];
+
+        MilkyWay(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = shade(k.base, 0.42f), mid = mix(shade(k.base, 0.7f), k.mid, 0.35f), hz = mix(k.mid2, k.glow, 0.3f);
+            vgrad(c, 0, h, new int[]{top, mid, hz}, new float[]{0f, 0.6f, 1f});
+            Random r = new Random(191);
+            float x0 = -0.1f * w, y0 = h * 0.95f, x1 = w * 1.1f, y1 = h * 0.02f;
+            float len = (float) Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+            int[] tints = {lighten(k.glow, 0.5f), mix(k.glow, 0xFFFFB27A, 0.5f), mix(k.glow, 0xFFB79CFF, 0.5f)};
+            for (int i = 0; i < 22; i++) {                     // the soft glow of the band
+                float p = r.nextFloat(), off = (r.nextFloat() - 0.5f) * h * 0.18f;
+                float x = x0 + (x1 - x0) * p + nx * off, y = y0 + (y1 - y0) * p + ny * off;
+                glow(c, x, y, w * (0.1f + r.nextFloat() * 0.14f), tints[i % 3], Math.round((36 + r.nextInt(40)) * k.boost));
+            }
+            int dust = shade(k.base, 0.35f);
+            for (int i = 0; i < 10; i++) {                     // dark dust lanes along it
+                float p = 0.1f + r.nextFloat() * 0.8f, off = (r.nextFloat() - 0.3f) * h * 0.06f;
+                float x = x0 + (x1 - x0) * p + nx * off, y = y0 + (y1 - y0) * p + ny * off;
+                glow(c, x, y, w * (0.04f + r.nextFloat() * 0.06f), dust, 90);
+            }
+            int n = Math.round(w * h / (60f * u * u));         // stars crowding the band
+            for (int i = 0; i < n; i++) {
+                float p = r.nextFloat(), g = (float) (r.nextGaussian() * 0.07 * h);
+                float x = x0 + (x1 - x0) * p + nx * g, y = y0 + (y1 - y0) * p + ny * g;
+                fill.setColor(alphaOf(0xFFFFFFFF, Math.round((30 + r.nextFloat() * 150) * k.boost)));
+                c.drawCircle(x, y, (0.25f + r.nextFloat() * r.nextFloat() * 0.8f) * u, fill);
+            }
+            stars(c, r, 160, h * 0.8f, 0xFFFFFFFF, 1f);
+            twX = new float[24];
+            twY = new float[24];
+            for (int i = 0; i < 24; i++) { twX[i] = r.nextFloat() * w; twY[i] = r.nextFloat() * h * 0.7f; }
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            Random r = new Random(192);
+            int dark = shade(k.base, 0.25f);
+            fill.setColor(dark);
+            c.drawPath(range(ridge(r, 6, 0.45f), h * 0.86f, h * 0.08f, h), fill);
+            line.setColor(dark);                               // a lone bare tree on the ridge
+            tree(c, r, w * 0.24f, h * 0.84f, -90, h * 0.11f, 4.5f * u, 6);
+        }
+
+        private void tree(Canvas c, Random r, float x, float y, float angle, float len, float width, int depth) {
+            float rad = (float) Math.toRadians(angle);
+            float x2 = x + (float) Math.cos(rad) * len, y2 = y + (float) Math.sin(rad) * len;
+            line.setStrokeWidth(width);
+            c.drawLine(x, y, x2, y2, line);
+            if (depth == 0) return;
+            for (int i = 0; i < 2; i++) {
+                float na = angle + (i == 0 ? -1 : 1) * (18 + r.nextFloat() * 22);
+                tree(c, r, x2, y2, na, len * (0.7f + r.nextFloat() * 0.1f), width * 0.65f, depth - 1);
+            }
+        }
+
+        @Override void top(Canvas c, float t) {
+            float tau = (float) (Math.PI * 2);
+            for (int i = 0; i < twX.length; i++) {             // a few stars breathing
+                float b = 0.5f + 0.5f * (float) Math.sin(tau * (t * (2 + i % 3) + i * 0.29f));
+                glow(c, twX[i], twY[i], 4 * u, 0xFFFFFFFF, Math.round(110 * b * k.boost));
+            }
+            float p = (t - 0.6f) / 0.12f;                      // one shooting star a loop
+            if (p > 0 && p < 1) {
+                float sx = w * 0.15f + p * w * 0.4f, sy = h * 0.12f + p * h * 0.16f;
+                line.setStrokeWidth(Math.max(1, 1.2f * u));
+                line.setShader(new LinearGradient(sx - w * 0.12f, sy - h * 0.05f, sx, sy,
+                        alphaOf(0xFFFFFFFF, 0), alphaOf(0xFFFFFFFF, Math.round(230 * (1 - p))), Shader.TileMode.CLAMP));
+                c.drawLine(sx - w * 0.12f, sy - h * 0.05f, sx, sy, line);
+                line.setShader(null);
+            }
+        }
+    }
+
+    // ── Colour helpers ───────────────────────────────────────────────────────
+
+    static int clamp255(int v) {
+        return Math.max(0, Math.min(255, v));
+    }
+
+    static int alphaOf(int c, int a) {
+        return (clamp255(a) << 24) | (c & 0x00FFFFFF);
+    }
+
+    static int shade(int c, float f) {
+        return Color.argb(Color.alpha(c), (int) (Color.red(c) * f), (int) (Color.green(c) * f), (int) (Color.blue(c) * f));
+    }
+
+    static int lighten(int c, float f) {
+        return mix(c, 0xFFFFFFFF, f);
+    }
+
+    static int mix(int a, int b, float f) {
+        float g = 1f - f;
+        return Color.argb((int) (Color.alpha(a) * g + Color.alpha(b) * f), (int) (Color.red(a) * g + Color.red(b) * f),
+                (int) (Color.green(a) * g + Color.green(b) * f), (int) (Color.blue(a) * g + Color.blue(b) * f));
+    }
+}

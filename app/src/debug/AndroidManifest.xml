@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds only: the push lab (fire Confess notification templates from adb, no server). -->
+<!-- Debug builds only: the push lab (fire Confess notification templates from adb, no server), and the
+     Conmoji selfie until it ships. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Conmoji camera block, 1 of 2 (pictures stay on the phone). Moves to src/main when Conmoji ships. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+
     <application>
+        <!-- Conmoji camera block, 2 of 2: Google's face detector, fetched by the Play Store at install, and
+             the selfie screen (front camera, on-device face outlines). -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="face" />
+        <activity
+            android:name=".ui.conmoji.FaceScanActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <receiver
             android:name=".core.push.PushLabReceiver"
             android:exported="true"

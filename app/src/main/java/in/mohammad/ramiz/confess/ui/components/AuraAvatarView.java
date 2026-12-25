@@ -81,8 +81,12 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     @Nullable private String photoUrl;
     @Nullable private Bitmap photo;
     @Nullable private CustomTarget<Bitmap> photoTarget;
-    /** Designed avatar, drawn by AvatarRenderer at this view's size. */
+    /** Designed avatar, put together by AvatarRenderer at this view's size. */
     @Nullable private AvatarSpec customSpec;
+    /** What the picture on screen was drawn from (null while the first one is still being put together). */
+    @Nullable private String shownKey;
+    @Nullable private String wantedKey;
+    private boolean keepWhileLoading;
 
     // Moving backdrop (AvatarSpec.Part.MOTION): big avatars draw the backdrop and the person as two
     // layers with the motion live between them; small ones (lists) show one still frame.
@@ -93,6 +97,19 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     private final Paint liveBackPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint liveFigurePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Runnable liveTick = this::invalidate;
+
+    // Blinking (big avatars with open eyes)
+    private static final float BLINK_MIN_DP = 84f;
+    private static final long BLINK_MS = 120L;
+    private boolean blinking, blinkReady;
+    private final Paint blinkPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Runnable blinkStart = () -> setBlink(true);
+    private final Runnable blinkEnd = () -> setBlink(false);
+
+    // Looking around: drag the avatar and it turns with the finger (studio, Conmoji)
+    private boolean turnable, turning;
+    private float turnX, turnY, downX, downY;
+    @Nullable private ValueAnimator turnBack;
 
     // Story ring
     private static final long STORY_ANIM_MS = 260;
@@ -145,40 +162,56 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     // ── Public API ──────────────────────────────────────────────────────────
 
     /**
-     * Server avatar value: a designed avatar ("av1:…"), an old uploaded photo (https://…), or a
-     * retired aura ("aura_01"…"aura_12", still drawn for people whose app hasn't swapped it yet).
+     * Server avatar value: a designed avatar ("av1:…"), an early Conmoji ("cm1:…", drawn as the closest
+     * designed avatar), an old uploaded photo (https://…), or a retired aura ("aura_01"…"aura_12").
      */
     public void setAvatar(@Nullable String value) {
-        setAura(Aura.resolve(value));
-        if (AvatarSpec.isSpec(value)) {                       // a designed avatar ("av1:…")
-            AvatarSpec spec = AvatarSpec.parse(value);
+        String v = Conmoji.isSpec(value) ? Conmoji.parse(value).toAvatar().encode() : value;
+        setAura(Aura.resolve(v));
+        if (AvatarSpec.isSpec(v)) {                           // a designed avatar ("av1:…")
+            AvatarSpec spec = AvatarSpec.parse(v);
             if (spec.equals(customSpec) && photo != null) return;
+            boolean hadOne = customSpec != null;
             cancelPhoto();
             photoUrl = null;
             customSpec = spec;
+            if (!hadOne) { photo = null; shownKey = null; }
             renderCustom();
             invalidate();
             return;
         }
-        if (customSpec != null) {
-            customSpec = null;
-            live = false;
-            photo = null;
-            updatePhotoShader();
-        }
-        String url = value != null && value.startsWith("https://") ? value.trim() : null;
+        if (customSpec != null) dropCustom();
+        String url = v != null && v.startsWith("https://") ? v.trim() : null;
         setPhoto(url);
     }
 
     /** Show a photo picked on this phone (Edit profile preview, before upload). */
     public void setLocalPhoto(@Nullable Bitmap bitmap) {
-        customSpec = null;
-        live = false;
+        dropCustom();
         cancelPhoto();
         photoUrl = null;
         photo = bitmap;
         updatePhotoShader();
         invalidate();
+    }
+
+    private void dropCustom() {
+        customSpec = null;
+        live = false;
+        photo = null;
+        shownKey = wantedKey = null;
+        stopBlinking();
+        updatePhotoShader();
+    }
+
+    /** Keep the last avatar on screen until the next one is ready (previews where it changes as you tap). */
+    public void setSmoothUpdates(boolean smooth) {
+        keepWhileLoading = smooth;
+    }
+
+    /** Dragging on the avatar turns its head a little. */
+    public void setTurnable(boolean turnable) {
+        this.turnable = turnable;
     }
 
     public boolean hasPhoto() {
@@ -220,21 +253,164 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         }
     }
 
+    /** Shows the avatar's picture if it exists already, else its backdrop until the picture is ready. */
     private void renderCustom() {
         if (customSpec == null || r <= 0) return;
-        int px = Math.round(r * 2);
-        photo = AvatarRenderer.bitmap(customSpec, px);
-        live = customSpec.moves() && px >= LIVE_MIN_DP * density && motionAllowed();
-        if (live) {
-            liveBackPaint.setShader(layerShader(AvatarRenderer.backdropBitmap(customSpec, px)));
-            liveFigurePaint.setShader(layerShader(AvatarRenderer.figureBitmap(customSpec, px)));
+        final AvatarSpec spec = customSpec;
+        final int px = Math.round(r * 2);
+        final String key = spec.encode() + "@" + px;
+        boolean moving = spec.moves() && px >= LIVE_MIN_DP * density && motionAllowed();
+        wantedKey = key;
+        if (AvatarRenderer.cached(spec, px, moving ? AvatarRenderer.FIGURE : AvatarRenderer.ALL) != null) {
+            show(spec, px, moving, key);
+            return;
+        }
+        if (!keepWhileLoading || photo == null) {
+            live = false;
+            shownKey = null;
+            photo = AvatarRenderer.backdropBitmap(spec, px);
+            stopBlinking();
+            updatePhotoShader();
+        }
+        AvatarRenderer.load(spec, px, () -> {
+            if (!key.equals(wantedKey) || key.equals(shownKey)) return;   // the row was reused, or it's there
+            show(spec, px, moving, key);
+            invalidate();
+        }, moving ? new int[]{AvatarRenderer.BACKDROP, AvatarRenderer.FIGURE} : new int[]{AvatarRenderer.ALL});
+    }
+
+    private void show(@NonNull AvatarSpec spec, int px, boolean moving, @NonNull String key) {
+        shownKey = key;
+        live = moving;
+        stopBlinking();
+        if (moving) {
+            photo = AvatarRenderer.backdropBitmap(spec, px);
+            liveBackPaint.setShader(layerShader(photo));
+            liveFigurePaint.setShader(layerShader(AvatarRenderer.layer(spec, px, AvatarRenderer.FIGURE)));
             if (liveStart == 0L) liveStart = SystemClock.uptimeMillis();
         } else {
+            photo = AvatarRenderer.bitmap(spec, px);
             liveBackPaint.setShader(null);
             liveFigurePaint.setShader(null);
             removeCallbacks(liveTick);
         }
         updatePhotoShader();
+        prepareBlink(spec, px, moving, key);
+    }
+
+    /** Off-screen snapshots (share cards) are drawn once, right away: no time to wait for the picture. */
+    private void showNow() {
+        if (customSpec == null || wantedKey == null || wantedKey.equals(shownKey)) return;
+        int px = Math.round(r * 2);
+        shownKey = wantedKey;
+        live = false;
+        photo = AvatarRenderer.bitmap(customSpec, px);
+        updatePhotoShader();
+    }
+
+    // ── Blinking ────────────────────────────────────────────────────────────
+
+    private void prepareBlink(@NonNull AvatarSpec spec, int px, boolean moving, @NonNull String key) {
+        if (px < BLINK_MIN_DP * density || !AvatarRenderer.blinks(spec) || !motionAllowed()) return;
+        int layer = moving ? AvatarRenderer.FIGURE_BLINK : AvatarRenderer.ALL_BLINK;
+        AvatarRenderer.load(spec, px, () -> {
+            if (!key.equals(shownKey)) return;
+            blinkPaint.setShader(layerShader(AvatarRenderer.layer(spec, px, layer)));
+            blinkReady = true;
+            nextBlink();
+        }, layer);
+    }
+
+    private void nextBlink() {
+        removeCallbacks(blinkStart);
+        if (blinkReady && isAttachedToWindow() && isShown()) {
+            postDelayed(blinkStart, 2200L + (long) (Math.random() * 3600));
+        }
+    }
+
+    private void setBlink(boolean closed) {
+        if (!blinkReady) return;
+        blinking = closed;
+        invalidate();
+        if (closed) postDelayed(blinkEnd, BLINK_MS);
+        else nextBlink();
+    }
+
+    private void stopBlinking() {
+        blinking = blinkReady = false;
+        blinkPaint.setShader(null);
+        removeCallbacks(blinkStart);
+        removeCallbacks(blinkEnd);
+    }
+
+    // ── Looking around ──────────────────────────────────────────────────────
+
+    @Override
+    @android.annotation.SuppressLint("ClickableViewAccessibility")      // clicks still go through performClick
+    public boolean onTouchEvent(android.view.MotionEvent e) {
+        if (!turnable || customSpec == null || shownKey == null) return super.onTouchEvent(e);
+        float slop = android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        switch (e.getActionMasked()) {
+            case android.view.MotionEvent.ACTION_DOWN:
+                downX = e.getX();
+                downY = e.getY();
+                super.onTouchEvent(e);
+                return true;
+            case android.view.MotionEvent.ACTION_MOVE:
+                if (!turning && Math.hypot(e.getX() - downX, e.getY() - downY) > slop) {
+                    if (turnBack != null) turnBack.cancel();       // still swinging back: that ends first
+                    turning = true;
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                    setPressed(false);
+                    cancelLongPress();
+                }
+                if (turning) {
+                    turnX = limit((e.getX() - downX) / r);
+                    turnY = limit((e.getY() - downY) / r) * 0.6f;
+                    invalidate();
+                    return true;
+                }
+                return super.onTouchEvent(e);
+            case android.view.MotionEvent.ACTION_UP:
+            case android.view.MotionEvent.ACTION_CANCEL:
+                if (!turning) return super.onTouchEvent(e);
+                android.view.MotionEvent cancel = android.view.MotionEvent.obtain(e);
+                cancel.setAction(android.view.MotionEvent.ACTION_CANCEL);
+                super.onTouchEvent(cancel);                    // a turn is not a tap
+                cancel.recycle();
+                faceForward();
+                return true;
+            default:
+                return super.onTouchEvent(e);
+        }
+    }
+
+    private static float limit(float v) {
+        return Math.max(-1f, Math.min(1f, v));
+    }
+
+    private void faceForward() {
+        final float fromX = turnX, fromY = turnY;
+        ValueAnimator a = ValueAnimator.ofFloat(1f, 0f);
+        a.setDuration(420);
+        a.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f));
+        a.addUpdateListener(v -> {
+            float k = (float) v.getAnimatedValue();
+            turnX = fromX * k;
+            turnY = fromY * k;
+            invalidate();
+        });
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                if (turnBack != animation) return;
+                turnBack = null;
+                turning = false;
+                turnX = turnY = 0f;
+                invalidate();
+            }
+        });
+        turnBack = a;
+        a.start();
     }
 
     /** One layer of a moving avatar, laid over this view's circle. */
@@ -413,13 +589,24 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     @Override
     public void onVisibilityAggregated(boolean isVisible) {
         super.onVisibilityAggregated(isVisible);
-        if (!isVisible) removeCallbacks(liveTick);
-        else if (live) invalidate();                     // picks the motion up again
+        if (!isVisible) {
+            removeCallbacks(liveTick);
+            removeCallbacks(blinkStart);
+            return;
+        }
+        if (live) invalidate();                          // picks the motion up again
+        nextBlink();
     }
 
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(liveTick);
+        removeCallbacks(blinkStart);
+        removeCallbacks(blinkEnd);
+        blinking = false;
+        if (turnBack != null) turnBack.cancel();
+        turning = false;
+        turnX = turnY = 0f;
         StoryRings.removeListener(this);
         if (storyAnim != null) {
             storyAnim.cancel();
@@ -535,18 +722,41 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         if (showStory) canvas.drawCircle(cx, cy, storyRingR, storyPaint);
     }
 
+    /** The backdrop, its live motion, and the head turned toward the finger. */
+    private void drawTurned(@NonNull Canvas canvas, @NonNull AvatarSpec spec) {
+        int px = Math.round(r * 2);
+        int save = canvas.save();
+        canvas.clipPath(clip);
+        canvas.translate(cx - r, cy - r);
+        canvas.drawBitmap(AvatarRenderer.backdropBitmap(spec, px), 0f, 0f, null);
+        canvas.scale(r * 2f / 100f, r * 2f / 100f);
+        if (spec.moves()) drawMotion(canvas, spec);
+        AvatarRenderer.person(canvas, spec, px, false, turnX, turnY);
+        canvas.restoreToCount(save);
+    }
+
+    private void drawMotion(@NonNull Canvas canvas, @NonNull AvatarSpec spec) {
+        float t = live ? (SystemClock.uptimeMillis() - liveStart) / 1000f : AvatarRenderer.STILL_T;
+        AvatarMotion.draw(canvas, spec.get(AvatarSpec.Part.MOTION), spec.hashCode(),
+                AvatarRenderer.lightBackdrop(spec.get(AvatarSpec.Part.BACKDROP)), t);
+    }
+
     private void drawAvatar(@NonNull Canvas canvas) {
+        if (customSpec != null && !isAttachedToWindow()) showNow();
+        if (turning && customSpec != null) {
+            drawTurned(canvas, customSpec);
+            canvas.drawCircle(cx, cy, r - rim.getStrokeWidth() / 2f, rim);
+            return;
+        }
         if (live && customSpec != null && liveBackPaint.getShader() != null && liveFigurePaint.getShader() != null) {
             canvas.drawCircle(cx, cy, r, liveBackPaint);
             int save = canvas.save();
             canvas.clipPath(clip);
             canvas.translate(cx - r, cy - r);
             canvas.scale(r * 2f / 100f, r * 2f / 100f);
-            float t = (SystemClock.uptimeMillis() - liveStart) / 1000f;
-            AvatarMotion.draw(canvas, customSpec.get(AvatarSpec.Part.MOTION), customSpec.hashCode(),
-                    AvatarRenderer.lightBackdrop(customSpec.get(AvatarSpec.Part.BACKDROP)), t);
+            drawMotion(canvas, customSpec);
             canvas.restoreToCount(save);
-            canvas.drawCircle(cx, cy, r, liveFigurePaint);
+            canvas.drawCircle(cx, cy, r, blinking && blinkReady ? blinkPaint : liveFigurePaint);
             canvas.drawCircle(cx, cy, r - rim.getStrokeWidth() / 2f, rim);
             if (selectedRing) {
                 float ringR = r + (RING_GAP_DP + RING_WIDTH_DP / 2f) * density;
@@ -557,7 +767,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
             return;
         }
         if (photo != null && photoPaint.getShader() != null) {
-            canvas.drawCircle(cx, cy, r, photoPaint);
+            canvas.drawCircle(cx, cy, r, blinking && blinkReady ? blinkPaint : photoPaint);
             canvas.drawCircle(cx, cy, r - rim.getStrokeWidth() / 2f, rim);
             if (selectedRing) {
                 float ringR = r + (RING_GAP_DP + RING_WIDTH_DP / 2f) * density;

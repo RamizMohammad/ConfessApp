@@ -42,8 +42,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:background="@drawable/bg_status_pill"
-            android:drawableStart="@drawable/dot_amber"
-            android:drawablePadding="8dp"
             android:gravity="center_vertical"
             android:paddingHorizontal="@dimen/space_12"
             android:paddingVertical="6dp"

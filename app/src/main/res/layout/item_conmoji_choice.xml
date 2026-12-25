@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One Conmoji to choose (activity_conmoji.xml). Selected → amber tile and a check. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_avatar_option"
+    android:foreground="@drawable/bg_row_ripple"
+    android:padding="8dp"
+    android:stateListAnimator="@animator/press_scale">
+
+    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+        android:id="@+id/avatar"
+        android:layout_width="88dp"
+        android:layout_height="88dp"
+        android:layout_gravity="center" />
+
+    <TextView
+        android:id="@+id/now"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:background="@drawable/bg_studio_subtab"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="2dp"
+        android:text="@string/cm_now"
+        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+        android:textColor="@color/text_primary"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/check"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_gravity="top|end"
+        android:background="@drawable/bg_check_badge"
+        android:importantForAccessibility="no"
+        android:padding="3dp"
+        android:src="@drawable/ic_check"
+        android:visibility="gone"
+        app:tint="@color/paper_ink" />
+</FrameLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Avatar studio stage: a warm spotlight from above, fading into the page. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="0.42"
+        android:gradientRadius="62%p"
+        android:startColor="#2EE8A04C"
+        android:centerColor="#0DE8A04C"
+        android:endColor="#000F0E13" />
+</shape>

@@ -5,6 +5,9 @@
     <string name="avs_use">Use this avatar</string>
     <string name="avs_design">Design your avatar</string>
     <string name="avs_edit">Edit your avatar</string>
+    <!-- Half-width buttons (Edit profile): one line, always -->
+    <string name="avs_design_short">Design avatar</string>
+    <string name="avs_edit_short">Edit avatar</string>
     <string name="avs_label">AVATAR</string>
     <string name="avs_name">Your avatar</string>
     <string name="avs_note">Make a little you — not the real you. Illustrated avatars keep Confess anonymous.</string>
@@ -23,6 +26,8 @@
     <string name="avs_outfit">Outfit</string>
     <string name="avs_backdrop">Backdrop</string>
     <string name="avs_face">Face</string>
+    <!-- Build: jaw, neck and shoulders. The choices are pictures and carry no names -->
+    <string name="avs_body">Build</string>
     <string name="avs_eye_color">Eye colour</string>
     <string name="avs_nose">Nose</string>
     <string name="avs_marks">Details</string>
@@ -80,4 +85,17 @@
     <string name="aura_retired_body">Auras are retiring. We picked an illustrated avatar for you. Keep it, or make it yours: there are lots of new faces, hair, outfits and backdrops, and some of them move.</string>
     <string name="aura_retired_edit">Make it yours</string>
     <string name="aura_retired_keep">Keep it</string>
+    <!-- Studio categories and part pills -->
+    <string name="avs_cat_looks">Looks</string>
+    <string name="avs_cat_body">Body</string>
+    <string name="avs_cat_face">Face</string>
+    <string name="avs_cat_hair">Hair</string>
+    <string name="avs_cat_eyes">Eyes</string>
+    <string name="avs_cat_style">Style</string>
+    <string name="avs_cat_scene">Scene</string>
+    <string name="avs_tab_shape">Shape</string>
+    <string name="avs_tab_haircut">Haircut</string>
+    <string name="avs_undo">Undo</string>
+    <string name="avs_redo">Redo</string>
+    <string name="avs_motion_note">Moves on your profile and Me page. Still in feeds and lists.</string>
 </resources>

@@ -1,0 +1,6 @@
+cache/
+renders/
+previews/
+__pycache__/
+ext/
+ict.npz
