@@ -47,8 +47,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_secondary"
+                android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+                android:textColor="@color/text_primary"
                 tools:text="NEW CHAPTER · 4" />
 
             <TextView
@@ -242,8 +242,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/compose_options_label"
-                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                    android:textColor="@color/amber" />
+                    android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+                    android:textColor="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/optionsTitle"

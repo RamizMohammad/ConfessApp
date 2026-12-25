@@ -60,10 +60,9 @@
             android:id="@+id/endTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/newsreader"
             android:gravity="center"
-            android:textColor="@color/text_secondary"
-            android:textSize="19sp" />
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_secondary" />
 
         <TextView
             android:id="@+id/endBody"
@@ -72,6 +71,6 @@
             android:layout_marginTop="4dp"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted" />
+            android:textColor="@color/text_secondary" />
     </LinearLayout>
 </FrameLayout>

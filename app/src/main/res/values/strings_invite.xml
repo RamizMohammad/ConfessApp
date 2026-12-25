@@ -34,7 +34,7 @@
     <string name="invite_card_headline">Say it without\nsaying who.</string>
     <string name="invite_card_body">I\'m on Confess — a quiet place for the things we can\'t say out loud. Come join me.</string>
     <string name="invite_card_alias">find me as @%1$s</string>
-    <string name="invite_card_code_label">MY INVITE CODE</string>
+    <string name="invite_card_code_label">My invite code</string>
     <string name="invite_card_footer">Get it on Google Play · confessapp.in</string>
 
     <!-- Text that goes with the card -->

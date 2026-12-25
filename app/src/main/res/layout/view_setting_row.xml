@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One settings row: icon · title / subtitle · value · switch or chevron. Filled in code. -->
+<!-- One settings row, plain: icon · title / subtitle · value · switch or chevron. Filled in code. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,7 +8,7 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_row_ripple"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="@dimen/row_height"
     android:orientation="horizontal"
     android:paddingHorizontal="@dimen/space_md"
     android:paddingVertical="@dimen/space_12">
@@ -32,7 +32,7 @@
             android:id="@+id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Confess.Body"
+            android:textAppearance="@style/TextAppearance.Confess.Label"
             android:textColor="@color/text_primary"
             tools:text="Password lock" />
 
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted"
+            android:textColor="@color/text_secondary"
             android:visibility="gone"
             tools:text="Asks for your password when Confess opens"
             tools:visibility="visible" />
@@ -54,7 +54,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_sm"
         android:textAppearance="@style/TextAppearance.Confess.Meta"
-        android:textColor="@color/amber"
+        android:textColor="@color/text_secondary"
         android:visibility="gone"
         tools:text="5 minutes"
         tools:visibility="visible" />

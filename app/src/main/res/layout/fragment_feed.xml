@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    S7 · Feed. Old: HomeFragment (+ PostAdapter, sort spinner).
-    Top bar (C mark + handwritten "Confess" ▾ centred → Everyone / Following dropdown · search · bell+dot, fixed)
-    → stories (scroll away) → paper cards.
+    S7 · Feed. Logo (opens the side menu), search, bell with a number → stories (scroll away) →
+    Everyone · Following · Books, which stay on top with "2 new confessions" under them → confessions.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,122 +12,93 @@
     android:background="@drawable/bg_feed_glow"
     android:orientation="vertical">
 
-    <!-- Top bar: search · [C mark + "Confess" in handwriting ▾] centred · bell.
-         Tapping the wordmark opens the Everyone / Following dropdown. A touch taller than other
-         screens' bars (62dp) so the handwriting has room. -->
-    <FrameLayout
+    <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="62dp"
-        android:paddingTop="10dp"
-        android:paddingStart="@dimen/space_sm"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/toolbar_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/margin_screen"
         android:paddingEnd="@dimen/space_sm">
 
+        <!-- The logo in two pieces: a live theme can change the first (ThemeUi.mark) -->
         <LinearLayout
             android:id="@+id/brand"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_row_ripple"
-            android:clickable="true"
+            android:layout_height="@dimen/touch_target"
+            android:clipChildren="false"
+            android:contentDescription="@string/cd_open_menu"
             android:focusable="true"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="2dp">
+            android:clickable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:stateListAnimator="@animator/press_scale">
 
-            <LinearLayout
+            <FrameLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:clipChildren="false">
 
                 <ImageView
                     android:id="@+id/wordmark"
                     android:layout_width="wrap_content"
-                    android:layout_height="28dp"
+                    android:layout_height="20dp"
                     android:adjustViewBounds="true"
                     android:importantForAccessibility="no"
                     android:src="@drawable/logo_letty" />
+            </FrameLayout>
 
-                <in.mohammad.ramiz.confess.ui.components.ScribbleWordmark
-                    android:id="@+id/title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp" />
-
-                <ImageView
-                    android:id="@+id/scopeChevron"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginTop="4dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/text_secondary" />
-            </LinearLayout>
-
-            <!-- Only while it's Following (Everyone is the default) -->
-            <TextView
-                android:id="@+id/scopeLabel"
+            <ImageView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="-4dp"
-                android:text="@string/scope_following"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/amber"
-                android:visibility="gone"
-                tools:visibility="visible" />
+                android:layout_height="19dp"
+                android:layout_marginStart="6dp"
+                android:adjustViewBounds="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/logo_wordmark" />
         </LinearLayout>
 
-        <!-- Search people (left) -->
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/search"
             style="@style/Widget.Confess.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
             android:contentDescription="@string/cd_search"
             app:icon="@drawable/ic_search" />
 
-        <!-- Notifications (right) -->
-        <LinearLayout
+        <FrameLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content">
 
-            <FrameLayout
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/bell"
+                style="@style/Widget.Confess.IconButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/cd_notifications"
+                app:icon="@drawable/ic_bell_echo" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/bell"
-                    style="@style/Widget.Confess.IconButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="@string/cd_notifications"
-                    app:icon="@drawable/ic_bell_echo" />
-
-                <View
-                    android:id="@+id/unreadDot"
-                    android:layout_width="10dp"
-                    android:layout_height="10dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:background="@drawable/dot_unread"
-                    android:visibility="gone"
-                    tools:visibility="visible" />
-            </FrameLayout>
-        </LinearLayout>
-    </FrameLayout>
+            <TextView
+                android:id="@+id/unread"
+                style="@style/Confess.Badge"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="5dp"
+                android:layout_marginEnd="4dp"
+                android:importantForAccessibility="no"
+                android:visibility="gone"
+                tools:text="3"
+                tools:visibility="visible" />
+        </FrameLayout>
+    </LinearLayout>
 
     <!--
-        Stories scroll away with the feed; the Everyone / Following bar then pins
-        right under the top bar. Stories come back when the list is at the top.
+        Stories scroll away with the feed; the tabs then stay right under the top bar.
+        Stories come back when the list is at the top.
     -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/coordinator"
@@ -153,23 +123,20 @@
                 android:clipToPadding="false"
                 android:nestedScrollingEnabled="false"
                 android:overScrollMode="never"
-                android:paddingHorizontal="12dp"
-                android:paddingTop="10dp"
-                android:paddingBottom="@dimen/space_sm"
+                android:paddingHorizontal="13dp"
+                android:paddingTop="@dimen/space_sm"
+                android:paddingBottom="@dimen/space_12"
                 app:layout_scrollFlags="scroll" />
 
             <!-- The Journey: today's task (tap → the Journey). Hidden until it loads, and once it's over. -->
             <LinearLayout
                 android:id="@+id/journeyPill"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:background="@drawable/bg_journey_pill"
-                android:foreground="@drawable/bg_row_ripple"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_row_ripple"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
+                android:paddingHorizontal="@dimen/margin_screen"
                 android:visibility="gone"
                 app:layout_scrollFlags="scroll">
 
@@ -189,17 +156,17 @@
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/journeyPoints"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
+                    android:textAppearance="@style/TextAppearance.Confess.Label"
                     android:textColor="@color/amber"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:textSize="14sp" />
 
                 <ImageView
                     android:layout_width="14dp"
@@ -210,11 +177,64 @@
                     app:tint="@color/text_muted" />
             </LinearLayout>
 
-            <!-- Everyone / Following (and Books, when it isn't in the bottom bar) live in the wordmark's dropdown -->
+            <!-- Everyone · Following · Books, and what comes first -->
+            <LinearLayout
+                android:id="@+id/tabBar"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/margin_screen"
+                android:paddingEnd="@dimen/space_sm">
+
+                <in.mohammad.ramiz.confess.ui.components.LineTabs
+                    android:id="@+id/tabs"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:id="@+id/sort"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:clickable="true"
+                    android:drawableEnd="@drawable/ic_chevron_down_small"
+                    android:drawablePadding="4dp"
+                    android:drawableTint="@color/text_secondary"
+                    android:ellipsize="end"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:maxWidth="132dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/space_12"
+                    android:text="@string/sort_latest"
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/hairline"
-                android:background="@color/hairline" />
+                android:background="@drawable/divider_centre"
+                android:importantForAccessibility="no" />
+
+            <!-- "2 new confessions": what came in while the feed was open. Unfolds, waits, never moves the list by itself -->
+            <TextView
+                android:id="@+id/fresh"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="@drawable/bg_row_ripple"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Confess.Label"
+                android:textColor="@color/amber"
+                android:textSize="14sp"
+                android:visibility="gone"
+                tools:text="2 new confessions"
+                tools:visibility="visible" />
         </com.google.android.material.appbar.AppBarLayout>
 
         <!-- Content: scrolls under the pinned scope bar -->
@@ -234,7 +254,6 @@
                     android:layout_height="match_parent"
                     android:clipToPadding="false"
                     android:overScrollMode="never"
-                    android:paddingTop="@dimen/space_sm"
                     tools:listitem="@layout/item_confession_card" />
             </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
 
@@ -252,8 +271,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="@dimen/space_sm">
+                    android:orientation="vertical">
 
                     <include layout="@layout/item_feed_skeleton" />
 

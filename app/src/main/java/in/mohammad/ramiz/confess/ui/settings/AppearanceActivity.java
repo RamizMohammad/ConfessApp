@@ -23,10 +23,10 @@ import in.mohammad.ramiz.confess.databinding.ItemMeSectionBinding;
 import in.mohammad.ramiz.confess.ui.me.MePage;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * Settings → Appearance: the paper tone (bright → charcoal) and text tone (Auto, or dark ink →
- * light cream) used by confession cards, the composer and book pages — with a live preview —
+ * Settings → Appearance: Super dark, how confessions read (size, spacing, font, with a live sample),
  * how bursts look in the feed (slider · stack · one by one, with the animated chooser), and the
  * Me page (its sections' order and which show; Settings always stays last). The bottom bar has
  * its own screen ({@link NavBarSettingsActivity}). "Arrange this page" on Me opens this
@@ -54,7 +54,6 @@ public class AppearanceActivity extends BaseActivity {
         EdgeInsets.padBottom(b.scroll, false);
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         setUpSuperDark();
-        setUpPaperTone();
         setUpCardText();
         setUpBursts();
         setUpMePage();
@@ -207,8 +206,8 @@ public class AppearanceActivity extends BaseActivity {
             h.row.state.setText(shown ? R.string.mepage_shown : R.string.mepage_hidden);
             float a = shown ? 1f : 0.45f;
             if (animate) {
-                h.row.tile.animate().alpha(a).setDuration(180).start();
-                h.row.texts.animate().alpha(a).setDuration(180).start();
+                h.row.tile.animate().alpha(a).setDuration(Motion.SMALL).start();
+                h.row.texts.animate().alpha(a).setDuration(Motion.SMALL).start();
             } else {
                 h.row.tile.setAlpha(a);
                 h.row.texts.setAlpha(a);
@@ -221,48 +220,9 @@ public class AppearanceActivity extends BaseActivity {
         }
     }
 
-    // ── Appearance: paper + text tone ─────────────────────────────────────
-
-    /**
-     * Paper: bright → charcoal. Text: Auto (dark or light, whichever reads best on that paper)
-     * or a fixed tone dark ink → light cream. The little note previews both.
-     */
-    private void setUpPaperTone() {
-        b.paperTone.setValue(Math.round(in.mohammad.ramiz.confess.ui.components.PaperTone.get(this) / 5f) * 5f);
-        int text = in.mohammad.ramiz.confess.ui.components.PaperTone.text(this);
-        b.textAuto.setChecked(text == in.mohammad.ramiz.confess.ui.components.PaperTone.AUTO);
-        b.textTone.setValue(text == in.mohammad.ramiz.confess.ui.components.PaperTone.AUTO ? 0f : Math.round(text / 5f) * 5f);
-        b.textTone.setEnabled(text != in.mohammad.ramiz.confess.ui.components.PaperTone.AUTO);
-        previewTone();
-        b.paperTone.addOnChangeListener((slider, value, fromUser) -> {
-            if (!fromUser) return;
-            in.mohammad.ramiz.confess.ui.components.PaperTone.set(this, Math.round(value));
-            previewTone();
-            in.mohammad.ramiz.confess.core.Haptics.tick(this);
-        });
-        b.textTone.addOnChangeListener((slider, value, fromUser) -> {
-            if (!fromUser) return;
-            in.mohammad.ramiz.confess.ui.components.PaperTone.setText(this, Math.round(value));
-            previewTone();
-            in.mohammad.ramiz.confess.core.Haptics.tick(this);
-        });
-        b.textAuto.setOnCheckedChangeListener((v, auto) -> {
-            if (auto) {
-                in.mohammad.ramiz.confess.ui.components.PaperTone.setText(this, in.mohammad.ramiz.confess.ui.components.PaperTone.AUTO);
-            } else {
-                // Start the manual slider where Auto was, so nothing jumps.
-                int now = in.mohammad.ramiz.confess.ui.components.PaperTone.ink(this) == androidx.core.content.ContextCompat.getColor(this, R.color.paper_ink) ? 0 : 100;
-                b.textTone.setValue(now);
-                in.mohammad.ramiz.confess.ui.components.PaperTone.setText(this, now);
-            }
-            b.textTone.setEnabled(!auto);
-            previewTone();
-        });
-    }
-
     // ── Appearance: confession text ───────────────────────────────────────
 
-    /** Size · spacing · font for confession cards (the reader's settings that fit a card). */
+    /** Size · spacing · font for confessions, in the feed and on their own page. */
     private void setUpCardText() {
         b.cardSpacing.check(cardSpacingId(in.mohammad.ramiz.confess.ui.feed.CardText.spacing(this)));
         b.cardFont.select(in.mohammad.ramiz.confess.ui.feed.CardText.font(this), false);
@@ -299,17 +259,15 @@ public class AppearanceActivity extends BaseActivity {
                 : b.cardSpacingNormal.getId();
     }
 
-    /** The sample card: size, spacing and font as chosen, in the chosen paper and text tone. */
+    /** The sample: size, spacing and font as chosen. */
     private void previewCardText() {
         int size = in.mohammad.ramiz.confess.ui.feed.CardText.size(this);
         b.cardSize.setText(String.valueOf(size));
         b.cardSmaller.setEnabled(size > in.mohammad.ramiz.confess.ui.feed.CardText.MIN_SIZE);
         b.cardBigger.setEnabled(size < in.mohammad.ramiz.confess.ui.feed.CardText.MAX_SIZE);
         android.transition.TransitionManager.beginDelayedTransition((ViewGroup) b.cardPreview.getParent(),
-                new android.transition.ChangeBounds().setDuration(160));
-        in.mohammad.ramiz.confess.ui.feed.CardText.apply(b.cardPreview, false);
-        b.cardPreview.setBackgroundTintList(android.content.res.ColorStateList.valueOf(in.mohammad.ramiz.confess.ui.components.PaperTone.paper(this)));
-        b.cardPreview.setTextColor(in.mohammad.ramiz.confess.ui.components.PaperTone.ink(this));
+                new android.transition.ChangeBounds().setDuration(Motion.SMALL));
+        in.mohammad.ramiz.confess.ui.feed.CardText.apply(b.cardPreview);
     }
 
     // ── Appearance: bursts ────────────────────────────────────────────────
@@ -333,14 +291,5 @@ public class AppearanceActivity extends BaseActivity {
         int m = in.mohammad.ramiz.confess.ui.feed.Bursts.mode(this);
         b.burstMode.check(m == in.mohammad.ramiz.confess.ui.feed.Bursts.STACK ? b.burstStack.getId()
                 : m == in.mohammad.ramiz.confess.ui.feed.Bursts.SEPARATE ? b.burstSeparate.getId() : b.burstSlider.getId());
-    }
-
-    private void previewTone() {
-        if (b.cardPreview != null) {
-            b.cardPreview.setBackgroundTintList(android.content.res.ColorStateList.valueOf(in.mohammad.ramiz.confess.ui.components.PaperTone.paper(this)));
-            b.cardPreview.setTextColor(in.mohammad.ramiz.confess.ui.components.PaperTone.ink(this));
-        }
-        b.tonePreview.setBackgroundTintList(android.content.res.ColorStateList.valueOf(in.mohammad.ramiz.confess.ui.components.PaperTone.paper(this)));
-        b.tonePreview.setTextColor(in.mohammad.ramiz.confess.ui.components.PaperTone.ink(this));
     }
 }

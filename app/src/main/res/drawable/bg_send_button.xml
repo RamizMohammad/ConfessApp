@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Amber circle send button; dims when disabled. -->
+<!-- Round send button; quiet while there is nothing to send. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_enabled="false">
-        <shape android:shape="oval"><solid android:color="@color/amber_disabled" /></shape>
+        <shape android:shape="oval"><solid android:color="@color/high_light" /></shape>
     </item>
     <item>
         <ripple android:color="@color/amber_pressed">
-            <item><shape android:shape="oval"><solid android:color="@color/amber" /></shape></item>
+            <item>
+                <shape android:shape="oval">
+                    <gradient android:angle="270" android:centerColor="@color/amber" android:endColor="@color/amber_deep" android:startColor="@color/amber_light" />
+                </shape>
+            </item>
         </ripple>
     </item>
 </selector>

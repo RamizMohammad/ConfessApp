@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A line across the whole page (under tabs, over a footer): fades at both ends. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <size android:height="1dp" />
+    <gradient android:angle="0" android:centerColor="@color/line" android:endColor="@color/line_none" android:startColor="@color/line_none" />
+</shape>

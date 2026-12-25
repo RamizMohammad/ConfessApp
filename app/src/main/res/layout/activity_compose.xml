@@ -105,12 +105,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xs"
-                android:fontFamily="@font/newsreader"
                 android:gravity="center"
                 android:text="@string/compose_prompt_sub"
                 android:textColor="@color/amber"
-                android:textSize="15sp"
-                android:textStyle="italic" />
+                android:textAppearance="@style/TextAppearance.Confess.BodyMedium" />
 
             <!-- The paper note -->
             <com.google.android.material.card.MaterialCardView
@@ -469,7 +467,7 @@
                         android:id="@+id/count"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/jetbrainsmono"
+                        android:fontFamily="@font/manrope"
                         android:textColor="@color/amber"
                         android:textSize="15sp"
                         tools:text="138" />
@@ -492,7 +490,7 @@
                 android:layout_gravity="end"
                 android:layout_marginTop="@dimen/space_xs"
                 android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/brick"
+                android:textColor="@color/brick_text"
                 android:visibility="gone"
                 tools:text="12 characters over the limit"
                 tools:visibility="visible" />
@@ -515,7 +513,7 @@
                     android:layout_height="@dimen/icon_size"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_alert"
-                    app:tint="@color/brick" />
+                    app:tint="@color/brick_text" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -577,8 +575,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/compose_options_label"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/amber" />
+                android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:layout_width="match_parent"

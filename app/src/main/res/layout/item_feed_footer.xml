@@ -54,20 +54,12 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <View
-            android:layout_width="24dp"
-            android:layout_height="1dp"
-            android:layout_marginBottom="@dimen/space_md"
-            android:background="@color/hairline" />
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/newsreader"
             android:text="@string/feed_caught_up"
-            android:textColor="@color/text_secondary"
-            android:textSize="18sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -75,6 +67,6 @@
             android:layout_marginTop="4dp"
             android:text="@string/feed_caught_up_sub"
             android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted" />
+            android:textColor="@color/text_secondary" />
     </LinearLayout>
 </FrameLayout>

@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
 <resources>
-    <string name="detail_title">चिट्ठी</string>
+    <string name="detail_title">कन्फ़ेशन</string>
     <string name="cd_share">शेयर करें</string>
-    <string name="detail_felt_count">%1$s ने महसूस किया</string>
     <plurals name="detail_responses">
         <item quantity="one">%1$s जवाब</item>
         <item quantity="other">%1$s जवाब</item>
     </plurals>
-    <string name="detail_responses_header">जवाब (%1$s)</string>
     <string name="detail_responses_order">पुराने पहले</string>
     <string name="detail_gone_title">यह कन्फ़ेशन अब नहीं है।</string>
     <string name="detail_gone_body">लिखने वाले ने इसे डिलीट कर दिया, या रिपोर्ट के बाद इसे छिपा दिया गया।</string>
@@ -16,11 +14,11 @@
     <string name="detail_share_footer">— Confess से शेयर किया गया</string>
     <string name="responses_empty_title">अभी तक कोई जवाब नहीं।</string>
     <string name="responses_empty_body">पहली नर्म आवाज़ आप बनिए।</string>
-    <string name="responses_kindness">“प्यार से जवाब दीजिए। अँधेरे में शब्द देर तक ठहरते हैं।”</string>
+    <string name="responses_kindness">प्यार से जवाब दीजिए। अँधेरे में शब्द देर तक ठहरते हैं।</string>
     <string name="responses_closed_end">लिखने वाले ने इस पर जवाब बंद कर दिए हैं।</string>
     <string name="responses_more_failed">और जवाब लोड नहीं हो सके।</string>
     <string name="response_author">लेखक</string>
-    <string name="response_hint">प्यार से जवाब दीजिए…</string>
+    <string name="response_hint">प्यार से जवाब दीजिए</string>
     <string name="cd_send_response">जवाब भेजें</string>
     <string name="response_counter">%1$d / %2$d</string>
     <string name="responses_closed_bar">इस कन्फ़ेशन पर जवाब बंद हैं।</string>

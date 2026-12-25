@@ -9,7 +9,6 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -129,7 +128,7 @@ public class ConfessionGraphView extends View {
         if (!entered && Motion.enabled() && days.length > 0) {
             entered = true;
             ValueAnimator va = ValueAnimator.ofFloat(0f, 1f).setDuration(700);
-            va.setInterpolator(new DecelerateInterpolator());
+            va.setInterpolator(Motion.arrive());
             va.addUpdateListener(a -> { progress = (float) a.getAnimatedValue(); invalidate(); });
             va.start();
         }

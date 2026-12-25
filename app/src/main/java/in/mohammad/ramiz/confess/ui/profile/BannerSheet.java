@@ -34,6 +34,7 @@ import in.mohammad.ramiz.confess.databinding.ItemBannerPatternBinding;
 import in.mohammad.ramiz.confess.databinding.SheetBannerBinding;
 import in.mohammad.ramiz.confess.ui.components.AvatarRenderer;
 import in.mohammad.ramiz.confess.ui.components.Banner;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Pick my Me page / profile background: a live preview with my avatar on it, then
@@ -265,7 +266,7 @@ public final class BannerSheet {
         s.save.setEnabled(!saving && !chosen.spec().equals(original));
         if (pop) {
             s.preview.setAlpha(0.6f);
-            s.preview.animate().alpha(1f).setDuration(220).start();
+            s.preview.animate().alpha(1f).setDuration(Motion.SMALL).start();
         }
     }
 

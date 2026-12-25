@@ -164,10 +164,15 @@ final class ResultsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                 Post p = (Post) r.item;
                 String alias = p.author != null ? p.author.alias : "";
                 h.avatar.setAvatar(p.author != null ? p.author.avatar : null);
-                h.alias.setText("@" + alias + " · " + Formats.relative(p.createdAt));
+                h.alias.setText(alias);
+                h.time.setText(Formats.relative(p.createdAt));
                 boolean mood = p.mood != null && !p.mood.isEmpty();
                 h.mood.setVisibility(mood ? View.VISIBLE : View.GONE);
-                if (mood) h.mood.setText(Moods.emoji(p.mood) + " " + ctx.getString(Moods.label(p.mood)));
+                if (mood) {
+                    h.mood.setText(Moods.label(p.mood));
+                    int c = in.mohammad.ramiz.confess.ui.components.PageLightView.moodText(p.mood);
+                    h.mood.setTextColor(ContextCompat.getColor(ctx, c == 0 ? R.color.text_secondary : c));
+                }
                 boolean letter = p.letterTo != null && !p.letterTo.isEmpty();
                 h.to.setVisibility(letter ? View.VISIBLE : View.GONE);
                 if (letter) h.to.setText(highlight(ctx, ctx.getString(R.string.search_letter_to, p.letterTo)));

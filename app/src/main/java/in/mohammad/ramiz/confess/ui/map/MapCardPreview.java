@@ -39,6 +39,7 @@ import java.util.concurrent.Executors;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.data.map.MapRepository;
 import in.mohammad.ramiz.confess.data.model.MapModels;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * The Me page's Confess Map card: a small, tilted (3D) snapshot of my area in the Confess map style,
@@ -146,7 +147,7 @@ public final class MapCardPreview {
     private static void show(@NonNull ImageView into, @NonNull Bitmap bm, boolean fade) {
         into.setImageBitmap(bm);
         if (into.getAlpha() >= 1f || !fade) { into.setAlpha(1f); return; }
-        into.animate().alpha(1f).setDuration(450).start();
+        into.animate().alpha(1f).setDuration(Motion.PAGE).start();
     }
 
     @Nullable

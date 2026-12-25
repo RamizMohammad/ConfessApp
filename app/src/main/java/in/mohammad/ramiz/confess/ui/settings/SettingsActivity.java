@@ -133,8 +133,8 @@ public class SettingsActivity extends BaseActivity {
         SettingRows.subtitle(b.feature, R.string.settings_feature_sub);
         SettingRows.subtitle(b.bugReport, R.string.settings_bug_sub);
         SettingRows.subtitle(b.deleteAccount, R.string.settings_delete_row_sub);
-        SettingRows.danger(b.signOut, getColor(R.color.brick));
-        SettingRows.danger(b.deleteAccount, getColor(R.color.brick));
+        SettingRows.danger(b.signOut, getColor(R.color.brick_text));
+        SettingRows.danger(b.deleteAccount, getColor(R.color.brick_text));
 
         b.profileCard.setOnClickListener(v -> startActivity(new Intent(this, EditProfileActivity.class)));
         b.appearance.row.setOnClickListener(v -> startActivity(new Intent(this, AppearanceActivity.class)));
@@ -160,6 +160,12 @@ public class SettingsActivity extends BaseActivity {
         b.deleteAccount.row.setOnClickListener(v -> confirmDelete());
 
         b.version.setText(getString(R.string.settings_version, BuildConfig.VERSION_NAME));
+        if (BuildConfig.DEBUG) {                             // test builds: every shared part of the look on one page
+            b.version.setOnLongClickListener(v -> {
+                startActivity(new Intent(this, DesignCheckActivity.class));
+                return true;
+            });
+        }
         render(SessionManager.get().cachedMe());
     }
 
@@ -187,14 +193,12 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void render(@Nullable Me m) {
-        // Appearance: "Bright · Slider" / "Dimmed · Stack"
+        // Appearance: how bursts look, "Slider"
         int burst = in.mohammad.ramiz.confess.ui.feed.Bursts.mode(this);
-        String paper = getString(in.mohammad.ramiz.confess.ui.components.PaperTone.get(this) > 0
-                ? R.string.settings_appearance_dimmed : R.string.settings_appearance_bright);
         String bursts = getString(burst == in.mohammad.ramiz.confess.ui.feed.Bursts.STACK ? R.string.burst_mode_stack
                 : burst == in.mohammad.ramiz.confess.ui.feed.Bursts.SEPARATE ? R.string.burst_mode_separate
                 : R.string.burst_mode_slider);
-        SettingRows.value(b.appearance, paper + " · " + bursts);
+        SettingRows.value(b.appearance, bursts);
         // Bottom bar: "Floating · Glass 55%" / "Docked · Solid"
         String place = getString(in.mohammad.ramiz.confess.ui.home.NavBar.floating(this)
                 ? R.string.navbar_style_floating : R.string.navbar_style_attached);

@@ -11,7 +11,6 @@ import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListAdapter;
@@ -33,16 +32,15 @@ import in.mohammad.ramiz.confess.databinding.ItemBurstSliderBinding;
 import in.mohammad.ramiz.confess.databinding.ItemBurstStackBinding;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.databinding.ItemFeedFooterBinding;
-import in.mohammad.ramiz.confess.ui.components.PaperTone;
 
 /**
- * Paper cards + one footer row. Old: PostAdapter (notifyDataSetChanged on every page).
- * Uses DiffUtil, and a "felt" payload so a heart tap updates only the button.
+ * Confessions on the page (no cards) + one footer row. Old: PostAdapter (notifyDataSetChanged on every
+ * page). Uses DiffUtil, and a "felt" payload so a heart tap updates only the button.
  *
  * Bursts ({@link Bursts}): the feed sends one card per burst; it shows as a slider (swipe
  * through them, oldest first — fetched from the server a set at a time as you near the end,
- * see {@link BurstStore}) or, for more than three when the reader chose it, a stack card that
- * opens them full screen. The same adapter, in "pages" mode, fills a slider: plain cards at their
+ * see {@link BurstStore}) or, for more than three when the reader chose it, a stack row that
+ * opens them full screen. The same adapter, in "pages" mode, fills a slider: plain rows at their
  * own height, no footer. The slider takes the height of the card on screen and grows / shrinks
  * smoothly while you swipe between a short one and a long one (like a photo carousel).
  */
@@ -56,7 +54,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
 
     /** What a burst row needs from the screen. */
     public interface BurstListener {
-        /** The stack card was tapped: read them full screen, oldest first. */
+        /** The stack was tapped: read them full screen, oldest first. */
         void onOpenBurst(@NonNull Bursts.Group group);
 
         /** A burst is on screen (the first time: ask how bursts should look). */
@@ -168,6 +166,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         Row row = getItem(position);
         if (holder instanceof PostHolder && row.post != null) {
             PostCardBinder.bind(((PostHolder) holder).b, row.post, listener);
+            ((PostHolder) holder).b.card.setLine(!pages);            // the slider draws one line for all
         } else if (holder instanceof SliderHolder && row.group != null) {
             ((SliderHolder) holder).bind(row.group);
         } else if (holder instanceof StackHolder && row.group != null) {
@@ -246,9 +245,9 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         private boolean committing = false;
         private int submitGen = 0;
         /**
-         * The paper / text look its pages were drawn with. The feed redraws its rows when the look
+         * The text look its pages were drawn with. The feed redraws its rows when the look
          * changes, but this slider's own adapter gets the same list back and sees "no change", so it
-         * would keep pages in the old paper tone beside freshly redrawn cards. Compared on every bind.
+         * would keep pages in the old size beside freshly redrawn ones. Compared on every bind.
          */
         private int lookDrawn = Integer.MIN_VALUE;
 
@@ -409,10 +408,10 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             group = g;
             entry = g.entry();
             b.label.setText(itemView.getContext().getString(R.string.burst_slider_label, g.alias(), g.total));
-            // Paper tone, text tone, super dark or card text changed since these pages were drawn → redraw
+            // The reader changed how confessions read since these pages were drawn → redraw
             // them (and re-measure: a new text size changes every card's height).
             Context c = itemView.getContext();
-            int look = PaperTone.stamp(c) * 1000 + CardText.stamp(c);
+            int look = CardText.stamp(c);
             if (lookDrawn != Integer.MIN_VALUE && look != lookDrawn) {
                 heights.clear();
                 pagesAdapter.notifyDataSetChanged();
@@ -459,7 +458,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             });
         }
 
-        /** Dots (up to 10) and "73 / 217" (· loading at the edge of what's loaded). */
+        /** Bars (up to 10) and "73 of 217" (loading, at the edge of what's loaded). */
         void showPage() {
             if (entry == null || group == null) return;
             Context ctx = itemView.getContext();
@@ -467,27 +466,24 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             String counter = ctx.getString(R.string.burst_counter, Math.min(page + 1, total), total);
             if (entry.loading && page >= shownCount - 2) counter = ctx.getString(R.string.burst_counter_loading, counter);
             b.counter.setText(counter);
-            b.dots.setVisibility(total <= 10 ? View.VISIBLE : View.GONE);
+            b.bars.setVisibility(total <= 10 ? View.VISIBLE : View.GONE);
             if (total > 10) return;
-            if (b.dots.getChildCount() != total) {
-                b.dots.removeAllViews();
-                int size = dp(ctx, 6), gap = dp(ctx, 3);
+            if (b.bars.getChildCount() != total) {
+                b.bars.removeAllViews();
                 for (int i = 0; i < total; i++) {
-                    View dot = new View(ctx);
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-                    lp.setMarginStart(gap);
-                    lp.setMarginEnd(gap);
-                    dot.setLayoutParams(lp);
-                    b.dots.addView(dot);
+                    View bar = new View(ctx);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                    if (i > 0) lp.setMarginStart(dp(ctx, 4));
+                    bar.setLayoutParams(lp);
+                    GradientDrawable d = new GradientDrawable();
+                    d.setCornerRadius(dp(ctx, 2));
+                    bar.setBackground(d);
+                    b.bars.addView(bar);
                 }
             }
-            int on = ContextCompat.getColor(ctx, R.color.amber);
-            int off = ColorUtils.setAlphaComponent(ContextCompat.getColor(ctx, R.color.text_secondary), 90);
-            for (int i = 0; i < b.dots.getChildCount(); i++) {
-                GradientDrawable d = new GradientDrawable();
-                d.setShape(GradientDrawable.OVAL);
-                d.setColor(i == page ? on : off);
-                b.dots.getChildAt(i).setBackground(d);
+            int on = ContextCompat.getColor(ctx, R.color.amber), off = ContextCompat.getColor(ctx, R.color.line);
+            for (int i = 0; i < b.bars.getChildCount(); i++) {
+                ((GradientDrawable) b.bars.getChildAt(i).getBackground().mutate()).setColor(i <= page ? on : off);
             }
         }
 
@@ -525,7 +521,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
 
     // ── Stack ─────────────────────────────────────────────────────────────
 
-    /** "@u1 made 217 confessions" + the first lines of the oldest → the burst reader. */
+    /** "217 confessions at once" + the first lines of the oldest → the burst reader. */
     final class StackHolder extends RecyclerView.ViewHolder implements BurstStore.Listener {
         final ItemBurstStackBinding b;
         @Nullable Bursts.Group group;
@@ -541,16 +537,14 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             entry = g.entry();
             Context ctx = itemView.getContext();
             Post newest = g.head;
-            int paper = PaperTone.paper(ctx);
-            b.card.setCardBackgroundColor(paper);
-            b.sheet1.setCardBackgroundColor(ColorUtils.blendARGB(paper, 0xFF000000, 0.07f));
-            b.sheet2.setCardBackgroundColor(ColorUtils.blendARGB(paper, 0xFF000000, 0.14f));
+            b.card.setLine(false);                                  // its own two lines, one under the other
+            b.card.setLight(R.color.light_plum, PostRowView.MOOD);
+            CardText.apply(b.preview);
             String alias = g.alias();
             b.avatar.setAvatar(newest.author != null ? newest.author.avatar : null);
             b.avatar.setStoryAlias(alias);
-            b.alias.setText("@" + alias);
+            b.alias.setText(alias);
             b.time.setText(Formats.relative(newest.createdAt));
-            b.span.setText(R.string.burst_stack_sub);
             View.OnClickListener open = v -> {
                 if (bursts != null && group != null) bursts.onOpenBurst(group);
             };
@@ -573,12 +567,10 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             Context ctx = itemView.getContext();
             int total = Math.max(entry.total, entry.posts.size());
             if (total <= 0) total = group.total;
-            b.count.setText(String.valueOf(total));
             b.title.setText(ctx.getString(R.string.burst_stack_title, group.alias(), total));
             Post first = entry.posts.isEmpty() ? group.head : entry.posts.get(0);
             b.preview.setText(first.text == null ? "" : first.text.trim());
             b.card.setContentDescription(ctx.getString(R.string.cd_burst_stack, group.alias(), total));
-            PaperTone.apply(b.card);
         }
     }
 

@@ -53,6 +53,7 @@ import in.mohammad.ramiz.confess.ui.stories.editor.Sheets;
 import in.mohammad.ramiz.confess.ui.stories.editor.StickerForms;
 import in.mohammad.ramiz.confess.ui.stories.editor.StickerTray;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import retrofit2.Call;
 
 /**
@@ -320,10 +321,10 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
 
     @Override
     public void onDrag(boolean dragging, boolean overBin) {
-        b.topBar.animate().alpha(dragging ? 0f : 1f).setDuration(120).start();
-        b.bottom.animate().alpha(dragging ? 0f : 1f).setDuration(120).start();
+        b.topBar.animate().alpha(dragging ? 0f : 1f).setDuration(Motion.TOUCH).start();
+        b.bottom.animate().alpha(dragging ? 0f : 1f).setDuration(Motion.TOUCH).start();
         b.bin.setVisibility(dragging ? View.VISIBLE : View.GONE);
-        b.bin.animate().scaleX(overBin ? 1.3f : 1f).scaleY(overBin ? 1.3f : 1f).setDuration(120).start();
+        b.bin.animate().scaleX(overBin ? 1.3f : 1f).scaleY(overBin ? 1.3f : 1f).setDuration(Motion.TOUCH).start();
         if (overBin) Haptics.tick(this);
     }
 
@@ -480,7 +481,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
         b.bottom.setVisibility(View.GONE);
         b.textOverlay.setVisibility(View.VISIBLE);
         b.textOverlay.setAlpha(0f);
-        b.textOverlay.animate().alpha(1f).setDuration(150).start();
+        b.textOverlay.animate().alpha(1f).setDuration(Motion.SMALL).start();
         b.textInput.requestFocus();
         InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         if (imm != null) imm.showSoftInput(b.textInput, InputMethodManager.SHOW_IMPLICIT);

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Section 9 — Me / public profile / search (S11). Old: ProfileFragment, YourConfession, User_LookUp. -->
 <resources>
-    <string name="profile_mine_tag">YOUR PROFILE</string>
-    <string name="profile_tag">PROFILE</string>
+    <string name="profile_mine_tag">Your profile</string>
+    <string name="profile_tag">Profile</string>
     <string name="cd_settings">Settings</string>
     <string name="profile_add_about">Add a line about yourself</string>
     <string name="profile_edit_aura">Edit avatar</string>
     <string name="profile_edit_about">Edit about</string>
-    <string name="profile_letters">LETTERS</string>
+    <string name="profile_letters">Letters</string>
     <string name="profile_letters_sub">Written</string>
-    <string name="profile_felt">FELT</string>
+    <string name="profile_felt">Felt</string>
     <string name="profile_felt_sub">Received</string>
-    <string name="profile_my_letters">MY LETTERS (%1$s)</string>
-    <string name="profile_their_letters">LETTERS (%1$s)</string>
+    <string name="profile_my_letters">My letters (%1$s)</string>
+    <string name="profile_their_letters">Letters (%1$s)</string>
     <string name="profile_no_letters_me">You haven\'t written anything yet.</string>
     <string name="profile_no_letters_me_body">Your letters will live here — only your alias is shown.</string>
     <string name="profile_no_letters">No letters yet.</string>
@@ -25,16 +25,16 @@
     <string name="me_card_letters_sub">Everything you\'ve written</string>
     <string name="me_card_felt">Felt</string>
     <string name="me_card_responses">Responses</string>
-    <string name="me_given">GIVEN</string>
-    <string name="me_received">RECEIVED</string>
-    <string name="me_made">MADE</string>
+    <string name="me_given">Given</string>
+    <string name="me_received">Received</string>
+    <string name="me_made">Made</string>
     <string name="me_card_settings">Settings</string>
     <string name="me_card_settings_sub">Lock, notifications, account</string>
 
     <!-- Letters / received screens -->
-    <string name="letters_title">MY LETTERS</string>
-    <string name="felt_title">FELT ON YOUR LETTERS</string>
-    <string name="responses_title">RESPONSES TO YOUR LETTERS</string>
+    <string name="letters_title">My letters</string>
+    <string name="felt_title">Felt on your letters</string>
+    <string name="responses_title">Responses to your letters</string>
     <string name="received_felt_summary">%1$s felt received · %2$s given</string>
     <string name="received_responses_summary">%1$s responses received · %2$s made</string>
     <string name="received_felt_empty">No one has felt your letters yet.</string>
@@ -64,8 +64,8 @@
     <string name="search_letters_count">%1$d unsent letters</string>
     <string name="search_recent_book_sub">Book · by @%1$s</string>
     <string name="search_recent_topic_sub">Topic</string>
-    <string name="search_letter_to">To: %1$s</string>
-    <string name="search_sensitive">Sensitive confession · tap to read</string>
+    <string name="search_letter_to">To %1$s</string>
+    <string name="search_sensitive">Sensitive confession, tap to read</string>
     <string name="search_nothing_title">Nothing for “%1$s”.</string>
     <string name="search_nothing_body">Try other words — confessions, letters, books and people are all searched.</string>
     <string name="search_clear_all">Clear all</string>

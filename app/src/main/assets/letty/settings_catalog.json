@@ -12,14 +12,14 @@
    "screen": "AppearanceActivity",
    "title": "Confession text size",
    "type": "int",
-   "min": 14,
-   "max": 22,
-   "default": 18,
+   "min": 16,
+   "max": 26,
+   "default": 21,
    "step": 1,
    "unit": "sp",
    "store": {
     "prefs": "card_text",
-    "key": "size"
+    "key": "page_size"
    },
    "letty": "change",
    "names_en": [
@@ -243,7 +243,7 @@
   },
   {
    "id": "paper_tone",
-   "screen": "AppearanceActivity",
+   "screen": "ReaderSettingsSheet",
    "title": "Paper tone",
    "type": "int",
    "min": 0,
@@ -283,7 +283,7 @@
   },
   {
    "id": "text_tone",
-   "screen": "AppearanceActivity",
+   "screen": "ReaderSettingsSheet",
    "title": "Text tone on paper",
    "type": "int",
    "min": 0,

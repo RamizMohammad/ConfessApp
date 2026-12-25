@@ -57,6 +57,7 @@ import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.books.BookUi;
 import in.mohammad.ramiz.confess.ui.feed.Moods;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 
 /**
@@ -331,9 +332,9 @@ public class ChapterEditorActivity extends BaseActivity {
         if (show) {
             b.options.setVisibility(View.VISIBLE);
             b.options.setTranslationX(w);
-            b.options.animate().translationX(0).setDuration(220).start();
+            b.options.animate().translationX(0).setDuration(Motion.SMALL).start();
         } else {
-            b.options.animate().translationX(w).setDuration(200)
+            b.options.animate().translationX(w).setDuration(Motion.SMALL)
                     .withEndAction(() -> b.options.setVisibility(View.GONE)).start();
         }
         renderActions();

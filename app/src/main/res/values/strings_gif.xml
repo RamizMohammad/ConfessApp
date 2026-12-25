@@ -3,8 +3,8 @@
     <!-- GIFs (GIPHY) -->
     <string name="giphy" translatable="false">GIPHY</string>
     <string name="gif_search_hint">Search GIPHY</string>
-    <string name="gif_trending">TRENDING</string>
-    <string name="gif_results">RESULTS FOR “%1$s”</string>
+    <string name="gif_trending">Trending</string>
+    <string name="gif_results">Results for “%1$s”</string>
     <string name="gif_powered_by">Powered by GIPHY</string>
     <string name="gif_none">No GIFs for that. Try another word.</string>
     <string name="gif_error">Couldn\'t reach GIPHY. Check your connection and try again.</string>

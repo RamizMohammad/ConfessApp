@@ -61,12 +61,10 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/newsreader"
                         android:includeFontPadding="false"
                         android:text="@string/close_friends_title"
                         android:textColor="@color/text_primary"
-                        android:textSize="42sp"
-                        android:textStyle="italic" />
+                        android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
                     <TextView
                         android:id="@+id/chip"
@@ -194,12 +192,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:fontFamily="@font/newsreader"
                     android:gravity="center"
                     android:text="@string/close_friends_empty_title"
                     android:textColor="@color/text_primary"
-                    android:textSize="22sp"
-                    android:textStyle="italic" />
+                    android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
                 <TextView
                     android:layout_width="wrap_content"

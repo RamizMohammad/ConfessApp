@@ -10,19 +10,19 @@
 
     <string name="feedback_title_hint">Short title</string>
     <!-- Labels above each box (TextInputLayout hints are off app-wide) + example text inside it. -->
-    <string name="feedback_label_title">TITLE</string>
+    <string name="feedback_label_title">Title</string>
     <string name="feedback_ph_title_feature">e.g. Let me save a confession as a draft</string>
     <string name="feedback_ph_title_bug">e.g. App closes when I open Books</string>
-    <string name="feedback_label_text_feature">YOUR IDEA</string>
-    <string name="feedback_label_text_bug">WHAT WENT WRONG?</string>
+    <string name="feedback_label_text_feature">Your idea</string>
+    <string name="feedback_label_text_bug">What went wrong?</string>
     <string name="feedback_ph_text_feature">Describe what you would like and how it would work…</string>
     <string name="feedback_ph_text_bug">Describe what happened, what you saw on screen…</string>
-    <string name="feedback_label_why">HOW WOULD IT HELP YOU? · OPTIONAL</string>
+    <string name="feedback_label_why">How would it help you? (optional)</string>
     <string name="feedback_ph_why">e.g. I write late at night and lose half-finished thoughts</string>
-    <string name="feedback_label_steps">STEPS TO MAKE IT HAPPEN · OPTIONAL</string>
-    <string name="feedback_label_expected">WHAT DID YOU EXPECT? · OPTIONAL</string>
+    <string name="feedback_label_steps">Steps to make it happen (optional)</string>
+    <string name="feedback_label_expected">What did you expect? (optional)</string>
     <string name="feedback_ph_expected">e.g. The book should open normally</string>
-    <string name="feedback_area">WHERE IN THE APP</string>
+    <string name="feedback_area">Where in the app</string>
     <string name="feedback_area_feed">Feed</string>
     <string name="feedback_area_whispers">Whispers</string>
     <string name="feedback_area_books">Books</string>
@@ -36,7 +36,7 @@
     <string name="feedback_text_feature">Describe your idea</string>
     <string name="feedback_text_bug">What went wrong?</string>
     <string name="feedback_why">How would it help you? (optional)</string>
-    <string name="feedback_importance">HOW MUCH DO YOU WANT IT?</string>
+    <string name="feedback_importance">How much do you want it?</string>
     <string name="feedback_imp_nice">Nice to have</string>
     <string name="feedback_imp_often">I\'d use it often</string>
     <string name="feedback_imp_need">I really need it</string>
@@ -44,12 +44,12 @@
     <string name="feedback_steps">Steps to make it happen (optional)</string>
     <string name="feedback_steps_placeholder">1. Open…\n2. Tap…\n3. See…</string>
     <string name="feedback_expected">What did you expect instead? (optional)</string>
-    <string name="feedback_frequency">HOW OFTEN?</string>
+    <string name="feedback_frequency">How often?</string>
     <string name="feedback_freq_always">Every time</string>
     <string name="feedback_freq_sometimes">Sometimes</string>
     <string name="feedback_freq_once">Just once</string>
 
-    <string name="feedback_shots">SCREENSHOTS · UP TO 3</string>
+    <string name="feedback_shots">Screenshots (up to 3)</string>
     <string name="feedback_add_shot">Add</string>
     <string name="feedback_remove_shot">Remove screenshot</string>
     <string name="feedback_shot_failed">Couldn\'t read that image</string>

@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Centre "Confess" button: amber circle with a ring of ink so it floats above the bar. -->
+<!-- Centre "Confess" button: the main action, round. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/amber_pressed">
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/amber" />
-            <stroke android:width="4dp" android:color="@color/ink" />
+            <gradient android:angle="270" android:centerColor="@color/amber" android:endColor="@color/amber_deep" android:startColor="@color/amber_light" />
         </shape>
     </item>
 </ripple>

@@ -61,12 +61,10 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/newsreader"
                         android:includeFontPadding="false"
                         android:text="@string/journey_title"
                         android:textColor="@color/text_primary"
-                        android:textSize="42sp"
-                        android:textStyle="italic" />
+                        android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
                     <TextView
                         android:id="@+id/chip"
@@ -104,10 +102,11 @@
                         android:id="@+id/points"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/newsreader"
                         android:includeFontPadding="false"
                         android:textColor="@color/amber"
                         android:textSize="44sp"
+                        android:fontFamily="@font/manrope"
+                        android:textFontWeight="700"
                         tools:text="240" />
 
                     <TextView
@@ -157,7 +156,6 @@
                     android:id="@+id/todayKicker"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.12"
                     android:textColor="@color/amber"
                     android:textSize="11sp"
                     android:textStyle="bold"
@@ -180,9 +178,8 @@
                             android:id="@+id/todayTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/newsreader"
                             android:textColor="@color/text_primary"
-                            android:textSize="22sp"
+                            android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
                             tools:text="Follow a book" />
 
                         <TextView
@@ -241,10 +238,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/margin_screen"
                 android:layout_marginTop="@dimen/space_md"
-                android:fontFamily="@font/newsreader"
                 android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="italic"
+                android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
                 tools:text="Open up" />
 
             <LinearLayout
@@ -299,10 +294,9 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:fontFamily="@font/newsreader"
                             android:text="@string/journey_rewards_title"
                             android:textColor="@color/text_primary"
-                            android:textSize="20sp" />
+                            android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -312,9 +306,8 @@
                             android:gravity="center"
                             android:paddingHorizontal="8dp"
                             android:text="@string/journey_coming_soon"
-                            android:textAllCaps="true"
                             android:textColor="@color/amber"
-                            android:textSize="10sp"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
 

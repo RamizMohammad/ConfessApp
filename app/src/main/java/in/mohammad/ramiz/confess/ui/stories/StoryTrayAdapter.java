@@ -64,6 +64,8 @@ public final class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapte
     @Override
     public void onBindViewHolder(@NonNull Holder h, int position) {
         boolean placeholder = !meHasStories && position == 0;
+        int seen = androidx.core.content.ContextCompat.getColor(h.itemView.getContext(), R.color.text_secondary);
+        h.b.label.setTextColor(seen);
         int groupIndex = meHasStories ? position : position - 1;
 
         if (placeholder) {
@@ -78,6 +80,8 @@ public final class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapte
         StoryGroup g = groups.get(groupIndex);
         h.b.avatar.setAvatar(g.author != null ? g.author.avatar : null);
         h.b.ring.setBackgroundResource(ring(g));
+        if (g.hasUnseen && !g.isMe) h.b.label.setTextColor(
+                androidx.core.content.ContextCompat.getColor(h.itemView.getContext(), R.color.text_primary));
         h.b.label.setText(g.isMe ? h.itemView.getContext().getString(R.string.story_yours)
                 : (g.author != null ? g.author.alias : ""));
         h.b.add.setVisibility(g.isMe ? View.VISIBLE : View.GONE);
@@ -85,7 +89,7 @@ public final class StoryTrayAdapter extends RecyclerView.Adapter<StoryTrayAdapte
         h.b.bubble.setOnClickListener(v -> listener.onOpenStories(groupIndex));
         h.b.bubble.setContentDescription(h.itemView.getContext().getString(
                 g.hasUnseen ? R.string.story_cd_unseen : R.string.story_cd_seen,
-                g.isMe ? h.itemView.getContext().getString(R.string.story_yours) : "@" + (g.author != null ? g.author.alias : "")));
+                g.isMe ? h.itemView.getContext().getString(R.string.story_yours) : g.author != null ? g.author.alias : ""));
     }
 
     /** Which ring: mine while live → coloured; others → coloured only while something is unseen. */

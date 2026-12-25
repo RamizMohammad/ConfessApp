@@ -385,7 +385,7 @@ public class MessagesFragment extends Fragment {
             String alias = c.with != null ? c.with.alias : "";
             v.avatar.setAvatar(c.with != null ? c.with.avatar : null);
             v.alias.setText("@" + alias);
-            v.time.setText(Formats.relative(c.lastMessageAt).toUpperCase(java.util.Locale.getDefault()));
+            v.time.setText(Formats.relative(c.lastMessageAt));
             v.timerIcon.setVisibility(c.timerSeconds > 0 ? View.VISIBLE : View.GONE);
             DmMessage last = engine.lastMessageNow(c.id);
             String preview;

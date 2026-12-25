@@ -6,7 +6,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,10 +22,9 @@ import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponseBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponsesFooterBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponsesHeaderBinding;
-import in.mohammad.ramiz.confess.ui.components.Aura;
 import in.mohammad.ramiz.confess.ui.feed.PostCardBinder;
 
-/** The letter (paper card), "RESPONSES (n)", the response cards, and a footer. */
+/** The confession itself, "24 responses", the answers as plain rows, and a footer. */
 public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.ViewHolder> {
 
     public interface Listener extends PostCardBinder.Listener {
@@ -115,7 +113,8 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
             PostCardBinder.bindDetail((ItemConfessionCardBinding) b, row.post, listener);
         } else if (row.type == T_HEADER) {
             ItemResponsesHeaderBinding h = (ItemResponsesHeaderBinding) b;
-            h.title.setText(h.getRoot().getContext().getString(R.string.detail_responses_header, Formats.count(row.count)));
+            h.title.setText(h.getRoot().getResources().getQuantityString(R.plurals.detail_responses, row.count, Formats.count(row.count)));
+            h.order.setVisibility(row.count > 1 ? View.VISIBLE : View.GONE);
         } else if (row.type == T_RESPONSE && row.comment != null) {
             bindResponse((ItemResponseBinding) b, row.comment, row.deletable);
         } else if (row.type == T_FOOTER) {
@@ -130,7 +129,6 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
             ItemConfessionCardBinding b = (ItemConfessionCardBinding) ((Holder<?>) holder).b;
             PostCardBinder.bindDetail(b, row.post, listener);
             PostCardBinder.bindFelt(b, row.post, true);
-            PostCardBinder.detailFelt(b, row.post);
             return;
         }
         super.onBindViewHolder(holder, position, payloads);
@@ -141,17 +139,16 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         String avatar = c.author != null ? c.author.avatar : null;
         b.avatar.setAvatar(avatar);
         b.avatar.setStoryAlias(alias);
-        b.alias.setText("@" + alias);
+        b.alias.setText(alias);
         b.authorTag.setVisibility(c.isPostAuthor ? View.VISIBLE : View.GONE);
         String when = Formats.relative(c.createdAt);
-        b.time.setText(c.isMine ? when + " · " + b.getRoot().getContext().getString(R.string.feed_you) : when);
+        b.time.setText(c.isMine ? b.getRoot().getContext().getString(R.string.feed_time_you, when) : when);
         boolean words = c.text != null && !c.text.trim().isEmpty();
         b.text.setText(c.text);
         b.text.setVisibility(words ? View.VISIBLE : View.GONE);
         boolean gif = c.gif != null && c.gif.id != null;
         b.gif.setVisibility(gif ? View.VISIBLE : View.GONE);
         in.mohammad.ramiz.confess.ui.gif.GifViews.show(b.gif, gif ? c.gif : null, true);
-        b.stripe.setBackgroundColor(ColorUtils.setAlphaComponent(Aura.resolve(avatar).glow, 0xCC));
         b.avatar.setOnClickListener(v -> listener.onResponseAuthor(c));
         b.alias.setOnClickListener(v -> listener.onResponseAuthor(c));
         // Everyone gets the menu: delete (mine / on my confession), report and block (anyone else's).

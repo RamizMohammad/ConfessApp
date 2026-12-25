@@ -67,6 +67,7 @@ public final class ProfileScreen implements ProfileAdapter.Listener {
         layout = new LinearLayoutManager(ctx);
         b.list.setLayoutManager(layout);
         b.list.setAdapter(adapter);
+        in.mohammad.ramiz.confess.ui.util.Motion.foldRows(b.list);
         b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
@@ -154,6 +155,12 @@ public final class ProfileScreen implements ProfileAdapter.Listener {
     }
 
     @Override
+    public void onOpenFrom(@NonNull Post post, boolean toResponses,
+                           @NonNull in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding row) {
+        Nav.post(ctx, post, toResponses, row);
+    }
+
+    @Override
     public void onFelt(@NonNull Post post) {
         Haptics.tick(ctx);
         vm.toggleFelt(post);
@@ -173,12 +180,9 @@ public final class ProfileScreen implements ProfileAdapter.Listener {
     public void onMore(@NonNull Post post, @NonNull View anchor) {
         PostMenu.show(anchor, post, new PostMenu.Listener() {
             @Override public void onDelete(@NonNull Post p) {
-                new MaterialAlertDialogBuilder(ctx)
-                        .setTitle(R.string.delete_title)
-                        .setMessage(R.string.delete_body)
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .setPositiveButton(R.string.action_delete, (d, w) -> vm.delete(p))
-                        .show();
+                if (ctx instanceof android.app.Activity) {
+                    in.mohammad.ramiz.confess.ui.feed.UndoDelete.start((android.app.Activity) ctx, p, null);
+                }
             }
             @Override public void onReportPost(@NonNull Post p) { ReportSheet.showIn(fm, p.postId); }
             @Override public void onReportUser(@NonNull Post p, @NonNull String alias) { ReportSheet.showUser(fm, alias); }

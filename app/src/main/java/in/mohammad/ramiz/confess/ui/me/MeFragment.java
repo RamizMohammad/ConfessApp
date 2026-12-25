@@ -294,12 +294,12 @@ public class MeFragment extends Fragment {
         if (b == null) return;
         if (animate && Motion.enabled()) {
             android.transition.AutoTransition t = new android.transition.AutoTransition();
-            t.setDuration(260);
-            t.setInterpolator(new android.view.animation.DecelerateInterpolator());
+            t.setDuration(Motion.PAGE);
+            t.setInterpolator(Motion.arrive());
             android.transition.TransitionManager.beginDelayedTransition(b.content, t);
             b.graph.setAlpha(0f);
-            b.graph.animate().alpha(1f).setStartDelay(120).setDuration(220).start();
-            b.graphExpand.animate().rotation(open ? 180f : 0f).setDuration(260).start();
+            b.graph.animate().alpha(1f).setStartDelay(120).setDuration(Motion.SMALL).start();
+            b.graphExpand.animate().rotation(open ? 180f : 0f).setDuration(Motion.PAGE).start();
         } else {
             b.graphExpand.setRotation(open ? 180f : 0f);
         }

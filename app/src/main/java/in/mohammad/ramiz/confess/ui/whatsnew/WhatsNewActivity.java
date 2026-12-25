@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -28,6 +27,7 @@ import in.mohammad.ramiz.confess.databinding.ActivityWhatsNewBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * What's new in this update: one card per new feature, "Try it" where the feature has a place to
@@ -74,7 +74,7 @@ public class WhatsNewActivity extends BaseActivity {
 
         b.letty.setAlpha(0f);
         b.letty.setTranslationY(-12f * getResources().getDisplayMetrics().density);
-        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(420).start();
+        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(Motion.PAGE).start();
     }
 
     private void build(@NonNull List<WhatsNew.Release> releases) {
@@ -85,8 +85,7 @@ public class WhatsNewActivity extends BaseActivity {
             if (several || (r.title != null && !r.title.isEmpty())) {
                 TextView head = new TextView(this);
                 head.setText(several ? getString(R.string.whatsnew_release_head, r.name, r.title) : r.title);
-                head.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(this, R.font.newsreader), Typeface.ITALIC);
-                head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
+                head.setTextAppearance(R.style.TextAppearance_Confess_PageTitle);
                 head.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
                 head.setPadding(0, Math.round((b.releases.getChildCount() == 0 ? 8 : 28) * d), 0, Math.round(10 * d));
                 b.releases.addView(head);
@@ -106,8 +105,8 @@ public class WhatsNewActivity extends BaseActivity {
     private void enter(@NonNull View v, int i) {
         v.setAlpha(0f);
         v.setTranslationY(18 * getResources().getDisplayMetrics().density);
-        v.animate().alpha(1f).translationY(0f).setStartDelay(160 + 55L * Math.min(i, 10)).setDuration(360)
-                .setInterpolator(new DecelerateInterpolator()).start();
+        v.animate().alpha(1f).translationY(0f).setStartDelay(160 + 55L * Math.min(i, 10)).setDuration(Motion.PAGE)
+                .setInterpolator(Motion.arrive()).start();
     }
 
     @NonNull

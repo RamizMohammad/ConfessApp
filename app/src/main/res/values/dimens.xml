@@ -19,11 +19,16 @@
     <!-- Radii -->
     <dimen name="radius_card">20dp</dimen>
     <dimen name="radius_plate">16dp</dimen>
-    <dimen name="radius_input">14dp</dimen>
-    <dimen name="radius_sheet">24dp</dimen>
+    <dimen name="radius_input">12dp</dimen>
+    <dimen name="radius_sheet">28dp</dimen>
+    <dimen name="radius_dialog">28dp</dimen>
+    <dimen name="radius_track">14dp</dimen>        <!-- the groove of a segmented choice; the piece in it is 10 -->
+    <dimen name="radius_piece">10dp</dimen>
 
     <!-- Components -->
     <dimen name="button_height">52dp</dimen>
+    <dimen name="row_height">60dp</dimen>          <!-- a plain list row with two lines -->
+    <dimen name="badge_height">18dp</dimen>
     <dimen name="icon_size">24dp</dimen>
     <dimen name="icon_size_sm">18dp</dimen>
     <dimen name="touch_target">48dp</dimen>
@@ -36,6 +41,7 @@
     <!-- Avatars -->
     <dimen name="avatar_xs">28dp</dimen>
     <dimen name="avatar_sm">36dp</dimen>
+    <dimen name="avatar_post">40dp</dimen>          <!-- the writer beside a confession -->
     <dimen name="avatar_md">48dp</dimen>
     <dimen name="avatar_lg">72dp</dimen>
     <dimen name="avatar_xl">112dp</dimen>
@@ -45,8 +51,8 @@
     <dimen name="floating_bar_radius">32dp</dimen>
     <dimen name="floating_bar_margin_h">16dp</dimen>
     <dimen name="floating_bar_margin_bottom">12dp</dimen>
-    <dimen name="floating_bar_indicator_height">50dp</dimen>
-    <dimen name="floating_bar_compose">46dp</dimen>
+    <dimen name="floating_bar_indicator_height">64dp</dimen>
+    <dimen name="floating_bar_compose">48dp</dimen>
     <!-- What scrolling lists keep free at the bottom so their last item clears the bar. -->
     <dimen name="floating_bar_clearance">92dp</dimen>
     <dimen name="glass_blur">22dp</dimen>

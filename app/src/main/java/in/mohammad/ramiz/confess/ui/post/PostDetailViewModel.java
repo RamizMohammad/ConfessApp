@@ -116,10 +116,20 @@ public class PostDetailViewModel extends ViewModel {
 
     // ── Loading ──────────────────────────────────────────────────────────────
 
-    /** Called once per screen; no-op after the first time (rotation etc.). */
-    public void start(@NonNull String id) {
+    /**
+     * Called once per screen; no-op after the first time (rotation etc.).
+     *
+     * @param seen the confession as the list showed it: on screen at once, the fresh copy follows quietly
+     */
+    public void start(@NonNull String id, @Nullable Post seen) {
         if (postId != null) return;
         postId = id;
+        if (seen != null) {
+            post = seen.copy();
+            post.burst = null;                      // here it stands on its own
+            screen = Screen.CONTENT;
+            publish();
+        }
         load();
     }
 
@@ -147,6 +157,8 @@ public class PostDetailViewModel extends ViewModel {
                 if (e.is(ErrorCode.NOT_FOUND)) {
                     screen = Screen.GONE;
                     PostEvents.removed(postId);
+                } else if (post != null) {
+                    return;                         // the copy from the list stays; the answers say what's wrong
                 } else {
                     screen = Screen.ERROR;
                     error = e;
@@ -198,7 +210,7 @@ public class PostDetailViewModel extends ViewModel {
         if (cursor != null) loadComments(cursor); else publish();
     }
 
-    // ── Felt / delete / report ───────────────────────────────────────────────
+    // ── Felt / report ───────────────────────────────────────────────
 
     public void toggleFelt() {
         if (post != null) felt.toggle(post);
@@ -210,23 +222,6 @@ public class PostDetailViewModel extends ViewModel {
 
     public void vote(int option) {
         if (post != null) polls.vote(post, option);
-    }
-
-    public void deletePost() {
-        if (post == null) return;
-        repo.delete(post.postId, new ApiCallback<JsonObject>() {
-            @Override
-            public void onSuccess(JsonObject data) {
-                PostEvents.removed(postId);
-                closed.setValue(new Event<>(R.string.deleted));
-            }
-
-            @Override
-            public void onError(ApiException e) {
-                if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(postId);
-                say(0, e);
-            }
-        });
     }
 
     public void report(@NonNull String reason) {
@@ -325,6 +320,13 @@ public class PostDetailViewModel extends ViewModel {
 
     // ── Shared changes ───────────────────────────────────────────────────────
 
+    private boolean leaving;
+
+    /** I'm deleting it from here: the page is closing, so it doesn't turn into "this is gone". */
+    public void leaving() {
+        leaving = true;
+    }
+
     private void apply(@Nullable PostEvents.Change c) {
         if (c != null && c.kind == PostEvents.Kind.BLOCKED && c.alias != null) {
             if (post != null && c.hides(post) && screen == Screen.CONTENT) {
@@ -344,7 +346,7 @@ public class PostDetailViewModel extends ViewModel {
         if (c.kind == PostEvents.Kind.UPDATED && c.post != null && post != null) {
             post = c.post.copy();
             publish();
-        } else if (c.kind == PostEvents.Kind.REMOVED && screen == Screen.CONTENT) {
+        } else if (c.kind == PostEvents.Kind.REMOVED && screen == Screen.CONTENT && !leaving) {
             screen = Screen.GONE;
             publish();
         }

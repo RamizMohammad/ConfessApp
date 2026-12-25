@@ -41,7 +41,6 @@
                 android:layout_height="wrap_content"
                 android:format12Hour="hh:mm a"
                 android:format24Hour="HH:mm"
-                android:textAllCaps="true"
                 android:textColor="@color/text_primary" />
         </LinearLayout>
 
@@ -107,8 +106,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:textAppearance="@style/TextAppearance.Confess.Headline"
-            android:textColor="@color/amber"
-            android:textStyle="italic" />
+            android:textColor="@color/amber" />
 
         <TextView
             android:layout_width="match_parent"
@@ -202,6 +200,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/unlock"
+                style="@style/Widget.Confess.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:enabled="false"

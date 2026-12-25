@@ -24,7 +24,6 @@ import in.mohammad.ramiz.confess.data.theme.ThemeTokens;
  */
 public final class ThemeUi {
 
-    private static final Object ORNAMENT_TAG = new Object();
     private static final Object COSTUME_TAG = new Object();
 
     private ThemeUi() { }
@@ -33,7 +32,7 @@ public final class ThemeUi {
         return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.getResources().getDisplayMetrics()));
     }
 
-    // ── Cards ─────────────────────────────────────────────────────────────
+    // ── Confessions ─────────────────────────────────────────────────────────────
 
     @Nullable
     private static String ornamentEmoji(@NonNull String o) {
@@ -52,46 +51,12 @@ public final class ThemeUi {
         }
     }
 
-    /** Puts (or removes) the theme's ornament on a paper card (a FrameLayout such as MaterialCardView). */
-    public static void ornament(@NonNull FrameLayout card) {
-        View old = card.findViewWithTag(ORNAMENT_TAG);
+    /** The theme's ornament, small, beside a confession's mood (or nothing). */
+    public static void ornament(@NonNull TextView slot) {
         Appearance a = ThemeTokens.current();
-        String o = a == null ? "none" : a.ornament();
-        String e = ornamentEmoji(o);
-        if (e == null) {
-            if (old != null) card.removeView(old);
-            return;
-        }
-        Context ctx = card.getContext();
-        TextView t = old instanceof TextView ? (TextView) old : new TextView(ctx);
-        t.setTag(ORNAMENT_TAG);
-        t.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        t.setClickable(false);
-        t.setFocusable(false);
-        FrameLayout.LayoutParams lp;
-        if (o.endsWith("_edge")) {
-            StringBuilder row = new StringBuilder();
-            for (int i = 0; i < 24; i++) row.append(e).append(' ');
-            t.setText(row);
-            t.setSingleLine(true);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-            t.setAlpha(0.75f);
-            t.setRotation(0);
-            lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP);
-            lp.setMargins(dp(ctx, 14), dp(ctx, 3), dp(ctx, 14), 0);
-        } else {
-            t.setText(e);
-            t.setSingleLine(true);
-            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-            t.setAlpha(1f);
-            t.setRotation(12);
-            lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP | Gravity.END);
-            lp.setMargins(0, dp(ctx, 2), dp(ctx, 8), 0);
-        }
-        t.setLayoutParams(lp);
-        if (t.getParent() == null) card.addView(t);
+        String e = a == null ? null : ornamentEmoji(a.ornament());
+        if (e != null) slot.setText(e);
+        slot.setVisibility(e == null ? View.GONE : View.VISIBLE);
     }
 
     /** The like-burst particle for the sparks, or null for the built-in amber hearts. */

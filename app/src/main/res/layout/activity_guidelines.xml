@@ -118,6 +118,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/continueBtn"
+            style="@style/Widget.Confess.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_sm"

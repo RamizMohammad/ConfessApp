@@ -56,8 +56,8 @@ public class MessageSettingsActivity extends BaseActivity {
         sub(b.showText, R.string.dm_settings_show_text_sub);
         setup(b.reset, R.drawable.ic_refresh, R.string.dm_settings_reset, false);
         sub(b.reset, R.string.dm_settings_reset_sub);
-        b.reset.title.setTextColor(getColor(R.color.brick));
-        b.reset.icon.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.brick)));
+        b.reset.title.setTextColor(getColor(R.color.brick_text));
+        b.reset.icon.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.brick_text)));
 
         b.who.row.setOnClickListener(v -> pickWho());
         b.timer.row.setOnClickListener(v -> DmUi.timerSheet(this, settings != null ? settings.defaultTimer : 86400, secs -> {

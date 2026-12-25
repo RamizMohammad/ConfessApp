@@ -27,6 +27,7 @@ import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * The Journey: 4 weeks, 7 tasks a week (one unlocks each day), points for each, a bonus for a full
@@ -56,7 +57,7 @@ public class JourneyActivity extends BaseActivity {
 
         b.letty.setAlpha(0f);
         b.letty.setTranslationY(-12f * getResources().getDisplayMetrics().density);
-        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(420).start();
+        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(Motion.PAGE).start();
 
         Journey cached = JourneyRepository.last();
         if (cached != null) show(cached, false);

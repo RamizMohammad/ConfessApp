@@ -20,7 +20,6 @@ import android.util.AttributeSet;
 import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
-import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -34,6 +33,7 @@ import java.util.Random;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.ui.stories.StoryRings;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Circular generative avatar ("aura"). Usage:
@@ -392,8 +392,8 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     private void faceForward() {
         final float fromX = turnX, fromY = turnY;
         ValueAnimator a = ValueAnimator.ofFloat(1f, 0f);
-        a.setDuration(420);
-        a.setInterpolator(new android.view.animation.OvershootInterpolator(1.4f));
+        a.setDuration(Motion.PAGE);
+        a.setInterpolator(Motion.spring());
         a.addUpdateListener(v -> {
             float k = (float) v.getAnimatedValue();
             turnX = fromX * k;
@@ -496,7 +496,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         }
         ValueAnimator a = ValueAnimator.ofFloat(storyProgress, target);
         a.setDuration(STORY_ANIM_MS);
-        a.setInterpolator(new DecelerateInterpolator());
+        a.setInterpolator(Motion.arrive());
         a.addUpdateListener(v -> {
             storyProgress = (float) v.getAnimatedValue();
             layoutStoryRing();

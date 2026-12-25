@@ -39,6 +39,7 @@ import in.mohammad.ramiz.confess.ui.components.AvatarRenderer;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec.Part;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * The avatar studio, laid out like a character creator: the avatar big on a stage, and under it a
@@ -194,7 +195,7 @@ public class AvatarStudioActivity extends BaseActivity {
         b.save.setOnClickListener(v -> save());
         b.preview.setOnClickListener(v -> bounce());
         b.shuffle.setOnClickListener(v -> {
-            b.shuffle.animate().rotationBy(180f).setDuration(260).start();
+            b.shuffle.animate().rotationBy(180f).setDuration(Motion.PAGE).start();
             apply(build == 0 ? AvatarSpec.random(random)
                     : AvatarSpec.random(random, AvatarSpec.build(spec.get(Part.BODY))));    // the build they have now
         });
@@ -427,8 +428,8 @@ public class AvatarStudioActivity extends BaseActivity {
         b.preview.animate().cancel();
         b.preview.setScaleX(0.94f);
         b.preview.setScaleY(0.94f);
-        b.preview.animate().scaleX(1f).scaleY(1f).setDuration(220)
-                .setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
+        b.preview.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL)
+                .setInterpolator(Motion.spring()).start();
     }
 
     private void save() {

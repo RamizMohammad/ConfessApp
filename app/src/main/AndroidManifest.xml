@@ -373,7 +373,7 @@
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="activity" />
 
-        <!-- Dev: design + server check (reachable from the Me tab) -->
+        <!-- Test builds: design and server check (Settings, press and hold the version number) -->
         <activity
             android:name=".ui.dev.DesignCheckActivity"
             android:exported="false"

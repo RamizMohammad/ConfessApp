@@ -1,24 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    S9 · A confession and its responses. Old: PostDetails + comment list.
-    Paper letter → RESPONSES (n) → dark response cards → kindness line,
-    with a sticky "Respond with kindness…" bar (or a "closed" bar).
+    S9 · A confession and its answers, on the page: the words (they move here from the feed), the
+    answers as plain rows, and a bar to respond (or "closed"). The light at the top is the mood's.
+    No background on the root: the window has it, so the page can fade in around the moving words.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical">
+    android:transitionGroup="false">
 
-    <!-- Top bar: back · ✉ LETTER · report/delete (share is off for now) -->
-    <FrameLayout
+<in.mohammad.ramiz.confess.ui.components.PageLightView
+    android:id="@+id/light"
+    android:layout_width="match_parent"
+    android:layout_height="440dp"
+    app:pageLight="home" />
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:transitionGroup="false">
+
+    <!-- Back · title · report / delete (share is off for now) -->
+    <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:minHeight="@dimen/toolbar_height"
+        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_sm">
 
         <com.google.android.material.button.MaterialButton
@@ -26,54 +39,39 @@
             style="@style/Widget.Confess.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
             android:contentDescription="@string/action_back"
             app:icon="@drawable/ic_arrow_left" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:drawableStart="@drawable/ic_mail_open"
-            android:drawablePadding="8dp"
-            android:drawableTint="@color/amber"
-            android:gravity="center_vertical"
+            android:layout_marginStart="@dimen/space_xs"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:maxLines="1"
             android:text="@string/detail_title"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_secondary" />
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+            android:textColor="@color/text_primary" />
 
-        <LinearLayout
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/share"
+            style="@style/Widget.Confess.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:orientation="horizontal">
+            android:contentDescription="@string/cd_share"
+            android:enabled="false"
+            android:visibility="gone"
+            app:icon="@drawable/ic_share" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/share"
-                style="@style/Widget.Confess.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/cd_share"
-                android:enabled="false"
-                android:visibility="gone"
-                app:icon="@drawable/ic_share" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/more"
-                style="@style/Widget.Confess.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/cd_report_menu"
-                android:enabled="false"
-                app:icon="@drawable/ic_flag"
-                app:iconSize="22dp" />
-        </LinearLayout>
-    </FrameLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/hairline"
-        android:background="@color/hairline" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/more"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cd_report_menu"
+            android:enabled="false"
+            app:icon="@drawable/ic_flag" />
+    </LinearLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -86,7 +84,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
-            android:paddingTop="@dimen/space_md"
+            android:paddingBottom="@dimen/space_md"
             android:visibility="invisible" />
 
         <!-- First load -->
@@ -102,8 +100,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingTop="@dimen/space_md">
+                android:orientation="vertical">
 
                 <include layout="@layout/item_feed_skeleton" />
 
@@ -169,10 +166,15 @@
         android:id="@+id/bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_bottom_bar"
         android:orientation="vertical"
         android:visibility="gone"
         tools:visibility="visible">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/hairline"
+            android:background="@drawable/divider_centre"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:id="@+id/notice"
@@ -195,7 +197,7 @@
                 android:layout_height="@dimen/icon_size_sm"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_alert"
-                app:tint="@color/brick" />
+                app:tint="@color/brick_text" />
 
             <TextView
                 android:id="@+id/noticeText"
@@ -284,7 +286,7 @@
                 android:id="@+id/myAvatar"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginBottom="6dp" />
 
             <FrameLayout
                 android:layout_width="0dp"
@@ -301,11 +303,11 @@
                     android:importantForAutofill="no"
                     android:inputType="textMultiLine|textCapSentences"
                     android:maxLines="5"
-                    android:minHeight="44dp"
+                    android:minHeight="48dp"
                     android:paddingStart="18dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="46dp"
-                    android:paddingBottom="10dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="48dp"
+                    android:paddingBottom="12dp"
                     android:textAppearance="@style/TextAppearance.Confess.Body"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_muted"
@@ -314,11 +316,9 @@
                 <!-- GIF (GIPHY) at the end of the bar -->
                 <ImageButton
                     android:id="@+id/gifButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="end|bottom"
-                    android:layout_marginEnd="4dp"
-                    android:layout_marginBottom="2dp"
                     android:background="@null"
                     android:contentDescription="@string/cd_pick_gif"
                     android:src="@drawable/ic_gif"
@@ -326,13 +326,13 @@
             </FrameLayout>
 
             <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp">
+                android:layout_width="48dp"
+                android:layout_height="48dp">
 
                 <ImageButton
                     android:id="@+id/send"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_send_button"
                     android:contentDescription="@string/cd_send_response"
                     android:enabled="false"
@@ -358,7 +358,7 @@
             android:layout_height="wrap_content"
             android:drawableStart="@drawable/ic_lock_small"
             android:drawablePadding="10dp"
-            android:drawableTint="@color/text_muted"
+            android:drawableTint="@color/text_secondary"
             android:gravity="center"
             android:padding="@dimen/space_md"
             android:text="@string/responses_closed_bar"
@@ -367,3 +367,4 @@
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>

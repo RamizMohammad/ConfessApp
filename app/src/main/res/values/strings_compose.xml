@@ -2,7 +2,7 @@
 <!-- Section 6 — Composer (S8). Old: CreatePost. -->
 <resources>
     <string name="compose_discard">Discard</string>
-    <string name="compose_status">UNSENT NOTE</string>
+    <string name="compose_status">Unsent note</string>
     <string name="cd_compose_help">Community guidelines</string>
     <string name="compose_prompt">Oh so you have something melting you down?</string>
     <string name="compose_prompt_sub">Tell us and make your heart lighter.</string>
@@ -10,7 +10,7 @@
     <string name="compose_cd_editor">Your confession</string>
     <string name="compose_tonight">Tonight · %1$s</string>
     <string name="compose_today">Today · %1$s</string>
-    <string name="compose_stamp">ONLY YOUR ALIAS IS SHOWN</string>
+    <string name="compose_stamp">Only your alias is shown</string>
     <string name="compose_draft_kept">Draft kept</string>
     <string name="compose_draft_restored">Draft restored</string>
 
@@ -61,13 +61,13 @@
     <string name="compose_poll_7d">1 week</string>
     <string name="compose_poll_invalid">Give your poll at least two different choices.</string>
     <string name="compose_letter_invalid">Who is the letter to?</string>
-    <string name="compose_mood_label">HOW SHOULD PEOPLE RESPOND?</string>
+    <string name="compose_mood_label">How should people respond?</string>
     <string name="compose_allow_listen">Just listen — people can react, not reply</string>
     <!-- Two-step writing: write → before it goes out -->
     <string name="compose_instant">Instant publish</string>
     <string name="compose_publish_next">Publish</string>
     <string name="compose_release_short">Release</string>
-    <string name="compose_options_label">BEFORE IT GOES OUT</string>
+    <string name="compose_options_label">Before it goes out</string>
     <string name="compose_options_title">How should it land?</string>
     <string name="compose_options_back">Edit</string>
     <string name="compose_options_note">Only your alias and avatar are shown. You can delete it anytime.</string>

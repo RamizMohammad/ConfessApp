@@ -3,11 +3,12 @@ package in.mohammad.ramiz.confess.ui.components;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
-import android.view.animation.PathInterpolator;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -18,13 +19,14 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * A segmented choice whose amber pill glides to the option you pick instead of jumping.
+ * A segmented choice whose piece of paper glides to the option you pick instead of jumping.
  *
  * The buttons themselves are bare (Widget.Confess.Button.Segment: no fill, no outline); this
- * group draws one rounded hairline track around them all and an amber pill inside it, and
- * slides the pill from the old choice to the new one. Each label
+ * group draws one rounded groove behind them all and a piece of paper lying in it, and
+ * slides the piece from the old choice to the new one. Each label
  * fades from grey to ink by how much of the pill is under it, so the text follows the glide.
  * With the phone's animations off it simply moves.
  *
@@ -33,16 +35,17 @@ import in.mohammad.ramiz.confess.R;
  */
 public class GlideToggleGroup extends MaterialButtonToggleGroup {
 
-    private static final long GLIDE_MS = 300;
-
     private final Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF trackRect = new RectF();
     private final RectF now = new RectF();
     private final RectF from = new RectF();
     private final RectF to = new RectF();
-    private final float inset;
+    private final float inset, trackRadius, pieceRadius;
     private final int on, off;
+    private final int paperTop, paperBottom;
+    /** The piece's top and bottom the gradient was made for. */
+    private float shadeTop = Float.NaN, shadeBottom;
     @Nullable private ValueAnimator glide;
     /** 0–1: the pill fades in / out when there's nothing chosen. */
     private float pillAlpha = 1f;
@@ -58,11 +61,12 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
     public GlideToggleGroup(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setWillNotDraw(false);                               // onDraw runs before the buttons draw
-        pill.setColor(ContextCompat.getColor(context, R.color.amber));
-        track.setStyle(Paint.Style.STROKE);
-        track.setStrokeWidth(getResources().getDimension(R.dimen.hairline));
-        track.setColor(ContextCompat.getColor(context, R.color.hairline));
-        inset = getResources().getDisplayMetrics().density * 3;
+        paperTop = ContextCompat.getColor(context, R.color.paper_light);
+        paperBottom = ContextCompat.getColor(context, R.color.paper_deep);
+        track.setColor(ContextCompat.getColor(context, R.color.track));
+        inset = getResources().getDisplayMetrics().density * 4;
+        trackRadius = getResources().getDimension(R.dimen.radius_track);
+        pieceRadius = getResources().getDimension(R.dimen.radius_piece);
         on = ContextCompat.getColor(context, R.color.paper_ink);
         off = ContextCompat.getColor(context, R.color.text_secondary);
         addOnButtonCheckedListener((group, id, checked) -> {
@@ -95,7 +99,7 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
             return;
         }
         glide = ValueAnimator.ofFloat(1f, 0f);
-        glide.setDuration(180);
+        glide.setDuration(Motion.SMALL);
         glide.addUpdateListener(a -> {
             pillAlpha = (float) a.getAnimatedValue();
             tintLabels();
@@ -123,7 +127,7 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
             // Nothing was chosen: the pill fades in on the new choice, growing a little.
             now.set(to);
             glide = ValueAnimator.ofFloat(0f, 1f);
-            glide.setDuration(200);
+            glide.setDuration(Motion.SMALL);
             glide.addUpdateListener(a -> {
                 float f = (float) a.getAnimatedValue();
                 pillAlpha = f;
@@ -144,8 +148,8 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
         }
         from.set(now);
         glide = ValueAnimator.ofFloat(0f, 1f);
-        glide.setDuration(GLIDE_MS);
-        glide.setInterpolator(new PathInterpolator(0.3f, 0f, 0.1f, 1f));
+        glide.setDuration(Motion.PAGE);
+        glide.setInterpolator(Motion.arrive());
         glide.addUpdateListener(a -> {
             float f = (float) a.getAnimatedValue();
             // A little stretch on the way: the leading edge runs ahead of the trailing one.
@@ -175,14 +179,16 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
-        float half = track.getStrokeWidth() / 2f;
-        trackRect.set(half, half, getWidth() - half, getHeight() - half);
-        float tr = trackRect.height() / 2f;
-        canvas.drawRoundRect(trackRect, tr, tr, track);
+        trackRect.set(0, 0, getWidth(), getHeight());
+        canvas.drawRoundRect(trackRect, trackRadius, trackRadius, track);
         if (now.isEmpty()) return;
-        float r = now.height() / 2f;
+        if (now.top != shadeTop || now.bottom != shadeBottom) {
+            shadeTop = now.top;
+            shadeBottom = now.bottom;
+            pill.setShader(new LinearGradient(0, shadeTop, 0, shadeBottom, paperTop, paperBottom, Shader.TileMode.CLAMP));
+        }
         pill.setAlpha(Math.round(255 * pillAlpha));
-        canvas.drawRoundRect(now, r, r, pill);
+        canvas.drawRoundRect(now, pieceRadius, pieceRadius, pill);
     }
 
     @Override

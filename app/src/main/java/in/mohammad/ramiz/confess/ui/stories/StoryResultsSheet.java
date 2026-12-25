@@ -213,7 +213,7 @@ public final class StoryResultsSheet {
                 cb.onShareAnswer(l.q == null ? "" : l.q, a.text);
             });
             MaterialButton del = Sheets.ghost(ctx, ctx.getString(R.string.story_results_delete));
-            del.setTextColor(ContextCompat.getColor(ctx, R.color.brick));
+            del.setTextColor(ContextCompat.getColor(ctx, R.color.brick_text));
             del.setOnClickListener(v -> repo.deleteAnswer(s.id, a.id, new ApiCallback<JsonObject>() {
                 @Override public void onSuccess(JsonObject data) {
                     body.removeView(card);

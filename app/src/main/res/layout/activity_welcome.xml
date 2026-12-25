@@ -28,7 +28,6 @@
         android:format12Hour="hh:mm a"
         android:format24Hour="HH:mm"
         android:textColor="@color/text_primary"
-        android:textAllCaps="true"
         app:layout_constraintBottom_toBottomOf="@id/wordmark"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/wordmark" />
@@ -52,7 +51,6 @@
         android:text="@string/tagline_line2"
         android:textAppearance="@style/TextAppearance.Confess.Display"
         android:textColor="@color/amber"
-        android:textStyle="italic"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headline1" />
@@ -100,6 +98,7 @@
     <!-- Actions -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/join"
+        style="@style/Widget.Confess.Button"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/space_md"

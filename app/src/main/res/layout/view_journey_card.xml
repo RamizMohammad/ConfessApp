@@ -48,11 +48,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/newsreader"
                 android:includeFontPadding="false"
                 android:text="@string/journey_title"
                 android:textColor="@color/text_primary"
-                android:textSize="21sp" />
+                android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
 
             <TextView
                 android:id="@+id/jcWhen"
@@ -68,10 +67,11 @@
             android:id="@+id/jcPoints"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/newsreader"
             android:includeFontPadding="false"
             android:textColor="@color/amber"
             android:textSize="30sp"
+            android:fontFamily="@font/manrope"
+            android:textFontWeight="700"
             tools:text="240" />
 
         <TextView

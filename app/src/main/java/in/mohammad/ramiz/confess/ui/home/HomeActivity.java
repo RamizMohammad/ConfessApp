@@ -86,8 +86,7 @@ public class HomeActivity extends BaseActivity {
 
         b.bottomBar.tabFeed.setOnClickListener(v -> select(TAG_FEED));
         b.bottomBar.tabMessages.setOnClickListener(v -> select(NavBar.MESSAGES));
-        in.mohammad.ramiz.confess.data.dm.DmEvents.unread().observe(this, n ->
-                b.bottomBar.messagesDot.setVisibility(n != null && n > 0 ? android.view.View.VISIBLE : android.view.View.GONE));
+        in.mohammad.ramiz.confess.data.dm.DmEvents.unread().observe(this, n -> NavBar.badge(b.bottomBar, n == null ? 0 : n));
         b.bottomBar.tabBooks.setOnClickListener(v -> select(TAG_BOOKS));
         b.bottomBar.tabLetty.setOnClickListener(v -> select(NavBar.LETTY));
         b.bottomBar.tabMe.setOnClickListener(v -> select(TAG_ME));
@@ -337,6 +336,16 @@ public class HomeActivity extends BaseActivity {
     public void openBooks() {
         if (pages.indexOf(TAG_BOOKS) >= 0) select(TAG_BOOKS);
         else startActivity(new Intent(this, in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
+    }
+
+    /** The side menu, from the logo in the feed. */
+    public void openDrawer() {
+        b.drawer.open();
+    }
+
+    @Override
+    public View toastBar() {
+        return b == null ? null : b.bottomBar.getRoot();
     }
 
     /** Back in front after a live theme started or ended: redraw with the new look. */

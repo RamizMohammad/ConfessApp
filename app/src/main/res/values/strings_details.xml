@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Date of birth + phone (DPDP Act 2023) -->
-    <string name="details_dob_label">DATE OF BIRTH</string>
+    <string name="details_dob_label">Date of birth</string>
     <string name="details_dob_hint">Pick your date of birth</string>
     <string name="details_dob_pick">Your date of birth</string>
     <string name="details_dob_locked">Saved · write to support@confessapp.in to correct it</string>
     <string name="details_under_18">Confess is only for people 18 and over.</string>
-    <string name="details_phone_label">PHONE NUMBER · OPTIONAL</string>
+    <string name="details_phone_label">Phone number (optional)</string>
     <string name="details_phone_hint">+91 98765 43210</string>
     <string name="details_phone_invalid">Enter a full number — 10 digits, or with your country code (+44 …)</string>
     <string name="details_why_dob">Why we ask for your date of birth</string>
@@ -26,9 +26,9 @@
     <string name="details_saved">Saved. Thank you!</string>
 
     <!-- Edit profile -->
-    <string name="details_email_short">EMAIL</string>
-    <string name="details_section">YOUR DETAILS · ONLY YOU SEE THESE</string>
-    <string name="details_email_label">EMAIL · FROM YOUR GOOGLE SIGN-IN</string>
-    <string name="details_gender_label">GENDER · OPTIONAL</string>
+    <string name="details_email_short">Email</string>
+    <string name="details_section">Your details, only you see these</string>
+    <string name="details_email_label">Email from your Google sign-in</string>
+    <string name="details_gender_label">Gender (optional)</string>
     <string name="details_save_changes">Save details</string>
 </resources>

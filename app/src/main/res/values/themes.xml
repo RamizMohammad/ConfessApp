@@ -66,6 +66,9 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Confess.Button</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Confess.Meta</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Confess.MetaSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Confess.HeadlineSmall</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Confess.PageTitle</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Confess.Section</item>
 
         <!-- Shapes -->
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Confess.Input</item>
@@ -73,7 +76,8 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Confess.Sheet</item>
 
         <!-- Default component styles -->
-        <item name="materialButtonStyle">@style/Widget.Confess.Button</item>
+        <item name="materialButtonStyle">@style/Widget.Confess.Button.Flat</item>
+        <item name="confessButtonStyle">@style/Widget.Confess.Button</item>
         <item name="borderlessButtonStyle">@style/Widget.Confess.Button.Ghost</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.Confess.Button.Outlined</item>
         <item name="textInputStyle">@style/Widget.Confess.TextInputLayout</item>

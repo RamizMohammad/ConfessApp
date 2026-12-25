@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * A row of font chips you can swipe through, each written in its own font ("Aa" + its name);
@@ -104,8 +105,8 @@ public class FontPicker extends HorizontalScrollView {
         if (animate) {
             chip.setScaleX(0.94f);
             chip.setScaleY(0.94f);
-            chip.animate().scaleX(1f).scaleY(1f).setDuration(220)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
+            chip.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL)
+                    .setInterpolator(Motion.spring()).start();
         }
     }
 

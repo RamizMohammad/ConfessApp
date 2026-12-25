@@ -22,7 +22,6 @@ import com.google.gson.JsonObject;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
@@ -312,7 +311,7 @@ public class BookEditorActivity extends BaseActivity {
                 color = R.color.sage;
                 icon = R.drawable.ic_check_check;
             }
-            r.state.setText(state.toUpperCase(Locale.getDefault()));
+            r.state.setText(state);
             int tint = ContextCompat.getColor(BookEditorActivity.this, color);
             r.state.setTextColor(tint);
             android.graphics.drawable.Drawable d = ContextCompat.getDrawable(BookEditorActivity.this, icon);

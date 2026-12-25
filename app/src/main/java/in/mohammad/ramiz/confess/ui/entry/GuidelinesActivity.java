@@ -31,6 +31,7 @@ import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.base.Router;
 import in.mohammad.ramiz.confess.ui.onboarding.AliasActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * S3 · Community guidelines. Old: TermsAndCondition + TermsListAdapter.
@@ -112,7 +113,7 @@ public class GuidelinesActivity extends BaseActivity {
 
     private void setExpanded(ItemGuidelineSectionBinding item, boolean expanded) {
         item.body.setVisibility(expanded ? View.VISIBLE : View.GONE);
-        item.chevron.animate().rotation(expanded ? 180f : 0f).setDuration(180).start();
+        item.chevron.animate().rotation(expanded ? 180f : 0f).setDuration(Motion.SMALL).start();
         item.header.setContentDescription(item.title.getText() + (expanded ? ", expanded" : ", collapsed"));
     }
 

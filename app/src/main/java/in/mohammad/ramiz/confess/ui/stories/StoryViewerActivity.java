@@ -14,9 +14,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
-import android.view.animation.AccelerateInterpolator;
 import android.view.animation.LinearInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -66,6 +64,7 @@ import in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryPalette;
 import in.mohammad.ramiz.confess.ui.stories.editor.Sheets;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Full-screen stories, one person after another (the order of the feed tray).
@@ -301,7 +300,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 : StoryCanvas.fromText(s.text, s.style, StoryPalette.hex(StoryStyles.text(this, s.style)));
         b.canvas.setStory(c, g.author != null ? g.author.avatar : null, s.stickers, g.isMe);
         b.canvas.setAlpha(0f);
-        b.canvas.animate().alpha(1f).setDuration(160).start();
+        b.canvas.animate().alpha(1f).setDuration(Motion.SMALL).start();
         String when = Formats.relative(s.createdAt);
         b.time.setText(s.editedAt != null ? getString(R.string.story_time_edited, when) : when);
         b.card.setContentDescription(s.text);
@@ -384,7 +383,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         b.page.animate().cancel();
         b.page.setTranslationX(forward ? w : -w);
         b.page.setAlpha(0.4f);
-        b.page.animate().translationX(0f).alpha(1f).setDuration(220).start();
+        b.page.animate().translationX(0f).alpha(1f).setDuration(Motion.SMALL).start();
         openGroup(index, forward ? -1 : 0);
     }
 
@@ -472,8 +471,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void chrome(boolean visible) {
         float a = visible ? 1f : 0f;
-        b.top.animate().alpha(a).setDuration(150).start();
-        b.bottom.animate().alpha(a).setDuration(150).start();
+        b.top.animate().alpha(a).setDuration(Motion.SMALL).start();
+        b.bottom.animate().alpha(a).setDuration(Motion.SMALL).start();
     }
 
     // ── Touch: tap sides, hold, swipe down ───────────────────────────────────
@@ -546,7 +545,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     }
 
     private void springBack() {
-        b.page.animate().translationY(0f).scaleX(1f).scaleY(1f).alpha(1f).setDuration(180).start();
+        b.page.animate().translationY(0f).scaleX(1f).scaleY(1f).alpha(1f).setDuration(Motion.SMALL).start();
     }
 
     // ── Seen ─────────────────────────────────────────────────────────────────
@@ -993,7 +992,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 View in = typed ? b.send : b.like;
                 in.setScaleX(0.6f);
                 in.setScaleY(0.6f);
-                in.animate().scaleX(1f).scaleY(1f).setDuration(180).setInterpolator(new OvershootInterpolator(2f)).start();
+                in.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).setInterpolator(Motion.spring()).start();
             }
         });
         b.reply.setOnEditorActionListener((v, action, ev) -> {
@@ -1035,15 +1034,15 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         b.picker.setScaleX(0.6f);
         b.picker.setScaleY(0.6f);
         b.picker.setAlpha(0f);
-        b.picker.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(200)
-                .setInterpolator(new OvershootInterpolator(1.6f)).start();
+        b.picker.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(Motion.SMALL)
+                .setInterpolator(Motion.spring()).start();
         for (int i = 0; i < pickerViews.size(); i++) {            // the emoji pop in one by one
             TextView e = pickerViews.get(i);
             e.setScaleX(0f);
             e.setScaleY(0f);
             e.setTranslationY(12 * getResources().getDisplayMetrics().density);
-            e.animate().scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(30L * i).setDuration(220)
-                    .setInterpolator(new OvershootInterpolator(2.2f)).start();
+            e.animate().scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(30L * i).setDuration(Motion.SMALL)
+                    .setInterpolator(Motion.spring()).start();
         }
     }
 
@@ -1053,7 +1052,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         if (!picking) return;
         picking = false;
         updatePlayback();
-        b.picker.animate().scaleX(0.7f).scaleY(0.7f).alpha(0f).setDuration(140)
+        b.picker.animate().scaleX(0.7f).scaleY(0.7f).alpha(0f).setDuration(Motion.TOUCH)
                 .withEndAction(() -> b.picker.setVisibility(View.GONE)).start();
     }
 
@@ -1073,13 +1072,13 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     private void hover(int i) {
         if (i == pickerHover) return;
         if (pickerHover >= 0) pickerViews.get(pickerHover).animate().scaleX(1f).scaleY(1f).translationY(0f)
-                .setStartDelay(0).setDuration(120).start();
+                .setStartDelay(0).setDuration(Motion.TOUCH).start();
         pickerHover = i;
         if (i >= 0) {
             Haptics.tick(this);
             pickerViews.get(i).animate().scaleX(1.45f).scaleY(1.45f)
                     .translationY(-10 * getResources().getDisplayMetrics().density)
-                    .setStartDelay(0).setDuration(120).start();
+                    .setStartDelay(0).setDuration(Motion.TOUCH).start();
         }
     }
 
@@ -1093,8 +1092,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         s.myReaction = want;                                   // optimistic (the tray cache shares this object)
         renderLike(s);
         Haptics.click(this);
-        from.animate().scaleX(1.35f).scaleY(1.35f).setDuration(110)
-                .withEndAction(() -> from.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
+        from.animate().scaleX(1.35f).scaleY(1.35f).setDuration(Motion.TOUCH)
+                .withEndAction(() -> from.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start()).start();
         if (want != null) {
             burst(Reactions.emoji(want));
             startTimer();                                      // restart this story so they see it land
@@ -1115,7 +1114,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         replying = true;
         hidePicker();
         updatePlayback();
-        b.top.animate().alpha(0.35f).setDuration(150).start();
+        b.top.animate().alpha(0.35f).setDuration(Motion.SMALL).start();
     }
 
     /** Leave the reply box (keep = keep what's typed for later). */
@@ -1125,7 +1124,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         b.reply.clearFocus();
         android.view.inputmethod.InputMethodManager imm = getSystemService(android.view.inputmethod.InputMethodManager.class);
         if (imm != null) imm.hideSoftInputFromWindow(b.reply.getWindowToken(), 0);
-        b.top.animate().alpha(1f).setDuration(150).start();
+        b.top.animate().alpha(1f).setDuration(Motion.SMALL).start();
         updatePlayback();
     }
 
@@ -1198,8 +1197,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         ((FrameLayout) b.bottom.getParent()).addView(t, lp);
         t.setAlpha(0f);
         t.setTranslationY(16 * d);
-        t.animate().alpha(1f).translationY(0f).setDuration(200).withEndAction(() ->
-                t.animate().alpha(0f).translationY(-12 * d).setStartDelay(1100).setDuration(260)
+        t.animate().alpha(1f).translationY(0f).setDuration(Motion.SMALL).withEndAction(() ->
+                t.animate().alpha(0f).translationY(-12 * d).setStartDelay(1100).setDuration(Motion.PAGE)
                         .withEndAction(() -> ((ViewGroup) t.getParent()).removeView(t)).start()).start();
     }
 
@@ -1243,10 +1242,10 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         v.setScaleX(0.2f);
         v.setScaleY(0.2f);
         v.setTranslationY(0f);
-        v.animate().alpha(1f).scaleX(1.1f).scaleY(1.1f).setStartDelay(0).setDuration(260)
-                .setInterpolator(new OvershootInterpolator(2.6f))
+        v.animate().alpha(1f).scaleX(1.1f).scaleY(1.1f).setStartDelay(0).setDuration(Motion.PAGE)
+                .setInterpolator(Motion.spring())
                 .withEndAction(() -> v.animate().alpha(0f).scaleX(1.4f).scaleY(1.4f).translationY(-80 * d)
-                        .setStartDelay(260).setDuration(380).setInterpolator(new AccelerateInterpolator())
+                        .setStartDelay(260).setDuration(Motion.PAGE).setInterpolator(Motion.leave())
                         .withEndAction(() -> {
                             v.animate().setStartDelay(0);
                             v.setVisibility(View.GONE);

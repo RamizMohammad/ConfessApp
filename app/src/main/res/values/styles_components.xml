@@ -32,6 +32,14 @@
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
+    <style name="ShapeAppearance.Confess.Toast" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="ShapeAppearance.Confess.Dialog" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_dialog</item>
+    </style>
     <style name="ShapeAppearance.Confess.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
@@ -39,8 +47,12 @@
 
     <!-- ── Buttons ────────────────────────────────────────────────────── -->
 
-    <!-- Primary: amber pill, ink text. The one amber thing on a screen. -->
-    <style name="Widget.Confess.Button" parent="Widget.Material3.Button">
+    <!--
+        The theme's default for a button with no style of its own (Material's own dialogs and pickers use it
+        too): a flat amber pill. Ours are the styles below; a gradient lives in android:background, and it
+        must NOT be set here, or every Material button without a background would inherit it.
+    -->
+    <style name="Widget.Confess.Button.Flat" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/sl_button_primary_bg</item>
         <item name="android:textColor">@color/sl_button_primary_text</item>
         <item name="iconTint">@color/sl_button_primary_text</item>
@@ -58,9 +70,22 @@
         <item name="elevation">0dp</item>
     </style>
 
-    <!-- Light: paper pill (e.g. "Continue with Google"). -->
+    <!-- Main action: amber pill with the lamp's gradient, ink text. One on a screen. In code: ?confessButtonStyle. -->
+    <style name="Widget.Confess.Button" parent="Widget.Confess.Button.Flat">
+        <item name="android:background">@drawable/bg_button_main</item>
+        <item name="backgroundTint">@null</item>
+    </style>
+
+    <!-- The one that deletes, signs out or blocks, inside a dialog or sheet. -->
+    <style name="Widget.Confess.Button.Delete">
+        <item name="android:background">@drawable/bg_button_delete</item>
+        <item name="android:textColor">@color/on_brick</item>
+        <item name="iconTint">@color/on_brick</item>
+    </style>
+
+    <!-- Paper pill: "Continue with Google", Follow. -->
     <style name="Widget.Confess.Button.Light">
-        <item name="backgroundTint">@color/paper</item>
+        <item name="android:background">@drawable/bg_button_paper</item>
         <item name="android:textColor">@color/paper_ink</item>
         <item name="iconTint">@null</item>
         <item name="iconGravity">textStart</item>
@@ -69,32 +94,50 @@
         <item name="rippleColor">@color/paper_rule</item>
     </style>
 
-    <!-- Outlined: hairline pill on dark (e.g. "Use biometrics"). -->
+    <!-- Second action: a quiet raised pill (Cancel beside the main one, Following). -->
     <style name="Widget.Confess.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:background">@drawable/bg_button_second</item>
+        <item name="backgroundTint">@null</item>
+        <item name="strokeWidth">0dp</item>
         <item name="android:textColor">@color/sl_text_primary</item>
-        <item name="iconTint">@color/text_primary</item>
-        <item name="strokeColor">@color/hairline</item>
-        <item name="strokeWidth">@dimen/hairline</item>
-        <item name="backgroundTint">@color/transparent</item>
+        <item name="iconTint">@color/sl_text_primary</item>
         <item name="android:textAppearance">@style/TextAppearance.Confess.Button</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Confess.Pill</item>
         <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="iconGravity">textStart</item>
-        <item name="iconPadding">@dimen/space_12</item>
-        <item name="iconSize">@dimen/icon_size</item>
+        <item name="iconPadding">10dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="rippleColor">@color/sl_ripple_dark</item>
+    </style>
+
+    <!-- A plain outline, no fill: for a button that sits on paper (give it strokeColor and textColor). -->
+    <style name="Widget.Confess.Button.Line" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/transparent</item>
+        <item name="strokeColor">@color/line</item>
+        <item name="strokeWidth">@dimen/hairline</item>
+        <item name="android:textColor">@color/sl_text_primary</item>
+        <item name="iconTint">@color/sl_text_primary</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Button</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Confess.Pill</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">10dp</item>
+        <item name="iconSize">20dp</item>
         <item name="rippleColor">@color/sl_ripple_dark</item>
     </style>
 
     <!-- Segment: one option in a GlideToggleGroup — bare (no fill, no outline). The group draws the
-         one rounded track and the amber pill that glides to the chosen option, and tints the labels;
-         tighter side padding so three fit on a phone. -->
-    <style name="Widget.Confess.Button.Segment" parent="Widget.Confess.Button.Outlined">
+         groove and the paper piece that glides to the chosen option, and tints the labels; tight side
+         padding so three fit on a phone. Never give it android:background: the group sets its shape. -->
+    <style name="Widget.Confess.Button.Segment" parent="Widget.Confess.Button.Line">
         <item name="backgroundTint">@color/sl_segment_bg</item>
         <item name="android:textColor">@color/sl_segment_text</item>
         <item name="strokeWidth">0dp</item>
-        <item name="rippleColor">@color/transparent</item>         <!-- the gliding pill is the feedback -->
+        <item name="rippleColor">@color/transparent</item>         <!-- the gliding piece is the feedback -->
         <item name="android:stateListAnimator">@null</item>
         <item name="android:paddingStart">@dimen/space_xs</item>
         <item name="android:paddingEnd">@dimen/space_xs</item>
@@ -102,11 +145,11 @@
         <item name="android:ellipsize">end</item>
     </style>
 
-    <!-- Danger: brick outline (delete account, sign out). -->
-    <style name="Widget.Confess.Button.Danger" parent="Widget.Confess.Button.Outlined">
-        <item name="android:textColor">@color/brick</item>
-        <item name="iconTint">@color/brick</item>
-        <item name="strokeColor">@color/brick</item>
+    <!-- Leads to something that can't be undone (delete account, sign out): quiet, warning text. -->
+    <style name="Widget.Confess.Button.Danger" parent="Widget.Confess.Button.Line">
+        <item name="android:textColor">@color/brick_text</item>
+        <item name="iconTint">@color/brick_text</item>
+        <item name="strokeColor">@color/sl_danger_stroke</item>
     </style>
 
     <!-- Ghost: text-only, secondary color (Cancel, Forgot password?). -->
@@ -156,19 +199,19 @@
         <item name="boxStrokeColor">@color/sl_input_stroke</item>
         <item name="boxStrokeWidth">@dimen/hairline</item>
         <item name="boxStrokeWidthFocused">@dimen/hairline</item>
-        <item name="boxStrokeErrorColor">@color/brick</item>
+        <item name="boxStrokeErrorColor">@color/brick_text</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Confess.Input</item>
         <item name="hintEnabled">false</item>
         <item name="android:textColorHint">@color/text_muted</item>
         <item name="placeholderTextColor">@color/text_muted</item>
         <item name="counterTextAppearance">@style/TextAppearance.Confess.Meta</item>
         <item name="counterTextColor">@color/text_muted</item>
-        <item name="counterOverflowTextColor">@color/brick</item>
+        <item name="counterOverflowTextColor">@color/brick_text</item>
         <item name="helperTextTextAppearance">@style/TextAppearance.Confess.Meta</item>
         <item name="helperTextTextColor">@color/text_secondary</item>
         <item name="errorTextAppearance">@style/TextAppearance.Confess.Meta</item>
-        <item name="errorTextColor">@color/brick</item>
-        <item name="errorIconTint">@color/brick</item>
+        <item name="errorTextColor">@color/brick_text</item>
+        <item name="errorIconTint">@color/brick_text</item>
         <item name="endIconTint">@color/text_secondary</item>
         <item name="startIconTint">@color/text_secondary</item>
         <item name="materialThemeOverlay">@style/ThemeOverlay.Confess.TextInput</item>
@@ -181,24 +224,26 @@
     <style name="Widget.Confess.EditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
         <item name="android:textAppearance">@style/TextAppearance.Confess.Body</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:paddingTop">16dp</item>
-        <item name="android:paddingBottom">16dp</item>
+        <item name="android:paddingTop">15dp</item>
+        <item name="android:paddingBottom">15dp</item>
     </style>
 
     <!-- ── Chips ──────────────────────────────────────────────────────── -->
+    <!-- One of a few choices: an outline, and paper once picked (amber stays for the main action). -->
     <style name="Widget.Confess.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/sl_chip_bg</item>
+        <item name="chipSurfaceColor">@color/transparent</item>
         <item name="chipStrokeColor">@color/sl_chip_stroke</item>
         <item name="chipStrokeWidth">@dimen/hairline</item>
         <item name="android:textColor">@color/sl_chip_text</item>
-        <item name="android:textAppearance">@style/TextAppearance.Confess.Meta</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Chip</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Confess.Pill</item>
         <item name="checkedIconVisible">false</item>
         <item name="chipIconVisible">false</item>
         <item name="rippleColor">@color/sl_ripple_dark</item>
-        <item name="chipMinHeight">36dp</item>
-        <item name="chipStartPadding">@dimen/space_12</item>
-        <item name="chipEndPadding">@dimen/space_12</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="chipStartPadding">10dp</item>
+        <item name="chipEndPadding">10dp</item>
         <item name="ensureMinTouchTargetSize">true</item>
     </style>
 
@@ -237,33 +282,44 @@
     <style name="Widget.Confess.Progress.Linear" parent="Widget.Material3.LinearProgressIndicator">
         <item name="indicatorColor">@color/amber</item>
         <item name="trackColor">@color/hairline</item>
-        <item name="trackThickness">2dp</item>
-        <item name="trackCornerRadius">1dp</item>
+        <item name="trackThickness">4dp</item>
+        <item name="trackCornerRadius">2dp</item>
     </style>
 
-    <!-- ── Snackbar ───────────────────────────────────────────────────── -->
+    <!-- ── Toast (Snackbar) ───────────────────────────────────────────── -->
+    <!-- A strip of paper over the page. With an action or its own time: ConfessToast. -->
     <style name="Widget.Confess.Snackbar" parent="Widget.Material3.Snackbar">
-        <item name="backgroundTint">@color/surface_high</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.Confess.Input</item>
+        <item name="backgroundTint">@color/paper</item>
+        <item name="backgroundOverlayColorAlpha">1</item>
+        <item name="actionTextColorAlpha">1</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Confess.Toast</item>
+        <item name="android:layout_margin">@dimen/space_md</item>
+        <item name="android:paddingStart">@dimen/space_12</item>
+        <item name="android:paddingEnd">@dimen/space_xs</item>
     </style>
     <style name="Widget.Confess.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
-        <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textAppearance">@style/TextAppearance.Confess.BodyMedium</item>
+        <item name="android:textColor">@color/paper_ink</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Label</item>
+        <item name="android:maxLines">3</item>
     </style>
     <style name="Widget.Confess.Snackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
-        <item name="android:textColor">@color/amber</item>
+        <item name="android:textColor">@color/amber_ink</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Button</item>
+        <item name="android:textStyle">bold</item>
+        <item name="rippleColor">@color/paper_rule</item>
     </style>
 
     <!-- ── Sheets + dialogs ───────────────────────────────────────────── -->
     <style name="ThemeOverlay.Confess.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Widget.Confess.BottomSheet</item>
-        <item name="android:navigationBarColor">@color/surface_raised</item>
+        <item name="android:navigationBarColor">@color/transparent</item>
         <item name="android:windowIsFloating">false</item>
         <item name="enableEdgeToEdge">true</item>
     </style>
     <style name="Widget.Confess.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
         <item name="backgroundTint">@color/surface_raised</item>
         <item name="shapeAppearance">@style/ShapeAppearance.Confess.Sheet</item>
+        <item name="android:elevation">0dp</item>
     </style>
 
     <style name="ThemeOverlay.Confess.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
@@ -273,7 +329,7 @@
         <item name="materialAlertDialogBodyTextStyle">@style/Confess.DialogBody</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.Confess.Button.Link</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.Confess.Button.Ghost</item>
-        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Confess.Card</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Confess.Dialog</item>
     </style>
     <style name="Confess.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:textAppearance">@style/TextAppearance.Confess.HeadlineSmall</item>
@@ -289,8 +345,8 @@
         <item name="backgroundTint">@color/surface_raised</item>
         <item name="itemIconTint">@color/sl_nav_item</item>
         <item name="itemTextColor">@color/sl_nav_item</item>
-        <item name="itemTextAppearanceActive">@style/TextAppearance.Confess.MetaSmall</item>
-        <item name="itemTextAppearanceInactive">@style/TextAppearance.Confess.MetaSmall</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Confess.Tab</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Confess.Tab</item>
         <item name="itemActiveIndicatorStyle">@null</item>
         <item name="itemRippleColor">@color/sl_ripple_dark</item>
         <item name="labelVisibilityMode">labeled</item>
@@ -299,31 +355,69 @@
 
     <style name="Widget.Confess.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@color/transparent</item>
-        <item name="titleTextAppearance">@style/TextAppearance.Confess.HeadlineSmall</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Confess.PageTitle</item>
         <item name="titleTextColor">@color/text_primary</item>
         <item name="navigationIconTint">@color/text_primary</item>
     </style>
 
     <!-- ── Text helpers used directly in layouts ──────────────────────── -->
-    <!-- Small caps tag pill: "• ANONYMOUS DOORWAY". -->
+    <!-- A small tag: "Beta", "Finished". -->
     <style name="Confess.Tag" parent="">
         <item name="android:background">@drawable/bg_tag</item>
         <item name="android:paddingStart">@dimen/space_12</item>
         <item name="android:paddingEnd">@dimen/space_12</item>
-        <item name="android:paddingTop">6dp</item>
-        <item name="android:paddingBottom">6dp</item>
+        <item name="android:paddingTop">5dp</item>
+        <item name="android:paddingBottom">5dp</item>
         <item name="android:textAppearance">@style/TextAppearance.Confess.MetaSmall</item>
         <item name="android:textColor">@color/amber</item>
         <item name="android:drawablePadding">6dp</item>
         <item name="android:gravity">center_vertical</item>
     </style>
 
-    <!-- Section header in lists: "SECURITY", "TODAY". -->
+    <!-- The title of a section: "Appearance", "Continue reading". -->
     <style name="Confess.SectionLabel" parent="">
-        <item name="android:textAppearance">@style/TextAppearance.Confess.MetaSmall</item>
-        <item name="android:textColor">@color/text_muted</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Section</item>
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:paddingTop">@dimen/space_lg</item>
         <item name="android:paddingBottom">@dimen/space_sm</item>
+    </style>
+
+    <!-- ── Plain rows (no card around them) ───────────────────────────── -->
+    <!-- A row across the page: put it in a list with no side padding, so the press fills the width. -->
+    <style name="Confess.Row" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/row_height</item>
+        <item name="android:background">@drawable/bg_row_ripple</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/margin_screen</item>
+        <item name="android:paddingEnd">@dimen/margin_screen</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+    <!-- The line between rows or posts: starts clear, fades out towards the end. -->
+    <style name="Confess.Line" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/hairline</item>
+        <item name="android:layout_marginStart">@dimen/margin_screen</item>
+        <item name="android:background">@drawable/divider_hairline</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- A count in a badge (never a bare dot): the bell, the bottom bar, a chat. Text from Formats.badge. -->
+    <style name="Confess.Badge" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">@dimen/badge_height</item>
+        <item name="android:minWidth">@dimen/badge_height</item>
+        <item name="android:background">@drawable/bg_badge</item>
+        <item name="android:gravity">center</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">5dp</item>
+        <item name="android:paddingEnd">5dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Badge</item>
+        <item name="android:textColor">@color/paper_ink</item>
     </style>
 
 </resources>

@@ -40,6 +40,7 @@ import in.mohammad.ramiz.confess.databinding.ActivityCloseFriendsBinding;
 import in.mohammad.ramiz.confess.databinding.ItemCloseFriendBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Close friends: stories shared to "Close friends" reach only these people. Nobody is told they're on
@@ -71,7 +72,7 @@ public class CloseFriendsActivity extends BaseActivity {
         // Letty drifts in, like on Whispers
         b.letty.setAlpha(0f);
         b.letty.setTranslationY(-12f * getResources().getDisplayMetrics().density);
-        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(420).start();
+        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(Motion.PAGE).start();
 
         b.search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int c, int d) { }
@@ -178,17 +179,14 @@ public class CloseFriendsActivity extends BaseActivity {
         return r.getRoot();
     }
 
-    /** Added: filled amber with a tick. Add: an amber outline with a plus. */
+    /** Add: paper, with a plus. Added: the quiet raised pill, with a tick. */
     private void style(@NonNull ItemCloseFriendBinding r, boolean on) {
-        int amber = ContextCompat.getColor(this, R.color.amber);
-        int ink = ContextCompat.getColor(this, R.color.ink);
+        int text = ContextCompat.getColor(this, on ? R.color.text_primary : R.color.paper_ink);
         r.toggle.setText(on ? R.string.close_friends_added : R.string.close_friends_add);
         r.toggle.setIconResource(on ? R.drawable.ic_check : R.drawable.ic_plus);
-        r.toggle.setBackgroundTintList(ColorStateList.valueOf(on ? amber : 0x00000000));
-        r.toggle.setTextColor(on ? ink : amber);
-        r.toggle.setIconTint(ColorStateList.valueOf(on ? ink : amber));
-        r.toggle.setStrokeColor(ColorStateList.valueOf(amber));
-        r.toggle.setStrokeWidth(on ? 0 : Math.round(getResources().getDisplayMetrics().density * 1.5f));
+        r.toggle.setBackgroundResource(on ? R.drawable.bg_button_second : R.drawable.bg_button_paper);
+        r.toggle.setTextColor(text);
+        r.toggle.setIconTint(ColorStateList.valueOf(text));
         r.toggle.setContentDescription(getString(on ? R.string.close_friends_remove : R.string.close_friends_add));
     }
 
@@ -196,8 +194,8 @@ public class CloseFriendsActivity extends BaseActivity {
         boolean want = !close.containsKey(key(a));
         Haptics.tick(this);
         // A little pop on the button, then the row moves to its list
-        r.toggle.animate().scaleX(0.9f).scaleY(0.9f).setDuration(80).withEndAction(() ->
-                r.toggle.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
+        r.toggle.animate().scaleX(0.9f).scaleY(0.9f).setDuration(Motion.TOUCH).withEndAction(() ->
+                r.toggle.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start()).start();
         style(r, want);
         if (want) close.put(key(a), a);
         else close.remove(key(a));

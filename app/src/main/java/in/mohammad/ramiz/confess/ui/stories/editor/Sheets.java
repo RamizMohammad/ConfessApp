@@ -135,7 +135,7 @@ public final class Sheets {
 
     @NonNull
     public static MaterialButton primary(@NonNull Context ctx, @NonNull CharSequence label) {
-        MaterialButton b = new MaterialButton(ctx);
+        MaterialButton b = new MaterialButton(ctx, null, R.attr.confessButtonStyle);
         b.setText(label);
         b.setAllCaps(false);
         return b;

@@ -172,7 +172,6 @@
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="6dp"
                     android:text="@string/cm_soon_badge"
-                    android:textAllCaps="true"
                     android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
                     android:textColor="@color/amber" />
 
@@ -180,12 +179,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:fontFamily="@font/newsreader"
                     android:gravity="center"
                     android:text="@string/cm_soon_title"
                     android:textColor="@color/text_primary"
-                    android:textSize="28sp"
-                    android:textStyle="italic" />
+                    android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
                 <TextView
                     android:layout_width="wrap_content"

@@ -70,6 +70,13 @@ public abstract class BaseActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         applySecureFlag();
+        in.mohammad.ramiz.confess.ui.feed.UndoDelete.resumed(this, toastBar());     // deleted on the page before
+    }
+
+    /** What a toast sits on top of here (Home: the bottom bar). */
+    @Nullable
+    public android.view.View toastBar() {
+        return null;
     }
 
     /** Settings → Private screen. Re-applied on resume so a change reaches every open screen. */

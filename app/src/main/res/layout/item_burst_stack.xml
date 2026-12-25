@@ -1,64 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    A big burst as one stacked card: "@ramiz made 7 confessions", the first lines of the
-    oldest, and "Read from the first" → the burst reader. Two paper sheets peek out underneath.
-    Paper colours are tinted in code (paper tone); text colours follow PaperTone.
+    A big burst as one row: how many, the first lines of the oldest, and "Read from the first", which
+    opens the burst reader. Two lines, one under the other, say there is more beneath.
 -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:clipChildren="false"
-    android:clipToPadding="false"
-    android:paddingHorizontal="@dimen/margin_screen"
-    android:paddingTop="@dimen/space_sm"
-    android:paddingBottom="@dimen/space_sm">
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_12">
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/sheet2"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginStart="18dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="18dp"
-        app:cardBackgroundColor="@color/paper"
-        app:cardCornerRadius="@dimen/radius_card"
-        app:cardElevation="2dp"
-        app:strokeWidth="0dp" />
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/sheet1"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_marginStart="9dp"
-        android:layout_marginTop="9dp"
-        android:layout_marginEnd="9dp"
-        android:layout_marginBottom="7dp"
-        app:cardBackgroundColor="@color/paper"
-        app:cardCornerRadius="@dimen/radius_card"
-        app:cardElevation="4dp"
-        app:strokeWidth="0dp" />
-
-    <com.google.android.material.card.MaterialCardView
+    <in.mohammad.ramiz.confess.ui.feed.PostRowView
         android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="14dp"
-        android:stateListAnimator="@animator/press_scale"
-        app:cardBackgroundColor="@color/paper"
-        app:cardCornerRadius="@dimen/radius_card"
-        app:cardElevation="@dimen/paper_elevation"
-        app:rippleColor="@color/paper_rule"
-        app:strokeWidth="0dp">
+        android:foreground="@drawable/bg_row_ripple">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="@dimen/paper_padding"
-            android:paddingTop="@dimen/space_md"
-            android:paddingEnd="@dimen/space_md"
+            android:paddingHorizontal="@dimen/margin_screen"
+            android:paddingTop="22dp"
             android:paddingBottom="@dimen/space_xs">
 
             <LinearLayout
@@ -69,8 +33,8 @@
 
                 <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
                     android:id="@+id/avatar"
-                    android:layout_width="@dimen/avatar_sm"
-                    android:layout_height="@dimen/avatar_sm"
+                    android:layout_width="@dimen/avatar_post"
+                    android:layout_height="@dimen/avatar_post"
                     app:aura="aura_04" />
 
                 <LinearLayout
@@ -87,81 +51,62 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.Confess.Alias"
-                        android:textColor="@color/paper_ink"
-                        tools:text="\@ramiz" />
+                        android:textColor="@color/text_primary"
+                        tools:text="ramiz" />
 
                     <TextView
                         android:id="@+id/time"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/paper_meta"
+                        android:textColor="@color/text_secondary"
                         tools:text="12m ago" />
                 </LinearLayout>
-
-                <TextView
-                    android:id="@+id/count"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_tag_paper"
-                    android:fontFamily="@font/newsreader"
-                    android:minWidth="36dp"
-                    android:gravity="center"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="2dp"
-                    android:textColor="@color/paper_ink"
-                    android:textSize="18sp"
-                    tools:text="7" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
-                android:fontFamily="@font/newsreader"
-                android:textColor="@color/paper_ink"
-                android:textSize="20sp"
-                tools:text="\@ramiz made 7 confessions" />
+                android:layout_marginTop="14dp"
+                android:textAppearance="@style/TextAppearance.Confess.Label"
+                android:textColor="@color/amber"
+                android:textSize="14sp"
+                tools:text="7 confessions at once" />
 
             <TextView
                 android:id="@+id/preview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
+                android:layout_marginTop="4dp"
                 android:ellipsize="end"
                 android:maxLines="3"
-                android:textAppearance="@style/TextAppearance.Confess.Confession.Card"
-                android:textColor="@color/paper_meta"
+                android:textAppearance="@style/TextAppearance.Confess.Confession"
+                android:textColor="@color/text_primary"
                 tools:text="The first one starts here, a few lines of it, so you know what you're opening…" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/read"
+                style="@style/Widget.Confess.Button.Link"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/span"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    android:textColor="@color/paper_meta"
-                    tools:text="Within 18 min · oldest first" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/read"
-                    style="@style/Widget.Confess.Button.Link"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/burst_read"
-                    android:textColor="@color/amber"
-                    app:icon="@drawable/ic_arrow_right"
-                    app:iconGravity="end"
-                    app:iconTint="@color/amber" />
-            </LinearLayout>
+                android:layout_marginStart="-12dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:text="@string/burst_read"
+                app:icon="@drawable/ic_arrow_right"
+                app:iconGravity="textEnd" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-</FrameLayout>
+    </in.mohammad.ramiz.confess.ui.feed.PostRowView>
+
+    <View
+        style="@style/Confess.Line"
+        android:layout_marginStart="@dimen/margin_screen" />
+
+    <View
+        style="@style/Confess.Line"
+        android:layout_marginStart="32dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="32dp"
+        android:alpha="0.6" />
+</LinearLayout>

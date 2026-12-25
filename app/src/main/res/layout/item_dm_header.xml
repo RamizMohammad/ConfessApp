@@ -41,12 +41,10 @@
                 android:id="@+id/bigTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/newsreader"
                 android:includeFontPadding="false"
                 android:text="@string/dm_title"
                 android:textColor="@color/text_primary"
-                android:textSize="42sp"
-                android:textStyle="italic" />
+                android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
             <TextView
                 android:id="@+id/subtitle"
@@ -256,12 +254,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:fontFamily="@font/newsreader"
             android:gravity="center"
             android:text="@string/dm_empty_title"
             android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
         <TextView
             android:id="@+id/stateBody"

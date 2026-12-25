@@ -4,7 +4,7 @@
     <string name="tour_skip">Skip</string>
     <string name="tour_next">Next</string>
     <string name="tour_done">Start confessing</string>
-    <string name="tour_new">NEW</string>
+    <string name="tour_new">New</string>
     <string name="tour_step">%1$d / %2$d</string>
     <string name="tour_full">See the full tour</string>
     <string name="settings_tour">Take the tour</string>

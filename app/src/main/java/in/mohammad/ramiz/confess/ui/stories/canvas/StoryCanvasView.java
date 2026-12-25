@@ -30,6 +30,7 @@ import java.util.Collections;
 import in.mohammad.ramiz.confess.data.model.StoryCanvas;
 import in.mohammad.ramiz.confess.data.model.StorySticker;
 import in.mohammad.ramiz.confess.ui.stories.StoryStyles;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Draws a story canvas: background, drawing, then the layers — on a 9:16 frame that fits the view
@@ -617,7 +618,7 @@ public class StoryCanvasView extends FrameLayout {
                 boolean over = overBin(x, y);
                 if (over != overBin) {
                     overBin = over;
-                    v.animate().alpha(over ? 0.45f : 1f).setDuration(120).start();
+                    v.animate().alpha(over ? 0.45f : 1f).setDuration(Motion.TOUCH).start();
                     if (editListener != null) editListener.onDrag(true, over);
                 }
                 invalidate();

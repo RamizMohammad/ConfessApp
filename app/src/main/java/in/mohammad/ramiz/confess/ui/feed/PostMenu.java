@@ -67,11 +67,11 @@ public final class PostMenu {
         window.setOutsideTouchable(true);
         window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
         window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));   // shape → shadow outline
+        window.setBackgroundDrawable(in.mohammad.ramiz.confess.ui.components.PopMenu.background(ctx));   // shape → shadow outline
 
         String alias = post.author != null ? post.author.alias : null;
         if (post.isMine) {
-            row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.menu_delete), R.color.brick, () -> {
+            row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.menu_delete), R.color.brick_text, () -> {
                 window.dismiss();
                 l.onDelete(post);
             });
@@ -85,7 +85,7 @@ public final class PostMenu {
                     window.dismiss();
                     l.onReportUser(post, alias);
                 });
-                row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick, () -> {
+                row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick_text, () -> {
                     window.dismiss();
                     in.mohammad.ramiz.confess.ui.people.BlockFlow.confirm(ctx, alias, () -> l.onBlocked(alias));
                 });
@@ -103,7 +103,7 @@ public final class PostMenu {
         window.setOutsideTouchable(true);
         window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
         window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));
+        window.setBackgroundDrawable(in.mohammad.ramiz.confess.ui.components.PopMenu.background(ctx));
         row(b, ctx, R.drawable.ic_flag, ctx.getString(R.string.menu_report_user, alias), R.color.text_primary, () -> {
             window.dismiss();
             l.onReportUser(alias);
@@ -114,7 +114,7 @@ public final class PostMenu {
                 l.onUnblock(alias);
             });
         } else {
-            row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick, () -> {
+            row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick_text, () -> {
                 window.dismiss();
                 l.onBlock(alias);
             });
@@ -132,9 +132,9 @@ public final class PostMenu {
         window.setOutsideTouchable(true);
         window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
         window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));
+        window.setBackgroundDrawable(in.mohammad.ramiz.confess.ui.components.PopMenu.background(ctx));
         if (canDelete) {
-            row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.response_delete), R.color.brick, () -> {
+            row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.response_delete), R.color.brick_text, () -> {
                 window.dismiss();
                 l.onDelete();
             });
@@ -145,7 +145,7 @@ public final class PostMenu {
                 l.onReport();
             });
             if (!alias.isEmpty()) {
-                row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick, () -> {
+                row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick_text, () -> {
                     window.dismiss();
                     l.onBlock(alias);
                 });

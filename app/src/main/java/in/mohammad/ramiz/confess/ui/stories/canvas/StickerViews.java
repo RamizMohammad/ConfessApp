@@ -37,6 +37,7 @@ import in.mohammad.ramiz.confess.data.model.StorySticker;
 import in.mohammad.ramiz.confess.ui.components.AuraAvatarView;
 import in.mohammad.ramiz.confess.ui.components.ReadingFonts;
 import in.mohammad.ramiz.confess.ui.gif.GifViews;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * One view per canvas layer, sized from the frame's width (fw) so a story looks the same full screen
@@ -661,7 +662,7 @@ public final class StickerViews {
             this.answered = answered;
             if (animate) {
                 android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, share);
-                a.setDuration(420);
+                a.setDuration(Motion.PAGE);
                 a.addUpdateListener(an -> {
                     drawn = (float) an.getAnimatedValue();
                     invalidate();
@@ -1065,8 +1066,8 @@ public final class StickerViews {
                     cb.onMyResults(StoryCanvas.REACT);
                     return;
                 }
-                v.animate().scaleX(1.25f).scaleY(1.25f).setDuration(110)
-                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(160).start()).start();
+                v.animate().scaleX(1.25f).scaleY(1.25f).setDuration(Motion.TOUCH)
+                        .withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start()).start();
                 cb.onReact(!on);
             });
         }

@@ -34,6 +34,7 @@ import in.mohammad.ramiz.confess.ui.components.AvatarSpec.Part;
 import in.mohammad.ramiz.confess.ui.components.Conmoji;
 import in.mohammad.ramiz.confess.ui.conmoji.FaceScanActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Conmoji: an avatar matched from a selfie.
@@ -203,8 +204,8 @@ public class ConmojiActivity extends BaseActivity {
         b.preview.setScaleX(0.7f);
         b.preview.setScaleY(0.7f);
         b.preview.setAlpha(0f);
-        b.preview.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(420)
-                .setInterpolator(new android.view.animation.OvershootInterpolator(1.8f)).start();
+        b.preview.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Motion.PAGE)
+                .setInterpolator(Motion.spring()).start();
     }
 
     @NonNull
@@ -262,8 +263,8 @@ public class ConmojiActivity extends BaseActivity {
         b.preview.setAlpha(1f);
         b.preview.setScaleX(0.94f);
         b.preview.setScaleY(0.94f);
-        b.preview.animate().scaleX(1f).scaleY(1f).setDuration(220)
-                .setInterpolator(new android.view.animation.OvershootInterpolator(2.5f)).start();
+        b.preview.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL)
+                .setInterpolator(Motion.spring()).start();
     }
 
     // ── Build ────────────────────────────────────────────────────────────────

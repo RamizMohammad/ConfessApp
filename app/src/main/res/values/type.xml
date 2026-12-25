@@ -1,62 +1,88 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Type scale (DESIGN.md "typography").
-      Newsreader   — headlines + confession text (editorial, intimate)
-      Manrope      — UI: labels, inputs, buttons, body
-      JetBrains    — metadata: aliases, timestamps, counts, tags
-    Colors are NOT set here (except where a style is color-specific) so the
-    same appearance works on dark canvas and on paper.
+    Type scale.
+      Manrope      everything the app says: titles, labels, buttons, times, counts
+      Newsreader   only people's own words: confessions, letters, books, stories, the about line
+    No all-caps labels, no italic titles, nothing under 13sp except the bottom bar and badges.
+    Sizes: tab title 26 · page title 18 · section 15 · body 16 / 15 · small 13.
+    Colours are NOT set here, so the same appearance works on the dark page and on paper.
 -->
 <resources>
 
-    <!-- ── Newsreader ─────────────────────────────────────────────────── -->
+    <!-- ── Titles (Manrope) ─────────────────────────────────────────── -->
     <style name="TextAppearance.Confess.Display" parent="TextAppearance.Material3.DisplaySmall">
-        <item name="android:fontFamily">@font/newsreader_headline</item>
-        <item name="fontFamily">@font/newsreader_headline</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
         <item name="android:textSize">32sp</item>
         <item name="android:lineHeight">40sp</item>
         <item name="lineHeight">40sp</item>
-        <item name="android:letterSpacing">-0.01</item>
-        <item name="android:textFontWeight">400</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textFontWeight">700</item>
     </style>
 
+    <!-- A tab's own title: Whispers, Books, Me. -->
     <style name="TextAppearance.Confess.Headline" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:fontFamily">@font/newsreader_headline</item>
-        <item name="fontFamily">@font/newsreader_headline</item>
-        <item name="android:textSize">28sp</item>
-        <item name="android:lineHeight">36sp</item>
-        <item name="lineHeight">36sp</item>
-        <item name="android:letterSpacing">-0.01</item>
-        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:lineHeight">34sp</item>
+        <item name="lineHeight">34sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textFontWeight">700</item>
     </style>
 
+    <!-- Titles of sheets and dialogs. -->
     <style name="TextAppearance.Confess.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:fontFamily">@font/newsreader</item>
-        <item name="fontFamily">@font/newsreader</item>
-        <item name="android:textSize">22sp</item>
-        <item name="android:lineHeight">30sp</item>
-        <item name="lineHeight">30sp</item>
-        <item name="android:textFontWeight">400</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:lineHeight">28sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textFontWeight">600</item>
     </style>
 
-    <!-- The confession itself: italic serif, generous leading. -->
+    <!-- The title beside the back arrow. -->
+    <style name="TextAppearance.Confess.PageTitle" parent="TextAppearance.Confess.HeadlineSmall">
+        <item name="android:textSize">18sp</item>
+        <item name="android:lineHeight">26sp</item>
+        <item name="lineHeight">26sp</item>
+    </style>
+
+    <!-- A section inside a page: "Appearance", "Continue reading". -->
+    <style name="TextAppearance.Confess.Section" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineHeight">22sp</item>
+        <item name="lineHeight">22sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
+    <!-- ── People's words (Newsreader) ───────────────────────────────── -->
     <style name="TextAppearance.Confess.Confession" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/newsreader</item>
         <item name="fontFamily">@font/newsreader</item>
-        <item name="android:textStyle">italic</item>
-        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textSize">21sp</item>
         <item name="android:lineHeight">32sp</item>
         <item name="lineHeight">32sp</item>
-        <item name="android:letterSpacing">0.01</item>
+        <item name="android:letterSpacing">0</item>
     </style>
 
-    <!-- Feed-card variant: a little smaller so 6 lines fit comfortably. -->
-    <!-- Cards: upright (not italic) — easier to read in a scrolling feed. -->
+    <!-- The paper card's size (goes with the paper card, in the feed's phase). -->
     <style name="TextAppearance.Confess.Confession.Card">
-        <item name="android:textStyle">normal</item>
         <item name="android:textSize">18sp</item>
         <item name="android:lineHeight">29sp</item>
         <item name="lineHeight">29sp</item>
+    </style>
+
+    <!-- While writing: a full page, a little larger. -->
+    <style name="TextAppearance.Confess.Confession.Writing">
+        <item name="android:textSize">24sp</item>
+        <item name="android:lineHeight">36sp</item>
+        <item name="lineHeight">36sp</item>
     </style>
 
     <style name="TextAppearance.Confess.Quote" parent="TextAppearance.Confess.Confession">
@@ -65,13 +91,14 @@
         <item name="lineHeight">24sp</item>
     </style>
 
-    <!-- ── Manrope ────────────────────────────────────────────────────── -->
+    <!-- ── Interface text (Manrope) ──────────────────────────────────── -->
     <style name="TextAppearance.Confess.Body" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/manrope</item>
         <item name="fontFamily">@font/manrope</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:lineHeight">26sp</item>
-        <item name="lineHeight">26sp</item>
+        <item name="android:lineHeight">25sp</item>
+        <item name="lineHeight">25sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
@@ -81,6 +108,7 @@
         <item name="android:textSize">14sp</item>
         <item name="android:lineHeight">22sp</item>
         <item name="lineHeight">22sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
@@ -90,7 +118,8 @@
         <item name="android:textSize">15sp</item>
         <item name="android:lineHeight">22sp</item>
         <item name="lineHeight">22sp</item>
-        <item name="android:textFontWeight">500</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textFontWeight">600</item>
     </style>
 
     <style name="TextAppearance.Confess.Button" parent="TextAppearance.Material3.LabelLarge">
@@ -98,39 +127,61 @@
         <item name="fontFamily">@font/manrope</item>
         <item name="android:textSize">15sp</item>
         <item name="android:textFontWeight">600</item>
-        <item name="android:letterSpacing">0.02</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textAllCaps">false</item>
         <item name="textAllCaps">false</item>
     </style>
 
-    <!-- ── JetBrains Mono ─────────────────────────────────────────────── -->
+    <!-- Times, counts, a line under a name. -->
     <style name="TextAppearance.Confess.Meta" parent="TextAppearance.Material3.LabelMedium">
-        <item name="android:fontFamily">@font/jetbrainsmono</item>
-        <item name="fontFamily">@font/jetbrainsmono</item>
-        <item name="android:textSize">12sp</item>
-        <item name="android:lineHeight">16sp</item>
-        <item name="lineHeight">16sp</item>
-        <item name="android:letterSpacing">0.04</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">19sp</item>
+        <item name="lineHeight">19sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textFontWeight">400</item>
     </style>
 
-    <!-- Tiny caps tags: "STEP 1 OF 3", "ANONYMOUS DOORWAY". -->
+    <!-- The same size, firmer: small labels above a field, a state, a tag. -->
     <style name="TextAppearance.Confess.MetaSmall" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:fontFamily">@font/jetbrainsmono</item>
-        <item name="fontFamily">@font/jetbrainsmono</item>
-        <item name="android:textSize">10sp</item>
-        <item name="android:lineHeight">14sp</item>
-        <item name="lineHeight">14sp</item>
-        <item name="android:letterSpacing">0.08</item>
-        <item name="android:textFontWeight">500</item>
-        <item name="android:textAllCaps">true</item>
-        <item name="textAllCaps">true</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">18sp</item>
+        <item name="lineHeight">18sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="textAllCaps">false</item>
     </style>
 
-    <!-- @alias next to avatars. -->
+    <!-- Chips read their font straight from the file, so the weight is the file's. -->
+    <style name="TextAppearance.Confess.Chip" parent="TextAppearance.Confess.BodyMedium">
+        <item name="android:fontFamily">@font/manrope_semibold</item>
+        <item name="fontFamily">@font/manrope_semibold</item>
+    </style>
+
+    <!-- A name beside an avatar. -->
     <style name="TextAppearance.Confess.Alias" parent="TextAppearance.Confess.Meta">
-        <item name="android:textSize">13sp</item>
-        <item name="android:textFontWeight">500</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineHeight">21sp</item>
+        <item name="lineHeight">21sp</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
+    <!-- The only two smaller sizes: names under the bottom bar's icons, and numbers in a badge. -->
+    <style name="TextAppearance.Confess.Tab" parent="TextAppearance.Confess.MetaSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:lineHeight">15sp</item>
+        <item name="lineHeight">15sp</item>
+    </style>
+
+    <style name="TextAppearance.Confess.Badge" parent="TextAppearance.Confess.MetaSmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:lineHeight">16sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="android:textFontWeight">700</item>
     </style>
 
 </resources>

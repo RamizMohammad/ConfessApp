@@ -45,11 +45,9 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:alpha="0"
-            android:fontFamily="@font/newsreader"
             android:text="@string/dm_title"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/settings"

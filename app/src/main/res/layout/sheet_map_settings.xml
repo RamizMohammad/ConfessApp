@@ -18,11 +18,9 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/newsreader"
         android:text="@string/map_settings_title"
         android:textColor="@color/text_primary"
-        android:textSize="24sp"
-        android:textStyle="italic" />
+        android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
     <LinearLayout
         android:layout_width="match_parent"

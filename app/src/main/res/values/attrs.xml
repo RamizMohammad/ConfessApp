@@ -20,4 +20,23 @@
         <!-- Only a bottom hairline instead of an outline (top bars). -->
         <attr name="glassBottomLine" format="boolean" />
     </declare-styleable>
+
+    <!-- The main action's style, for buttons made in code: new MaterialButton(ctx, null, R.attr.confessButtonStyle). -->
+    <attr name="confessButtonStyle" format="reference" />
+
+    <!-- The soft light at the top of a page (PageLightView). -->
+    <declare-styleable name="PageLightView">
+        <attr name="pageLight" format="enum">
+            <enum name="home" value="0" />
+            <enum name="whispers" value="1" />
+            <enum name="books" value="2" />
+            <enum name="write" value="3" />
+            <enum name="me" value="4" />
+            <enum name="quiet" value="5" />
+            <enum name="warning" value="6" />
+            <enum name="day" value="7" />
+            <enum name="listen" value="8" />
+            <enum name="dusk" value="9" />
+        </attr>
+    </declare-styleable>
 </resources>

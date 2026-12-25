@@ -44,7 +44,7 @@ import in.mohammad.ramiz.confess.R;
  */
 public class GlassView extends View {
 
-    /** Which edge gets the hairline: all round (floating), only the top (docked bar), only the bottom (top bar). */
+    /** Which edge gets the hairline: all round (floating), only the top (docked bar), only the bottom (top bar); the last two fade at their ends. */
     public static final int EDGE_OUTLINE = 0, EDGE_TOP = 1, EDGE_BOTTOM = 2;
 
     private float radius;
@@ -199,7 +199,8 @@ public class GlassView extends View {
         canvas.drawPath(shape, fill);
         canvas.drawPath(shape, shine);
 
-        edge.setColor(strokeColor);
+        edge.setColor(edgeMode == EDGE_OUTLINE ? strokeColor : Color.BLACK);   // with a shader only its alpha counts
+        edge.setShader(edgeMode == EDGE_OUTLINE ? null : fadedLine(w));
         if (edgeMode == EDGE_BOTTOM) {
             canvas.drawLine(0, h - hairline / 2f, w, h - hairline / 2f, edge);
         } else if (edgeMode == EDGE_TOP) {
@@ -209,6 +210,21 @@ public class GlassView extends View {
             float in = hairline / 2f;
             canvas.drawRoundRect(in, in, w - in, h - in, r, r, edge);
         }
+    }
+
+    @Nullable private Shader line;
+    private int lineWidth;
+
+    /** A line across the bar that is gone at both ends. */
+    @NonNull
+    private Shader fadedLine(int w) {
+        if (line == null || lineWidth != w) {
+            lineWidth = w;
+            int none = strokeColor & 0x00FFFFFF;
+            line = new LinearGradient(0, 0, w, 0, new int[]{none, strokeColor, strokeColor, none},
+                    new float[]{0f, .22f, .78f, 1f}, Shader.TileMode.CLAMP);
+        }
+        return line;
     }
 
     /** Records the source (as placed behind this view) into a blurred RenderNode and draws it clipped to the shape. */

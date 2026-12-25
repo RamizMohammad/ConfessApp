@@ -129,6 +129,44 @@ public final class Nav {
                 .putExtra(EXTRA_TO_RESPONSES, toResponses));
     }
 
+    /**
+     * From a list that shows it: its writer and words move up into the page, and back down again when
+     * it closes (PostDetailActivity). Falls back to the usual way when the row isn't fully there, for
+     * "respond" (the page opens further down) and when the phone's animations are off.
+     */
+    public static void post(@NonNull Context ctx, @NonNull in.mohammad.ramiz.confess.data.model.Post post, boolean toResponses,
+                            @NonNull in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding row) {
+        PostDetailActivity.seed(post);
+        android.app.Activity a = activity(ctx);
+        android.graphics.Rect seen = new android.graphics.Rect();
+        boolean moves = a != null && !toResponses && row.head.getTransitionName() != null
+                && in.mohammad.ramiz.confess.ui.util.Motion.enabled()
+                && row.head.getGlobalVisibleRect(seen) && seen.height() >= row.head.getHeight()
+                && row.textFrame.getGlobalVisibleRect(seen);
+        if (!moves) {
+            post(ctx, post.postId, toResponses);
+            return;
+        }
+        androidx.core.util.Pair<android.view.View, String> head =
+                androidx.core.util.Pair.create(row.head, row.head.getTransitionName());
+        androidx.core.util.Pair<android.view.View, String> words =
+                androidx.core.util.Pair.create(row.textFrame, row.textFrame.getTransitionName());
+        a.startActivity(new Intent(a, PostDetailActivity.class)
+                        .putExtra(EXTRA_POST_ID, post.postId)
+                        .putExtra(PostDetailActivity.EXTRA_MOVES, true),
+                ActivityOptionsCompat.makeSceneTransitionAnimation(a, head, words).toBundle());
+    }
+
+    @androidx.annotation.Nullable
+    private static android.app.Activity activity(@NonNull Context ctx) {
+        Context c = ctx;
+        while (c instanceof android.content.ContextWrapper) {
+            if (c instanceof android.app.Activity) return (android.app.Activity) c;
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return null;
+    }
+
     /** Messages: my chats (requests are a row at the top). */
     public static void messages(@NonNull Context ctx) {
         ctx.startActivity(new Intent(ctx, in.mohammad.ramiz.confess.ui.dm.MessagesActivity.class));

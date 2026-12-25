@@ -87,11 +87,9 @@
                     android:id="@+id/title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/newsreader"
                     android:text="@string/letty_title"
                     android:textColor="@color/text_primary"
-                    android:textSize="24sp"
-                    android:textStyle="italic" />
+                    android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
 
                 <TextView
                     android:id="@+id/status"
@@ -160,12 +158,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_md"
-                    android:fontFamily="@font/newsreader"
                     android:gravity="center"
                     android:text="@string/letty_hero_title"
                     android:textColor="@color/text_primary"
-                    android:textSize="26sp"
-                    android:textStyle="italic" />
+                    android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -211,7 +207,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:letterSpacing="0.12"
                     android:text="@string/letty_draft_label"
                     android:textColor="@color/paper_meta"
                     android:textSize="11sp" />
@@ -254,7 +249,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/draftRead"
-                    style="@style/Widget.Confess.Button.Outlined"
+                    style="@style/Widget.Confess.Button.Line"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_sm"

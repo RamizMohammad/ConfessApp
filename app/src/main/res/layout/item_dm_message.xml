@@ -128,10 +128,10 @@
         android:layout_marginTop="2dp"
         android:drawableStart="@drawable/ic_alert"
         android:drawablePadding="4dp"
-        android:drawableTint="@color/brick"
+        android:drawableTint="@color/brick_text"
         android:gravity="center_vertical"
         android:text="@string/dm_failed_tap"
         android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-        android:textColor="@color/brick"
+        android:textColor="@color/brick_text"
         android:visibility="gone" />
 </LinearLayout>

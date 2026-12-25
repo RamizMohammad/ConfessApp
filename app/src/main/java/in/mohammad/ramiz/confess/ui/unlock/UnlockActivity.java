@@ -5,8 +5,6 @@ import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.DecelerateInterpolator;
-import android.view.animation.OvershootInterpolator;
 import android.view.inputmethod.EditorInfo;
 
 import androidx.activity.OnBackPressedCallback;
@@ -36,6 +34,7 @@ import in.mohammad.ramiz.confess.ui.auth.Biometrics;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.base.Router;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 import retrofit2.Call;
 
@@ -270,7 +269,7 @@ public class UnlockActivity extends BaseActivity {
         pulse = ValueAnimator.ofFloat(0f, 1f);
         pulse.setDuration(1400);
         pulse.setRepeatCount(ValueAnimator.INFINITE);
-        pulse.setInterpolator(new DecelerateInterpolator());
+        pulse.setInterpolator(Motion.arrive());
         pulse.addUpdateListener(a -> {
             float f = (float) a.getAnimatedValue();
             b.bioPulse.setScaleX(1f + 0.38f * f);
@@ -282,7 +281,7 @@ public class UnlockActivity extends BaseActivity {
 
     private void stopPulse() {
         if (pulse != null) { pulse.cancel(); pulse = null; }
-        b.bioPulse.animate().alpha(0f).setDuration(150).start();
+        b.bioPulse.animate().alpha(0f).setDuration(Motion.SMALL).start();
     }
 
     /** Check pops onto the avatar, then the app opens. */
@@ -293,10 +292,10 @@ public class UnlockActivity extends BaseActivity {
         b.unlockedBadge.setScaleX(0f);
         b.unlockedBadge.setScaleY(0f);
         b.unlockedBadge.setVisibility(View.VISIBLE);
-        b.unlockedBadge.animate().scaleX(1f).scaleY(1f).setDuration(260)
-                .setInterpolator(new OvershootInterpolator(2.2f)).start();
-        b.avatar.animate().scaleX(1.06f).scaleY(1.06f).setDuration(150).withEndAction(() ->
-                b.avatar.animate().scaleX(1f).scaleY(1f).setDuration(170).start()).start();
+        b.unlockedBadge.animate().scaleX(1f).scaleY(1f).setDuration(Motion.PAGE)
+                .setInterpolator(Motion.spring()).start();
+        b.avatar.animate().scaleX(1.06f).scaleY(1.06f).setDuration(Motion.SMALL).withEndAction(() ->
+                b.avatar.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start()).start();
         b.getRoot().postDelayed(() -> { if (!isFinishing()) done(); }, 520);
     }
 

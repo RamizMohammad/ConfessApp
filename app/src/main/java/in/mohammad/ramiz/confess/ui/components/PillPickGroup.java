@@ -4,8 +4,10 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -24,10 +26,11 @@ import java.util.Map;
 import java.util.Set;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * {@link GlideToggleGroup}'s look for a choice of several at once (Settings → Bottom bar → Tabs in
- * the bar): the same rounded hairline track, and an amber pill under every picked option (two
+ * the bar): the same groove, and a piece of paper under every picked option (two
  * picked side by side share one bubble), with
  * ink text + icon on it and grey elsewhere. A pill fades and grows in when picked, out when not.
  *
@@ -37,16 +40,15 @@ import in.mohammad.ramiz.confess.R;
  */
 public class PillPickGroup extends LinearLayout {
 
-    private static final long FADE_MS = 200;
-
     private final Paint pill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF trackRect = new RectF();
     private final RectF r = new RectF();
     private final RectF bridgeA = new RectF();
     private final RectF bridge = new RectF();
-    private final float inset;
+    private final float inset, trackRadius, pieceRadius;
     private final int on, off;
+    private final int paperTop, paperBottom;
     /** 0–1 per option: how much of its pill shows. */
     private final Map<View, Float> shown = new HashMap<>();
     private final Map<View, ValueAnimator> fades = new HashMap<>();
@@ -60,11 +62,12 @@ public class PillPickGroup extends LinearLayout {
         super(context, attrs);
         setOrientation(HORIZONTAL);
         setWillNotDraw(false);                               // onDraw runs before the buttons draw
-        pill.setColor(ContextCompat.getColor(context, R.color.amber));
-        track.setStyle(Paint.Style.STROKE);
-        track.setStrokeWidth(getResources().getDimension(R.dimen.hairline));
-        track.setColor(ContextCompat.getColor(context, R.color.hairline));
-        inset = getResources().getDisplayMetrics().density * 3;
+        paperTop = ContextCompat.getColor(context, R.color.paper_light);
+        paperBottom = ContextCompat.getColor(context, R.color.paper_deep);
+        track.setColor(ContextCompat.getColor(context, R.color.track));
+        inset = getResources().getDisplayMetrics().density * 4;
+        trackRadius = getResources().getDimension(R.dimen.radius_track);
+        pieceRadius = getResources().getDimension(R.dimen.radius_piece);
         on = ContextCompat.getColor(context, R.color.paper_ink);
         off = ContextCompat.getColor(context, R.color.text_secondary);
     }
@@ -86,7 +89,7 @@ public class PillPickGroup extends LinearLayout {
                 continue;
             }
             ValueAnimator a = ValueAnimator.ofFloat(from, target);
-            a.setDuration(FADE_MS);
+            a.setDuration(Motion.SMALL);
             a.addUpdateListener(x -> {
                 shown.put(v, (float) x.getAnimatedValue());
                 tint(v);
@@ -114,12 +117,17 @@ public class PillPickGroup extends LinearLayout {
     }
 
     @Override
+    protected void onSizeChanged(int w, int h, int ow, int oh) {
+        super.onSizeChanged(w, h, ow, oh);
+        pill.setShader(new LinearGradient(0, inset, 0, Math.max(inset + 1, h - inset), paperTop, paperBottom,
+                Shader.TileMode.CLAMP));
+    }
+
+    @Override
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
-        float half = track.getStrokeWidth() / 2f;
-        trackRect.set(half, half, getWidth() - half, getHeight() - half);
-        float tr = trackRect.height() / 2f;
-        canvas.drawRoundRect(trackRect, tr, tr, track);
+        trackRect.set(0, 0, getWidth(), getHeight());
+        canvas.drawRoundRect(trackRect, trackRadius, trackRadius, track);
         // Each picked option gets a pill; two picked side by side are joined into one bubble by a
         // bridge between their centres (it fades with the fainter of the two).
         View prev = null;
@@ -152,9 +160,8 @@ public class PillPickGroup extends LinearLayout {
     }
 
     private void drawPill(@NonNull Canvas canvas, @NonNull RectF rect, float f) {
-        float radius = rect.height() / 2f;
         pill.setAlpha(Math.round(255 * f));
-        canvas.drawRoundRect(rect, radius, radius, pill);
+        canvas.drawRoundRect(rect, pieceRadius, pieceRadius, pill);
     }
 
     @Override

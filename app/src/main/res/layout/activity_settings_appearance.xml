@@ -29,11 +29,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:fontFamily="@font/newsreader"
             android:text="@string/settings_appearance_title"
             android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
     </FrameLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -165,139 +163,6 @@
                 style="@style/Confess.SectionLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/settings_section_paper" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_plate"
-                android:orientation="vertical"
-                android:padding="@dimen/space_md">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/paper_tone"
-                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/paper_tone_sub"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    android:textColor="@color/text_secondary" />
-
-                <!-- Live preview: a little paper note at the chosen tone -->
-                <TextView
-                    android:id="@+id/tonePreview"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_12"
-                    android:background="@drawable/bg_paper"
-                    android:fontFamily="@font/newsreader"
-                    android:padding="@dimen/space_md"
-                    android:text="@string/paper_tone_preview"
-                    android:textColor="@color/paper_ink"
-                    android:textSize="16sp"
-                    android:textStyle="italic" />
-
-                <LinearLayout
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/cd_paper_light"
-                        android:src="@drawable/dot_paper_light" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/paperTone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/space_xs"
-                        android:layout_weight="1"
-                        android:contentDescription="@string/paper_tone"
-                        android:stepSize="5"
-                        android:value="0"
-                        android:valueFrom="0"
-                        android:valueTo="100"
-                        app:labelBehavior="gone" />
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/cd_paper_grey"
-                        android:src="@drawable/dot_paper_grey" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/text_tone"
-                        android:textAppearance="@style/TextAppearance.Confess.Body"
-                        android:textColor="@color/text_primary" />
-
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/textAuto"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="@string/text_tone_auto"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/text_secondary" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/cd_text_dark"
-                        android:src="@drawable/dot_text_dark" />
-
-                    <com.google.android.material.slider.Slider
-                        android:id="@+id/textTone"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/space_xs"
-                        android:layout_weight="1"
-                        android:contentDescription="@string/text_tone"
-                        android:stepSize="5"
-                        android:value="0"
-                        android:valueFrom="0"
-                        android:valueTo="100"
-                        app:labelBehavior="gone" />
-
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:contentDescription="@string/cd_text_light"
-                        android:src="@drawable/dot_text_light" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                style="@style/Confess.SectionLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
                 android:text="@string/settings_card_text" />
 
             <LinearLayout
@@ -316,15 +181,14 @@
                     android:textAppearance="@style/TextAppearance.Confess.Meta"
                     android:textColor="@color/text_secondary" />
 
-                <!-- Live sample: a card in the reader's paper tone, text size, spacing and font. -->
+                <!-- Live sample: a confession at the chosen size, spacing and font -->
                 <TextView
                     android:id="@+id/cardPreview"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_paper"
-                    android:padding="@dimen/space_md"
+                    android:layout_marginTop="@dimen/space_xs"
                     android:text="@string/card_text_preview"
-                    android:textColor="@color/paper_ink" />
+                    android:textColor="@color/text_primary" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -353,10 +217,11 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/newsreader"
                         android:gravity="center"
                         android:textColor="@color/text_primary"
-                        android:textSize="20sp" />
+                        android:textSize="20sp"
+                        android:fontFamily="@font/manrope"
+                        android:textFontWeight="700" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/cardBigger"

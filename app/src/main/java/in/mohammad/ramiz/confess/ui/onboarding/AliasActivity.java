@@ -35,6 +35,7 @@ import in.mohammad.ramiz.confess.ui.auth.OnboardingDraft;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.base.Router;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import retrofit2.Call;
 
 /**
@@ -172,8 +173,8 @@ public class AliasActivity extends BaseActivity {
         switch (status) {
             case CHECKING:  styleStatus(R.string.alias_checking, R.color.text_secondary, R.color.surface_high, 0); break;
             case AVAILABLE: styleStatus(R.string.alias_available, R.color.sage, R.color.sage_tint, R.drawable.ic_check); break;
-            case TAKEN:     styleStatus(R.string.alias_taken, R.color.brick, R.color.brick_tint, R.drawable.ic_close); break;
-            case NOT_ALLOWED: styleStatus(R.string.alias_not_allowed, R.color.brick, R.color.brick_tint, R.drawable.ic_alert); break;
+            case TAKEN:     styleStatus(R.string.alias_taken, R.color.brick_text, R.color.brick_tint, R.drawable.ic_close); break;
+            case NOT_ALLOWED: styleStatus(R.string.alias_not_allowed, R.color.brick_text, R.color.brick_tint, R.drawable.ic_alert); break;
             case OFFLINE:   styleStatus(R.string.alias_offline, R.color.text_secondary, R.color.surface_high, R.drawable.ic_wifi_off); break;
             default:        styleStatus(R.string.alias_rules, R.color.text_muted, R.color.surface_high, 0); break;
         }
@@ -217,7 +218,7 @@ public class AliasActivity extends BaseActivity {
             b.freeSuggestions.addView(chip);
         }
         b.freePanel.setAlpha(0f);
-        b.freePanel.animate().alpha(1f).setDuration(160).start();
+        b.freePanel.animate().alpha(1f).setDuration(Motion.SMALL).start();
     }
 
     private void styleStatus(@StringRes int text, @ColorRes int fg, @ColorRes int bg, @DrawableRes int icon) {
@@ -228,7 +229,7 @@ public class AliasActivity extends BaseActivity {
         b.aliasStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
         b.aliasStatus.setCompoundDrawableTintList(ColorStateList.valueOf(color));
         b.aliasLayout.setBoxStrokeColorStateList(ContextCompat.getColorStateList(this,
-                status == Status.TAKEN || status == Status.NOT_ALLOWED ? R.color.brick : R.color.sl_input_stroke));
+                status == Status.TAKEN || status == Status.NOT_ALLOWED ? R.color.brick_text : R.color.sl_input_stroke));
     }
 
     // ── Suggestions ──────────────────────────────────────────────────────────

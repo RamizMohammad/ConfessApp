@@ -88,6 +88,16 @@ public final class PopMenu {
         return this;
     }
 
+    /** The menus' raised surface, in the live theme's colours (popups aren't inflated, so it's done here). */
+    @androidx.annotation.Nullable
+    public static android.graphics.drawable.Drawable background(@NonNull Context ctx) {
+        android.graphics.drawable.Drawable d = ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu);
+        if (d == null) return null;
+        d = d.mutate();
+        in.mohammad.ramiz.confess.ui.theme.Recolor.drawable(d);
+        return d;
+    }
+
     public void show() {
         Context ctx = anchor.getContext();
         PopupPostMenuBinding b = PopupPostMenuBinding.inflate(LayoutInflater.from(ctx));
@@ -96,10 +106,10 @@ public final class PopMenu {
         window.setOutsideTouchable(true);
         window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
         window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));
+        window.setBackgroundDrawable(background(ctx));
         for (Item it : items) {
             ItemPopupRowBinding r = ItemPopupRowBinding.inflate(LayoutInflater.from(ctx), b.rows, false);
-            int c = ContextCompat.getColor(ctx, it.danger ? R.color.brick : it.on ? R.color.amber : R.color.text_primary);
+            int c = ContextCompat.getColor(ctx, it.danger ? R.color.brick_text : it.on ? R.color.amber : R.color.text_primary);
             r.icon.setImageResource(it.icon);
             r.icon.setImageTintList(ColorStateList.valueOf(c));
             r.label.setText(it.label);

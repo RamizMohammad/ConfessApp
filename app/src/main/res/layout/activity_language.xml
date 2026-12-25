@@ -55,12 +55,10 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/newsreader"
                         android:includeFontPadding="false"
                         android:text="@string/language_title"
                         android:textColor="@color/text_primary"
-                        android:textSize="42sp"
-                        android:textStyle="italic" />
+                        android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
                     <TextView
                         android:layout_width="match_parent"

@@ -90,6 +90,7 @@ public class FeedViewModel extends ViewModel {
             if (t.moreCall != null) t.moreCall.cancel();
             t.firstCall = null;
             t.moreCall = null;
+            t.clearFresh();
             t.posts.clear();
             t.cursor = null;
             t.loaded = false;
@@ -156,6 +157,7 @@ public class FeedViewModel extends ViewModel {
             if (t.moreCall != null) t.moreCall.cancel();
             t.firstCall = null;
             t.moreCall = null;
+            t.clearFresh();
             t.posts.clear();
             t.cursor = null;
             t.loaded = false;
@@ -214,12 +216,15 @@ public class FeedViewModel extends ViewModel {
     }
 
     private void loadFirst(Tab t) {
+        if (t.lookCall != null) { t.lookCall.cancel(); t.lookCall = null; }
         if (t.moreCall != null) { t.moreCall.cancel(); t.moreCall = null; }
         t.firstCall = repo.feed(t.sort, t.scope, null, bursts, new ApiCallback<PostPage>() {
             @Override
             public void onSuccess(PostPage page) {
                 t.firstCall = null;
                 t.loaded = true;
+                t.lookedAt = android.os.SystemClock.elapsedRealtime();
+                t.clearFresh();
                 t.refreshing = false;
                 t.posts.clear();
                 addUnique(t, page.posts);
@@ -244,6 +249,69 @@ public class FeedViewModel extends ViewModel {
                 t.publish();
             }
         });
+    }
+
+    // ── New confessions ──────────────────────────────────────────────────────
+
+    /** Often enough while the feed is open; coming back to it asks again only after this long. */
+    public static final long LOOK_MS = 60_000;
+
+    /** How many came in since this tab was loaded (0 = the line is hidden). */
+    public LiveData<Integer> fresh(@NonNull String sort) {
+        return tab(sort).fresh;
+    }
+
+    /**
+     * Quietly asks for the first page and counts what isn't in the list yet. Nothing moves under the
+     * reader: the new ones wait behind the line until it's tapped ({@link #showFresh}).
+     */
+    public void look(@NonNull String sort) {
+        Tab t = tab(sort);
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (!t.loaded || t.posts.isEmpty() || t.firstCall != null || t.lookCall != null
+                || !PostRepository.SORT_LATEST.equals(t.sort) || now - t.lookedAt < LOOK_MS - 2_000) return;
+        t.lookedAt = now;
+        t.lookCall = repo.feed(t.sort, t.scope, null, bursts, new ApiCallback<PostPage>() {
+            @Override
+            public void onSuccess(PostPage page) {
+                t.lookCall = null;
+                if (page == null || page.posts == null || t.firstCall != null || !t.loaded) return;
+                int n = 0;
+                for (Post p : page.posts) {
+                    if (p == null || p.postId == null || UndoDelete.hidden(p.postId)) continue;
+                    if (indexOf(t.posts, p.postId) >= 0) break;          // the rest is known
+                    if (!p.isMine) n++;
+                }
+                t.waiting = n > 0 ? page : null;
+                t.fresh.setValue(n);
+            }
+
+            @Override
+            public void onError(ApiException e) {
+                t.lookCall = null;                                       // quiet: it asks again later
+            }
+        });
+    }
+
+    /** The line was tapped: the list starts from the new ones. */
+    public void showFresh(@NonNull String sort) {
+        Tab t = tab(sort);
+        PostPage page = t.waiting;
+        t.clearFresh();
+        if (page == null || page.posts == null) return;
+        if (t.moreCall != null) { t.moreCall.cancel(); t.moreCall = null; }
+        List<Post> before = new ArrayList<>(t.posts);
+        t.posts.clear();
+        addUnique(t, page.posts);
+        for (int i = 0; i < t.posts.size(); i++) {                       // what I felt meanwhile stays
+            int at = indexOf(before, t.posts.get(i).postId);
+            if (at >= 0) t.posts.set(i, before.get(at));
+        }
+        t.cursor = page.nextCursor;
+        t.footer = t.cursor == null ? FeedState.Footer.END : FeedState.Footer.NONE;
+        t.screen = t.posts.isEmpty() ? FeedState.Screen.EMPTY : FeedState.Screen.CONTENT;
+        t.publish();
+        persist(t);
     }
 
     /** Called as the user nears the end of the list. */
@@ -282,7 +350,7 @@ public class FeedViewModel extends ViewModel {
 
     private static void addUnique(Tab t, List<Post> incoming) {
         for (Post p : incoming) {
-            if (p == null || p.postId == null) continue;
+            if (p == null || p.postId == null || UndoDelete.hidden(p.postId)) continue;
             if (indexOf(t.posts, p.postId) < 0) t.posts.add(p);
         }
     }
@@ -302,23 +370,7 @@ public class FeedViewModel extends ViewModel {
         polls.vote(current != null ? current : post, option);
     }
 
-    // ── Delete / report ──────────────────────────────────────────────────────
-
-    public void delete(@NonNull Post post) {
-        repo.delete(post.postId, new ApiCallback<JsonObject>() {
-            @Override
-            public void onSuccess(JsonObject data) {
-                PostEvents.removed(post.postId);
-                say(R.string.deleted, null);
-            }
-
-            @Override
-            public void onError(ApiException e) {
-                if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(post.postId);
-                say(0, e);
-            }
-        });
-    }
+    // ── Report (deleting: UndoDelete) ──────────────────────────────────────────────────────
 
     public void report(@NonNull String postId, @NonNull String reason) {
         Post post = find(postId);
@@ -376,6 +428,7 @@ public class FeedViewModel extends ViewModel {
             }
             return;
         }
+        if (c.error != null) say(0, c.error);
         for (Tab t : tabs.values()) {
             int i = indexOf(t.posts, c.postId);
             switch (c.kind) {
@@ -391,6 +444,14 @@ public class FeedViewModel extends ViewModel {
                         if (t.posts.isEmpty()) loadMore(t.key);       // emptied a page — fetch the next
                     }
                     break;
+                case RESTORED: {
+                    Integer at = t.removedAt.remove(c.postId);
+                    if (at == null || i >= 0 || c.post == null) break;
+                    t.posts.add(Math.min(at, t.posts.size()), c.post.copy());
+                    t.screen = FeedState.Screen.CONTENT;
+                    t.publish(); persist(t);
+                    break;
+                }
                 case CREATED:
                     // A new confession (mine) belongs on top of everyone's "Latest" only.
                     if (i < 0 && t.loaded && PostRepository.SORT_LATEST.equals(t.sort)
@@ -438,6 +499,7 @@ public class FeedViewModel extends ViewModel {
         for (Tab t : tabs.values()) {
             if (t.firstCall != null) t.firstCall.cancel();
             if (t.moreCall != null) t.moreCall.cancel();
+            if (t.lookCall != null) t.lookCall.cancel();
         }
     }
 
@@ -457,11 +519,21 @@ public class FeedViewModel extends ViewModel {
         @Nullable ApiException error;
         @Nullable Call<PostPage> firstCall;
         @Nullable Call<PostPage> moreCall;
+        /** New confessions waiting behind the line (see look). */
+        final MutableLiveData<Integer> fresh = new MutableLiveData<>(0);
+        @Nullable PostPage waiting;
+        @Nullable Call<PostPage> lookCall;
+        long lookedAt;
 
         Tab(String sort, String scope) {
             this.sort = sort;
             this.scope = scope;
             this.key = key(sort, scope);
+        }
+
+        void clearFresh() {
+            waiting = null;
+            if (fresh.getValue() == null || fresh.getValue() != 0) fresh.setValue(0);
         }
 
         void publish() {

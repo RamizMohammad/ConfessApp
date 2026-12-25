@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The app's four speeds. Everything that moves uses one of them (Motion.java for code, these for XML).
+      touch    a press, a tick, a switch
+      small    leaving, a colour, a chip, a menu
+      page     a screen, a sheet, a tab, a row folding
+      moment   the big moments only (publishing, a story opening …), one at a time
+-->
+<resources>
+    <integer name="motion_touch">120</integer>
+    <integer name="motion_small">200</integer>
+    <integer name="motion_page">320</integer>
+    <integer name="motion_moment">600</integer>
+</resources>

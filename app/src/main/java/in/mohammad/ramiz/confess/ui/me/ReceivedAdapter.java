@@ -7,7 +7,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -27,7 +26,7 @@ import in.mohammad.ramiz.confess.databinding.ItemReceivedGroupBinding;
 import in.mohammad.ramiz.confess.databinding.ItemReceivedMoreBinding;
 import in.mohammad.ramiz.confess.databinding.ItemReceivedPersonBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponseBinding;
-import in.mohammad.ramiz.confess.ui.components.Aura;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /** Letter (collapsible) → the people who felt it / their responses → more · open. */
 public class ReceivedAdapter extends ListAdapter<ReceivedAdapter.Row, RecyclerView.ViewHolder> {
@@ -159,7 +158,7 @@ public class ReceivedAdapter extends ListAdapter<ReceivedAdapter.Row, RecyclerVi
                 felt ? R.drawable.ic_heart_filled : R.drawable.ic_message, 0, 0, 0);
         b.count.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(
                 ctx.getColor(felt ? R.color.amber : R.color.paper_ink)));
-        b.chevron.animate().rotation(row.expanded ? 180f : 0f).setDuration(180).start();
+        b.chevron.animate().rotation(row.expanded ? 180f : 0f).setDuration(Motion.SMALL).start();
         b.card.setContentDescription(text + ", " + n + ". "
                 + ctx.getString(row.expanded ? R.string.cd_collapse : R.string.cd_expand));
         b.card.setOnClickListener(v -> listener.onToggle(p));
@@ -179,15 +178,13 @@ public class ReceivedAdapter extends ListAdapter<ReceivedAdapter.Row, RecyclerVi
         Comment c = row.comment;
         if (c == null) return;
         String alias = c.author != null && c.author.alias != null ? c.author.alias : "";
-        String avatar = c.author != null ? c.author.avatar : null;
-        b.avatar.setAvatar(avatar);
+        b.avatar.setAvatar(c.author != null ? c.author.avatar : null);
         b.avatar.setStoryAlias(alias);
-        b.alias.setText("@" + alias);
+        b.alias.setText(alias);
         b.authorTag.setVisibility(c.isPostAuthor ? View.VISIBLE : View.GONE);
         b.time.setText(Formats.relative(c.createdAt));
         b.text.setText(c.text);
         b.text.setTextIsSelectable(false);
-        b.stripe.setBackgroundColor(ColorUtils.setAlphaComponent(Aura.resolve(avatar).glow, 0xCC));
         b.more.setVisibility(View.GONE);
         b.avatar.setOnClickListener(v -> listener.onPerson(alias));
         b.alias.setOnClickListener(v -> listener.onPerson(alias));

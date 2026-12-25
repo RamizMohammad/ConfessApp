@@ -6,7 +6,6 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -34,6 +33,7 @@ import in.mohammad.ramiz.confess.ui.feed.FeedState;
 import in.mohammad.ramiz.confess.ui.feed.PostAdapter;
 import in.mohammad.ramiz.confess.ui.feed.PostCardBinder;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * S1 · Welcome. Old: MainActivity ("Share your thoughts without guilt" →
@@ -119,17 +119,17 @@ public class WelcomeActivity extends BaseActivity {
         card.setContentDescription(getString(R.string.welcome_peek_hint));
         card.setOnClickListener(v -> {
             Haptics.click(this);
-            v.animate().scaleX(1.05f).scaleY(1.05f).rotation(0f).setDuration(140)
+            v.animate().scaleX(1.05f).scaleY(1.05f).rotation(0f).setDuration(Motion.TOUCH)
                     .withEndAction(() -> {
-                        v.animate().scaleX(1f).scaleY(1f).rotation(ROT[i % ROT.length]).setDuration(220).start();
+                        v.animate().scaleX(1f).scaleY(1f).rotation(ROT[i % ROT.length]).setDuration(Motion.SMALL).start();
                         openPeek(sample);
                     }).start();
         });
         // Dealt onto the table one after another.
         card.setAlpha(0f);
         card.setTranslationY(dp(28));
-        card.animate().alpha(1f).translationY(0f).setStartDelay(260L + 70L * i).setDuration(420)
-                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
+        card.animate().alpha(1f).translationY(0f).setStartDelay(260L + 70L * i).setDuration(Motion.PAGE)
+                .setInterpolator(Motion.arrive()).start();
         b.noteStack.addView(card);
     }
 
@@ -212,7 +212,7 @@ public class WelcomeActivity extends BaseActivity {
             View v = seq[i];
             v.setAlpha(0f);
             v.setTranslationY(dp(14));
-            v.animate().alpha(1f).translationY(0f).setStartDelay(80L * i).setDuration(520).start();
+            v.animate().alpha(1f).translationY(0f).setStartDelay(80L * i).setDuration(Motion.MOMENT).start();
         }
     }
 

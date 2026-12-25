@@ -191,8 +191,7 @@
                         android:layout_marginTop="@dimen/space_xs"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-                        android:textStyle="italic" />
+                        android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
                     <TextView
                         android:id="@+id/previewName"
@@ -334,11 +333,12 @@
             android:layout_marginBottom="@dimen/space_sm"
             android:gravity="center"
             android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/brick"
+            android:textColor="@color/brick_text"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/enter"
+            style="@style/Widget.Confess.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/avatar_enter"

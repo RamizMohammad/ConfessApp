@@ -161,7 +161,7 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
 
         String since = Formats.monthYear(h.createdAt);
         b.since.setVisibility(since.isEmpty() ? View.GONE : View.VISIBLE);
-        b.since.setText(ctx.getString(R.string.me_since, since.toUpperCase(java.util.Locale.getDefault())));
+        b.since.setText(ctx.getString(R.string.me_since, since));
 
         b.actions.setVisibility(h.isMe ? View.VISIBLE : View.GONE);
         b.followBox.setVisibility(h.isMe ? View.GONE : View.VISIBLE);

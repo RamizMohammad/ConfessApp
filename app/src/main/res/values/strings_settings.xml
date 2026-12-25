@@ -4,11 +4,11 @@
      ChangePassword, FeatureDemand. -->
 <resources>
     <string name="settings_title">Settings</string>
-    <string name="settings_tag">YOUR ACCOUNT</string>
+    <string name="settings_tag">Your account</string>
     <string name="settings_headline">Lock, notices &amp; account</string>
     <string name="settings_sub">Control who can open your letters and what reaches you.</string>
 
-    <string name="settings_section_security">LOCK &amp; PRIVACY</string>
+    <string name="settings_section_security">Lock &amp; privacy</string>
     <string name="settings_lock">Password lock</string>
     <string name="settings_lock_on">Asks for your password when Confess opens</string>
     <string name="settings_lock_off">Anyone holding this phone can open Confess</string>
@@ -33,27 +33,27 @@
     <string name="autolock_5m">5 minutes</string>
     <string name="autolock_15m">15 minutes</string>
 
-    <string name="settings_section_notifications">NOTIFICATIONS</string>
+    <string name="settings_section_notifications">Notifications</string>
     <string name="settings_push">Push notifications</string>
     <string name="settings_push_sub">Felt, responses and gentle reminders</string>
     <string name="settings_push_system">Notification types</string>
     <string name="settings_push_system_sub">Choose which kinds reach you in Android settings</string>
 
-    <string name="settings_section_profile">PROFILE</string>
+    <string name="settings_section_profile">Profile</string>
     <string name="settings_edit_profile">Avatar &amp; about</string>
     <string name="settings_edit_profile_sub">Change how you appear</string>
 
-    <string name="settings_section_support">SUPPORT</string>
+    <string name="settings_section_support">Support</string>
     <string name="settings_feature">Request a feature</string>
     <string name="settings_feature_sub">Tell us what would make Confess better</string>
     <string name="settings_guidelines">Community guidelines</string>
     <string name="settings_design">Design &amp; server check</string>
 
     <string name="settings_privacy_policy">Privacy policy</string>
-    <string name="settings_section_account">ACCOUNT</string>
+    <string name="settings_section_account">Account</string>
     <string name="settings_sign_out">Sign out</string>
 
-    <string name="settings_danger">DANGER ZONE</string>
+    <string name="settings_danger">Danger zone</string>
     <string name="settings_delete_title">Delete account</string>
     <string name="settings_delete_body">Permanently removes your profile, confessions, responses and reactions. As Indian law requires, a restricted copy of your sign-up details is kept for 180 days, then deleted. This can\'t be undone.</string>
     <string name="settings_delete_button">Delete my account</string>
@@ -83,9 +83,9 @@
     <string name="password_change_title">Change password</string>
     <string name="password_set_lead">Lock Confess so only you can open your letters on this phone.</string>
     <string name="password_change_lead">Pick a new password. You\'ll use it the next time Confess locks.</string>
-    <string name="password_current">CURRENT PASSWORD</string>
-    <string name="password_new">NEW PASSWORD</string>
-    <string name="password_confirm">CONFIRM NEW PASSWORD</string>
+    <string name="password_current">Current password</string>
+    <string name="password_new">New password</string>
+    <string name="password_confirm">Confirm new password</string>
     <string name="password_current_hint">Your current password</string>
     <string name="password_new_hint">At least 8 characters</string>
     <string name="password_confirm_hint">Type it again</string>
@@ -104,15 +104,15 @@
     <!-- Edit profile (S13) -->
     <string name="edit_title">Avatar &amp; about</string>
     <string name="edit_lead">“Change how you appear in the dark. Your letters stay yours.”</string>
-    <string name="edit_preview">PREVIEW</string>
-    <string name="edit_about_label">ABOUT</string>
+    <string name="edit_preview">Preview</string>
+    <string name="edit_about_label">About</string>
     <string name="edit_about_hint">A line about you (optional)</string>
-    <string name="edit_alias_label">ALIAS</string>
+    <string name="edit_alias_label">Alias</string>
     <string name="edit_alias_note">Aliases can\'t be changed — they keep your letters and responses linked.</string>
-    <string name="edit_aura_label">OR PICK A READY-MADE LOOK</string>
+    <string name="edit_aura_label">Or pick a ready-made look</string>
     <!-- Edit profile: the account still has a retired aura (the app swaps it on Home) -->
     <string name="edit_aura_retired">Your aura (retired)</string>
-    <string name="edit_photo_label">PROFILE PHOTO</string>
+    <string name="edit_photo_label">Profile photo</string>
     <string name="edit_photo_pick">Choose a photo</string>
     <string name="edit_photo_change">Change photo</string>
     <string name="edit_photo_remove">Remove</string>
@@ -135,7 +135,7 @@
     <!-- Feature request -->
     <string name="feature_title">Request a feature</string>
     <string name="feature_lead">What would make Confess better for you?</string>
-    <string name="feature_category">ABOUT</string>
+    <string name="feature_category">About</string>
     <string name="feature_cat_feed">Feed</string>
     <string name="feature_cat_privacy">Privacy</string>
     <string name="feature_cat_comments">Responses</string>
@@ -145,21 +145,18 @@
     <string name="feature_sending">Sending…</string>
     <string name="feature_sent">Thank you — we read every one.</string>
     <!-- Appearance: paper tone -->
-    <string name="settings_section_appearance">APPEARANCE</string>
-    <string name="settings_section_reading">READING</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_section_reading">Reading</string>
     <string name="settings_card_text">Confession text</string>
-    <string name="card_text_sub">How confessions read on cards, and a little bigger on the confession screen.</string>
+    <string name="card_text_sub">How confessions read in the feed and on their own page.</string>
     <string name="card_text_preview">I still look for your car at every red light, even though I moved away two years ago.</string>
     <string name="settings_reading_row">Book reader</string>
     <string name="settings_reading_sub">Text size, spacing, font, page turns and theme for books</string>
     <string name="settings_reading_value">%1$d · %2$s</string>
-    <string name="settings_section_people">PEOPLE</string>
-    <string name="settings_section_paper">PAPER &amp; TEXT</string>
+    <string name="settings_section_people">People</string>
     <string name="settings_profile_card_sub">Your avatar &amp; about</string>
     <string name="settings_appearance_row">Paper, text &amp; bursts</string>
-    <string name="settings_appearance_sub">How cards and book pages look</string>
-    <string name="settings_appearance_bright">Bright</string>
-    <string name="settings_appearance_dimmed">Dimmed</string>
+    <string name="settings_appearance_sub">Super dark, text size, posts in a row</string>
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_appearance_intro">Make cards and book pages easy on the eyes, and choose how a run of someone\'s confessions shows up.</string>
     <string name="settings_security_row">Lock &amp; privacy</string>
@@ -171,10 +168,8 @@
     <string name="settings_security_intro">Control who can open your letters on this phone.</string>
     <string name="settings_delete_row_sub">Removes your profile and everything you posted</string>
     <string name="paper_tone">Paper tone</string>
-    <string name="paper_tone_label">PAPER TONE</string>
-    <string name="paper_tone_sub">Dim confession cards and book pages from bright paper down to charcoal, for reading at night.</string>
-    <string name="paper_tone_reader_sub">For Paper and Sepia pages — confession cards follow too. Text on Auto turns light when the paper gets dark.</string>
-    <string name="paper_tone_preview">This is how your paper will look tonight.</string>
+    <string name="paper_tone_label">Paper tone</string>
+    <string name="paper_tone_reader_sub">For Paper and Sepia pages. Text on Auto turns light when the paper gets dark.</string>
     <string name="cd_paper_light">Bright paper</string>
     <string name="cd_paper_grey">Dark paper</string>
     <string name="text_tone">Text</string>
@@ -182,7 +177,7 @@
     <string name="cd_text_dark">Dark text</string>
     <string name="cd_text_light">Light text</string>
     <!-- Notification sound -->
-    <string name="nprefs_section_sound">SOUND ON THIS PHONE</string>
+    <string name="nprefs_section_sound">Sound on this phone</string>
     <string name="nsound_title">Notification sound</string>
     <string name="nsound_title_sub">How Confess sounds when something comes in</string>
     <string name="nsound_default">Phone\'s default</string>

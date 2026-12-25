@@ -351,10 +351,9 @@ public final class StickerTray {
                 @Nullable View poses) {
             this.ctx = ctx;
             heading = new TextView(ctx);
-            heading.setText(ctx.getString(title).toUpperCase(Locale.getDefault()));
+            heading.setText(title);
             heading.setTypeface(ReadingFonts.typeface(ctx, ReadingFonts.MANROPE), Typeface.BOLD);
-            heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
-            heading.setLetterSpacing(0.12f);
+            heading.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             heading.setTextColor(MUTED);
             heading.setPadding(dp(ctx, 2), dp(ctx, 20), 0, dp(ctx, 8));
             col.addView(heading);
@@ -655,8 +654,7 @@ public final class StickerTray {
                 TextView badge = new TextView(ctx);
                 badge.setText(R.string.vibes_new);
                 badge.setTypeface(ReadingFonts.typeface(ctx, ReadingFonts.MANROPE), Typeface.BOLD);
-                badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-                badge.setAllCaps(true);
+                badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
                 badge.setTextColor(t.fill);
                 badge.setBackground(round(t.text, dp(ctx, 8), 0, 0));
                 badge.setPadding(dp(ctx, 7), dp(ctx, 2), dp(ctx, 7), dp(ctx, 2));

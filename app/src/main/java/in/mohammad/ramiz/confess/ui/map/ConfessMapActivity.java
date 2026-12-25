@@ -92,6 +92,7 @@ import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.feed.Moods;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import retrofit2.Call;
 
 /**
@@ -969,10 +970,16 @@ public class ConfessMapActivity extends BaseActivity {
             Post p = posts.get(position);
             String alias = p.author != null ? p.author.alias : "";
             vh.h.avatar.setAvatar(p.author != null ? p.author.avatar : null);
-            vh.h.alias.setText("@" + alias + " · " + Formats.relative(p.createdAt));
+            vh.h.alias.setText(alias);
+            vh.h.time.setText(Formats.relative(p.createdAt));
             boolean mood = p.mood != null && !p.mood.isEmpty();
             vh.h.mood.setVisibility(mood ? View.VISIBLE : View.GONE);
-            if (mood) vh.h.mood.setText(Moods.emoji(p.mood) + " " + getString(Moods.label(p.mood)));
+            if (mood) {
+                vh.h.mood.setText(Moods.label(p.mood));
+                int c = in.mohammad.ramiz.confess.ui.components.PageLightView.moodText(p.mood);
+                vh.h.mood.setTextColor(androidx.core.content.ContextCompat.getColor(ConfessMapActivity.this,
+                        c == 0 ? R.color.text_secondary : c));
+            }
             boolean letter = p.letterTo != null && !p.letterTo.isEmpty();
             vh.h.to.setVisibility(letter ? View.VISIBLE : View.GONE);
             if (letter) vh.h.to.setText(getString(R.string.search_letter_to, p.letterTo));
@@ -1046,9 +1053,9 @@ public class ConfessMapActivity extends BaseActivity {
             v.setAlpha(0f);
             v.setTranslationY(24 * getResources().getDisplayMetrics().density);
             v.setVisibility(View.VISIBLE);
-            v.animate().alpha(1f).translationY(0f).setDuration(240).start();
+            v.animate().alpha(1f).translationY(0f).setDuration(Motion.SMALL).start();
         } else {
-            v.animate().alpha(0f).setDuration(160).withEndAction(() -> v.setVisibility(View.GONE)).start();
+            v.animate().alpha(0f).setDuration(Motion.SMALL).withEndAction(() -> v.setVisibility(View.GONE)).start();
         }
     }
 

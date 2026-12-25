@@ -26,12 +26,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_md"
-        android:fontFamily="@font/newsreader"
         android:gravity="center"
         android:text="@string/details_sheet_title"
         android:textColor="@color/text_primary"
-        android:textSize="24sp"
-        android:textStyle="italic" />
+        android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
     <TextView
         android:layout_width="match_parent"

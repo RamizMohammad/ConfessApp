@@ -8,7 +8,7 @@
     <!-- Half-width buttons (Edit profile): one line, always -->
     <string name="avs_design_short">Design avatar</string>
     <string name="avs_edit_short">Edit avatar</string>
-    <string name="avs_label">AVATAR</string>
+    <string name="avs_label">Avatar</string>
     <string name="avs_name">Your avatar</string>
     <string name="avs_note">Make a little you — not the real you. Illustrated avatars keep Confess anonymous.</string>
     <string name="avs_option_cd">%1$s %2$d</string>

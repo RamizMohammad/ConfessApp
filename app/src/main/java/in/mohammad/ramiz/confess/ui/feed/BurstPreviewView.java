@@ -15,15 +15,14 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
 import in.mohammad.ramiz.confess.R;
-import in.mohammad.ramiz.confess.ui.components.PaperTone;
 
 /**
- * A tiny looping film of how bursts look, for the chooser: a phone-sized window with paper
- * cards in it.
- *   SLIDER   — three cards from one writer slide past one by one, dots keeping count
- *   STACK    — a stacked card with "7" on it is tapped, and the pages open one after another
- *   SEPARATE — their cards scroll by one under another, the way the feed is now
- * Drawn in code (no video file), in the reader's own paper tone; it stops when off screen and
+ * A tiny looping film of how bursts look, for the chooser: a phone-sized window with
+ * confessions in it, as the feed draws them (no cards).
+ *   SLIDER   — three from one writer slide past one by one, bars keeping count
+ *   STACK    — one row with a second line under it is tapped, and the pages open one after another
+ *   SEPARATE — they scroll by one under another
+ * Drawn in code (no video file); it stops when off screen and
  * holds a still frame when animations are turned off on the phone.
  */
 public final class BurstPreviewView extends View {
@@ -35,11 +34,10 @@ public final class BurstPreviewView extends View {
     @Nullable private ValueAnimator loop;
 
     private final Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint paper = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint accent = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dim = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint rule = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final float d;
 
@@ -50,14 +48,11 @@ public final class BurstPreviewView extends View {
     public BurstPreviewView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         d = getResources().getDisplayMetrics().density;
-        frame.setColor(ContextCompat.getColor(context, R.color.surface_high));
-        int p = PaperTone.paper(context);
-        paper.setColor(p);
-        int i = PaperTone.ink(context);
-        ink.setColor(ColorUtils.setAlphaComponent(i, 120));
+        frame.setColor(ContextCompat.getColor(context, R.color.ink));
+        ink.setColor(ColorUtils.setAlphaComponent(ContextCompat.getColor(context, R.color.text_primary), 130));
         accent.setColor(ContextCompat.getColor(context, R.color.amber));
         dim.setColor(ColorUtils.setAlphaComponent(ContextCompat.getColor(context, R.color.text_secondary), 90));
-        shadow.setColor(ColorUtils.blendARGB(p, 0xFF000000, 0.18f));
+        rule.setColor(ContextCompat.getColor(context, R.color.line));
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -121,16 +116,19 @@ public final class BurstPreviewView extends View {
     private void drawSlider(@NonNull Canvas c, float left, float right, float h) {
         float cw = right - left;
         float pos = sliderPosition(t);                   // 0 … 2 pages
-        float top = 14 * d, bottom = h - 26 * d;
+        float top = 16 * d, bottom = h - 10 * d;
         for (int i = 0; i < 3; i++) {
             float x = left + (i - pos) * (cw + 8 * d);
             if (x > right || x + cw < left) continue;
             card(c, x, top, x + cw, bottom, i == 0 ? 3 : i == 1 ? 2 : 4, true);
         }
-        // dots
-        float cy = h - 15 * d, gap = 9 * d, cx0 = (left + right) / 2f - gap;
+        // bars
         int on = Math.round(pos);
-        for (int i = 0; i < 3; i++) c.drawCircle(cx0 + i * gap, cy, 2.6f * d, i == on ? accent : dim);
+        float bw = (cw - 8 * d) / 3f;
+        for (int i = 0; i < 3; i++) {
+            float x = left + i * (bw + 4 * d);
+            c.drawRoundRect(x, 9 * d, x + bw, 11 * d, d, d, i <= on ? accent : dim);
+        }
     }
 
     private static float sliderPosition(float t) {
@@ -147,24 +145,26 @@ public final class BurstPreviewView extends View {
     private void drawStack(@NonNull Canvas c, float left, float right, float h) {
         float top = 16 * d, bottom = h - 22 * d;
         float open = t < 0.35f ? 0 : t < 0.5f ? ease((t - 0.35f) / 0.15f) : t < 0.9f ? 1 : 1 - ease((t - 0.9f) / 0.1f);
-        // The sheets underneath fall away as it opens.
-        float drop = 1 - open;
-        r.set(left + 14 * d, top + 12 * d * drop, right - 14 * d, bottom + 12 * d * drop);
-        c.drawRoundRect(r, 8 * d, 8 * d, shadow);
-        r.set(left + 7 * d, top + 6 * d * drop, right - 7 * d, bottom + 6 * d * drop);
-        c.drawRoundRect(r, 8 * d, 8 * d, shadow);
+        // The second line underneath goes as it opens.
+        Paint under = new Paint(rule);
+        under.setAlpha(Math.round(rule.getAlpha() * (1 - open)));
+        c.drawRect(left, bottom, right, bottom + d, under);
+        c.drawRect(left + 8 * d, bottom + 4 * d, right - 8 * d, bottom + 5 * d, under);
         float grow = 8 * d * open;
         card(c, left - grow, top - grow, right + grow, bottom + grow, 0, true);
         if (open < 0.5f) {
-            // "u1 made 7" + the count badge
+            // "7 confessions at once" and the first words
             float a = 1 - open * 2;
-            Paint p = new Paint(ink);
-            p.setAlpha(Math.round(p.getAlpha() * a));
-            float y = top + 30 * d;
-            c.drawRoundRect(left + 10 * d, y, left + (right - left) * 0.72f, y + 6 * d, 3 * d, 3 * d, p);
-            Paint badge = new Paint(accent);
-            badge.setAlpha(Math.round(255 * a));
-            c.drawCircle(right - 14 * d, top + 14 * d, 8 * d, badge);
+            Paint p = new Paint(accent);
+            p.setAlpha(Math.round(255 * a));
+            float y = top + 26 * d;
+            c.drawRoundRect(left + 8 * d, y, left + (right - left) * 0.6f, y + 4 * d, 2 * d, 2 * d, p);
+            Paint w = new Paint(ink);
+            w.setAlpha(Math.round(ink.getAlpha() * a));
+            for (int i = 0; i < 2; i++) {
+                c.drawRoundRect(left + 8 * d, y + (12 + i * 8) * d, i == 1 ? left + (right - left) * .7f : right - 8 * d,
+                        y + (15.5f + i * 8) * d, 2 * d, 2 * d, w);
+            }
             // the tap
             if (t > 0.18f && t < 0.38f) {
                 float k = (t - 0.18f) / 0.2f;
@@ -194,14 +194,13 @@ public final class BurstPreviewView extends View {
         for (int i = 0; i < 4; i++) {
             float y = 8 * d + i * (ch + gap) - shift;
             card(c, left, y, right, y + ch, 2, false);
+            c.drawRect(left, y + ch, right, y + ch + d, rule);
         }
     }
 
     private void card(@NonNull Canvas c, float l, float t, float rr, float b, int lineCount, boolean avatar) {
-        r.set(l, t, rr, b);
-        c.drawRoundRect(r, 8 * d, 8 * d, paper);
         float x = l + 8 * d, y = t + 8 * d;
-        c.drawCircle(x + 4 * d, y + 4 * d, 4 * d, accent);              // the writer's aura
+        c.drawCircle(x + 4 * d, y + 4 * d, 4 * d, accent);              // the writer
         c.drawRoundRect(x + 12 * d, y + 2 * d, x + 40 * d, y + 6 * d, 2 * d, 2 * d, ink);
         if (lineCount > 0) lines(c, l + 8 * d, rr - 8 * d, y + 16 * d, lineCount);
     }

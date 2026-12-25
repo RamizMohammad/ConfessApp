@@ -28,12 +28,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
-            android:fontFamily="@font/newsreader"
             android:gravity="center"
             android:text="@string/letty_soon_title"
             android:textColor="@color/text_primary"
-            android:textSize="30sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.Headline" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -43,7 +41,6 @@
             android:paddingHorizontal="14dp"
             android:paddingVertical="6dp"
             android:text="@string/letty_soon_badge"
-            android:textAllCaps="true"
             android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
             android:textColor="@color/amber" />
 

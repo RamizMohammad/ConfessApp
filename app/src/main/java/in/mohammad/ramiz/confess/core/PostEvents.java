@@ -15,21 +15,26 @@ import in.mohammad.ramiz.confess.data.model.Post;
  */
 public final class PostEvents {
 
-    public enum Kind { CREATED, UPDATED, REMOVED, BLOCKED }
+    /** RESTORED: a REMOVED one is back (Undo, or the server couldn't delete it). */
+    public enum Kind { CREATED, UPDATED, REMOVED, RESTORED, BLOCKED }
 
     public static final class Change {
         @NonNull public final Kind kind;
         @NonNull public final String postId;
-        /** The new state for CREATED / UPDATED; null for REMOVED. */
+        /** The new state for CREATED / UPDATED / RESTORED; null for REMOVED. */
         public final Post post;
+        /** RESTORED because deleting failed: why. */
+        public final in.mohammad.ramiz.confess.data.api.ApiException error;
         /** BLOCKED: the person I just blocked (postId is "" then). */
         public final String alias;
 
         Change(@NonNull Kind kind, @NonNull String postId, Post post) {
-            this(kind, postId, post, null);
+            this(kind, postId, post, null, null);
         }
 
-        Change(@NonNull Kind kind, @NonNull String postId, Post post, String alias) {
+        Change(@NonNull Kind kind, @NonNull String postId, Post post, String alias,
+               in.mohammad.ramiz.confess.data.api.ApiException error) {
+            this.error = error;
             this.kind = kind;
             this.postId = postId;
             this.post = post;
@@ -60,11 +65,21 @@ public final class PostEvents {
 
     /** I blocked someone: every confession of theirs disappears from my lists. */
     public static void blocked(@NonNull String alias) {
-        CHANGES.setValue(new Change(Kind.BLOCKED, "", null, alias));
+        CHANGES.setValue(new Change(Kind.BLOCKED, "", null, alias, null));
     }
 
     /** Deleted by me, or reported by me (hidden for me). */
     public static void removed(@NonNull String postId) {
         CHANGES.setValue(new Change(Kind.REMOVED, postId, null));
+    }
+
+    /** Undo: put it back where it was. */
+    public static void restored(@NonNull Post post) {
+        CHANGES.setValue(new Change(Kind.RESTORED, post.postId, post.copy()));
+    }
+
+    /** The server couldn't delete it: back in the lists, and the feed says why. */
+    public static void notDeleted(@NonNull Post post, @NonNull in.mohammad.ramiz.confess.data.api.ApiException e) {
+        CHANGES.setValue(new Change(Kind.RESTORED, post.postId, post.copy(), null, e));
     }
 }

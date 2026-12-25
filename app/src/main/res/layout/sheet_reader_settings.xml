@@ -84,10 +84,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="@font/newsreader"
             android:gravity="center"
             android:textColor="@color/text_primary"
-            android:textSize="20sp" />
+            android:textSize="20sp"
+            android:fontFamily="@font/manrope"
+            android:textFontWeight="700" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/bigger"

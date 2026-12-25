@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ConfessDialog: icon disc · serif title · a line · (password) · amber button · quiet cancel. -->
+<!-- ConfessDialog: icon disc · title · a line · (password) · amber button · quiet cancel. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/card"
@@ -10,7 +10,7 @@
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/space_lg"
     android:paddingTop="@dimen/space_lg"
-    android:paddingBottom="@dimen/space_md">
+    android:paddingBottom="@dimen/space_12">
 
     <FrameLayout
         android:id="@+id/iconDisc"

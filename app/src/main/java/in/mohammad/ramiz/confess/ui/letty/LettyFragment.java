@@ -43,6 +43,7 @@ import in.mohammad.ramiz.confess.letty.android.Screens;
 import androidx.fragment.app.Fragment;
 import in.mohammad.ramiz.confess.ui.compose.ComposeActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Letty (beta). The chat never leaves the phone and isn't saved: leaving it forgets it.
@@ -188,9 +189,9 @@ public class LettyFragment extends Fragment {
         if (show) {
             v.setAlpha(0f);
             v.setVisibility(View.VISIBLE);
-            v.animate().alpha(1f).setDuration(220).start();
+            v.animate().alpha(1f).setDuration(Motion.SMALL).start();
         } else {
-            v.animate().alpha(0f).setDuration(180).withEndAction(() -> {
+            v.animate().alpha(0f).setDuration(Motion.SMALL).withEndAction(() -> {
                 v.setVisibility(View.GONE);
                 v.setAlpha(1f);
             }).start();
@@ -395,8 +396,8 @@ public class LettyFragment extends Fragment {
             b.draftCard.setAlpha(0f);
             b.draftCard.setTranslationY(24 * dp);
             b.draftCard.setVisibility(View.VISIBLE);
-            b.draftCard.animate().alpha(1f).translationY(0f).setDuration(320)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+            b.draftCard.animate().alpha(1f).translationY(0f).setDuration(Motion.PAGE)
+                    .setInterpolator(Motion.arrive()).start();
         } else {
             b.draftCard.setVisibility(View.VISIBLE);
         }
@@ -612,8 +613,8 @@ public class LettyFragment extends Fragment {
                     View row = h.v.row;
                     row.setAlpha(0f);
                     row.setTranslationY(dp(ctx, 12));
-                    row.animate().alpha(1f).translationY(0f).setDuration(260)
-                            .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();
+                    row.animate().alpha(1f).translationY(0f).setDuration(Motion.PAGE)
+                            .setInterpolator(Motion.arrive()).start();
                 }
             }
         }
@@ -642,7 +643,7 @@ public class LettyFragment extends Fragment {
                     android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofPropertyValuesHolder(d[i],
                             android.animation.PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, 0f, lift),
                             android.animation.PropertyValuesHolder.ofFloat(View.ALPHA, 0.35f, 1f));
-                    a.setDuration(360);
+                    a.setDuration(Motion.PAGE);
                     a.setStartDelay(i * 140L);
                     a.setRepeatMode(android.animation.ValueAnimator.REVERSE);
                     a.setRepeatCount(android.animation.ValueAnimator.INFINITE);

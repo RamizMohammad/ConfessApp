@@ -14,7 +14,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import in.mohammad.ramiz.confess.R;
@@ -36,14 +35,24 @@ import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 
 /**
  * S9 · A confession and its responses. Old: PostDetails (+ comment bottom sheet).
- * Opened with Nav.post(ctx, postId, toResponses) — from the feed, and later from
- * notifications and profiles.
+ * Opened with Nav.post(…). From a list the tapped confession moves up into this page and back down
+ * when it closes: its writer and its words are the same views in both (shared elements), everything
+ * else fades. If it can't go back to its row (scrolled away, deleted), the page simply fades.
  */
 public class PostDetailActivity extends BaseActivity implements DetailAdapter.Listener {
 
     public static final int MAX_RESPONSE = 500;           // server COMMENT_MAX
     private static final int COUNTER_FROM = 400;
     private static final int PREFETCH = 3;
+
+    /** Nav: the writer and the words move in from the list. */
+    public static final String EXTRA_MOVES = "moves";
+    /** The confession as the list showed it, for the page about to open. */
+    @Nullable private static Post seed;
+
+    public static void seed(@Nullable Post post) {
+        seed = post;
+    }
 
     private ActivityPostDetailBinding b;
     private PostDetailViewModel vm;
@@ -55,7 +64,13 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        boolean moves = getIntent().getBooleanExtra(EXTRA_MOVES, false);
+        Post seen = seed;
+        seed = null;
+        if (seen != null && !seen.postId.equals(getIntent().getStringExtra(Nav.EXTRA_POST_ID))) seen = null;
+        if (moves) setUpMove();
         super.onCreate(savedInstanceState);
+        if (moves && savedInstanceState == null && seen != null) holdMove();
         b = ActivityPostDetailBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeInsets.padTop(b.topBar);
@@ -71,6 +86,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         layout = new LinearLayoutManager(this);
         b.list.setLayoutManager(layout);
         b.list.setAdapter(adapter);
+        in.mohammad.ramiz.confess.ui.util.Motion.foldRows(b.list);
         b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
@@ -146,7 +162,65 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
                     }
                 }));
 
-        vm.start(postId);
+        vm.start(postId, seen);
+    }
+
+    // ── The move ─────────────────────────────────────────────────────────────
+
+    private static final long MOVE_MS = 420;
+    private boolean held = false;
+
+    /** Writer and words travel; the rest of the page fades in around them. */
+    private void setUpMove() {
+        android.view.Window w = getWindow();
+        android.view.animation.Interpolator arrive = in.mohammad.ramiz.confess.ui.util.Motion.arrive();
+        w.setSharedElementEnterTransition(travel(MOVE_MS, arrive));
+        w.setSharedElementReturnTransition(travel(in.mohammad.ramiz.confess.ui.util.Motion.PAGE, arrive));
+        android.transition.Fade come = new android.transition.Fade();
+        come.setDuration(in.mohammad.ramiz.confess.ui.util.Motion.PAGE);
+        come.setStartDelay(80);
+        come.excludeTarget(android.R.id.statusBarBackground, true);
+        come.excludeTarget(android.R.id.navigationBarBackground, true);
+        w.setEnterTransition(come);
+        android.transition.Fade go = new android.transition.Fade();
+        go.setDuration(in.mohammad.ramiz.confess.ui.util.Motion.TOUCH);
+        go.excludeTarget(android.R.id.statusBarBackground, true);
+        go.excludeTarget(android.R.id.navigationBarBackground, true);
+        w.setReturnTransition(go);
+        w.setTransitionBackgroundFadeDuration(in.mohammad.ramiz.confess.ui.util.Motion.SMALL);
+        androidx.core.app.ActivityCompat.setEnterSharedElementCallback(this, new androidx.core.app.SharedElementCallback() {
+            @Override
+            public void onMapSharedElements(java.util.List<String> names, java.util.Map<String, View> views) {
+                // Going back with the confession scrolled off the top: nothing to move, just fade.
+                RecyclerView.ViewHolder h = b == null ? null : b.list.findViewHolderForAdapterPosition(0);
+                if (h == null || h.itemView.getTop() < -h.itemView.getHeight() / 3) {
+                    names.clear();
+                    views.clear();
+                }
+            }
+        });
+    }
+
+    @NonNull
+    private static android.transition.Transition travel(long ms, @NonNull android.view.animation.Interpolator curve) {
+        android.transition.ChangeBounds move = new android.transition.ChangeBounds();
+        move.setResizeClip(true);                               // a long one opens downwards as it moves
+        move.setDuration(ms);
+        move.setInterpolator(curve);
+        return move;
+    }
+
+    /** The move starts once the confession is laid out here, and never waits long. */
+    private void holdMove() {
+        held = true;
+        supportPostponeEnterTransition();
+        getWindow().getDecorView().postDelayed(this::letMove, 350);
+    }
+
+    private void letMove() {
+        if (!held) return;
+        held = false;
+        supportStartPostponedEnterTransition();
     }
 
     // ── Render ───────────────────────────────────────────────────────────────
@@ -190,16 +264,39 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
             }
         }
 
+        if (content) showLight(s.post);
         adapter.submit(s, vm, () -> {
+            if (content && held) {
+                b.list.getViewTreeObserver().addOnPreDrawListener(new android.view.ViewTreeObserver.OnPreDrawListener() {
+                    @Override public boolean onPreDraw() {
+                        b.list.getViewTreeObserver().removeOnPreDrawListener(this);
+                        letMove();
+                        return true;
+                    }
+                });
+            }
             if (content && firstContent) {
                 firstContent = false;
-                if (toResponses) {
-                    toResponses = false;
-                    jumpToResponses(s.post.commentsEnabled);
-                }
+                if (toResponses && s.post.commentsEnabled) focusInput();
+            }
+            // "Respond" in the list: down to the answers, once they're here to go to
+            if (content && toResponses && (!s.comments.isEmpty() || s.footer != PostDetailViewModel.Footer.LOADING)) {
+                toResponses = false;
+                jumpToResponses(false);
             }
             maybeLoadMore();
         });
+    }
+
+    @Nullable private String lit;
+
+    /** The page's light is the confession's mood. */
+    private void showLight(@NonNull Post p) {
+        String mood = in.mohammad.ramiz.confess.ui.feed.Moods.known(p.mood) ? p.mood : "";
+        if (mood.equals(lit)) return;
+        lit = mood;
+        if (mood.isEmpty()) b.light.setPlace(in.mohammad.ramiz.confess.ui.components.PageLightView.HOME, false);
+        else b.light.setMood(mood, false);
     }
 
     private void showState(int icon, String title, String body, int action, View.OnClickListener click) {
@@ -220,10 +317,12 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
     private void jumpToResponses(boolean focusInput) {
         int header = adapter.headerPosition();
         if (header >= 0) layout.scrollToPositionWithOffset(header, 0);
-        if (focusInput) {
-            b.input.requestFocus();
-            WindowCompat.getInsetsController(getWindow(), b.input).show(WindowInsetsCompat.Type.ime());
-        }
+        if (focusInput) focusInput();
+    }
+
+    private void focusInput() {
+        b.input.requestFocus();
+        WindowCompat.getInsetsController(getWindow(), b.input).show(WindowInsetsCompat.Type.ime());
     }
 
     // ── Response input ───────────────────────────────────────────────────────
@@ -249,7 +348,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         b.send.setEnabled(!busy && (n > 0 || gif != null) && n <= MAX_RESPONSE);
         b.counter.setVisibility(n >= COUNTER_FROM ? View.VISIBLE : View.GONE);
         b.counter.setText(getString(R.string.response_counter, n, MAX_RESPONSE));
-        b.counter.setTextColor(ContextCompat.getColor(this, n > MAX_RESPONSE ? R.color.brick : R.color.text_muted));
+        b.counter.setTextColor(ContextCompat.getColor(this, n > MAX_RESPONSE ? R.color.brick_text : R.color.text_muted));
     }
 
     private void send() {
@@ -279,7 +378,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         b.notice.setBackgroundResource(soft ? R.drawable.bg_plate_amber : R.drawable.bg_plate_error);
         b.noticeIcon.setImageResource(soft ? R.drawable.ic_shield : R.drawable.ic_alert);
         b.noticeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
-                ContextCompat.getColor(this, soft ? R.color.amber : R.color.brick)));
+                ContextCompat.getColor(this, soft ? R.color.amber : R.color.brick_text)));
         b.noticeText.setText(message);
         b.notice.setVisibility(View.VISIBLE);
     }
@@ -291,12 +390,10 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         if (post == null) return;
         PostMenu.show(anchor, post, new PostMenu.Listener() {
             @Override public void onDelete(@NonNull Post p) {
-                new MaterialAlertDialogBuilder(PostDetailActivity.this)
-                        .setTitle(R.string.delete_title)
-                        .setMessage(R.string.delete_body)
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .setPositiveButton(R.string.action_delete, (d, w) -> vm.deletePost())
-                        .show();
+                // Closes at once; the page before it shows "Confession deleted" with Undo
+                vm.leaving();
+                in.mohammad.ramiz.confess.ui.feed.UndoDelete.startAndClose(PostDetailActivity.this, p);
+                finish();
             }
             @Override public void onReportPost(@NonNull Post p) {
                 ReportSheet.showIn(getSupportFragmentManager(), p.postId);
@@ -362,11 +459,15 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         String alias = c.author != null && c.author.alias != null ? c.author.alias : "";
         PostMenu.showResponse(anchor, alias, c.isMine, vm.canDelete(c), new PostMenu.ResponseListener() {
             @Override public void onDelete() {
-                new MaterialAlertDialogBuilder(PostDetailActivity.this)
-                        .setTitle(R.string.response_delete_title)
-                        .setMessage(R.string.response_delete_body)
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .setPositiveButton(R.string.action_delete, (d, w) -> vm.deleteComment(c))
+                in.mohammad.ramiz.confess.ui.components.ConfessDialog.with(PostDetailActivity.this)
+                        .title(R.string.response_delete_title)
+                        .body(R.string.response_delete_body)
+                        .danger()
+                        .primary(R.string.action_delete, d -> {
+                            d.dismiss();
+                            vm.deleteComment(c);
+                        })
+                        .secondary(R.string.action_cancel, null)
                         .show();
             }
             @Override public void onReport() {

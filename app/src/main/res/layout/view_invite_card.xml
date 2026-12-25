@@ -29,8 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:fontFamily="@font/jetbrainsmono"
-            android:letterSpacing="0.3"
+            android:fontFamily="@font/manrope"
             android:text="@string/invite_card_kicker"
             android:textColor="@color/amber"
             android:textSize="12sp" />
@@ -100,8 +99,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/jetbrainsmono"
-            android:letterSpacing="0.2"
+            android:fontFamily="@font/manrope"
             android:text="@string/invite_card_code_label"
             android:textColor="@color/text_secondary"
             android:textSize="9sp" />
@@ -111,8 +109,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:fontFamily="@font/jetbrainsmono"
-            android:letterSpacing="0.12"
+            android:fontFamily="@font/manrope"
             android:textColor="@color/amber"
             android:textSize="22sp"
             android:textStyle="bold"
@@ -123,7 +120,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
-        android:fontFamily="@font/jetbrainsmono"
+        android:fontFamily="@font/manrope"
         android:text="@string/invite_card_footer"
         android:textColor="@color/text_muted"
         android:textSize="10sp" />

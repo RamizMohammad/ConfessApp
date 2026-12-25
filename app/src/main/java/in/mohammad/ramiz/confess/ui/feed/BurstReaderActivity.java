@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 
@@ -27,7 +26,6 @@ import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.core.PostEvents;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiException;
-import in.mohammad.ramiz.confess.data.api.ErrorCode;
 import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.data.repo.PostRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityBurstReaderBinding;
@@ -167,7 +165,7 @@ public class BurstReaderActivity extends BaseActivity
     /** "@alias", "73 of 217 · oldest first", progress and the buttons. */
     private void chrome() {
         int total = Math.max(entry.total, entry.posts.size());
-        b.title.setText("@" + alias);
+        b.title.setText(alias);
         b.loading.setVisibility(entry.posts.isEmpty() ? View.VISIBLE : View.GONE);
         b.sub.setText(total > 0 ? getString(R.string.burst_reader_position, Math.min(page + 1, total), total) : "");
         b.prev.setEnabled(page > 0);
@@ -216,6 +214,11 @@ public class BurstReaderActivity extends BaseActivity
     }
 
     @Override
+    public void onOpenFrom(@NonNull Post post, boolean toResponses, @NonNull ItemConfessionCardBinding row) {
+        Nav.post(this, post, toResponses, row);
+    }
+
+    @Override
     public void onAuthor(@NonNull Post post) {
         if (post.author != null && post.author.alias != null) Nav.profile(this, post.author.alias);
     }
@@ -240,27 +243,12 @@ public class BurstReaderActivity extends BaseActivity
     @Override
     public void onMore(@NonNull Post post, @NonNull View anchor) {
         PostMenu.show(anchor, post, new PostMenu.Listener() {
-            @Override public void onDelete(@NonNull Post p) { confirmDelete(p); }
+            @Override public void onDelete(@NonNull Post p) { UndoDelete.start(BurstReaderActivity.this, p, b.bottomBar); }
             @Override public void onReportPost(@NonNull Post p) { ReportSheet.showIn(getSupportFragmentManager(), p.postId); }
             @Override public void onReportUser(@NonNull Post p, @NonNull String a) {
                 ReportSheet.showUser(getSupportFragmentManager(), a);
             }
         });
-    }
-
-    private void confirmDelete(@NonNull Post post) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_title)
-                .setMessage(R.string.delete_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (d, w) -> repo.delete(post.postId, new ApiCallback<JsonObject>() {
-                    @Override public void onSuccess(JsonObject data) { PostEvents.removed(post.postId); }
-                    @Override public void onError(ApiException e) {
-                        if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(post.postId);
-                        else sayError(e);
-                    }
-                }))
-                .show();
     }
 
     // ── ReportSheet.Outcome ───────────────────────────────────────────────
@@ -330,6 +318,7 @@ public class BurstReaderActivity extends BaseActivity
             PostCardBinder.bind(h.card, entry.posts.get(position), BurstReaderActivity.this);
             h.card.text.setMaxLines(Integer.MAX_VALUE);             // the whole confession here
             h.card.text.setEllipsize(null);
+            h.card.card.setLine(false);
         }
 
         @Override

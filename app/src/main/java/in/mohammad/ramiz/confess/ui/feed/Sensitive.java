@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import in.mohammad.ramiz.confess.data.model.Post;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Sensitive confessions (the server scored them at or above its threshold) are blurred until
@@ -44,7 +45,7 @@ public final class Sensitive {
     /** The blur melts away. */
     static void unblur(@NonNull View[] views, float from) {
         ValueAnimator a = ValueAnimator.ofFloat(from, 0f);
-        a.setDuration(320);
+        a.setDuration(Motion.PAGE);
         a.addUpdateListener(x -> {
             float r = (float) x.getAnimatedValue();
             for (View v : views) blur(v, r);

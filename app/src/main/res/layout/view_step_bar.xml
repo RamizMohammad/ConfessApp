@@ -1,40 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Onboarding top bar: back · "STEP n OF m" with progress dots. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Onboarding top bar: back · "Step n of m", and under it one bar for each step (filled in code: StepBar). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="@dimen/toolbar_height"
-    android:paddingHorizontal="@dimen/space_sm">
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/back"
-        style="@style/Widget.Confess.IconButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="start|center_vertical"
-        android:contentDescription="@string/action_back"
-        app:icon="@drawable/ic_arrow_left" />
+    android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/toolbar_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_sm">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/action_back"
+            app:icon="@drawable/ic_arrow_left" />
 
         <TextView
             android:id="@+id/stepText"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_secondary" />
-
-        <LinearLayout
-            android:id="@+id/dots"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal" />
+            android:layout_marginStart="@dimen/space_xs"
+            android:layout_weight="1"
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+            android:textColor="@color/text_primary"
+            tools:text="Step 2 of 3" />
     </LinearLayout>
-</FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/steps"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:layout_marginHorizontal="@dimen/margin_screen"
+        android:importantForAccessibility="no"
+        android:orientation="horizontal" />
+</LinearLayout>

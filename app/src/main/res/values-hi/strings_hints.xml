@@ -7,7 +7,7 @@
     <string name="hint_counter">%2$d में से %1$d</string>
     <string name="hint_drawer">मेन्यू के लिए दाईं ओर स्वाइप करें\nहर पेज और क्विक सेटिंग, बस एक स्वाइप दूर।</string>
     <string name="hint_journey_pill">आज का टास्क\nचार हफ़्ते तक रोज़ एक छोटा टास्क। हर टास्क पर पॉइंट मिलते हैं।</string>
-    <string name="hint_scope">Everyone या Following\nअपनी फ़ीड यहाँ से बदलें।</string>
+    <string name="hint_scope">Everyone, Following, Books\nअपनी फ़ीड यहाँ से बदलें।</string>
     <string name="hint_story_add">अपनी स्टोरी में जोड़ें\nकोई भी कन्फ़ेशन एक टैप में अपनी स्टोरी पर शेयर करें।</string>
     <string name="hint_me_journey">आपकी Journey\nआपके पॉइंट, इस हफ़्ते के दिन और आज का टास्क, सब एक जगह।</string>
     <string name="hint_story_like">स्टोरी लाइक करें\nदिल पर टैप करें, या और रिएक्शन के लिए दबाकर रखें।</string>

@@ -33,6 +33,7 @@ import in.mohammad.ramiz.confess.ui.components.AvatarGallery;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.avatar.ConmojiActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * S5 · Pick a face that isn't yours: a ready-made illustrated look (12 of them here, all in the
@@ -117,7 +118,7 @@ public class AvatarActivity extends BaseActivity {
         b.aboutInput.setText(draft.about);
 
         b.random.setOnClickListener(v -> {
-            b.random.animate().rotationBy(180f).setDuration(260).start();
+            b.random.animate().rotationBy(180f).setDuration(Motion.PAGE).start();
             selectDesigned((build == 0 ? AvatarSpec.random(random) : AvatarSpec.random(random, build)).encode(), true);
         });
         b.enter.setOnClickListener(v -> register());
@@ -211,7 +212,7 @@ public class AvatarActivity extends BaseActivity {
             Haptics.tick(this);
             b.preview.setScaleX(0.9f);
             b.preview.setScaleY(0.9f);
-            b.preview.animate().scaleX(1f).scaleY(1f).setDuration(220).start();
+            b.preview.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start();
         }
         OnboardingDraft draft = OnboardingDraft.get();
         if (draft != null) draft.avatar = chosen;

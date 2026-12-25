@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.TextView;
@@ -23,6 +22,7 @@ import java.util.List;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.PopupReactionsBinding;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Tap-and-hold the heart → a floating bar of five reactions above it.
@@ -115,8 +115,8 @@ public final class ReactionPicker {
             e.setScaleX(0.3f);                                       // pop in one after another
             e.setScaleY(0.3f);
             e.setAlpha(0f);
-            e.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(30L * i).setDuration(220)
-                    .setInterpolator(new OvershootInterpolator(2.2f)).start();
+            e.animate().scaleX(1f).scaleY(1f).alpha(1f).setStartDelay(30L * i).setDuration(Motion.SMALL)
+                    .setInterpolator(Motion.spring()).start();
             b.row.addView(e);
             items.add(e);
         }
@@ -166,10 +166,10 @@ public final class ReactionPicker {
 
     private void setHovered(int i) {
         if (i == hovered) return;
-        if (hovered >= 0) items.get(hovered).animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(120).start();
+        if (hovered >= 0) items.get(hovered).animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(Motion.TOUCH).start();
         hovered = i;
         if (i >= 0) {
-            items.get(i).animate().scaleX(1.35f).scaleY(1.35f).translationY(-8 * d).setDuration(120).start();
+            items.get(i).animate().scaleX(1.35f).scaleY(1.35f).translationY(-8 * d).setDuration(Motion.TOUCH).start();
             b.label.setText(Reactions.label(Reactions.KEYS[i]));
             b.label.setVisibility(View.VISIBLE);
             Haptics.tick(ctx);

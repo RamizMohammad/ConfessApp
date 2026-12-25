@@ -17,6 +17,7 @@ import in.mohammad.ramiz.confess.databinding.ItemNavTabBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.home.NavBar;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -216,7 +217,7 @@ public class NavBarSettingsActivity extends BaseActivity {
         boolean glass = NavBar.material(this) == NavBar.MATERIAL_GLASS;
         if (animate && NavBar.animate(this)) {
             android.transition.TransitionManager.beginDelayedTransition((ViewGroup) b.navPreviewFrame.getParent(),
-                    new android.transition.AutoTransition().setDuration(220));
+                    new android.transition.AutoTransition().setDuration(Motion.SMALL));
         }
         NavBar.applyLook(this, b.navPreview);
         b.navGlassBox.setVisibility(glass ? android.view.View.VISIBLE : android.view.View.GONE);

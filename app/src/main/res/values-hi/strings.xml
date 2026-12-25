@@ -19,8 +19,8 @@
     <string name="read_more">और पढ़ें</string>
     <string name="error_generic">हमारी तरफ़ कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
     <string name="error_offline">आप ऑफ़लाइन हैं। आपके शब्द इंतज़ार करेंगे।</string>
-    <string name="sensitive_cover">संवेदनशील · पढ़ने के लिए टैप करें</string>
-    <string name="sensitive_mine">दूसरों को यह धुंधला दिखता है — यह संवेदनशील हो सकता है</string>
+    <string name="sensitive_cover">संवेदनशील, पढ़ने के लिए टैप करें</string>
+    <string name="sensitive_mine">दूसरों को यह धुंधला दिखता है। यह संवेदनशील हो सकता है।</string>
     <string name="score_explain">संवेदनशीलता %1$d / 100। %2$d या उससे ज़्यादा होने पर कन्फ़ेशन तब तक धुंधला रहता है जब तक कोई उसे टैप न करे।</string>
     <string name="score_explain_blurred">संवेदनशीलता %1$d / 100 — पढ़ने वालों के लिए टैप करने तक धुंधला (%2$d से)।</string>
     <string name="cd_score">संवेदनशीलता स्कोर 100 में से %1$d</string>

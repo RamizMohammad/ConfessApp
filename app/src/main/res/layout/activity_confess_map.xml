@@ -51,12 +51,10 @@
             android:layout_marginHorizontal="@dimen/space_sm"
             android:layout_weight="1"
             android:background="@drawable/bg_map_chip"
-            android:fontFamily="@font/newsreader"
             android:gravity="center"
             android:text="@string/map_title"
             android:textColor="@color/text_primary"
-            android:textSize="19sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
 
         <ImageButton
             android:id="@+id/ghost"
@@ -309,11 +307,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:fontFamily="@font/newsreader"
             android:text="@string/map_intro_title"
             android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
         <TextView
             android:layout_width="match_parent"

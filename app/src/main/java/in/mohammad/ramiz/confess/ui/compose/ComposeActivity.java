@@ -56,6 +56,7 @@ import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.entry.GuidelinesActivity;
 import in.mohammad.ramiz.confess.ui.feed.Moods;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 import retrofit2.Call;
 
@@ -265,9 +266,9 @@ public class ComposeActivity extends BaseActivity {
         if (show) {
             b.options.setVisibility(View.VISIBLE);
             b.options.setTranslationX(w);
-            b.options.animate().translationX(0).setDuration(220).start();
+            b.options.animate().translationX(0).setDuration(Motion.SMALL).start();
         } else {
-            b.options.animate().translationX(w).setDuration(200)
+            b.options.animate().translationX(w).setDuration(Motion.SMALL)
                     .withEndAction(() -> b.options.setVisibility(View.GONE)).start();
         }
         b.writeActions.setVisibility(show ? View.GONE : View.VISIBLE);
@@ -459,7 +460,7 @@ public class ComposeActivity extends BaseActivity {
                     b.gifAttach.setAlpha(0f);
                     b.gifAttach.setScaleX(0.96f);
                     b.gifAttach.setScaleY(0.96f);
-                    b.gifAttach.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220).start();
+                    b.gifAttach.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start();
                 }
             }
         } else {
@@ -646,7 +647,7 @@ public class ComposeActivity extends BaseActivity {
         if (b.draftStamp.getVisibility() != View.VISIBLE) {
             b.draftStamp.setAlpha(0f);
             b.draftStamp.setVisibility(View.VISIBLE);
-            b.draftStamp.animate().alpha(1f).setDuration(200).start();
+            b.draftStamp.animate().alpha(1f).setDuration(Motion.SMALL).start();
         }
     }
 
@@ -746,7 +747,7 @@ public class ComposeActivity extends BaseActivity {
 
         b.moderation.setAlpha(0f);
         b.moderation.setVisibility(View.VISIBLE);
-        b.moderation.animate().alpha(1f).setDuration(200).start();
+        b.moderation.animate().alpha(1f).setDuration(Motion.SMALL).start();
         b.scroll.post(() -> b.scroll.smoothScrollTo(0, b.moderation.getBottom()));
     }
 
@@ -777,7 +778,7 @@ public class ComposeActivity extends BaseActivity {
         }
         for (int i = 0; i < b.moods.getChildCount(); i++) b.moods.getChildAt(i).setEnabled(!on);
         for (int i = 0; i < b.pollDuration.getChildCount(); i++) b.pollDuration.getChildAt(i).setEnabled(!on);
-        b.paper.animate().alpha(on ? 0.7f : 1f).setDuration(200).start();
+        b.paper.animate().alpha(on ? 0.7f : 1f).setDuration(Motion.SMALL).start();
         updateButton();
     }
 

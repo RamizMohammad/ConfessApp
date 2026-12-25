@@ -13,7 +13,6 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/margin_screen"
         android:text="@string/welcome_peek_sample"
-        android:textAllCaps="true"
         android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
         android:textColor="@color/text_secondary" />
 
@@ -45,6 +44,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/join"
+        style="@style/Widget.Confess.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/margin_screen"

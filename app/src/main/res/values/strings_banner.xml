@@ -2,13 +2,13 @@
 <resources>
     <string name="banner_title">Your banner</string>
     <string name="banner_sub">The background of your Me page and profile, drawn just for you.</string>
-    <string name="banner_pattern">PATTERN</string>
-    <string name="banner_colour">COLOUR</string>
-    <string name="banner_blend">BLEND WITH</string>
+    <string name="banner_pattern">Pattern</string>
+    <string name="banner_colour">Colour</string>
+    <string name="banner_blend">Blend with</string>
     <string name="banner_blend_none">None</string>
-    <string name="banner_mood">MOOD</string>
-    <string name="banner_strength">PATTERN STRENGTH</string>
-    <string name="banner_motion">MOTION</string>
+    <string name="banner_mood">Mood</string>
+    <string name="banner_strength">Pattern strength</string>
+    <string name="banner_motion">Motion</string>
     <string name="banner_auto">Match my avatar</string>
     <string name="banner_auto_on">Matching your avatar</string>
     <string name="banner_label">%1$s · %2$s</string>

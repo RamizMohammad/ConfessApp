@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One shimmering placeholder card (shown 3× while the first page loads). -->
+<!-- One confession while the first page loads: lines where the words will be, no card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="@dimen/margin_screen"
-    android:layout_marginVertical="@dimen/space_sm"
-    android:background="@drawable/bg_skeleton_card"
     android:orientation="vertical"
-    android:padding="@dimen/paper_padding">
+    android:paddingHorizontal="@dimen/margin_screen"
+    android:paddingTop="22dp"
+    android:paddingBottom="22dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,8 +15,8 @@
         android:orientation="horizontal">
 
         <View
-            android:layout_width="@dimen/avatar_sm"
-            android:layout_height="@dimen/avatar_sm"
+            android:layout_width="@dimen/avatar_post"
+            android:layout_height="@dimen/avatar_post"
             android:background="@drawable/bg_skeleton_circle" />
 
         <LinearLayout
@@ -28,12 +27,12 @@
 
             <View
                 android:layout_width="110dp"
-                android:layout_height="10dp"
+                android:layout_height="11dp"
                 android:background="@drawable/bg_skeleton_block" />
 
             <View
-                android:layout_width="56dp"
-                android:layout_height="8dp"
+                android:layout_width="64dp"
+                android:layout_height="9dp"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_skeleton_block" />
         </LinearLayout>
@@ -41,37 +40,37 @@
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="14dp"
-        android:layout_marginTop="@dimen/space_md"
+        android:layout_height="15dp"
+        android:layout_marginTop="22dp"
         android:background="@drawable/bg_skeleton_block" />
 
     <View
         android:layout_width="match_parent"
-        android:layout_height="14dp"
-        android:layout_marginTop="10dp"
+        android:layout_height="15dp"
+        android:layout_marginTop="17dp"
         android:background="@drawable/bg_skeleton_block" />
 
     <View
-        android:layout_width="180dp"
-        android:layout_height="14dp"
-        android:layout_marginTop="10dp"
+        android:layout_width="190dp"
+        android:layout_height="15dp"
+        android:layout_marginTop="17dp"
         android:background="@drawable/bg_skeleton_block" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
+        android:layout_marginTop="26dp"
         android:orientation="horizontal">
 
         <View
             android:layout_width="44dp"
-            android:layout_height="10dp"
+            android:layout_height="11dp"
             android:background="@drawable/bg_skeleton_block" />
 
         <View
             android:layout_width="44dp"
-            android:layout_height="10dp"
-            android:layout_marginStart="@dimen/space_md"
+            android:layout_height="11dp"
+            android:layout_marginStart="@dimen/space_lg"
             android:background="@drawable/bg_skeleton_block" />
     </LinearLayout>
 </LinearLayout>

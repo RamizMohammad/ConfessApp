@@ -356,10 +356,7 @@ public class SideDrawer extends FrameLayout {
     private void section(@StringRes int title) {
         TextView t = new TextView(getContext());
         t.setText(title);
-        t.setAllCaps(true);
-        t.setLetterSpacing(0.12f);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+        t.setTextAppearance(R.style.TextAppearance_Confess_MetaSmall);
         t.setTextColor(ContextCompat.getColor(getContext(), R.color.text_muted));
         int h = Math.round(20 * density);
         t.setPadding(h, Math.round(18 * density), h, Math.round(6 * density));

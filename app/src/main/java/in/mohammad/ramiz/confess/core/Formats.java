@@ -23,6 +23,11 @@ public final class Formats {
         return String.valueOf(n);
     }
 
+    /** A number in a badge: 1 … 99, then "99+". */
+    public static String badge(long n) {
+        return n > 99 ? "99+" : String.valueOf(Math.max(0, n));
+    }
+
     private static String trim(double v) {
         String s = String.format(Locale.US, "%.1f", Math.floor(v * 10) / 10);
         return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;

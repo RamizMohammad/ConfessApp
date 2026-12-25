@@ -234,10 +234,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:fontFamily="@font/newsreader"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="32sp"
+                                android:fontFamily="@font/manrope"
+                                android:textFontWeight="700"
                                 tools:text="12" />
                         </LinearLayout>
 
@@ -282,10 +283,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:fontFamily="@font/newsreader"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/amber"
                                 android:textSize="32sp"
+                                android:fontFamily="@font/manrope"
+                                android:textFontWeight="700"
                                 tools:text="12" />
                         </LinearLayout>
 
@@ -330,10 +332,11 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="4dp"
-                                android:fontFamily="@font/newsreader"
                                 android:includeFontPadding="false"
                                 android:textColor="@color/text_primary"
                                 android:textSize="32sp"
+                                android:fontFamily="@font/manrope"
+                                android:textFontWeight="700"
                                 tools:text="12" />
                         </LinearLayout>
                     </LinearLayout>
@@ -638,9 +641,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/space_sm"
-                                android:fontFamily="@font/newsreader"
                                 android:textColor="@color/text_primary"
                                 android:textSize="24sp"
+                                android:fontFamily="@font/manrope"
+                                android:textFontWeight="700"
                                 tools:text="14" />
 
                             <ImageView
@@ -704,9 +708,10 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/space_sm"
-                                android:fontFamily="@font/newsreader"
                                 android:textColor="@color/text_primary"
                                 android:textSize="24sp"
+                                android:fontFamily="@font/manrope"
+                                android:textFontWeight="700"
                                 tools:text="14" />
 
                             <ImageView

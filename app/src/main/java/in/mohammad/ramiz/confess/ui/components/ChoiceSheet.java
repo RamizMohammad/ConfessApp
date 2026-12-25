@@ -21,11 +21,13 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.ItemChoiceOptionBinding;
 import in.mohammad.ramiz.confess.databinding.SheetChoiceBinding;
+import in.mohammad.ramiz.confess.ui.theme.Recolor;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Confess's own "pick one" sheet, instead of the system's plain list dialogs: a title and a
- * line about it, options as paper-dark plates (icon tile · title / a line · amber check on the
- * current one), easing in one after another.
+ * line about it, the options as plain rows (icon tile · title / a line · a check and a wash of amber
+ * on the current one), coming in one after another.
  *
  *   ChoiceSheet.with(ctx).title(R.string.x)
  *           .option(R.drawable.ic_bell, "Phone's default", "Whatever your phone uses", true, () -> …)
@@ -175,7 +177,7 @@ public final class ChoiceSheet {
                 r.tile.setVisibility(View.GONE);
             }
             if (o.danger) {
-                int brick = ContextCompat.getColor(ctx, R.color.brick);
+                int brick = ContextCompat.getColor(ctx, R.color.brick_text);
                 r.label.setTextColor(brick);
                 r.icon.setImageTintList(ColorStateList.valueOf(brick));
             }
@@ -195,7 +197,7 @@ public final class ChoiceSheet {
                 v.postDelayed(() -> {                        // let the check land before it closes
                     d.dismiss();
                     if (o.onPick != null) o.onPick.run();
-                }, 140);
+                }, Motion.TOUCH);
             });
             rows.add(r);
             s.options.addView(r.getRoot());
@@ -209,7 +211,8 @@ public final class ChoiceSheet {
             s.confirm.setText(confirmLabel);
             s.confirm.setEnabled(chosen[0] >= 0);
             if (confirmDanger) {
-                s.confirm.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brick)));
+                s.confirm.setBackgroundResource(R.drawable.bg_button_delete);
+                s.confirm.setTextColor(ContextCompat.getColorStateList(ctx, R.color.sl_button_delete_text));
             }
             s.confirm.setOnClickListener(v -> {
                 if (chosen[0] < 0) return;
@@ -223,10 +226,7 @@ public final class ChoiceSheet {
 
         // Options ease in one after another.
         for (int i = 0; i < rows.size(); i++) {
-            View v = rows.get(i).getRoot();
-            v.setAlpha(0f);
-            v.setTranslationY(ctx.getResources().getDisplayMetrics().density * 12);
-            v.animate().alpha(1f).translationY(0f).setStartDelay(60L + 40L * i).setDuration(260).start();
+            Motion.rise(rows.get(i).getRoot(), 60L + Motion.STEP * Math.min(i, 8));
         }
 
         d.setContentView(s.getRoot());
@@ -243,15 +243,11 @@ public final class ChoiceSheet {
             ItemChoiceOptionBinding r = rows.get(i);
             boolean on = i == index;
             r.row.setBackgroundResource(on ? R.drawable.bg_choice_option_on : R.drawable.bg_choice_option);
+            if (on) Recolor.drawable(r.row.getBackground().mutate());
             r.check.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
             r.row.setSelected(on);
             if (!options.get(i).danger) r.icon.setImageTintList(ColorStateList.valueOf(on ? amber : plain));
-            if (on) {
-                r.check.setScaleX(0.4f);
-                r.check.setScaleY(0.4f);
-                r.check.animate().scaleX(1f).scaleY(1f).setDuration(180)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
-            }
+            if (on) Motion.pop(r.check);
         }
     }
 }

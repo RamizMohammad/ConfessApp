@@ -32,8 +32,8 @@
             android:layout_marginStart="@dimen/space_xs"
             android:gravity="center_vertical"
             android:text="@string/nprefs_title"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_secondary" />
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+            android:textColor="@color/text_primary" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView

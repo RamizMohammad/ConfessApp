@@ -24,7 +24,7 @@ import retrofit2.Call;
  * more as the reader nears the end of what's loaded. A burst of 217 is one group; only the sets
  * actually reached are ever fetched.
  *
- * Shared by every screen showing the same burst (feed slider, stack card, reader), so a page
+ * Shared by every screen showing the same burst (feed slider, stack row, reader), so a page
  * loaded in one is there in the other. The first set is kept on the phone (LocalStore) so a
  * burst opens at once next time; it's refreshed quietly the first time it's shown again.
  * Reactions and removals anywhere ({@link PostEvents}) are applied here too.
@@ -47,6 +47,8 @@ public final class BurstStore {
         public int total;
         public boolean done, loading, failed;
         @Nullable String cursor;
+        /** Where a removed one was, for Undo. */
+        final Map<String, Integer> removedAt = new HashMap<>();
         /** Shown from the phone's copy: fetch the first set again once, for fresh counts. */
         boolean stale;
 
@@ -193,11 +195,20 @@ public final class BurstStore {
                     continue;
                 }
                 int i = indexOf(e, c.postId);
+                if (c.kind == PostEvents.Kind.RESTORED && c.post != null) {
+                    Integer at = e.removedAt.remove(c.postId);
+                    if (at == null || i >= 0) continue;
+                    e.posts.add(Math.min(at, e.posts.size()), c.post.copy());
+                    e.total++;
+                    notifyChanged(e.key);
+                    continue;
+                }
                 if (i < 0) continue;
                 if (c.kind == PostEvents.Kind.UPDATED && c.post != null) {
                     e.posts.set(i, c.post.copy());
                     notifyChanged(e.key);
                 } else if (c.kind == PostEvents.Kind.REMOVED) {
+                    e.removedAt.put(c.postId, i);
                     e.posts.remove(i);
                     e.total = Math.max(0, e.total - 1);
                     notifyChanged(e.key);
@@ -226,7 +237,7 @@ public final class BurstStore {
     private static void addUnique(@NonNull Entry e, @Nullable List<Post> incoming) {
         if (incoming == null) return;
         for (Post p : incoming) {
-            if (p != null && p.postId != null && indexOf(e, p.postId) < 0) e.posts.add(p);
+            if (p != null && p.postId != null && !UndoDelete.hidden(p.postId) && indexOf(e, p.postId) < 0) e.posts.add(p);
         }
     }
 

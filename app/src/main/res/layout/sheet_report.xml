@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Report a confession: pick a reason → it is hidden for you and sent to moderators. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
@@ -17,20 +16,11 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal" />
 
-        <ImageView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_icon_tile"
-            android:importantForAccessibility="no"
-            android:padding="13dp"
-            android:src="@drawable/ic_flag"
-            app:tint="@color/brick" />
-
         <TextView
             android:id="@+id/title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
+            android:layout_marginTop="@dimen/space_xs"
             android:text="@string/report_title"
             android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
             android:textColor="@color/text_primary" />
@@ -83,13 +73,11 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/send"
-            style="@style/Widget.Confess.Button.Danger"
+            style="@style/Widget.Confess.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_lg"
             android:enabled="false"
-            android:text="@string/report_send"
-            app:icon="@drawable/ic_flag"
-            app:iconGravity="textStart" />
+            android:text="@string/report_send" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

@@ -21,6 +21,7 @@ import in.mohammad.ramiz.confess.databinding.ActivityLanguageBinding;
 import in.mohammad.ramiz.confess.databinding.ItemLanguageBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Settings → Language: Confess in your language, apart from the phone's.
@@ -44,7 +45,7 @@ public class LanguageActivity extends BaseActivity {
 
         b.letty.setAlpha(0f);
         b.letty.setTranslationY(-12f * getResources().getDisplayMetrics().density);
-        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(420).start();
+        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(Motion.PAGE).start();
 
         b.search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int c, int d) { }

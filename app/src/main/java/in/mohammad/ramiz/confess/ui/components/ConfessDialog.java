@@ -22,10 +22,11 @@ import androidx.core.content.ContextCompat;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.DialogConfessBinding;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * Confess's own centred popup, instead of the system's alert dialogs: an icon on an amber disc,
- * a serif title, a line about it, an optional password field, one amber button and a quiet
+ * a title, a line about it, an optional password field, one amber button and a quiet
  * "Cancel". It eases in; a wrong password shakes it.
  *
  *   ConfessDialog.with(ctx).icon(R.drawable.ic_lock).title(R.string.x).body(R.string.y)
@@ -114,7 +115,7 @@ public final class ConfessDialog {
             int width = Math.min(ctx.getResources().getDisplayMetrics().widthPixels - 2 * side,
                     Math.round(400 * ctx.getResources().getDisplayMetrics().density));
             w.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
-            w.setDimAmount(0.62f);
+            w.setDimAmount(0.72f);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
                     | (passwordHint != 0 ? WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE : 0));
         }
@@ -154,7 +155,11 @@ public final class ConfessDialog {
             });
         }
         b.primary.setText(primaryLabel);
-        if (danger) b.primary.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brick)));
+        if (danger) {
+            b.primary.setBackgroundResource(R.drawable.bg_button_delete);
+            b.primary.setTextColor(ContextCompat.getColor(ctx, R.color.on_brick));
+            b.icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brick_text)));
+        }
         b.primary.setOnClickListener(x -> {
             if (passwordHint != 0 && text().isEmpty()) {
                 shake();
@@ -176,8 +181,8 @@ public final class ConfessDialog {
             b.card.setAlpha(0f);
             b.card.setScaleX(0.92f);
             b.card.setScaleY(0.92f);
-            b.card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(220)
-                    .setInterpolator(new android.view.animation.OvershootInterpolator(1.1f)).start();
+            b.card.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(Motion.SMALL)
+                    .setInterpolator(Motion.arrive()).start();
         }
         if (passwordHint != 0) {
             b.field.requestFocus();

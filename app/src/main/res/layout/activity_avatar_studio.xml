@@ -200,7 +200,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="@dimen/space_12"
                 android:maxWidth="72dp"
-                android:textAllCaps="true"
                 android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
                 android:textColor="@color/text_muted" />
 

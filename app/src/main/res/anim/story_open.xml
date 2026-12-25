@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Story viewer opens: a soft zoom up from the tray. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/decelerate_cubic"
+    android:interpolator="@interpolator/arrive"
     android:shareInterpolator="true">
-    <alpha android:duration="220" android:fromAlpha="0" android:toAlpha="1" />
+    <alpha android:duration="@integer/motion_page" android:fromAlpha="0" android:toAlpha="1" />
     <scale
-        android:duration="260"
+        android:duration="@integer/motion_page"
         android:fromXScale="0.92"
         android:fromYScale="0.92"
         android:pivotX="50%"

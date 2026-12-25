@@ -38,6 +38,7 @@ import in.mohammad.ramiz.confess.ui.components.Conmoji;
 import in.mohammad.ramiz.confess.ui.components.AvatarGallery;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import in.mohammad.ramiz.confess.ui.util.PhotoPrep;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 
@@ -189,7 +190,7 @@ public class EditProfileActivity extends BaseActivity {
         Haptics.tick(this);
         b.preview.setScaleX(0.9f);
         b.preview.setScaleY(0.9f);
-        b.preview.animate().scaleX(1f).scaleY(1f).setDuration(220).start();
+        b.preview.animate().scaleX(1f).scaleY(1f).setDuration(Motion.SMALL).start();
     }
 
     // ── State ────────────────────────────────────────────────────────────────

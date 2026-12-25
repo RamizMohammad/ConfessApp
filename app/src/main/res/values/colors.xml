@@ -28,8 +28,8 @@
 
     <!-- Text on dark -->
     <color name="text_primary">#ECE8E1</color>
-    <color name="text_secondary">#8E8A96</color>
-    <color name="text_muted">#5A5763</color>
+    <color name="text_secondary">#A29EAA</color>     <!-- supporting text: 7:1 on ink -->
+    <color name="text_muted">#827E8D</color>         <!-- hints, quiet icons: 4.9:1 on ink -->
 
     <!-- Accent + semantics -->
     <color name="amber">#E8A04C</color>
@@ -41,6 +41,51 @@
     <color name="brick_tint">#1FD2553F</color>        <!-- 12%: error card background -->
     <color name="sage">#8FB39A</color>
     <color name="sage_tint">#1F8FB39A</color>
+
+    <!--
+        Gradient ends. Each pair belongs to one colour above (named in the comment), and ThemeTokens works
+        the pair out again from a live theme's own colour, so a festival theme still recolours them.
+    -->
+    <color name="amber_light">#F6C078</color>        <!-- main action, top (amber in the middle) -->
+    <color name="amber_deep">#DB8E39</color>         <!-- main action, bottom -->
+    <color name="ember">#B0603A</color>              <!-- start of a progress / tab line, ends in amber_light -->
+    <color name="paper_light">#F6F0E6</color>        <!-- picked option, toast, top -->
+    <color name="paper_deep">#E3D9C9</color>         <!-- picked option, toast, bottom -->
+    <color name="high_light">#2B2A34</color>         <!-- second action, top (from surface_high) -->
+    <color name="high_deep">#1E1D25</color>          <!-- second action, bottom -->
+    <color name="mine_top">#7A5630</color>           <!-- your own message, top (from amber) -->
+    <color name="mine_bottom">#4A331F</color>        <!-- your own message, bottom -->
+    <color name="sheet_top">#23212B</color>          <!-- sheets and dialogs, top (from surface_raised) -->
+    <color name="sheet_bottom">#15141A</color>       <!-- sheets and dialogs, bottom -->
+
+    <color name="line">#3A3844</color>               <!-- fading lines, borders of the second action, switch off -->
+    <color name="line_soft">#8C3A3844</color>        <!-- the same line, half way along -->
+    <color name="line_none">#003A3844</color>        <!-- … and gone -->
+    <color name="track">#1B1A21</color>              <!-- the groove a segmented choice slides in -->
+    <color name="bar_low">#4A4753</color>            <!-- a poll answer that isn't mine: start … -->
+    <color name="bar_high">#7A7686</color>           <!-- … and end of its bar -->
+    <color name="amber_ink">#95500F</color>          <!-- amber text on paper -->
+    <color name="brick_text">#E4735F</color>         <!-- warnings and delete, as text on dark -->
+    <color name="brick_top">#D05A40</color>          <!-- the delete button, top -->
+    <color name="brick_fill">#C4472F</color>
+    <color name="brick_bottom">#B53F29</color>
+    <color name="on_brick">#FFFFFF</color>
+
+    <!-- Light on a page (PageLight): the lamp, dusk, and one colour for each mood -->
+    <color name="light_ember">#E28846</color>
+    <color name="light_rust">#B0603B</color>
+    <color name="light_plum">#6A4A86</color>
+    <color name="mood_listen">#3E5E9A</color>
+    <color name="mood_advice">#4F8A6B</color>
+    <color name="mood_vent">#B0603C</color>
+    <color name="mood_heartbreak">#96466E</color>
+    <color name="mood_happy">#F0B050</color>
+    <!-- The mood's name, as text on dark -->
+    <color name="mood_listen_text">#A9BDE4</color>
+    <color name="mood_advice_text">#9CCBB0</color>
+    <color name="mood_vent_text">#E8A283</color>
+    <color name="mood_heartbreak_text">#E0A6C0</color>
+    <color name="mood_happy_text">#F6C078</color>
 
     <!-- Misc -->
     <color name="scrim">#B30F0E13</color>

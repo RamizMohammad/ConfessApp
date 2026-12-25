@@ -86,11 +86,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_md"
-                android:fontFamily="@font/newsreader"
                 android:text="@string/feature_lead"
                 android:textColor="@color/text_primary"
-                android:textSize="22sp"
-                android:textStyle="italic" />
+                android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall" />
 
             <TextView
                 android:id="@+id/leadSub"

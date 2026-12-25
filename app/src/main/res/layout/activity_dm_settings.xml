@@ -28,11 +28,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:fontFamily="@font/newsreader"
             android:text="@string/dm_settings_title"
             android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.PageTitle" />
     </FrameLayout>
 
     <androidx.core.widget.NestedScrollView

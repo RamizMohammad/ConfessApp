@@ -12,7 +12,6 @@
     <string name="sort_top">Most felt</string>
     <string name="sort_top_hint">Most felt this week</string>
 
-    <string name="feed_you">you</string>
     <string name="feed_caught_up">You\'re all caught up.</string>
     <string name="feed_caught_up_sub">Sit with it for a moment.</string>
     <string name="feed_more_failed">Couldn\'t load more.</string>
@@ -56,7 +55,7 @@
     <string name="mood_listen">Just listen</string>
     <string name="mood_happy">Happy news</string>
     <string name="mood_heartbreak">Heartbreak</string>
-    <string name="letter_to">To: %1$s</string>
+    <string name="letter_to">To %1$s</string>
     <plurals name="poll_votes">
         <item quantity="one">%1$s vote</item>
         <item quantity="other">%1$s votes</item>
@@ -80,7 +79,7 @@
     <string name="cd_delete_menu">Delete</string>
     <string name="delete_title">Delete this confession?</string>
     <string name="delete_body">It disappears for everyone, along with its responses. This can\'t be undone.</string>
-    <string name="deleted">Confession deleted.</string>
+    <string name="deleted">Confession deleted</string>
 
     <string name="report_title">Report this confession</string>
     <string name="report_subtitle">It will be hidden for you right away. Our moderators review reports.</string>
@@ -94,8 +93,25 @@
     <string name="reported">Reported. You won\'t see it again.</string>
 
     <!-- Profile -->
-    <string name="me_since">MEMBER SINCE %1$s</string>
+    <string name="me_since">Member since %1$s</string>
 
     <string name="cd_felt_on">Felt. Tap to take it back</string>
     <string name="cd_card">Confession by %1$s, %2$s</string>
+
+    <!-- Feed: who, when -->
+    <!-- %1$s: "2h ago" -->
+    <string name="feed_time_you">%1$s, by you</string>
+    <!-- %1$s: "37 votes" or "Vote to see results", %2$s: "2 days left" -->
+    <string name="poll_line">%1$s, %2$s</string>
+    <plurals name="feed_new">
+        <item quantity="one">%1$s new confession</item>
+        <item quantity="other">%1$s new confessions</item>
+    </plurals>
+    <plurals name="cd_notifications_new">
+        <item quantity="one">Notifications, %1$d new</item>
+        <item quantity="other">Notifications, %1$d new</item>
+    </plurals>
+    <string name="cd_feed_sort">Showing first: %1$s</string>
+    <string name="cd_open_menu">Open menu</string>
+    <string name="action_undo_delete">Undo</string>
 </resources>

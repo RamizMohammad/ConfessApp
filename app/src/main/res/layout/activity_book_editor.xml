@@ -43,8 +43,8 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:text="@string/desk_title"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_secondary" />
+                android:textAppearance="@style/TextAppearance.Confess.PageTitle"
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/screenSummary"

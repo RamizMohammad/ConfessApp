@@ -6,24 +6,26 @@ import android.os.Vibrator;
 import android.os.VibratorManager;
 
 /**
- * Subtle haptic feedback (minSdk 31, so VibratorManager is always available).
- * Ported from the old haptics/VibManager.
+ * The three vibrations, one meaning each (minSdk 31, so VibratorManager is always available):
+ *   tick    choosing: a tab, a switch, a heart, a mood
+ *   click   finishing: published, day done, request accepted
+ *   reject  stopped or deleted: a wrong password, flagged words, something removed
  */
 public final class Haptics {
 
     private Haptics() { }
 
-    /** A light tick — selections, toggles, "felt". */
+    /** Choosing: a light tick. */
     public static void tick(Context context) {
         play(context, VibrationEffect.EFFECT_TICK);
     }
 
-    /** A slightly firmer click — confirmations (post released, account created). */
+    /** Finishing: a slightly firmer click. */
     public static void click(Context context) {
         play(context, VibrationEffect.EFFECT_CLICK);
     }
 
-    /** Double buzz — errors (wrong password, flagged content). */
+    /** Stopped or deleted: a double tick. */
     public static void reject(Context context) {
         play(context, VibrationEffect.EFFECT_DOUBLE_CLICK);
     }

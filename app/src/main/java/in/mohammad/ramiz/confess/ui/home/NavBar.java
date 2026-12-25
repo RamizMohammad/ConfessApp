@@ -9,7 +9,6 @@ import android.transition.AutoTransition;
 import android.transition.TransitionManager;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.OvershootInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -25,7 +24,9 @@ import java.util.Collections;
 import java.util.List;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.core.Formats;
 import in.mohammad.ramiz.confess.databinding.ViewBottomBarBinding;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
  * The home bottom bar, the reader's way (Settings → Appearance → Bottom bar):
@@ -36,8 +37,8 @@ import in.mohammad.ramiz.confess.databinding.ViewBottomBarBinding;
  *   animations  — the selected tab's icon draws itself in (avd_tab_*) and pops; off when the
  *                 reader turns it off or the phone has animations off
  *
- *   lens        — an amber glass lens under the selected tab; follows the finger while swiping pages
- *   style       — floating pill or docked to the bottom edge
+ *   light       — a soft amber light behind the selected tab; follows the finger while swiping pages
+ *   style       — docked to the bottom edge with a thin line (the default), or a floating pill
  *   material    — frosted glass (with an opacity slider) or solid
  *
  * Used by Home (floating over the pages) and by the live preview in Appearance (same view_bottom_bar layout).
@@ -166,7 +167,26 @@ public final class NavBar {
     }
 
     public static int style(@NonNull Context c) {
-        return prefs(c).getInt("style", STYLE_FLOATING) == STYLE_ATTACHED ? STYLE_ATTACHED : STYLE_FLOATING;
+        return prefs(c).getInt("style", STYLE_ATTACHED) == STYLE_FLOATING ? STYLE_FLOATING : STYLE_ATTACHED;
+    }
+
+    /**
+     * Once per install, at app start: docked is the default now, but someone who already had Confess
+     * and never picked a style keeps the floating bar they know.
+     */
+    public static void keepStyleOnUpdate(@NonNull Context c) {
+        SharedPreferences p = prefs(c);
+        if (p.getBoolean("style_settled", false)) return;
+        SharedPreferences.Editor e = p.edit().putBoolean("style_settled", true);
+        if (!p.contains("style")) {
+            try {
+                android.content.pm.PackageInfo me = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+                if (me.lastUpdateTime > me.firstInstallTime) e.putInt("style", STYLE_FLOATING);
+            } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+                // our own package is always there
+            }
+        }
+        e.apply();
     }
 
     public static void setStyle(@NonNull Context c, int style) {
@@ -324,10 +344,10 @@ public final class NavBar {
         boolean motion = animate && animate(c);
         int labels = labels(c);
         if (motion && labels == LABELS_SELECTED) {
-            TransitionManager.beginDelayedTransition(b.row, new AutoTransition().setDuration(180));
+            TransitionManager.beginDelayedTransition(b.row, new AutoTransition().setDuration(Motion.SMALL));
         }
         int on = ContextCompat.getColor(c, R.color.amber);
-        int off = ContextCompat.getColor(c, R.color.text_muted);
+        int off = ContextCompat.getColor(c, R.color.text_secondary);
         for (String key : ALL_TABS) {
             boolean sel = key.equals(selected);
             ImageView icon = iconView(b, key);
@@ -345,11 +365,25 @@ public final class NavBar {
                 icon.setImageResource(icon(key));
             }
         }
-        b.labelCompose.setVisibility(View.GONE);            // floating bar: the amber button speaks for itself
+        b.labelCompose.setVisibility(View.GONE);            // the amber button speaks for itself
+        // The light sits on the icon: a little lower when there are no names under the icons.
+        b.indicator.setTranslationY(labels == LABELS_NEVER ? 9 * c.getResources().getDisplayMetrics().density : 0f);
         placeIndicator(b, selected, motion);
     }
 
-    // ── The lens under the selected tab ───────────────────────────────────
+    /** Unread whispers and requests, as a number on the tab (0 = none). */
+    public static void badge(@NonNull ViewBottomBarBinding b, int count) {
+        boolean was = b.messagesBadge.getVisibility() == View.VISIBLE;
+        b.messagesBadge.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        Context c = b.getRoot().getContext();
+        String name = c.getString(R.string.dm_title);
+        b.tabMessages.setContentDescription(count > 0 ? name + ", " + count : name);
+        if (count <= 0) return;
+        b.messagesBadge.setText(Formats.badge(count));
+        if (!was) Motion.pop(b.messagesBadge);
+    }
+
+    // ── The light behind the selected tab ───────────────────────────────────
 
     /** Put the lens under {@code key} (null = hide it), gliding there when {@code animate}. */
     public static void placeIndicator(@NonNull ViewBottomBarBinding b, @Nullable String key, boolean animate) {
@@ -370,8 +404,7 @@ public final class NavBar {
         boolean wasHidden = lens.getVisibility() != View.VISIBLE;
         lens.setVisibility(View.VISIBLE);
         if (animate && !wasHidden) {
-            lens.animate().translationX(x).setDuration(260)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+            lens.animate().translationX(x).setDuration(Motion.PAGE).setInterpolator(Motion.arrive()).start();
         } else {
             lens.setTranslationX(x);
         }
@@ -490,11 +523,7 @@ public final class NavBar {
             icon.setImageDrawable(d);                      // the view's colour filter carries over
             if (d instanceof Animatable) ((Animatable) d).start();
         }
-        icon.animate().cancel();
-        icon.setScaleX(0.72f);
-        icon.setScaleY(0.72f);
-        icon.animate().scaleX(1f).scaleY(1f).setDuration(360)
-                .setInterpolator(new OvershootInterpolator(2.6f)).start();
+        Motion.pop(icon);
     }
 
     private static SharedPreferences prefs(@NonNull Context c) {

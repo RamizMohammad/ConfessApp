@@ -6,10 +6,10 @@
     <string name="journey_chip_done">Journey complete</string>
     <string name="journey_points_label">points</string>
     <string name="journey_done_count">%1$d of 28 done</string>
-    <string name="journey_today_kicker">TODAY · DAY %1$d</string>
+    <string name="journey_today_kicker">Today, day %1$d</string>
     <string name="journey_today_done">Done — see you tomorrow for the next one.</string>
     <string name="journey_do_it">Do it</string>
-    <string name="journey_finished_kicker">ALL 4 WEEKS</string>
+    <string name="journey_finished_kicker">All 4 weeks</string>
     <string name="journey_finished_title">You made it through</string>
     <string name="journey_finished_body">Your points are safe. A new Journey is on its way.</string>
     <string name="journey_week_tab">Week %1$d · %2$d/7</string>
@@ -36,8 +36,8 @@
     <string name="journey_card_cd">Your Journey, %1$d points. %2$s</string>
 
     <!-- The feed's "today's task" pill -->
-    <string name="journey_pill_today">Day %1$d · %2$s</string>
-    <string name="journey_pill_done">Today\'s task done · %1$d points</string>
+    <string name="journey_pill_today">Day %1$d: %2$s</string>
+    <string name="journey_pill_done">Today\'s task done, %1$d points</string>
     <string name="journey_pill_cd">Your Journey. Today: %1$s</string>
 
     <!-- Leaving the app -->

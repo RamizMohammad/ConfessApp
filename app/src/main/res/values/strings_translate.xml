@@ -4,7 +4,7 @@
     <string name="translate_action">Translate</string>
     <string name="translate_original">See original</string>
     <!-- %1$s: a language ("Hindi"), %2$s: "See original" -->
-    <string name="translate_from">Translated from %1$s · %2$s</string>
+    <string name="translate_from">Translated from %1$s. %2$s</string>
     <string name="translate_working">Translating…</string>
     <!-- %1$s: a language. Only the first time: its translation pack downloads once (about 30 MB). -->
     <string name="translate_downloading">Getting %1$s ready (first time only)…</string>

@@ -58,7 +58,7 @@ public class NotificationsActivity extends BaseActivity implements NotificationA
         });
         b.letty.setAlpha(0f);
         b.letty.setTranslationY(-10f * getResources().getDisplayMetrics().density);
-        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(420).start();
+        b.letty.animate().alpha(1f).translationY(0f).setStartDelay(120).setDuration(Motion.PAGE).start();
         EdgeInsets.padBottom(b.list, false);
 
         vm = new ViewModelProvider(this).get(NotificationsViewModel.class);

@@ -12,7 +12,7 @@
     <string name="letty_pick_persona">Who should Letty be?</string>
     <string name="letty_new_chat">New chat</string>
 
-    <string name="letty_draft_label">LETTY\'S DRAFT</string>
+    <string name="letty_draft_label">Letty\'s draft</string>
     <string name="letty_draft_compose">Open in composer</string>
     <string name="letty_draft_read">Read aloud</string>
     <string name="letty_draft_stop">Stop</string>

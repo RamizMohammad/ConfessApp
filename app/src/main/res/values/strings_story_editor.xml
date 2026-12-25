@@ -255,7 +255,7 @@
 
     <!-- A book on a story -->
     <string name="book_share_story">Share to your story</string>
-    <string name="story_book_kicker">A BOOK ON CONFESS</string>
+    <string name="story_book_kicker">A book on Confess</string>
     <string name="story_book_by">by \@%1$s</string>
     <plurals name="story_book_chapters">
         <item quantity="one">%d chapter</item>
@@ -268,5 +268,4 @@
     <string name="story_book_cd">A shared book. Double-tap to open it.</string>
 
     <!-- Feed header -->
-    <string name="cd_feed_scope">Confess. Showing %1$s. Double-tap to switch</string>
 </resources>

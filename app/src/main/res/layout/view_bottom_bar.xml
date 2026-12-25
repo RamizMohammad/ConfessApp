@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home bottom bar, floating: a frosted-glass pill over the content (GlassView blurs the pages
-     scrolling underneath). Feed · Messages · (Confess) · Books · Me by default; the reader can reorder the
-     four tabs around Confess and choose how labels show (NavBar). The amber lens under the selected tab
-     slides with the finger while swiping between pages. No tap ripple: colour, lens and icon animation are
+<!-- Home bottom bar: docked with a thin line, or a floating pill, in frosted glass or solid (GlassView
+     blurs the pages scrolling underneath). Feed · Messages · (Confess) · Books · Me by default; the reader can reorder the
+     four tabs around Confess and choose how labels show (NavBar). The light behind the selected tab
+     slides with the finger while swiping between pages. No tap ripple: colour, light and icon animation are
      the feedback. Also used as-is by the Appearance preview and the feature tour (glass falls back to tint). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="@dimen/floating_bar_height"
     android:clipChildren="false"
@@ -19,14 +20,13 @@
         app:glassTint="@color/surface_raised"
         app:glassTintAlpha="0.56" />
 
-    <!-- The selected tab's lens (NavBar positions it). Pinned to the top 64dp: (64 − 50) / 2, so it stays
-         centred on the tabs when the docked bar reaches down under the navigation bar. -->
+    <!-- The light behind the selected tab (NavBar positions it). Pinned to the top 64dp, so it stays on the
+         tabs when the docked bar reaches down under the navigation bar. -->
     <View
         android:id="@+id/indicator"
         android:layout_width="56dp"
         android:layout_height="@dimen/floating_bar_indicator_height"
         android:layout_gravity="start|top"
-        android:layout_marginTop="7dp"
         android:background="@drawable/bg_nav_indicator"
         android:importantForAccessibility="no"
         android:visibility="invisible" />
@@ -63,39 +63,44 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/tab_feed"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+                android:textAppearance="@style/TextAppearance.Confess.Tab" />
         </LinearLayout>
 
-        <!-- Messages (end-to-end encrypted DMs) · amber dot = unread messages / requests waiting -->
+        <!-- Messages (end-to-end encrypted DMs) · the badge counts unread messages and requests waiting -->
         <LinearLayout
             android:id="@+id/tabMessages"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:background="@null"
+            android:clipChildren="false"
             android:contentDescription="@string/dm_title"
             android:gravity="center"
             android:orientation="vertical">
 
             <FrameLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
+                android:layout_width="56dp"
+                android:layout_height="@dimen/icon_size"
+                android:clipChildren="false">
 
                 <ImageView
                     android:id="@+id/iconMessages"
                     android:layout_width="@dimen/icon_size"
                     android:layout_height="@dimen/icon_size"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_chats" />
 
-                <View
-                    android:id="@+id/messagesDot"
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_gravity="top|end"
-                    android:layout_marginEnd="-3dp"
-                    android:background="@drawable/dot_unread"
-                    android:visibility="gone" />
+                <TextView
+                    android:id="@+id/messagesBadge"
+                    style="@style/Confess.Badge"
+                    android:layout_gravity="top|start"
+                    android:layout_marginStart="31dp"
+                    android:layout_marginTop="-6dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone"
+                    tools:text="2"
+                    tools:visibility="visible" />
             </FrameLayout>
 
             <TextView
@@ -104,7 +109,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/tab_messages"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+                android:textAppearance="@style/TextAppearance.Confess.Tab" />
         </LinearLayout>
 
         <!-- Letty (on-device helper): opens her chat. Only arranged into the bar in builds that have her. -->
@@ -131,7 +136,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/tab_letty"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+                android:textAppearance="@style/TextAppearance.Confess.Tab" />
         </LinearLayout>
 
         <!-- Confess: the amber button, inside the pill (labelCompose stays hidden on the floating bar). -->
@@ -162,7 +167,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tab_confess"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                android:textAppearance="@style/TextAppearance.Confess.Tab"
                 android:textColor="@color/amber"
                 android:visibility="gone" />
         </LinearLayout>
@@ -190,7 +195,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/tab_books"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+                android:textAppearance="@style/TextAppearance.Confess.Tab" />
         </LinearLayout>
 
         <LinearLayout
@@ -216,7 +221,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:text="@string/tab_me"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall" />
+                android:textAppearance="@style/TextAppearance.Confess.Tab" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

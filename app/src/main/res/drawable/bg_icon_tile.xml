@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Small rounded tile behind a list icon. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/ink" />
-    <stroke android:width="@dimen/hairline" android:color="@color/hairline" />
+    <gradient android:angle="270" android:endColor="@color/high_deep" android:startColor="@color/high_light" />
     <corners android:radius="12dp" />
 </shape>

@@ -229,7 +229,10 @@ public class ProfileViewModel extends ViewModel {
         }
         PostPage page = local.read(postsKey(), PostPage.class);
         if (page != null && page.posts != null) {
-            for (Post p : page.posts) if (p != null && p.postId != null && indexOf(p.postId) < 0) posts.add(p);
+            for (Post p : page.posts) {
+                    if (p != null && p.postId != null && indexOf(p.postId) < 0
+                            && !in.mohammad.ramiz.confess.ui.feed.UndoDelete.hidden(p.postId)) posts.add(p);
+                }
             cursor = page.nextCursor;
             postsLoaded = true;
             footer = cursor == null ? Footer.END : Footer.NONE;
@@ -390,7 +393,10 @@ public class ProfileViewModel extends ViewModel {
                 postsCall = null;
                 refreshing = false;
                 if (from == null) posts.clear();
-                for (Post p : page.posts) if (p != null && p.postId != null && indexOf(p.postId) < 0) posts.add(p);
+                for (Post p : page.posts) {
+                    if (p != null && p.postId != null && indexOf(p.postId) < 0
+                            && !in.mohammad.ramiz.confess.ui.feed.UndoDelete.hidden(p.postId)) posts.add(p);
+                }
                 postsLoaded = true;
                 cursor = page.nextCursor;
                 footer = cursor == null ? Footer.END : Footer.NONE;
@@ -438,19 +444,6 @@ public class ProfileViewModel extends ViewModel {
         polls.vote(current != null ? current : post, option);
     }
 
-    public void delete(@NonNull Post post) {
-        postsRepo.delete(post.postId, new ApiCallback<JsonObject>() {
-            @Override public void onSuccess(JsonObject data) {
-                PostEvents.removed(post.postId);
-                say(R.string.deleted, null);
-            }
-            @Override public void onError(ApiException e) {
-                if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(post.postId);
-                say(0, e);
-            }
-        });
-    }
-
     public void report(@NonNull String postId, @NonNull String reason) {
         PostEvents.removed(postId);
         postsRepo.report(postId, reason, new ApiCallback<JsonObject>() {
@@ -460,6 +453,9 @@ public class ProfileViewModel extends ViewModel {
     }
 
     // ── Shared changes ───────────────────────────────────────────────────────
+
+    /** Where a removed one was, for Undo. */
+    private final java.util.Map<String, Integer> removedAt = new java.util.HashMap<>();
 
     private void apply(@Nullable PostEvents.Change c) {
         if (c == null) return;
@@ -479,11 +475,20 @@ public class ProfileViewModel extends ViewModel {
                 break;
             case REMOVED:
                 if (i >= 0) {
+                    removedAt.put(c.postId, i);
                     posts.remove(i);
                     if (header != null) header = header.withPostCount(header.postCount - 1);
                     publish(); persistPosts();
                 }
                 break;
+            case RESTORED: {
+                Integer at = removedAt.remove(c.postId);
+                if (at == null || i >= 0 || c.post == null) break;
+                posts.add(Math.min(at, posts.size()), c.post.copy());
+                if (header != null) header = header.withPostCount(header.postCount + 1);
+                publish(); persistPosts();
+                break;
+            }
             case CREATED:
                 if (isMe && i < 0 && postsLoaded && c.post != null) {
                     posts.add(0, c.post.copy());

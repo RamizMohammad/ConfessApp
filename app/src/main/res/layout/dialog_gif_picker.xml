@@ -105,8 +105,8 @@
         android:layout_marginTop="@dimen/space_md"
         android:layout_marginBottom="@dimen/space_xs"
         android:text="@string/gif_trending"
-        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-        android:textColor="@color/text_muted" />
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/text_primary" />
 
     <FrameLayout
         android:layout_width="match_parent"
