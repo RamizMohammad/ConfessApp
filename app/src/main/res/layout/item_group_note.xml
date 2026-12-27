@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Somebody came in, left, or looks after the group now; the time; how long words last. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="4dp">
+
+    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+        android:id="@+id/face"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_soft"
+        android:drawablePadding="8dp"
+        android:gravity="center"
+        android:textSize="14sp"
+        tools:text="paper_boat came in" />
+</LinearLayout>

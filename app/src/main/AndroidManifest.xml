@@ -77,6 +77,8 @@
                 <data android:scheme="https" />
                 <data android:host="${serverHost}" />
                 <data android:pathPrefix="/reset-password" />
+                <!-- A group's link -->
+                <data android:pathPrefix="/g/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -85,6 +87,7 @@
                 <data android:scheme="confess" />
                 <data android:host="reset-done" />
                 <data android:host="open" />
+                <data android:host="g" />
             </intent-filter>
         </activity>
 
@@ -237,6 +240,37 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize|stateHidden" />
+        <!-- Groups in Whispers -->
+        <activity
+            android:name=".ui.groups.FindGroupActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.groups.StartGroupActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".ui.groups.SitDownActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.groups.BringPeopleActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.groups.GroupChatActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.groups.AroundFireActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.groups.FireOutActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <activity
             android:name=".ui.dm.MessageSettingsActivity"
             android:exported="false"

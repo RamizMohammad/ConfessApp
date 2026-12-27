@@ -101,6 +101,40 @@ public final class Nav {
         go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.letters.LetterBoxActivity.class));
     }
 
+    // ── Groups in Whispers ───────────────────────────────────────────────────
+
+    public static void groupFind(@NonNull Context ctx) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.FindGroupActivity.class));
+    }
+
+    public static void groupStart(@NonNull Context ctx) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.StartGroupActivity.class));
+    }
+
+    /** I just came in: my place by the fire. */
+    public static void groupSit(@NonNull Context ctx, @NonNull String id) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.SitDownActivity.class).putExtra("group", id));
+    }
+
+    /** @param hello the box to write in is open at once */
+    public static void groupChat(@NonNull Context ctx, @NonNull String id, boolean hello) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.GroupChatActivity.class).putExtra("group", id).putExtra("hello", hello));
+    }
+
+    /** @param first right after it was started */
+    public static void groupBring(@NonNull Context ctx, @NonNull String id, boolean first) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.BringPeopleActivity.class).putExtra("group", id).putExtra("first", first));
+    }
+
+    public static void groupAround(@NonNull Context ctx, @NonNull String id) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.AroundFireActivity.class).putExtra("group", id));
+    }
+
+    /** Its fire is out. */
+    public static void groupOut(@NonNull Context ctx) {
+        go(ctx, new Intent(ctx, in.mohammad.ramiz.confess.ui.groups.FireOutActivity.class));
+    }
+
     public static void drafts(@NonNull Context ctx) {
         go(ctx, new Intent(ctx, DraftsActivity.class));
     }

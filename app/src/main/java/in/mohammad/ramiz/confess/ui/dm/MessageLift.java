@@ -33,7 +33,7 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
  * choices under them. It lies in the chat's own window, so it's as private as the chat itself
  * (FLAG_SECURE). Closing puts the words back where they are by then.
  */
-final class MessageLift {
+public final class MessageLift {
 
     private static final long UP_MS = 340, BACK_MS = 260;
 
@@ -58,7 +58,7 @@ final class MessageLift {
      * @param words  the bubble that was held
      * @param top    the status bar, {@code bottom} the navigation bar or the keyboard, in px
      */
-    MessageLift(@NonNull FrameLayout page, @NonNull View behind, @NonNull View words, boolean mine, int top, int bottom) {
+    public MessageLift(@NonNull FrameLayout page, @NonNull View behind, @NonNull View words, boolean mine, int top, int bottom) {
         this.ctx = page.getContext();
         this.page = page;
         this.behind = behind;
@@ -102,14 +102,14 @@ final class MessageLift {
     }
 
     @NonNull
-    MessageLift onClosed(@NonNull Runnable r) {
+    public MessageLift onClosed(@NonNull Runnable r) {
         onClosed = r;
         return this;
     }
 
     /** The five hearts; tapping the one that's mine already takes it back. */
     @NonNull
-    MessageLift hearts(@Nullable String now, @NonNull Consumer<String> picked) {
+    public MessageLift hearts(@Nullable String now, @NonNull Consumer<String> picked) {
         for (int i = 0; i < Reactions.KEYS.length; i++) {
             String key = Reactions.KEYS[i];
             int at = i;
@@ -134,7 +134,7 @@ final class MessageLift {
 
     /** A quiet line over the choices: when it was said, how long it lasts. */
     @NonNull
-    MessageLift when(@NonNull CharSequence text) {
+    public MessageLift when(@NonNull CharSequence text) {
         TextView t = new TextView(ctx);
         t.setTextAppearance(R.style.TextAppearance_Confess_Support);
         t.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
@@ -145,7 +145,7 @@ final class MessageLift {
     }
 
     @NonNull
-    MessageLift row(@DrawableRes int icon, @StringRes int label, boolean danger, @NonNull Runnable run) {
+    public MessageLift row(@DrawableRes int icon, @StringRes int label, boolean danger, @NonNull Runnable run) {
         if (danger && !lined) {
             lined = true;
             View l = new View(ctx);
@@ -171,11 +171,11 @@ final class MessageLift {
         return this;
     }
 
-    boolean open() {
+    public boolean open() {
         return stage.getParent() != null;
     }
 
-    void show() {
+    public void show() {
         int side = mine ? Gravity.RIGHT : Gravity.LEFT;
         FrameLayout.LayoutParams hp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, px(58), Gravity.TOP | side);
         hp.leftMargin = hp.rightMargin = px(16);
@@ -261,7 +261,7 @@ final class MessageLift {
         }, 240);
     }
 
-    void close(@Nullable Runnable then) {
+    public void close(@Nullable Runnable then) {
         if (closing || !open()) return;
         closing = true;
         Runnable end = () -> {
@@ -285,7 +285,7 @@ final class MessageLift {
     }
 
     /** At once, nothing to see: the page is going away. */
-    void drop() {
+    public void drop() {
         if (!open()) return;
         closing = true;
         words.setVisibility(View.VISIBLE);

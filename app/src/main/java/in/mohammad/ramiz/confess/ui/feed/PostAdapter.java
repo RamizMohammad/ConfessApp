@@ -54,6 +54,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
     private static final int TYPE_STACK = 4;
     private static final int TYPE_NOTE = 5;
     private static final int TYPE_MARK = 6;
+    private static final int TYPE_GROUP = 7;
     /** Fewer new ones than this need no "That's everything new". */
     private static final int MARK_AFTER = 3;
     private static final String PAYLOAD_FELT = "felt";
@@ -74,6 +75,16 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         @Nullable final FeedState.Footer footer;
         /** A line over the first confession. */
         @Nullable final String note;
+        /** A group in Whispers somebody told the feed about. */
+        @Nullable final in.mohammad.ramiz.confess.data.model.Groups.Card told;
+
+        private Row(@NonNull in.mohammad.ramiz.confess.data.model.Groups.Card told) {
+            this.post = null;
+            this.group = null;
+            this.footer = null;
+            this.note = null;
+            this.told = told;
+        }
 
         private Row(@Nullable Post post, @Nullable Bursts.Group group, @Nullable FeedState.Footer footer) {
             this(post, group, footer, null);
@@ -84,11 +95,12 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             this.group = group;
             this.footer = footer;
             this.note = note;
+            this.told = null;
         }
 
         /** "That's everything new": a row with nothing in it. */
         boolean mark() {
-            return post == null && group == null && footer == null && note == null;
+            return post == null && group == null && footer == null && note == null && told == null;
         }
     }
 
@@ -145,15 +157,28 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         seen = at;
     }
 
+    private List<in.mohammad.ramiz.confess.data.model.Groups.Card> told = new ArrayList<>();
+    @Nullable private in.mohammad.ramiz.confess.ui.groups.GroupCards.Listener toldTo;
+
+    /** The groups that stand on the feed (newest first), each where it belongs by its time. */
+    public void setTold(@NonNull List<in.mohammad.ramiz.confess.data.model.Groups.Card> groups,
+                        @Nullable in.mohammad.ramiz.confess.ui.groups.GroupCards.Listener l) {
+        told = groups;
+        toldTo = l;
+        if (lastPosts != null) submit(lastPosts, lastFooter, null);
+    }
+
     public void submit(@NonNull List<Post> posts, @NonNull FeedState.Footer footer, @Nullable Runnable done) {
         lastPosts = posts;
         lastFooter = footer;
         boolean group = !pages && bursts != null && burstMode != Bursts.SEPARATE;
         List<Row> rows = new ArrayList<>(posts.size() + 3);
         boolean anyBurst = false, marked = seen == 0;
-        int fresh = 0;
+        int fresh = 0, next = 0;
+        boolean tells = !pages && PostRepository.SCOPE_ALL.equals(scope);
         if (note != null && !posts.isEmpty()) rows.add(new Row(null, null, null, note));
         for (Post p : posts) {
+            while (tells && next < told.size() && Formats.millis(told.get(next).toldAt) >= Formats.millis(p.createdAt)) rows.add(new Row(told.get(next++)));
             if (!marked && Formats.millis(p.createdAt) <= seen) {
                 marked = true;
                 if (fresh >= MARK_AFTER) rows.add(new Row(null, null, null));
@@ -167,6 +192,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                 rows.add(new Row(p, null, null));
             }
         }
+        if (tells && footer == FeedState.Footer.END) while (next < told.size()) rows.add(new Row(told.get(next++)));
         if (!pages && (footer != FeedState.Footer.NONE || !posts.isEmpty())) rows.add(new Row(null, null, footer));
         submitList(rows, done);
         if (anyBurst && bursts != null) bursts.onBurstShown();
@@ -189,6 +215,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
     public int getItemViewType(int position) {
         Row r = getItem(position);
         if (r.post != null) return TYPE_POST;
+        if (r.told != null) return TYPE_GROUP;
         if (r.group != null) return Bursts.asStack(r.group, burstMode) ? TYPE_STACK : TYPE_SLIDER;
         return r.note != null ? TYPE_NOTE : r.mark() ? TYPE_MARK : TYPE_FOOTER;
     }
@@ -208,6 +235,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         }
         if (viewType == TYPE_SLIDER) return new SliderHolder(ItemBurstSliderBinding.inflate(inf, parent, false), parent);
         if (viewType == TYPE_STACK) return new StackHolder(ItemBurstStackBinding.inflate(inf, parent, false));
+        if (viewType == TYPE_GROUP) return new GroupHolder(in.mohammad.ramiz.confess.databinding.ItemGroupCardBinding.inflate(inf, parent, false));
         if (viewType == TYPE_NOTE || viewType == TYPE_MARK) {
             return new PlainHolder(inf.inflate(viewType == TYPE_NOTE ? R.layout.item_feed_note : R.layout.item_feed_mark, parent, false));
         }
@@ -223,6 +251,8 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             ((SliderHolder) holder).bind(row.group);
         } else if (holder instanceof StackHolder && row.group != null) {
             ((StackHolder) holder).bind(row.group);
+        } else if (holder instanceof GroupHolder && row.told != null) {
+            in.mohammad.ramiz.confess.ui.groups.GroupCards.bind(((GroupHolder) holder).b, row.told, toldTo);
         } else if (holder instanceof FooterHolder) {
             bindFooter(((FooterHolder) holder).b, row.footer);
         } else if (row.note != null && holder.itemView instanceof android.widget.TextView) {
@@ -620,6 +650,16 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
 
     // ── Holders ───────────────────────────────────────────────────────────
 
+    /** A group in Whispers, on the same paper. */
+    static final class GroupHolder extends RecyclerView.ViewHolder {
+        final in.mohammad.ramiz.confess.databinding.ItemGroupCardBinding b;
+
+        GroupHolder(@NonNull in.mohammad.ramiz.confess.databinding.ItemGroupCardBinding b) {
+            super(b.getRoot());
+            this.b = b;
+        }
+    }
+
     /** The note and the mark: nothing in them changes. */
     static final class PlainHolder extends RecyclerView.ViewHolder {
         PlainHolder(@NonNull View v) {
@@ -652,6 +692,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         public boolean areItemsTheSame(@NonNull Row a, @NonNull Row b) {
             if (a.post != null && b.post != null) return Objects.equals(a.post.postId, b.post.postId);
             if (a.group != null && b.group != null) return a.group.id.equals(b.group.id);
+            if (a.told != null || b.told != null) return a.told != null && b.told != null && a.told.id.equals(b.told.id);
             // The one note, the one mark, the one footer
             return a.post == null && b.post == null && a.group == null && b.group == null
                     && a.mark() == b.mark() && (a.note == null) == (b.note == null);
@@ -660,6 +701,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         @Override
         public boolean areContentsTheSame(@NonNull Row a, @NonNull Row b) {
             if (a.post != null && b.post != null) return same(a.post, b.post);
+            if (a.told != null && b.told != null) return a.told.look().equals(b.told.look());
             if (a.group != null && b.group != null) {
                 // What's inside comes from BurstStore; the row only changes with its head or size.
                 return a.group.total == b.group.total && Objects.equals(a.group.head.postId, b.group.head.postId)

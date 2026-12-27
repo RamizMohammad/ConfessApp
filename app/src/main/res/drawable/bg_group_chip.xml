@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Which fires: the picked one on paper. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_dark">
+    <item>
+        <selector>
+            <item android:state_selected="true">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/paper" />
+                    <corners android:radius="22dp" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="#B326232F" />
+                    <corners android:radius="22dp" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

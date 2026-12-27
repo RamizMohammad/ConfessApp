@@ -169,6 +169,35 @@
                 android:alpha="0"
                 android:background="@drawable/bg_ink_fade"
                 android:importantForAccessibility="no" />
+
+            <!-- Groups: always at hand, over the dock -->
+            <LinearLayout
+                android:id="@+id/groupBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/space_lg"
+                android:paddingBottom="@dimen/space_12"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/groupStart"
+                    style="@style/Widget.Confess.Button.Quiet"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/group_start_one" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/groupFind"
+                    style="@style/Widget.Confess.Button"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.35"
+                    android:text="@string/group_find" />
+            </LinearLayout>
         </FrameLayout>
     </LinearLayout>
 </FrameLayout>

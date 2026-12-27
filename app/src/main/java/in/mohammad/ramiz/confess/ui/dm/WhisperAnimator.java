@@ -22,10 +22,10 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
  * where the flame was. Everything else (rows making room, rows leaving) is the list's usual movement,
  * a little quicker. However it ends, a row is left where the list put it.
  */
-final class WhisperAnimator extends DefaultItemAnimator {
+public final class WhisperAnimator extends DefaultItemAnimator {
 
     /** A row that knows how it comes in. */
-    interface Comes {
+    public interface Comes {
         int USUAL = 0, FROM_BOX = 1, FROM_FLAME = 2, FLAME = 3;
 
         int comes();
@@ -33,7 +33,7 @@ final class WhisperAnimator extends DefaultItemAnimator {
 
     private final Map<RecyclerView.ViewHolder, Animator> coming = new HashMap<>();
 
-    WhisperAnimator() {
+    public WhisperAnimator() {
         setSupportsChangeAnimations(false);
         setMoveDuration(300);
         setRemoveDuration(120);

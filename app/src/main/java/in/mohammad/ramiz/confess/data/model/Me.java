@@ -14,6 +14,8 @@ public class Me {
     public boolean biometricEnabled;
     /** Voice confessions: the version of the rules I agreed to, and the one that counts now (0 = switched off). */
     public int voiceOk, voiceRules;
+    /** Groups in Whispers are there (an older server says nothing: they aren't). */
+    public boolean groups;
     /** A password reset switched biometrics off; offer to turn it back on. */
     public boolean biometricResetPending;
     public boolean pushEnabled;

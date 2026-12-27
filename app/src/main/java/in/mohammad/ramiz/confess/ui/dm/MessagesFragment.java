@@ -67,6 +67,8 @@ import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
  * sealed letter (its words don't show; that chat isn't repeated below), and who's asking to get in
  * ({@link RequestsFragment}). Each row has a small candle as tall as the time its last words have left.
  *
+ * <p>Under the title stand two words, "Two of you" and "Groups" ({@code GroupsTab}): the second half of the page.
+ *
  * <p>The search icon opens into a box; it looks through chats and requests by name, on this phone.
  *
  * <p>A fragment so it can be a swipeable page on Home ({@link #embedded()}: no back button, room for
@@ -141,6 +143,8 @@ public class MessagesFragment extends Fragment {
     /** When the list last came from the server (uptime ms); coming back sooner skips the refresh. */
     private long fetchedAt;
     private boolean backFromChat;
+    /** "Two of you" / "Groups": the other half of this page. */
+    private in.mohammad.ramiz.confess.ui.groups.GroupsTab tab;
 
     @Nullable
     @Override
@@ -159,6 +163,8 @@ public class MessagesFragment extends Fragment {
         EdgeInsets.padTop(b.topBar);
         if (embedded) NavBar.reserveSpace(b.list, true);        // clears the docked bar
         else EdgeInsets.padBottom(b.list, false);
+        if (embedded) NavBar.reserveSpace(b.groupBar, true);
+        else EdgeInsets.padBottom(b.groupBar, false);
         engine = DmEngine.get(requireContext());
         came = lit = opening = known = finding = false;                    // a new view: nothing has come in yet
         letter = null;
@@ -189,6 +195,10 @@ public class MessagesFragment extends Fragment {
         h.candle.setWax(46, false);
         h.candle.setLit(false);
         b.glow.setAlpha(0f);
+        tab = new in.mohammad.ramiz.confess.ui.groups.GroupsTab(this, b, h, () -> {
+            if (!tab.on()) renderSetup(DmEvents.currentSetup());
+            render();
+        });
 
         layout = new LinearLayoutManager(requireContext());
         b.list.setLayoutManager(layout);
@@ -204,6 +214,10 @@ public class MessagesFragment extends Fragment {
         b.refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.amber));
         b.refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.surface_high));
         b.refresh.setOnRefreshListener(() -> {
+            if (tab.on()) {
+                tab.load();
+                return;
+            }
             engine.syncNow();
             load(true);                                          // pulling always asks the server
         });
@@ -254,6 +268,8 @@ public class MessagesFragment extends Fragment {
         backFromChat = false;
         opening = false;
         if (letter != null) h.letterSeal.set(true);   // it was broken, but its words are still unread
+        tab.resume();
+        render();
     }
 
     @Override
@@ -263,6 +279,7 @@ public class MessagesFragment extends Fragment {
             socketHeld = false;
         }
         closeSearch.setEnabled(false);
+        tab.pause();
         super.onPause();
     }
 
@@ -284,7 +301,7 @@ public class MessagesFragment extends Fragment {
 
     /** The candle is lit, and its light opens over the page: once each time the page is made. */
     private void lightUp() {
-        if (lit || b == null) return;
+        if (lit || b == null || tab.on()) return;
         DmEvents.Setup s = DmEvents.currentSetup();
         if (s != null && s != DmEvents.Setup.ACTIVE && s != DmEvents.Setup.UNKNOWN && s != DmEvents.Setup.PENDING) {
             h.candle.setLit(false);
@@ -310,6 +327,10 @@ public class MessagesFragment extends Fragment {
      */
     private void renderSetup(@Nullable DmEvents.Setup s) {
         if (b == null) return;
+        if (tab.on()) {                                         // groups need no keys
+            h.setup.setVisibility(View.GONE);
+            return;
+        }
         boolean making = s == DmEvents.Setup.NONE || s == DmEvents.Setup.SETTING_UP;
         h.subtitle.setText(making ? R.string.dm_lighting : R.string.dm_e2e_chip);
         if (s == null || s == DmEvents.Setup.ACTIVE || s == DmEvents.Setup.UNKNOWN) {
@@ -484,7 +505,16 @@ public class MessagesFragment extends Fragment {
     }
 
     private void render() {
-        if (b == null || !known) return;
+        if (b == null) return;
+        tab.show(searchOpen());
+        if (tab.on()) {
+            chatsAway();
+            return;
+        }
+        if (!known) {
+            skeleton(true);
+            return;
+        }
         skeleton(false);
         boolean looking = searchOpen();
         long now = System.currentTimeMillis();
@@ -539,6 +569,20 @@ public class MessagesFragment extends Fragment {
                 }
             }).dispatchUpdatesTo(adapter);
         }
+        b.list.post(() -> {
+            if (b != null) followScroll();
+        });
+    }
+
+    /** Groups are chosen: everything that belongs to two steps aside. */
+    private void chatsAway() {
+        opening = false;
+        seal(null);
+        for (View v : new View[]{h.setup, h.requestsRow, h.state}) v.setVisibility(View.GONE);
+        h.hero.setVisibility(View.VISIBLE);
+        int n = rows.size();
+        rows = new ArrayList<>();
+        if (n > 0) adapter.notifyItemRangeRemoved(1, n);
         b.list.post(() -> {
             if (b != null) followScroll();
         });

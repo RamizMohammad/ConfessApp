@@ -151,6 +151,7 @@ public final class SessionManager {
         in.mohammad.ramiz.confess.data.theme.AppearanceRepo.onSignedOut();
         in.mohammad.ramiz.confess.data.theme.PageLight.clear(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // banner colours in the app
         in.mohammad.ramiz.confess.ui.voice.VoicePlayer.forget(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // voices heard
+        in.mohammad.ramiz.confess.data.repo.GroupsRepository.forget();   // the groups they were in
         in.mohammad.ramiz.confess.data.repo.JourneyRepository.clear();   // the next account has its own Journey
         in.mohammad.ramiz.confess.data.map.MapRepository.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // map settings copy
         in.mohammad.ramiz.confess.data.search.SearchHistory.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // recent searches   // the next account asks for its own theme

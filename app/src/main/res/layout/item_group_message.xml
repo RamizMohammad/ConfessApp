@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Something said in a group. Mine: paper, right. Theirs: who said it, their face for this group, a dark plate. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:gravity="start"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_md">
+
+    <TextView
+        android:id="@+id/name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="54dp"
+        android:layout_marginBottom="4dp"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_secondary"
+        tools:text="old_harbour" />
+
+    <LinearLayout
+        android:id="@+id/beside"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+
+        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+            android:id="@+id/face"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="8dp" />
+
+        <FrameLayout
+            android:id="@+id/holder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clipChildren="false">
+
+            <LinearLayout
+                android:id="@+id/bubble"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="46dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_md"
+                android:paddingTop="11dp"
+                android:paddingBottom="12dp">
+
+                <!-- The words this answers -->
+                <LinearLayout
+                    android:id="@+id/quote"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <View
+                        android:layout_width="3dp"
+                        android:layout_height="match_parent"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/bg_step_line"
+                        android:backgroundTint="@color/amber"
+                        android:minHeight="20dp" />
+
+                    <TextView
+                        android:id="@+id/quoteText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxWidth="227dp"
+                        android:maxLines="2"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        tools:text="what you said yesterday" />
+                </LinearLayout>
+
+                <in.mohammad.ramiz.confess.ui.components.AspectImageView
+                    android:id="@+id/gif"
+                    android:layout_width="220dp"
+                    android:layout_height="wrap_content"
+                    android:background="@color/surface_high"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Confess.Gif" />
+
+                <TextView
+                    android:id="@+id/text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:autoLink="none"
+                    android:maxWidth="240dp"
+                    android:textAppearance="@style/TextAppearance.Confess.Body"
+                    android:textColor="@color/text_primary"
+                    android:textIsSelectable="false"
+                    app:lineHeight="23sp"
+                    tools:text="you said it before I could" />
+            </LinearLayout>
+
+            <!-- Hearts, on the corner -->
+            <TextView
+                android:id="@+id/reactions"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_gravity="bottom|end"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginBottom="-14dp"
+                android:background="@drawable/bg_dm_reaction"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="36dp"
+                android:paddingHorizontal="@dimen/space_sm"
+                android:textColor="@color/text_primary"
+                android:textSize="14dp"
+                android:visibility="gone"
+                tools:text="❤️ 🫂"
+                tools:visibility="visible" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/failed"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_row_ripple"
+        android:drawableStart="@drawable/ic_refresh"
+        android:drawablePadding="6dp"
+        android:drawableTint="@color/brick_text"
+        android:gravity="center_vertical"
+        android:minHeight="40dp"
+        android:paddingHorizontal="6dp"
+        android:text="@string/dm_failed_tap"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/brick_text"
+        android:textFontWeight="600"
+        android:visibility="gone" />
+</LinearLayout>

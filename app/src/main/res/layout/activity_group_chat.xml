@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Talking in a group (GroupChatActivity): like a chat, by the light of the group's fire. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink"
+    android:clipChildren="false">
+
+    <in.mohammad.ramiz.confess.ui.groups.GlowView
+        android:id="@+id/glow"
+        android:layout_width="560dp"
+        android:layout_height="560dp"
+        android:layout_gravity="bottom|left"
+        android:layout_marginLeft="-130dp"
+        android:layout_marginBottom="-250dp"
+        android:alpha="0.45" />
+
+    <LinearLayout
+        android:id="@+id/page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/space_xs"
+            android:paddingEnd="@dimen/space_xs">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/back"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/action_back"
+                app:icon="@drawable/ic_arrow_left" />
+
+            <LinearLayout
+                android:id="@+id/who"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_row_ripple"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/touch_target"
+                android:orientation="horizontal">
+
+                <in.mohammad.ramiz.confess.ui.groups.FireView
+                    android:id="@+id/sign"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    app:fireSign="true" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/text_primary"
+                        android:textFontWeight="700"
+                        android:textSize="17sp"
+                        tools:text="Can't sleep either" />
+
+                    <in.mohammad.ramiz.confess.ui.components.PassingLightText
+                        android:id="@+id/subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/text_secondary"
+                        tools:text="12 people, 5 awake now" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/timer"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_dm_timer"
+                android:scaleType="center" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/more"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/action_more"
+                app:icon="@drawable/ic_more_vertical" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/words"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="@dimen/space_12" />
+
+            <in.mohammad.ramiz.confess.ui.dm.EmberView
+                android:id="@+id/embers"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="26dp"
+                android:background="@drawable/bg_ink_fade"
+                android:importantForAccessibility="no" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/loading"
+                style="@style/Widget.Confess.Progress.Circular"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Words being answered -->
+            <LinearLayout
+                android:id="@+id/replyBar"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginStart="@dimen/space_12"
+                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginEnd="72dp"
+                android:background="@drawable/bg_reply_line"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="18dp"
+                android:paddingEnd="@dimen/space_xs"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="32dp"
+                    android:background="@drawable/bg_step_line"
+                    android:backgroundTint="@color/amber" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_12"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/replyWho"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/amber_light"
+                        android:textFontWeight="600"
+                        tools:text="moonlit_echo" />
+
+                    <TextView
+                        android:id="@+id/replyText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        tools:text="you said it before I could" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/replyClose"
+                    style="@style/Widget.Confess.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/cd_dm_cancel_reply"
+                    app:icon="@drawable/ic_close"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/text_secondary" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/inputBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/space_12"
+                android:paddingTop="@dimen/space_xs"
+                android:paddingBottom="@dimen/space_12">
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/space_sm"
+                    android:layout_weight="1">
+
+                    <EditText
+                        android:id="@+id/input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_whisper_box"
+                        android:hint="@string/group_hint"
+                        android:importantForAutofill="no"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:maxLength="1000"
+                        android:maxLines="5"
+                        android:minHeight="52dp"
+                        android:paddingStart="18dp"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="52dp"
+                        android:paddingBottom="12dp"
+                        android:textAppearance="@style/TextAppearance.Confess.Body"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted"
+                        android:textCursorDrawable="@drawable/cursor_amber" />
+
+                    <ImageButton
+                        android:id="@+id/gifButton"
+                        android:layout_width="@dimen/touch_target"
+                        android:layout_height="@dimen/touch_target"
+                        android:layout_gravity="end|bottom"
+                        android:layout_marginEnd="2dp"
+                        android:layout_marginBottom="2dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_pick_gif"
+                        android:src="@drawable/ic_gif"
+                        app:tint="@color/text_secondary" />
+                </FrameLayout>
+
+                <ImageButton
+                    android:id="@+id/send"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_send_button"
+                    android:contentDescription="@string/cd_dm_send"
+                    android:enabled="false"
+                    android:src="@drawable/ic_arrow_up"
+                    android:stateListAnimator="@animator/press_scale"
+                    app:tint="@color/whisper_send" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

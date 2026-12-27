@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I am in: everybody around the fire, and my place in front (SitDownActivity). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ink"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <LinearLayout
+        android:id="@+id/page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:clipChildren="false"
+        android:paddingHorizontal="24dp"
+        android:clipToPadding="false">
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+            android:textColor="@color/text_primary"
+            android:layout_marginTop="56dp"
+            android:gravity="center"
+            android:accessibilityHeading="true"
+            android:textSize="24sp"
+            app:lineHeight="32sp"
+            tools:text="Can't sleep either" />
+
+        <TextView
+            android:id="@+id/people"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_secondary"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:textSize="15sp"
+            tools:text="13 people, 5 awake now" />
+
+        <in.mohammad.ramiz.confess.ui.groups.RingView
+            android:id="@+id/ring"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginHorizontal="-24dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:id="@+id/hello"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:id="@+id/youreIn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
+                android:textColor="@color/text_primary"
+                android:gravity="center"
+                android:textFontWeight="700"
+                android:textSize="20sp"
+                app:lineHeight="28sp"
+                tools:text="You're in, quiet_river" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                android:textColor="@color/text_soft"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/group_lit_ones"
+                android:textSize="15sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/say"
+                style="@style/Widget.Confess.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/group_say_hello" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

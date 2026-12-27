@@ -79,6 +79,18 @@ public class PushService extends FirebaseMessagingService {
         show(this, data, title, body);
     }
 
+    /** One notification for a group, however often it's told about. */
+    private static int groupNote(@NonNull String groupId) {
+        return ("group:" + groupId).hashCode();
+    }
+
+    /** Its page is open: what told about it can go, also what Android showed while the app was closed. */
+    public static void cancelGroup(@NonNull android.content.Context c, @NonNull String groupId) {
+        NotificationManagerCompat nm = NotificationManagerCompat.from(c);
+        nm.cancel(groupNote(groupId));
+        nm.cancel("group:" + groupId, 0);
+    }
+
     /**
      * Build and post the notification for one push's data. Static so the debug-only push lab
      * (src/debug: PushLabReceiver) goes through exactly the same code as a real FCM message.
@@ -86,6 +98,9 @@ public class PushService extends FirebaseMessagingService {
     static void show(@NonNull android.content.Context c, @NonNull Map<String, String> data,
                      @NonNull String title, @NonNull String body) {
         String type = data.get("type");
+        String groupId = data.get("groupId");
+        boolean group = "group".equals(type) && groupId != null;
+        if (group && in.mohammad.ramiz.confess.ui.groups.GroupChatActivity.showing(groupId)) return;      // they're reading it
         String postId = data.get("postId");
         String alias = data.get("alias");
         String bookId = data.get("bookId");
@@ -96,12 +111,12 @@ public class PushService extends FirebaseMessagingService {
                 || "stranger".equals(type) || "sealed_opened".equals(type)
                 || "story_reaction".equals(type) || "poll_result".equals(type) || "milestone".equals(type)
                 || "story_mention".equals(type) || "story_answer".equals(type) || "story_chain".equals(type)
-                || releaseFailed;
+                || releaseFailed || group;
         boolean marketing = "nudge".equals(type) || "digest".equals(type) || "winback".equals(type)
                 || "new_post".equals(type) || "streak".equals(type);
         // A digest — or a win-back written as one — opens Activity.
         boolean digest = "digest".equals(type) || "digest".equals(data.get("template"));
-        if (activity || digest) ActivityEvents.ping();             // bell dot refreshes if the app is open
+        if (activity && !group || digest) ActivityEvents.ping();             // bell dot refreshes if the app is open
         // About my own words → hidden on a secure lock screen (same as the server's PRIVATE visibility).
         boolean personal = activity && !"follow".equals(type) && !"update".equals(type) || "ask_next".equals(type);
 
@@ -123,6 +138,7 @@ public class PushService extends FirebaseMessagingService {
         if ("story_answer".equals(type)) open.putExtra(DeepLink.EXTRA_STORIES_OF, "");
         else if (("story_mention".equals(type) || "story_chain".equals(type) || "story_countdown".equals(type))
                 && alias != null) open.putExtra(DeepLink.EXTRA_STORIES_OF, alias);
+        if (group) open.putExtra(DeepLink.EXTRA_GROUP_ID, groupId);
         if (digest) open.putExtra(DeepLink.EXTRA_ACTIVITY, true);
         if ((bookChapter || releaseFailed) && bookId != null) {
             int no = 0;
@@ -137,7 +153,7 @@ public class PushService extends FirebaseMessagingService {
         // and a newer nudge / win-back replaces the older one instead of piling up.
         String tagType = "milestone".equals(type) ? "like" : type;
         String serverTag = data.get("tag");
-        int id = (marketing && serverTag != null ? serverTag
+        int id = group ? groupNote(groupId) : (marketing && serverTag != null ? serverTag
                 : tagType + ":" + (postId != null ? postId : data.get("letterId") != null ? data.get("letterId") : bookId != null ? bookId : alias != null ? alias : title)).hashCode();
         PendingIntent tap = PendingIntent.getActivity(c, id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

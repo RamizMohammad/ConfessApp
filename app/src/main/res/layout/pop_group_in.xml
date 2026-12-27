@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coming in (ComeIn), inside a Pop: what the group is, how it works, and who they will see. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="20dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <in.mohammad.ramiz.confess.ui.groups.FireView
+                android:id="@+id/sign"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                app:fireSign="true" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+                    android:textColor="@color/text_primary"
+                    android:accessibilityHeading="true"
+                    android:textSize="22sp"
+                    app:lineHeight="28sp"
+                    tools:text="Can't sleep either" />
+
+                <TextView
+                    android:id="@+id/people"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    android:layout_marginTop="2dp"
+                    android:textSize="14sp"
+                    tools:text="12 people, 5 awake now" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Confession"
+            android:textColor="#E6E0D8"
+            android:layout_marginTop="16dp"
+            android:textSize="18sp"
+            app:lineHeight="27sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_clock"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:id="@+id/lasts"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="#D5D0DA"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:textSize="15sp"
+                    app:lineHeight="22sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_eye"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="#D5D0DA"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:text="@string/group_fact_from_now"
+                    android:textSize="15sp"
+                    app:lineHeight="22sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_shield"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="#D5D0DA"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:text="@string/group_fact_checked"
+                    android:textSize="15sp"
+                    app:lineHeight="22sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary"
+            android:layout_marginTop="22dp"
+            android:text="@string/group_who_they_see"
+            android:textSize="15sp" />
+
+        <include
+            android:id="@+id/mask"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            layout="@layout/view_group_mask" />
+
+        <LinearLayout
+            android:id="@+id/warn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_group_warning"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="15dp"
+            android:layout_marginTop="10dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_alert"
+                android:importantForAccessibility="no"
+                app:tint="@color/brick_text" />
+
+            <TextView
+                android:id="@+id/warnText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                android:textColor="#F7D9D2"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:textSize="15sp"
+                app:lineHeight="22sp" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/in"
+            style="@style/Widget.Confess.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/group_come_in" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/own"
+            style="@style/Widget.Confess.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/group_use_own" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

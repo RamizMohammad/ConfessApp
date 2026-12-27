@@ -22,6 +22,7 @@ import in.mohammad.ramiz.confess.data.session.SessionManager;
  *       → the reset page in an in-app Chrome tab, themed like Confess
  *   confess://reset-done                       (the reset page's "Open Confess")
  *       → lock again and go to sign-in / unlock with the new password
+ *   https://<server>/g/CODE, confess://g/CODE  (a group in Whispers) → open the app, then the group's door
  *   confess://open                             → just open the app
  */
 public class LinkActivity extends AppCompatActivity {
@@ -39,11 +40,29 @@ public class LinkActivity extends AppCompatActivity {
                 ResetNotice.markJustReset(this);
                 SessionManager.get().lock();         // unlock again, with the new password
             }
+            String group = group(uri);
+            if (group != null) in.mohammad.ramiz.confess.core.DeepLink.group(group);
             startActivity(new Intent(this, LauncherActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
         }
         finish();
         overridePendingTransition(0, 0);
+    }
+
+    /** The end of a group's link: letters and numbers, nothing else gets through. */
+    @Nullable
+    private static String group(@Nullable Uri uri) {
+        if (uri == null || uri.getPath() == null) return null;
+        String path = uri.getPath();
+        if ("confess".equals(uri.getScheme())) {
+            if (!"g".equals(uri.getHost())) return null;
+        } else {
+            String host = Uri.parse(BuildConfig.SERVER_URL).getHost();
+            if (host == null || !host.equalsIgnoreCase(uri.getHost()) || !path.startsWith("/g/")) return null;
+            path = path.substring(2);
+        }
+        String code = path.replace("/", "").toUpperCase(java.util.Locale.ROOT);
+        return code.matches("[A-Z0-9]{4,12}") ? code : null;
     }
 
     /** Only our own server's page; anything else is ignored. */

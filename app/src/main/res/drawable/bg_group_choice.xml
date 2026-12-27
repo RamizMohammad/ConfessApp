@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of two answers: a dark plate, or paper when it's the one. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_dark">
+    <item>
+        <selector android:enterFadeDuration="160" android:exitFadeDuration="160">
+            <item android:drawable="@drawable/bg_letter" android:state_selected="true" />
+            <item android:drawable="@drawable/bg_plate" />
+        </selector>
+    </item>
+</ripple>

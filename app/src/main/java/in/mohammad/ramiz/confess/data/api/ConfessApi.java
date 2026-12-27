@@ -436,6 +436,77 @@ public interface ConfessApi {
     @POST("api/v2/highlights/items/{itemId}/report")
     Call<JsonObject> reportHighlightItem(@Path("itemId") String itemId, @Body ReportRequest body);
 
+    // ── Groups in Whispers ────────────────────────────────────────────────
+    @GET("api/v2/groups")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Cards> groups();
+
+    @POST("api/v2/groups")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Whole> startGroup(@Body in.mohammad.ramiz.confess.data.model.Groups.Start body);
+
+    @GET("api/v2/groups/names")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Names> groupNames(@Query("code") String code);
+
+    @GET("api/v2/groups/find")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Cards> findGroups(@Query("mood") String mood);
+
+    @GET("api/v2/groups/told")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Cards> toldGroups();
+
+    @GET("api/v2/groups/code/{code}")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Card> groupByCode(@Path("code") String code);
+
+    @GET("api/v2/groups/{id}")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Whole> group(@Path("id") String id);
+
+    /** {open?, hours?}: only whoever looks after it. */
+    @PATCH("api/v2/groups/{id}")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Whole> changeGroup(@Path("id") String id, @Body JsonObject body);
+
+    @DELETE("api/v2/groups/{id}")
+    Call<JsonObject> endGroup(@Path("id") String id);
+
+    @POST("api/v2/groups/{id}/join")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Whole> joinGroup(@Path("id") String id, @Body in.mohammad.ramiz.confess.data.model.Groups.AsWhom body);
+
+    @POST("api/v2/groups/{id}/leave")
+    Call<JsonObject> leaveGroup(@Path("id") String id);
+
+    @POST("api/v2/groups/{id}/tell")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Whole> tellFeed(@Path("id") String id);
+
+    @PUT("api/v2/groups/{id}/notify")
+    Call<JsonObject> notifyGroup(@Path("id") String id, @Body JsonObject body);
+
+    @POST("api/v2/groups/{id}/ws-ticket")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Ticket> groupTicket(@Path("id") String id);
+
+    @GET("api/v2/groups/{id}/messages")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Page> groupMessages(@Path("id") String id, @Query("before") Long before);
+
+    @POST("api/v2/groups/{id}/messages")
+    Call<in.mohammad.ramiz.confess.data.model.Groups.Sent> sayInGroup(@Path("id") String id, @Body in.mohammad.ramiz.confess.data.model.Groups.Say body);
+
+    @DELETE("api/v2/groups/{id}/messages/{message}")
+    Call<JsonObject> unsayInGroup(@Path("id") String id, @Path("message") String message);
+
+    @PUT("api/v2/groups/{id}/messages/{message}/heart")
+    Call<JsonObject> heartInGroup(@Path("id") String id, @Path("message") String message, @Body JsonObject body);
+
+    @DELETE("api/v2/groups/{id}/messages/{message}/heart")
+    Call<JsonObject> unheartInGroup(@Path("id") String id, @Path("message") String message);
+
+    @POST("api/v2/groups/{id}/members/{member}/hide")
+    Call<JsonObject> hideInGroup(@Path("id") String id, @Path("member") String member);
+
+    @DELETE("api/v2/groups/{id}/members/{member}/hide")
+    Call<JsonObject> unhideInGroup(@Path("id") String id, @Path("member") String member);
+
+    @DELETE("api/v2/groups/{id}/members/{member}")
+    Call<JsonObject> takeOutOfGroup(@Path("id") String id, @Path("member") String member);
+
+    @POST("api/v2/groups/{id}/report")
+    Call<JsonObject> reportGroup(@Path("id") String id, @Body in.mohammad.ramiz.confess.data.model.Groups.Report body);
+
     // ── Voice confessions ─────────────────────────────────────────────────
     @POST("api/v2/posts/voice/agree")
     Call<JsonObject> agreeVoice(@Body JsonObject body);

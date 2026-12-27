@@ -145,6 +145,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         b.refresh.setOnRefreshListener(() -> {
             vm.refresh(key());
             loadStories();
+            loadGroups();
         });
         b.refresh.setOnChildScrollUpCallback((parent, child) ->
                 b != null && (b.appBar.getTop() < 0 || b.list.canScrollVertically(-1)));
@@ -223,6 +224,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.setBursts(burstMode != Bursts.SEPARATE);
         vm.refreshUnread();
         loadStories();
+        if (android.os.SystemClock.uptimeMillis() - groupsAt > 60_000) loadGroups();
         showHints();
         b.stories.setRope(StoryLook.rope(requireContext()));     // chosen in Settings
         b.getRoot().post(this::onMove);
@@ -602,6 +604,44 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         storyAdapter.setLight(b.scene.lampLight());
         // Show what we had (e.g. after the viewer marked some seen) while the fresh tray loads.
         storyAdapter.submit(SessionManager.get().cachedMe(), StoryTrayCache.get());
+    }
+
+    /** When the groups on the feed were last asked for (uptime ms; long ago at first). */
+    private long groupsAt = -60_001;
+
+    /** Groups somebody told the feed about: at most three, between the confessions by their time. */
+    private void loadGroups() {
+        if (!in.mohammad.ramiz.confess.data.repo.GroupsRepository.available()) return;
+        groupsAt = android.os.SystemClock.uptimeMillis();
+        new in.mohammad.ramiz.confess.data.repo.GroupsRepository().told(new ApiCallback<in.mohammad.ramiz.confess.data.model.Groups.Cards>() {
+            @Override
+            public void onSuccess(in.mohammad.ramiz.confess.data.model.Groups.Cards told) {
+                if (b != null) showGroups(told.groups);
+            }
+
+            @Override
+            public void onError(ApiException error) { }            // the feed is whole without them
+        });
+    }
+
+    private void showGroups(@NonNull java.util.List<in.mohammad.ramiz.confess.data.model.Groups.Card> groups) {
+        adapter.setTold(groups, new in.mohammad.ramiz.confess.ui.groups.GroupCards.Listener() {
+            @Override
+            public void comeIn(@NonNull in.mohammad.ramiz.confess.data.model.Groups.Card g) {
+                groupsAt = -60_001;                                // as it is now when they come back
+                in.mohammad.ramiz.confess.ui.groups.ComeIn.ask(requireActivity(), g, null);
+            }
+
+            @Override
+            public void menu(@NonNull in.mohammad.ramiz.confess.data.model.Groups.Card g, @NonNull View anchor) {
+                in.mohammad.ramiz.confess.ui.groups.GroupCards.menu(requireActivity(), g, anchor, () -> {
+                    if (b == null) return;
+                    java.util.List<in.mohammad.ramiz.confess.data.model.Groups.Card> left = new java.util.ArrayList<>(groups);
+                    left.remove(g);
+                    showGroups(left);
+                });
+            }
+        });
     }
 
     /** Reload the tray (on resume, on pull-to-refresh). */

@@ -56,7 +56,32 @@ public final class DeepLink {
     /** A letter from a stranger, an answer, or a sealed letter that opened: the letter box. */
     public static final String EXTRA_LETTER_BOX = "deeplink_letter_box";
 
+    /** A group in Whispers with new words in it. */
+    public static final String EXTRA_GROUP_ID = "deeplink_group_id";
+    @Nullable private static String groupId, groupCode;
+
     private DeepLink() { }
+
+    /** A group's link was tapped (LinkActivity). */
+    public static void group(@NonNull String code) {
+        groupCode = code;
+    }
+
+    /** A group to open (from a notification), cleared on read. */
+    @Nullable
+    public static String consumeGroup() {
+        String g = groupId;
+        groupId = null;
+        return g;
+    }
+
+    /** The end of a group's link, cleared on read. */
+    @Nullable
+    public static String consumeGroupCode() {
+        String g = groupCode;
+        groupCode = null;
+        return g;
+    }
 
     /** Remember the target from the launcher's intent, if any. */
     public static void capture(@Nullable Intent intent) {
@@ -71,6 +96,9 @@ public final class DeepLink {
         if (intent.getBooleanExtra(EXTRA_ACTIVITY, false) || "digest".equals(type)) activity = true;
         if (intent.getBooleanExtra(EXTRA_LETTER_BOX, false) || "stranger".equals(type)
                 || "sealed_opened".equals(type) && intent.getStringExtra("postId") == null) letterBox = true;
+        String group = intent.getStringExtra(EXTRA_GROUP_ID);
+        if (group == null && "group".equals(type)) group = intent.getStringExtra("groupId");
+        if (group != null) groupId = group;
         String stories = intent.getStringExtra(EXTRA_STORIES_OF);
         if (stories == null && type != null && type.startsWith("story_") && !"story_reaction".equals(type)) {
             // Shown by Android while the app was closed: the raw FCM keys.
@@ -93,7 +121,8 @@ public final class DeepLink {
 
     /** A push or a link is waiting to be opened: no opening before it. */
     public static boolean waiting() {
-        return postId != null || activity || alias != null || storiesOf != null || dmConversation != null || dmDevices || letterBox || chapter != null;
+        return postId != null || activity || alias != null || storiesOf != null || dmConversation != null || dmDevices || letterBox || chapter != null
+                || groupId != null || groupCode != null;
     }
 
     /** The pending target as {postId, "1"|"0"}, cleared on read; null if none. */

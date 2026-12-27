@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picture for an Instagram story (GroupShare): the valley, the fire, everybody but me around it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="360dp"
+    android:layout_height="640dp"
+    android:background="@color/ink"
+    android:clipChildren="false"
+    android:clipToPadding="false">
+
+    <in.mohammad.ramiz.confess.ui.groups.ValleyView
+        android:id="@+id/valley"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_group_story" />
+
+    <in.mohammad.ramiz.confess.ui.groups.RingView
+        android:id="@+id/ring"
+        android:layout_width="match_parent"
+        android:layout_height="330dp"
+        android:layout_marginTop="194dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="64dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="30dp">
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Confession"
+            android:textColor="#FBF4E8"
+            android:gravity="center"
+            android:textSize="37dp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            app:lineHeight="43dp" />
+
+        <TextView
+            android:id="@+id/line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Confession"
+            android:textColor="#DAD2DC"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:textSize="18dp"
+            android:maxLines="3"
+            android:ellipsize="end"
+            app:lineHeight="26dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="34dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary"
+            android:gravity="center"
+            android:textSize="19dp"
+            android:textFontWeight="700"
+            android:text="@string/group_story_place" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_soft"
+            android:gravity="center"
+            android:textSize="14dp"
+            android:layout_marginTop="2dp"
+            android:text="@string/group_story_names" />
+
+        <ImageView
+            android:layout_width="104dp"
+            android:layout_height="24dp"
+            android:src="@drawable/logo_wordmark"
+            android:layout_marginTop="34dp"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+</FrameLayout>

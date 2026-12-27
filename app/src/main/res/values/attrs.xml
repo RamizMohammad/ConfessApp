@@ -22,4 +22,12 @@
         <!-- The dock on Home: its top edge rises over the seal in the middle. -->
         <attr name="glassDock" format="boolean" />
     </declare-styleable>
+
+    <!-- FireView: fireSign = the small, still fire on a round ground that stands for a group in lists -->
+    <declare-styleable name="FireView">
+        <attr name="fireSign" format="boolean" />
+        <!-- it doesn't flicker; without the wood -->
+        <attr name="fireStill" format="boolean" />
+        <attr name="fireWood" format="boolean" />
+    </declare-styleable>
 </resources>

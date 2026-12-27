@@ -228,6 +228,7 @@ public class HomeActivity extends BaseActivity implements in.mohammad.ramiz.conf
             String dmChat = DeepLink.consumeDmConversation();
             boolean letterBox = DeepLink.consumeLetterBox();
             DeepLink.Chapter chapter = DeepLink.consumeChapter();
+            String group = DeepLink.consumeGroup(), groupCode = DeepLink.consumeGroupCode();
             Nav.quietly(() -> {                              // nothing here was tapped: they only fade in
                 if (link != null) Nav.post(this, link[0], "1".equals(link[1]));
                 if (who != null) Nav.profile(this, who);
@@ -239,6 +240,7 @@ public class HomeActivity extends BaseActivity implements in.mohammad.ramiz.conf
                 if (DeepLink.consumeActivity()) Nav.notifications(this);
                 if (letterBox) Nav.letterBox(this);
                 if (dmChat != null) Nav.chat(this, dmChat, null);
+                if (group != null) Nav.groupChat(this, group, false);
                 if (DeepLink.consumeDmDevices()) Nav.messageSettings(this);
                 if (chapter != null) {
                     if (chapter.edit) Nav.chapterEditor(this, chapter.bookId, chapter.chapterNo);
@@ -246,7 +248,9 @@ public class HomeActivity extends BaseActivity implements in.mohammad.ramiz.conf
                 }
             });
             // The feature tour, once per install / update — not over a notification just opened.
-            boolean openedLink = link != null || who != null || chapter != null || dmChat != null || storiesOf != null || letterBox;
+            boolean openedLink = link != null || who != null || chapter != null || dmChat != null || storiesOf != null || letterBox
+                    || group != null || groupCode != null;
+            if (groupCode != null) in.mohammad.ramiz.confess.ui.groups.ComeIn.byCode(this, groupCode);
             if (!openedLink && in.mohammad.ramiz.confess.ui.tour.Tour.maybeShow(this)) return;
             checkBiometricAfterReset();
             in.mohammad.ramiz.confess.core.GuidelinesReminder.maybeShow(this);

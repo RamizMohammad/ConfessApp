@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A group that somebody told the feed about: on the same plain paper as a confession. Nobody's name is on it. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:stateListAnimator="@animator/press_scale"
+    android:layout_marginHorizontal="@dimen/card_margin_h"
+    android:layout_marginVertical="7dp"
+    android:outlineAmbientShadowColor="#000000"
+    android:outlineSpotShadowColor="#000000"
+    app:cardBackgroundColor="@color/paper"
+    app:cardCornerRadius="@dimen/radius_card"
+    app:cardElevation="@dimen/paper_elevation"
+    app:rippleColor="@color/paper_rule"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:minHeight="40dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/mood"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/paper_meta"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textFontWeight="700"
+                tools:text="A group, just listen" />
+
+            <TextView
+                android:id="@+id/time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/paper_meta"
+                android:layout_marginStart="8dp"
+                android:maxLines="1"
+                android:textFontWeight="500"
+                tools:text="10 min ago" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/more"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/cd_card_more"
+                android:minWidth="40dp"
+                android:minHeight="40dp"
+                app:icon="@drawable/ic_chevron_down"
+                app:iconSize="@dimen/icon_size_sm"
+                app:iconTint="@color/paper_meta"
+                app:rippleColor="@color/paper_rule" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:layout_marginEnd="12dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.Confession"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="25sp"
+                    app:lineHeight="32sp"
+                    tools:text="Can't sleep either" />
+
+                <TextView
+                    android:id="@+id/line"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Confess.Confession"
+                    android:textColor="@color/paper_ink"
+                    android:layout_marginTop="4dp"
+                    android:textSize="18sp"
+                    app:lineHeight="27sp"
+                    tools:text="For the ones still up at three." />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/tile"
+                android:layout_width="76dp"
+                android:layout_height="84dp"
+                android:background="@drawable/bg_group_tile"
+                android:layout_marginStart="14dp">
+
+                <in.mohammad.ramiz.confess.ui.groups.GlowView
+                    android:id="@+id/tileGlow"
+                    android:layout_width="130dp"
+                    android:layout_height="130dp"
+                    android:layout_gravity="center" />
+
+                <in.mohammad.ramiz.confess.ui.groups.FireView
+                    android:id="@+id/tileFire"
+                    android:layout_width="40dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="center"
+                    app:fireStill="true" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginEnd="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/faces"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <TextView
+                android:id="@+id/people"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/paper_meta"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                tools:text="12 people, 5 awake" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/in"
+                style="@style/Widget.Confess.Button.Flat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="44dp"
+                android:minWidth="0dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:textColor="@color/paper"
+                android:text="@string/group_come_in"
+                app:backgroundTint="@color/paper_ink"
+                app:rippleColor="@color/sl_ripple_dark" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

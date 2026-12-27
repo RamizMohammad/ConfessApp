@@ -18,7 +18,7 @@ import in.mohammad.ramiz.confess.data.dm.DmMessage;
 import in.mohammad.ramiz.confess.data.model.Gif;
 
 /** Small shared bits for the message screens. */
-final class DmUi {
+public final class DmUi {
 
     private DmUi() { }
 
@@ -27,7 +27,7 @@ final class DmUi {
             R.string.dm_timer_24h, R.string.dm_timer_3d, R.string.dm_timer_7d, R.string.dm_timer_30d, R.string.dm_timer_off};
 
     @NonNull
-    static String timer(@NonNull Context c, int seconds) {
+    public static String timer(@NonNull Context c, int seconds) {
         for (int i = 0; i < TIMERS.length; i++) if (TIMERS[i] == seconds) return c.getString(TIMER_LABELS[i]);
         if (seconds <= 0) return c.getString(R.string.dm_timer_off);
         long h = Math.max(1, seconds / 3600);
@@ -40,7 +40,7 @@ final class DmUi {
     }
 
     /** How tall a small candle stands for a chat's timer (below 0: words stay, it isn't lit). */
-    static float candle(int timerSeconds) {
+    public static float candle(int timerSeconds) {
         if (timerSeconds <= 0) return -.35f;
         int i = 0;
         while (i < TIMERS.length - 2 && TIMERS[i] < timerSeconds) i++;
@@ -56,7 +56,7 @@ final class DmUi {
 
     /** "40 min", "8 h", "6 days": the time until {@code ms}. */
     @NonNull
-    static String until(@NonNull Context c, long ms) {
+    public static String until(@NonNull Context c, long ms) {
         long min = Math.max(1, (ms - System.currentTimeMillis() + 59_000) / 60_000), h = Math.round(min / 60d);
         if (min < 60) return c.getString(R.string.dm_min, min);
         if (h < 48) return c.getString(R.string.dm_hours, h);
@@ -65,14 +65,14 @@ final class DmUi {
     }
 
     /** The server's time as milliseconds; 0 when there is none. */
-    static long ms(@Nullable String iso) {
+    public static long ms(@Nullable String iso) {
         java.time.OffsetDateTime at = in.mohammad.ramiz.confess.core.Formats.parse(iso);
         return at == null ? 0 : at.toInstant().toEpochMilli();
     }
 
     /** "Now", "12 min", "2 h", "Yesterday", "Sunday", "3 Oct": when a chat last had words in it. */
     @NonNull
-    static String when(@NonNull Context c, long ms) {
+    public static String when(@NonNull Context c, long ms) {
         if (ms <= 0) return "";
         ZonedDateTime t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault());
         long min = Math.max(0, (System.currentTimeMillis() - ms) / 60_000);
@@ -101,7 +101,7 @@ final class DmUi {
      * before ({@code up}) or after ({@code down}), the corner on their side is tucked in.
      */
     @NonNull
-    static android.graphics.drawable.GradientDrawable bubble(@NonNull Context c, boolean mine, boolean up, boolean down) {
+    public static android.graphics.drawable.GradientDrawable bubble(@NonNull Context c, boolean mine, boolean up, boolean down) {
         float dp = c.getResources().getDisplayMetrics().density, r = 22 * dp, small = 8 * dp, t = up ? small : r, b = down ? small : r;
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
         g.setColor(androidx.core.content.ContextCompat.getColor(c, mine ? R.color.paper : R.color.whisper_theirs));
@@ -146,7 +146,7 @@ final class DmUi {
 
     /** "9:41 PM" today, "Mon 9:41 PM" this week, "Oct 3, 9:41 PM" before. */
     @NonNull
-    static String clock(long ms) {
+    public static String clock(long ms) {
         ZonedDateTime t = Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault());
         LocalDate today = LocalDate.now();
         String pattern = t.toLocalDate().equals(today) ? "h:mm a"
