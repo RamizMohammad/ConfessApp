@@ -1,6 +1,69 @@
 {
-  "_readme": "What's new, per release. Add one entry for each new versionCode (newest first). On the first open after an update, the app shows every entry newer than the last one the reader saw. icon: sparkles, swipe, moon, story, star, chats, heart, bell, shield, book, palette. action (optional, adds 'Try it'): journey, drawer, super_dark, story, close_friends, whispers, notifications, crash_reports, books.",
+  "_readme": "What's new, per release. Add one entry for each new versionCode (newest first). On the first open after an update, the app shows every entry newer than the last one the reader saw. icon: sparkles, swipe, moon, story, star, chats, heart, bell, shield, book, palette, mic, letter, seal, globe. action (optional, adds 'Try it'): journey, drawer, super_dark, story, close_friends, whispers, notifications, crash_reports, books, write, letters, picture.",
   "releases": [
+    {
+      "version": 31,
+      "name": "6.3.0",
+      "title": "Say it out loud, seal it, or send it to a stranger",
+      "features": [
+        {
+          "icon": "mic",
+          "title": "Say it out loud",
+          "body": "On an empty page, tap \"Say it instead\" and talk for up to 2 minutes. Nobody checks a recording first and people may recognise your voice, so say nothing that gives you away.",
+          "action": "write"
+        },
+        {
+          "icon": "letter",
+          "title": "Write to a stranger",
+          "body": "One person here gets your letter and can answer once. Neither of you learns who the other is.",
+          "action": "write"
+        },
+        {
+          "icon": "seal",
+          "title": "Seal it for later",
+          "body": "Close your words for a month, six months or a year. Until that day not even you can read them. Or pick \"Only me\", and they never leave your phone.",
+          "action": "letters"
+        },
+        {
+          "icon": "chats",
+          "title": "Groups around a fire",
+          "body": "Start a group in Whispers or find one, with up to 50 people and a new name and face for you. Unlike whispers for two, Confess can check what is said there.",
+          "action": "whispers"
+        },
+        {
+          "icon": "palette",
+          "title": "A new face",
+          "body": "Every avatar is drawn again, with much more to choose from. Take a ready-made one or make your own.",
+          "action": "picture"
+        },
+        {
+          "icon": "moon",
+          "title": "Home is a valley now",
+          "body": "It is morning, evening or night there, just like outside. The round button beside Following shows only the mood you want to read."
+        },
+        {
+          "icon": "heart",
+          "title": "What happened next",
+          "body": "Tell people how it went, right under your confession. Under somebody else's, you can leave a small \"me too\" of your own."
+        },
+        {
+          "icon": "shield",
+          "title": "Take it back",
+          "body": "For 9 seconds after letting go, you can take your words back before anyone is told."
+        },
+        {
+          "icon": "globe",
+          "title": "In your language",
+          "body": "Tap Translate under a confession to read it in your own language."
+        },
+        {
+          "icon": "swipe",
+          "title": "Easier to find",
+          "body": "Your letters are on Me, settings have a search, and the side menu is down to a few things.",
+          "action": "drawer"
+        }
+      ]
+    },
     {
       "version": 30,
       "name": "6.2.0",

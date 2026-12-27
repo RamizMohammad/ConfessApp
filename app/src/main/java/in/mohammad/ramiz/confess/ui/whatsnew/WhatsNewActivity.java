@@ -194,6 +194,10 @@ public class WhatsNewActivity extends BaseActivity {
             case "shield": return R.drawable.ic_shield;
             case "book": return R.drawable.ic_book_open;
             case "palette": return R.drawable.ic_palette;
+            case "mic": return R.drawable.ic_mic;
+            case "letter": return R.drawable.ic_mail_open;
+            case "seal": return R.drawable.ic_clock;
+            case "globe": return R.drawable.ic_globe;
             default: return R.drawable.ic_sparkles;
         }
     }
@@ -206,6 +210,9 @@ public class WhatsNewActivity extends BaseActivity {
             case "journey": return () -> { Nav.journey(this); finish(); };
             case "story": return () -> { Nav.composeStory(this); finish(); };
             case "whispers": return () -> { Nav.messages(this); finish(); };
+            case "write": return () -> { Nav.compose(this); finish(); };
+            case "letters": return () -> { Nav.letterBox(this); finish(); };
+            case "picture": return () -> { Nav.editProfile(this); finish(); };
             case "notifications": return () -> { Nav.notifications(this); finish(); };
             case "close_friends": return () -> {
                 startActivity(new Intent(this, in.mohammad.ramiz.confess.ui.stories.CloseFriendsActivity.class));
