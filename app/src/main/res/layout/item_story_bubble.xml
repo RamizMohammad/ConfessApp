@@ -1,39 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Story tray bubble: ring · aura · (+ on mine) · alias. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Home's stories: one lamp on the wire (LampRow). Cord, light, ring with the face (and + on mine), name.
+     LampRow moves and turns the inner view, never this row. Without the rope (StoryLook) the cord is gone. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/bubble"
-    android:layout_width="84dp"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bg_row_ripple"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:paddingVertical="6dp"
-    android:stateListAnimator="@animator/press_scale">
+    android:layout_width="75dp"
+    android:layout_height="138dp"
+    android:clipChildren="false">
 
     <FrameLayout
-        android:layout_width="74dp"
-        android:layout_height="74dp">
+        android:id="@+id/bubble"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:clipChildren="false"
+        android:focusable="true"
+        android:stateListAnimator="@animator/press_scale">
+
+        <View
+            android:id="@+id/glow"
+            android:layout_width="124dp"
+            android:layout_height="124dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="-10dp"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <ImageView
+            android:id="@+id/cord"
+            android:layout_width="12dp"
+            android:layout_height="16dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="8dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_lamp_cord" />
 
         <FrameLayout
             android:id="@+id/ring"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="22dp"
             android:background="@drawable/bg_story_ring_unseen"
-            android:padding="5.5dp">
+            android:padding="4dp">
 
             <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
                 android:id="@+id/avatar"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
+
+            <ImageView
+                android:id="@+id/empty"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_plus"
+                android:visibility="gone"
+                app:tint="#FFF4E4" />
         </FrameLayout>
 
         <ImageView
             android:id="@+id/add"
-            android:layout_width="25dp"
-            android:layout_height="25dp"
-            android:layout_gravity="bottom|end"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginStart="22dp"
+            android:layout_marginTop="60dp"
             android:background="@drawable/bg_story_add_badge"
             android:contentDescription="@string/story_add"
             android:padding="4dp"
@@ -41,17 +73,23 @@
             android:visibility="gone"
             app:tint="@color/paper_ink"
             tools:visibility="visible" />
-    </FrameLayout>
 
-    <TextView
-        android:id="@+id/label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-        android:textColor="@color/text_secondary"
-        tools:text="night_owl" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="2dp"
+            android:layout_marginTop="88dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:shadowColor="#D90A060A"
+            android:shadowRadius="8"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="#FFF6EA"
+            android:textFontWeight="600"
+            android:textSize="12sp"
+            tools:text="night_owl" />
+    </FrameLayout>
+</FrameLayout>

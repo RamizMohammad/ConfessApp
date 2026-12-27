@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dock: warm light around the seal. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient android:endColor="#00FFC06A" android:gradientRadius="50%" android:startColor="#80FFC06A" android:type="radial" />
+</shape>

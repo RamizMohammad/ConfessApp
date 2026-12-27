@@ -1,60 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  One choice in the avatar studio. Parts: a tile zoomed in on what the part changes (AvatarTileView).
-  Looks and Motion: a live avatar (it can move) and, for looks, the name under it.
-  Height is set in code so tiles are square for the column width.
+  One choice in the avatar studio, in a paper frame when it's the one I have: a picture zoomed in on what
+  the part changes, a ready-made look with its name, or (Motion) a live avatar.
+  The height is set in code for the column width.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="4dp">
+    android:padding="2dp">
 
     <FrameLayout
         android:id="@+id/tile"
         android:layout_width="match_parent"
         android:layout_height="80dp"
-        android:background="@drawable/bg_avatar_option"
-        android:foreground="@drawable/bg_row_ripple"
-        android:padding="3dp"
+        android:background="@drawable/bg_banner_pick"
+        android:padding="4dp"
         android:stateListAnimator="@animator/press_scale">
 
         <in.mohammad.ramiz.confess.ui.avatar.AvatarTileView
             android:id="@+id/art"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_banner_card" />
 
-        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-            android:id="@+id/live"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
-            android:layout_gravity="center"
-            android:visibility="gone" />
+        <FrameLayout
+            android:id="@+id/liveBox"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_banner_card"
+            android:visibility="gone">
 
-        <ImageView
-            android:id="@+id/check"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_gravity="top|end"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_check_badge"
-            android:importantForAccessibility="no"
-            android:padding="3dp"
-            android:src="@drawable/ic_check"
-            android:visibility="gone"
-            app:tint="@color/paper_ink" />
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/live"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
     </FrameLayout>
 
     <TextView
         android:id="@+id/name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="2dp"
+        android:layout_marginBottom="6dp"
         android:ellipsize="end"
         android:gravity="center"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-        android:textColor="@color/text_secondary"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/sl_banner_pick_text"
+        android:textSize="12sp"
         android:visibility="gone" />
 </LinearLayout>

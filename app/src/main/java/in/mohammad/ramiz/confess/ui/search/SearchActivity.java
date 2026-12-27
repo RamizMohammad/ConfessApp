@@ -49,6 +49,10 @@ import retrofit2.Call;
  */
 public class SearchActivity extends BaseActivity implements ResultsAdapter.Listener, RecentAdapter.Listener {
 
+    /** Nav: the middle of the search icon that was tapped, on screen. */
+    public static final String EXTRA_FROM_X = "from_x";
+    @androidx.annotation.Nullable private SearchOpening opening;
+
     private static final long DEBOUNCE_MS = 350;
     private static final String TOP = "top", PEOPLE = "people", CONFESSIONS = "confessions",
             BOOKS = "books", TOPICS = "topics";
@@ -116,6 +120,13 @@ public class SearchActivity extends BaseActivity implements ResultsAdapter.Liste
             search(true);
         });
 
+        float fromX = getIntent().getFloatExtra(EXTRA_FROM_X, -1f);
+        if (savedInstanceState == null && fromX >= 0) {
+            opening = new SearchOpening(b, fromX);
+            getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+                @Override public void handleOnBackPressed() { finish(); }
+            });
+        }
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         b.clear.setOnClickListener(v -> b.input.setText(""));
         b.input.addTextChangedListener(new SimpleTextWatcher(t -> {
@@ -151,6 +162,20 @@ public class SearchActivity extends BaseActivity implements ResultsAdapter.Liste
     protected void onResume() {
         super.onResume();
         if (query().isEmpty() && topic == null) showEmptyField();   // back from a profile: it moved up
+    }
+
+    @Override
+    public void finish() {
+        SearchOpening o = opening;
+        opening = null;
+        if (o == null || !hasWindowFocus() || !in.mohammad.ramiz.confess.ui.util.Motion.enabled()) {
+            super.finish();
+            return;
+        }
+        o.close(this, () -> {
+            super.finish();
+            overridePendingTransition(R.anim.stay, R.anim.quiet_out);
+        });
     }
 
     /** "@moon" → "moon". */

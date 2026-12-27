@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Voice confessions: asked for when somebody wants to record their first one. A phone without a microphone still gets the app -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!--
         allowBackup=false: the session token must never land in a cloud
@@ -88,7 +91,9 @@
         <activity
             android:name=".ui.entry.WelcomeActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Evening"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Feature tour: once after install / an update, and from Settings -->
         <activity
@@ -100,31 +105,20 @@
         <activity
             android:name=".ui.entry.MaintenanceActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Evening" />
 
         <activity
             android:name=".ui.entry.GuidelinesActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
-        <!-- Onboarding (Section 3) -->
-        <activity
-            android:name=".ui.onboarding.AliasActivity"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".ui.onboarding.AvatarActivity"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize" />
-
         <!-- Unlock (Section 4) -->
         <activity
             android:name=".ui.unlock.UnlockActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Evening"
             android:windowSoftInputMode="adjustResize" />
 
         <!-- Home (Section 5) -->
@@ -138,6 +132,7 @@
             android:name=".ui.compose.ComposeActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Story"
             android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <!-- Confession + responses (Section 7) -->
@@ -166,6 +161,7 @@
             android:name=".ui.books.write.BookSetupActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Story"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name=".ui.books.write.BookEditorActivity"
@@ -175,6 +171,7 @@
             android:name=".ui.books.write.ChapterEditorActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Story"
             android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <activity
@@ -187,7 +184,8 @@
         <activity
             android:name=".ui.activity.NotificationsActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
 
         <!-- Profiles + search (Section 9) -->
         <activity
@@ -210,6 +208,10 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.me.DraftsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.letters.LetterBoxActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <activity
@@ -258,6 +260,7 @@
             android:name=".ui.stories.StoryComposeActivity"
             android:exported="false"
             android:screenOrientation="portrait"
+            android:theme="@style/Theme.Confess.Story"
             android:windowSoftInputMode="adjustResize|stateHidden" />
         <activity
             android:name=".ui.stories.CloseFriendsActivity"
@@ -272,7 +275,8 @@
         <activity
             android:name=".ui.settings.LanguageActivity"
             android:exported="false"
-            android:screenOrientation="portrait" />
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.journey.JourneyActivity"
@@ -282,12 +286,19 @@
         <activity
             android:name=".ui.stories.StoryViewerActivity"
             android:exported="false"
+            android:theme="@style/Theme.Confess.Story"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize|stateHidden" />
 
         <!-- Settings (Section 10) -->
         <activity
             android:name=".ui.settings.SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <!-- Me → Arrange this page -->
+        <activity
+            android:name=".ui.settings.MeArrangeActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
         <!-- Letty (beta): reachable only from Settings in LETTY_BETA builds -->

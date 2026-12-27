@@ -1,12 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Me page: arranging its sections (Settings → Appearance → Me page) -->
-    <string name="settings_mepage">Me page</string>
-    <string name="mepage_sub">Drag the sections into your order and switch off the ones you don\'t need. Settings always stays at the bottom.</string>
-    <string name="mepage_people">Following &amp; followers</string>
-    <string name="mepage_shown">Shown</string>
-    <string name="mepage_hidden">Hidden</string>
-    <string name="mepage_reset">Back to the original page</string>
     <string name="mepage_arrange">Arrange this page</string>
-    <string name="cd_show_section">Show %1$s on the Me page</string>
+    <!-- The Me page itself -->
+    <string name="mepage_city">Map and graph</string>
+    <string name="me_map_off">Off, only crowds show</string>
+    <string name="me_map_on_everyone">On, everyone can see you</string>
+    <string name="me_map_on_followers">On, your followers can see you</string>
+    <string name="me_map_on_mutuals">On, mutual follows can see you</string>
+    <string name="me_map_turn_on">Turn on</string>
+    <string name="me_city_credit" translatable="false">© OpenStreetMap</string>
+    <string name="me_map_ghost">Ghost mode is on</string>
+    <string name="me_journey_today_done">Today\'s task is done</string>
+    <string name="me_journey_all">%1$d of 28 tasks done</string>
+    <plurals name="me_journey_points">
+        <item quantity="one">%d point</item>
+        <item quantity="other">%d points</item>
+    </plurals>
+    <!-- 1: confessions, 2: how many months the graph shows (3 or more on a phone) -->
+    <plurals name="me_graph_total">
+        <item quantity="one">%1$d confession in %2$d months</item>
+        <item quantity="other">%1$d confessions in %2$d months</item>
+    </plurals>
+    <!-- The big line over the graph: "83 confessions", and under it "in 4 months" -->
+    <plurals name="me_graph_count">
+        <item quantity="one">%d confession</item>
+        <item quantity="other">%d confessions</item>
+    </plurals>
+    <plurals name="me_graph_span">
+        <item quantity="one">in %d month</item>
+        <item quantity="other">in %d months</item>
+    </plurals>
+    <string name="me_graph_none">No confessions yet</string>
+    <string name="me_graph_none_sub">Your days will light up here</string>
+    <string name="me_graph_day_none">Nothing that day</string>
+    <plurals name="me_graph_streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
 </resources>

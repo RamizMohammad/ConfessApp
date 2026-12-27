@@ -1,7 +1,6 @@
 package in.mohammad.ramiz.confess.ui.components;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 
@@ -11,21 +10,18 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-
 import java.util.ArrayList;
 import java.util.List;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
-import in.mohammad.ramiz.confess.databinding.ItemChoiceOptionBinding;
 import in.mohammad.ramiz.confess.databinding.SheetChoiceBinding;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * Confess's own "pick one" sheet, instead of the system's plain list dialogs: a title and a
- * line about it, options as paper-dark plates (icon tile · title / a line · amber check on the
- * current one), easing in one after another.
+ * Confess's own "pick one", on the card that rises from the bottom ({@link Pop}): a title, a line
+ * about it, and rows easing in one after another. When one of them is the current value, an amber
+ * mark slides to the one you tap and then the card leaves; a list of things to do closes at once.
  *
  *   ChoiceSheet.with(ctx).title(R.string.x)
  *           .option(R.drawable.ic_bell, "Phone's default", "Whatever your phone uses", true, () -> …)
@@ -51,6 +47,8 @@ public final class ChoiceSheet {
         @Nullable final CharSequence sub;
         final boolean selected, danger;
         @Nullable final Runnable onPick;
+        /** Something to do, not a value: it never gets the mark. */
+        boolean command;
 
         Option(int icon, @NonNull CharSequence label, @Nullable CharSequence sub, boolean selected, boolean danger,
                @Nullable Runnable onPick) {
@@ -119,6 +117,15 @@ public final class ChoiceSheet {
         return option(icon, ctx.getString(label), sub == 0 ? null : ctx.getString(sub), selected, onPick);
     }
 
+    /** Something to do, under the values to pick from ("New chat"). */
+    @NonNull
+    public ChoiceSheet command(@DrawableRes int icon, @StringRes int label, @NonNull Runnable run) {
+        Option o = new Option(icon, ctx.getString(label), null, false, false, run);
+        o.command = true;
+        options.add(o);
+        return this;
+    }
+
     /** A destructive option (brick red). */
     @NonNull
     public ChoiceSheet danger(@DrawableRes int icon, @NonNull CharSequence label, @Nullable CharSequence sub,
@@ -150,108 +157,66 @@ public final class ChoiceSheet {
     }
 
     @NonNull
-    public BottomSheetDialog show() {
-        BottomSheetDialog d = new BottomSheetDialog(ctx);
+    public Pop show() {
         SheetChoiceBinding s = SheetChoiceBinding.inflate(LayoutInflater.from(ctx));
+        Pop pop = new Pop(ctx, s.getRoot()).onClosed(onDismiss);
         s.title.setText(title);
-        s.title.setVisibility(title == null ? View.GONE : View.VISIBLE);
+        if (title != null) androidx.core.view.ViewCompat.setAccessibilityPaneTitle(s.getRoot(), title);
+        s.title.setVisibility(title == null || title.length() == 0 ? View.GONE : View.VISIBLE);
         if (subtitle != null) {
             s.subtitle.setVisibility(View.VISIBLE);
             s.subtitle.setText(subtitle);
         }
-        final int[] chosen = {-1};
-        List<ItemChoiceOptionBinding> rows = new ArrayList<>();
+        int now = -1;
         for (int i = 0; i < options.size(); i++) {
             Option o = options.get(i);
-            ItemChoiceOptionBinding r = ItemChoiceOptionBinding.inflate(LayoutInflater.from(ctx), s.options, false);
-            r.label.setText(o.label);
-            if (o.sub != null) {
-                r.sub.setVisibility(View.VISIBLE);
-                r.sub.setText(o.sub);
-            }
-            if (o.icon != 0) {
-                r.icon.setImageResource(o.icon);
-            } else {
-                r.tile.setVisibility(View.GONE);
-            }
-            if (o.danger) {
-                int brick = ContextCompat.getColor(ctx, R.color.brick);
-                r.label.setTextColor(brick);
-                r.icon.setImageTintList(ColorStateList.valueOf(brick));
-            }
-            r.row.setContentDescription(o.sub == null ? o.label : o.label + ". " + o.sub);
-            final int index = i;
-            r.row.setOnClickListener(v -> {
-                if (confirmed != null) {                     // choose, then confirm
-                    Haptics.tick(ctx);
-                    chosen[0] = index;
-                    mark(rows, index);
-                    s.confirm.setEnabled(true);
-                    if (onMark != null) onMark.onMark(index);
-                    return;
-                }
-                Haptics.click(ctx);
-                mark(rows, index);
-                v.postDelayed(() -> {                        // let the check land before it closes
-                    d.dismiss();
-                    if (o.onPick != null) o.onPick.run();
-                }, 140);
-            });
-            rows.add(r);
-            s.options.addView(r.getRoot());
-            if (o.selected) {
-                chosen[0] = i;
-            }
+            s.options.add(o.icon, o.label, o.sub, o.danger);
+            if (o.selected) now = i;
         }
-        mark(rows, chosen[0]);
+        if (now >= 0) s.options.pick(now);
+        boolean choosing = now >= 0;                          // picking a value, not running a command
+        s.options.onTap(index -> {
+            if (!pop.isShowing()) return;
+            if (confirmed != null) {                          // choose, then press the button
+                Haptics.tick(ctx);
+                s.options.pick(index);
+                s.confirm.setEnabled(true);
+                if (onMark != null) onMark.onMark(index);
+                return;
+            }
+            Haptics.click(ctx);
+            Option o = options.get(index);
+            if (!choosing || o.command || o.danger) {
+                pop.dismiss();
+                if (o.onPick != null) o.onPick.run();
+                return;
+            }
+            boolean moves = s.options.picked() != index && Motion.enabled();
+            s.options.pick(index);
+            s.options.onTap(null);
+            s.options.postDelayed(() -> {                     // let the mark land before it closes
+                pop.dismiss();
+                if (o.onPick != null) o.onPick.run();
+            }, moves ? 280 : 60);
+        });
         if (confirmed != null) {
-            s.confirm.setVisibility(View.VISIBLE);
+            s.buttons.setVisibility(View.VISIBLE);
             s.confirm.setText(confirmLabel);
-            s.confirm.setEnabled(chosen[0] >= 0);
+            s.confirm.setEnabled(now >= 0);
             if (confirmDanger) {
-                s.confirm.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.brick)));
+                s.confirm.setBackgroundResource(R.drawable.bg_button_delete);
+                s.confirm.setTextColor(ContextCompat.getColorStateList(ctx, R.color.sl_button_delete_text));
             }
             s.confirm.setOnClickListener(v -> {
-                if (chosen[0] < 0) return;
+                if (s.options.picked() < 0 || !pop.isShowing()) return;
                 Haptics.click(ctx);
-                d.dismiss();
-                confirmed.onConfirm(chosen[0]);
+                pop.dismiss();
+                confirmed.onConfirm(s.options.picked());
             });
         }
-        s.cancel.setOnClickListener(v -> d.dismiss());
-        if (onDismiss != null) d.setOnDismissListener(x -> onDismiss.run());
-
-        // Options ease in one after another.
-        for (int i = 0; i < rows.size(); i++) {
-            View v = rows.get(i).getRoot();
-            v.setAlpha(0f);
-            v.setTranslationY(ctx.getResources().getDisplayMetrics().density * 12);
-            v.animate().alpha(1f).translationY(0f).setStartDelay(60L + 40L * i).setDuration(260).start();
-        }
-
-        d.setContentView(s.getRoot());
-        d.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
-        d.getBehavior().setSkipCollapsed(true);
-        d.show();
-        return d;
-    }
-
-    private void mark(@NonNull List<ItemChoiceOptionBinding> rows, int index) {
-        int amber = ContextCompat.getColor(ctx, R.color.amber);
-        int plain = ContextCompat.getColor(ctx, R.color.text_secondary);
-        for (int i = 0; i < rows.size(); i++) {
-            ItemChoiceOptionBinding r = rows.get(i);
-            boolean on = i == index;
-            r.row.setBackgroundResource(on ? R.drawable.bg_choice_option_on : R.drawable.bg_choice_option);
-            r.check.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
-            r.row.setSelected(on);
-            if (!options.get(i).danger) r.icon.setImageTintList(ColorStateList.valueOf(on ? amber : plain));
-            if (on) {
-                r.check.setScaleX(0.4f);
-                r.check.setScaleY(0.4f);
-                r.check.animate().scaleX(1f).scaleY(1f).setDuration(180)
-                        .setInterpolator(new android.view.animation.OvershootInterpolator(2f)).start();
-            }
-        }
+        s.cancel.setOnClickListener(v -> pop.dismiss());
+        pop.show(null, false);
+        s.options.rise();
+        return pop;
     }
 }

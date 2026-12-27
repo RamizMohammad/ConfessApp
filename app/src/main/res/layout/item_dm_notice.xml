@@ -1,24 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A line the app writes in the chat: timer changed, security code changed, intro. -->
+<!-- A line the app writes in the chat: how long words last, the time, a changed security code. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="@dimen/space_xl"
-    android:paddingVertical="@dimen/space_sm">
+    android:paddingHorizontal="@dimen/space_lg"
+    android:paddingTop="18dp"
+    android:paddingBottom="@dimen/space_xs">
 
     <TextView
         android:id="@+id/text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:background="@drawable/bg_dm_notice"
-        android:drawableStart="@drawable/ic_lock_small"
-        android:drawablePadding="6dp"
+        android:drawablePadding="@dimen/space_sm"
         android:gravity="center"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="6dp"
-        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-        android:textColor="@color/text_muted"
-        tools:text="Messages here are end-to-end encrypted." />
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_secondary"
+        tools:text="Words here last 24 hours, then they're gone" />
 </FrameLayout>

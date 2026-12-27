@@ -22,6 +22,7 @@ import in.mohammad.ramiz.confess.databinding.ActivityLettyPacksBinding;
 import in.mohammad.ramiz.confess.databinding.ItemLettyPackBinding;
 import in.mohammad.ramiz.confess.letty.android.LettyRuntime;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -104,7 +105,7 @@ public class LettyPacksActivity extends BaseActivity {
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     render();
-                    Snackbar.make(b.getRoot(), getString(R.string.letty_manifest_failed, String.valueOf(e.getMessage())),
+                    Note.bad(b.getRoot(), getString(R.string.letty_manifest_failed, String.valueOf(e.getMessage())),
                             Snackbar.LENGTH_LONG).show();
                 });
             }
@@ -114,7 +115,7 @@ public class LettyPacksActivity extends BaseActivity {
     private void download(String pack) {
         if (manifest == null || downloading != null) return;
         if (LettyPacks.BRAIN.equals(pack) && !BuildConfig.LETTY_BETA) {
-            Snackbar.make(b.getRoot(), R.string.letty_brain_unsupported, Snackbar.LENGTH_LONG).show();
+            Note.bad(b.getRoot(), R.string.letty_brain_unsupported, Snackbar.LENGTH_LONG).show();
             return;
         }
         downloading = pack;
@@ -133,7 +134,7 @@ public class LettyPacksActivity extends BaseActivity {
                 downloading = null;
                 render();
                 if (err != null && !isFinishing())
-                    Snackbar.make(b.getRoot(), getString(R.string.letty_download_failed, err), Snackbar.LENGTH_LONG).show();
+                    Note.bad(b.getRoot(), getString(R.string.letty_download_failed, err), Snackbar.LENGTH_LONG).show();
             });
         });
     }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The filters of the notifications: a quiet track, the paper pill slides in it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#201E27" />
+    <corners android:radius="24dp" />
+</shape>

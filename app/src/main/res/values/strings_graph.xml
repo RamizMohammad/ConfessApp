@@ -2,28 +2,15 @@
 <resources>
     <!-- Confession graph (Me page) -->
     <string name="me_card_graph">Confession graph</string>
-    <plurals name="graph_total">
-        <item quantity="one">%d confession · 6 months</item>
-        <item quantity="other">%d confessions · 6 months</item>
-    </plurals>
-    <string name="graph_hint_best">Best streak %d days · tap a day</string>
-    <plurals name="graph_streak">
-        <item quantity="one">🔥 %d day</item>
-        <item quantity="other">🔥 %d days</item>
-    </plurals>
     <string name="graph_streak_start">Start a streak</string>
-    <string name="graph_hint">Tap a day</string>
     <plurals name="graph_day">
-        <item quantity="one">%1$d confession · %2$s</item>
-        <item quantity="other">%1$d confessions · %2$s</item>
+        <item quantity="one">%2$s: %1$d confession</item>
+        <item quantity="other">%2$s: %1$d confessions</item>
     </plurals>
-    <string name="graph_day_none">Nothing that day · %s</string>
+    <string name="graph_day_none">%s: nothing</string>
     <string name="graph_less">Less</string>
     <string name="graph_more">More</string>
     <string name="graph_cd">Confession graph: %1$s. %2$s</string>
-    <string name="graph_mon">M</string>
-    <string name="graph_wed">W</string>
-    <string name="graph_fri">F</string>
     <!-- Graph look (GraphStyleSheet) -->
     <string name="graph_customize">Customise graph</string>
     <string name="graph_style_title">Your graph\'s look</string>
@@ -46,13 +33,4 @@
     <string name="graph_shape_circle">Dots</string>
     <string name="graph_shape_heart">Hearts</string>
     <string name="graph_shape_diamond">Diamonds</string>
-    <!-- On someone else's profile -->
-    <string name="graph_their_title">Confession graph</string>
-    <!-- Me page: collapsed graph (this week only) -->
-    <string name="graph_expand">Show the last six months</string>
-    <string name="graph_collapse">Show this week only</string>
-    <plurals name="graph_week_total">
-        <item quantity="one">%d confession this week · tap to open</item>
-        <item quantity="other">%d confessions this week · tap to open</item>
-    </plurals>
 </resources>

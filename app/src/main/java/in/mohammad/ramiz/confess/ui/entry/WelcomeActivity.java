@@ -1,15 +1,15 @@
 package in.mohammad.ramiz.confess.ui.entry;
 
 import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
-import android.widget.FrameLayout;
+import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -28,34 +28,42 @@ import in.mohammad.ramiz.confess.data.model.Author;
 import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.databinding.ActivityWelcomeBinding;
 import in.mohammad.ramiz.confess.databinding.SheetWelcomePeekBinding;
-import in.mohammad.ramiz.confess.databinding.ViewPaperNoteBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.AuraAvatarView;
+import in.mohammad.ramiz.confess.ui.components.AvatarGallery;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.DuskView;
+import in.mohammad.ramiz.confess.ui.components.Note;
+import in.mohammad.ramiz.confess.ui.components.SealOpening;
 import in.mohammad.ramiz.confess.ui.feed.FeedState;
 import in.mohammad.ramiz.confess.ui.feed.PostAdapter;
 import in.mohammad.ramiz.confess.ui.feed.PostCardBinder;
-import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.onboarding.JoinFlow;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * S1 · Welcome. Old: MainActivity ("Share your thoughts without guilt" →
- * "Join the world"). Both actions open the sign-in sheet; the server decides
- * whether this Google account is new (→ onboarding) or returning (→ app).
+ * Welcome, and everything until someone is in. The evening ({@link DuskView}) is the same one the
+ * splash landed in, and it goes on behind signing in and joining ({@link JoinFlow}), so this one page
+ * holds it all.
  *
- * The paper notes fill whatever height the screen has (3 on a short phone, up to 7 on a tall
- * one), fanned like letters on a table. Tap one: a sheet opens on it in a little sample feed of
- * ten made-up confessions, drawn with the real feed cards — a glimpse of the app before signing
- * in. Felt / respond there just say "join to…".
+ * Both buttons open the sign-in sheet; the server decides whether this Google account is new (joining
+ * starts here) or known (the app opens). Tapping the two notes opens a look inside: ten made-up
+ * confessions, drawn with the real feed cards. Felt / respond there just say "join to…".
  */
-public class WelcomeActivity extends BaseActivity {
+public class WelcomeActivity extends BaseActivity implements SignInSheet.Host, JoinFlow.Host {
 
-    /** Rotation and sideways nudge for each note, back to front. */
-    private static final float[] ROT = {-7f, 5f, -3f, 6f, -5f, 3f, -2f};
-    private static final int[] DX = {-18, 22, -10, 16, -20, 12, 0};
-    private static final int[] ICONS = {R.drawable.ic_eye_off, R.drawable.ic_heart, R.drawable.ic_lock,
-            R.drawable.ic_mail_open};
-    private static final int MAX_NOTES = 7;
+    /** The two samples on the notes, back and front. */
+    private static final int BACK = 1, FRONT = 2;
 
     private ActivityWelcomeBinding b;
-    private boolean built = false;
+    private JoinFlow join;
+    /** The notes are still on their way onto the evening. */
+    private boolean dealing;
+    private final OnBackPressedCallback backInJoining = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() {
+            join.back();
+        }
+    };
 
     @Override
     protected boolean requiresSession() {
@@ -67,77 +75,119 @@ public class WelcomeActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         b = ActivityWelcomeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        EdgeInsets.padSystemBars(b.root, false);
-
-        b.noteStack.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
-            if (!built && v.getHeight() > 0) {
-                built = true;
-                v.post(this::buildNotes);
-            }
+        b.dusk.set(DuskView.WELCOME);
+        join = new JoinFlow(this, b, this);
+        getOnBackPressedDispatcher().addCallback(this, backInJoining);
+        int side = b.welcome.getPaddingLeft();
+        ViewCompat.setOnApplyWindowInsetsListener(b.root, (v, all) -> {
+            Insets bars = all.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            b.welcome.setPadding(side + bars.left, bars.top, side + bars.right, bars.bottom);
+            b.stepBar.setTranslationY(bars.top);
+            join.insets(bars.top, bars.bottom, all.getInsets(WindowInsetsCompat.Type.ime()).bottom);
+            return all;
         });
-        b.join.setOnClickListener(v -> SignInSheet.show(getSupportFragmentManager()));
-        b.haveAccount.setOnClickListener(v -> SignInSheet.show(getSupportFragmentManager()));
 
-        if (savedInstanceState == null) animateIn();
-    }
-
-    // ── The note stack ────────────────────────────────────────────────────
-
-    /** As many notes as the space holds; the front one (fully readable) is the first sample. */
-    private void buildNotes() {
-        if (isFinishing()) return;
-        String[] texts = getResources().getStringArray(R.array.demo_texts);
-        String[] aliases = getResources().getStringArray(R.array.demo_aliases);
-        int h = b.noteStack.getHeight();
-        int card = dp(150), step = dp(66), minStep = dp(42);
-        int n = Math.max(3, Math.min(MAX_NOTES, 1 + Math.max(0, h - card) / step));
-        if (card + (n - 1) * step > h) step = Math.max(minStep, (h - card) / Math.max(1, n - 1));
-        int used = card + (n - 1) * step;
-        int top = Math.max(0, (h - used) / 2);
-        b.noteStack.removeAllViews();
-        for (int i = 0; i < n; i++) {
-            int sample = n - 1 - i;                          // back → front: the front note is sample 0
-            addNote(i, sample, texts[sample % texts.length], aliases[sample % aliases.length], top + i * step);
+        notes();
+        b.join.setOnClickListener(v -> signIn());
+        b.haveAccount.setOnClickListener(v -> signIn());
+        if (join.restore(savedInstanceState)) {
+            backInJoining.setEnabled(true);
+            b.welcome.setVisibility(View.INVISIBLE);
+        } else if (savedInstanceState == null) {
+            SealOpening opening = SealOpening.take(this);
+            if (opening != null) opening.sun(b.dusk, DuskView.WELCOME, null, () -> { });
+            animateIn(opening == null ? 120 : 520);           // the splash's seal is the sun first
         }
     }
 
-    private void addNote(int i, int sample, @NonNull String text, @NonNull String alias, int topMargin) {
-        ViewPaperNoteBinding note = ViewPaperNoteBinding.inflate(LayoutInflater.from(this), b.noteStack, false);
-        note.noteText.setText("“" + text + "”");
-        note.noteAlias.setText("· " + alias);
-        note.noteIcon.setImageResource(ICONS[sample % ICONS.length]);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(dp(280), FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-        lp.topMargin = topMargin;
-        View card = note.getRoot();
-        card.setLayoutParams(lp);
-        card.setTranslationX(dp(DX[i % DX.length]));
-        card.setRotation(ROT[i % ROT.length]);
-        card.setClickable(true);
-        card.setFocusable(true);
-        card.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        card.setContentDescription(getString(R.string.welcome_peek_hint));
-        card.setOnClickListener(v -> {
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        join.save(out);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (join != null) join.destroy();
+        super.onDestroy();
+    }
+
+    // ── Signing in, joining ──────────────────────────────────────────────────
+
+    /** The evening leans in while the sheet is open. */
+    private void signIn() {
+        if (join.active() || getSupportFragmentManager().isStateSaved()) return;
+        b.dusk.go(DuskView.SIGN_IN);
+        SignInSheet.show(getSupportFragmentManager());
+    }
+
+    @Override
+    public void signInClosed() {
+        if (!join.active()) b.dusk.go(DuskView.WELCOME);
+    }
+
+    /** A Google account we don't know yet. */
+    @Override
+    public void startJoining() {
+        backInJoining.setEnabled(true);
+        b.welcome.animate().cancel();
+        b.welcome.animate().alpha(0f).setDuration(200).withEndAction(() -> b.welcome.setVisibility(View.INVISIBLE)).start();
+        join.start();
+    }
+
+    @Override
+    public void leftJoining() {
+        backInJoining.setEnabled(false);
+        b.dusk.go(DuskView.WELCOME);
+        b.welcome.animate().cancel();
+        b.welcome.setAlpha(1f);
+        b.welcome.setVisibility(View.VISIBLE);
+        animateIn(160);
+    }
+
+    // ── The two notes ────────────────────────────────────────────────────────
+
+    private void notes() {
+        note(BACK, b.noteBackText, b.noteBackFace, b.noteBackName);
+        note(FRONT, b.noteFrontText, b.noteFrontFace, b.noteFrontName);
+        View.OnClickListener look = v -> {
             Haptics.click(this);
-            v.animate().scaleX(1.05f).scaleY(1.05f).rotation(0f).setDuration(140)
-                    .withEndAction(() -> {
-                        v.animate().scaleX(1f).scaleY(1f).rotation(ROT[i % ROT.length]).setDuration(220).start();
-                        openPeek(sample);
-                    }).start();
+            openPeek(v == b.noteBack ? BACK : FRONT);
+        };
+        b.noteBack.setOnClickListener(look);
+        b.noteFront.setOnClickListener(look);
+        b.notes.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
+            if (bt - t != ob - ot) v.post(() -> room(v.getHeight()));
         });
-        // Dealt onto the table one after another.
-        card.setAlpha(0f);
-        card.setTranslationY(dp(28));
-        card.animate().alpha(1f).translationY(0f).setStartDelay(260L + 70L * i).setDuration(420)
-                .setInterpolator(new DecelerateInterpolator(1.6f)).start();
-        b.noteStack.addView(card);
+        lay(b.noteBack, 26, -8, 5f);
+        lay(b.noteFront, -4, 42, -3f);
+    }
+
+    private void note(int sample, @NonNull TextView text, @NonNull AuraAvatarView face, @NonNull TextView name) {
+        text.setText(getResources().getStringArray(R.array.demo_texts)[sample]);
+        name.setText(getResources().getStringArray(R.array.demo_aliases)[sample]);
+        face.setAvatar(AvatarGallery.spec(sample * 5));       // the same face it has inside
+    }
+
+    private void lay(@NonNull View note, int x, int y, float turn) {
+        note.setTranslationX(dp(x));
+        note.setTranslationY(dp(y));
+        note.setRotation(turn);
+    }
+
+    /** A short screen or large words: one note, or none. */
+    private void room(int high) {
+        b.noteBack.setVisibility(high >= b.noteFront.getHeight() + dp(48) ? View.VISIBLE : View.GONE);
+        if (dealing) deal(b.noteFront, 380);
+        else b.noteFront.setTranslationY(dp(b.noteBack.getVisibility() == View.GONE ? 4 : 42));
+        b.noteFront.setVisibility(high >= b.noteFront.getHeight() ? View.VISIBLE : View.INVISIBLE);
     }
 
     // ── A glimpse inside ──────────────────────────────────────────────────
 
     /** The sample feed, opened at the note that was tapped. */
     private void openPeek(int sample) {
-        BottomSheetDialog d = new BottomSheetDialog(this);
+        BottomSheetDialog d = new ConfessSheet(this);
         SheetWelcomePeekBinding s = SheetWelcomePeekBinding.inflate(getLayoutInflater());
         ViewGroup.LayoutParams lp = s.list.getLayoutParams();
         lp.height = Math.round(getResources().getDisplayMetrics().heightPixels * 0.58f);
@@ -157,7 +207,7 @@ public class WelcomeActivity extends BaseActivity {
 
         s.join.setOnClickListener(v -> {
             d.dismiss();
-            SignInSheet.show(getSupportFragmentManager());
+            signIn();
         });
         d.setContentView(s.getRoot());
         d.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
@@ -166,8 +216,8 @@ public class WelcomeActivity extends BaseActivity {
     }
 
     private void say(@NonNull SheetWelcomePeekBinding s) {
-        Snackbar.make(s.root, R.string.welcome_peek_nudge, Snackbar.LENGTH_SHORT)
-                .setAction(R.string.welcome_join, v -> SignInSheet.show(getSupportFragmentManager()))
+        Note.tell(s.root, R.string.welcome_peek_nudge, Snackbar.LENGTH_SHORT)
+                .setAction(R.string.welcome_join, v -> signIn())
                 .show();
     }
 
@@ -188,7 +238,7 @@ public class WelcomeActivity extends BaseActivity {
             p.postId = "sample-" + i;
             p.author = new Author();
             p.author.alias = aliases[i % aliases.length];
-            p.author.avatar = in.mohammad.ramiz.confess.ui.components.AvatarGallery.spec(i * 5);   // sample faces
+            p.author.avatar = AvatarGallery.spec(i * 5);   // sample faces
             p.text = texts[i];
             String mood = i < moods.length ? moods[i] : "";
             p.mood = mood.isEmpty() ? null : mood;
@@ -206,17 +256,36 @@ public class WelcomeActivity extends BaseActivity {
         return out;
     }
 
-    private void animateIn() {
-        View[] seq = {b.headline1, b.headline2, b.sub, b.noteStack, b.peekHint, b.join, b.footer, b.haveAccount};
+    /** The words come up one after another, then the notes are dealt onto the evening. */
+    private void animateIn(long from) {
+        if (!Motion.enabled()) return;
+        View[] seq = {b.wordmark, b.headline1, b.headline2, b.sub, b.join, b.haveAccount};
         for (int i = 0; i < seq.length; i++) {
             View v = seq[i];
+            v.animate().cancel();
             v.setAlpha(0f);
-            v.setTranslationY(dp(14));
-            v.animate().alpha(1f).translationY(0f).setStartDelay(80L * i).setDuration(520).start();
+            v.setTranslationY(dp(18));
+            v.animate().alpha(1f).translationY(0f).setStartDelay(from + 60L * i).setDuration(420).setInterpolator(Motion.ARRIVE).start();
         }
+        dealing = true;
+        deal(b.noteBack, from + 260);
+        deal(b.noteFront, from + 380);
     }
 
-    private int dp(int v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()));
+    private void deal(@NonNull View note, long after) {
+        note.animate().cancel();
+        boolean back = note == b.noteBack;
+        lay(note, 60, 130, 14f);
+        note.setScaleX(.7f);
+        note.setScaleY(.7f);
+        note.setAlpha(0f);
+        note.animate().translationX(dp(back ? 26 : -4)).translationY(dp(back ? -8 : b.noteBack.getVisibility() == View.GONE ? 4 : 42))
+                .rotation(back ? 5f : -3f).scaleX(1f).scaleY(1f).alpha(1f)
+                .setStartDelay(after).setDuration(600).setInterpolator(Motion.ARRIVE)
+                .withEndAction(back ? null : () -> dealing = false).start();
+    }
+
+    private int dp(float v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
     }
 }

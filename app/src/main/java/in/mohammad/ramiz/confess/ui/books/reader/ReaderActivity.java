@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -54,6 +53,8 @@ import in.mohammad.ramiz.confess.databinding.ItemReaderTurnBinding;
 import in.mohammad.ramiz.confess.databinding.SheetReaderContentsBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.books.BookUi;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.feed.Reactions;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 
@@ -82,6 +83,9 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
     /** 0 = carry on where I left off. */
     public static final String EXTRA_CHAPTER = "chapter_no";
 
+    /** Opened out of its cover (BookOpening): the paper is already here, only the words come in. */
+    public static final String EXTRA_FROM_COVER = "from_cover";
+
     private static final float EDGE = 0.28f;
 
     private ActivityReaderBinding b;
@@ -107,6 +111,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
     private boolean offlineChecked = false, downloading = false;
     /** A chapter is open (from the phone or the server); later answers just refresh. */
     private boolean begun = false;
+    private boolean fromCover = false, wordsCame = false;
     private int position = RecyclerView.NO_POSITION;
     private boolean opening = false;
     private boolean chrome = false;
@@ -123,6 +128,8 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
 
         bookId = getIntent().getStringExtra(EXTRA_BOOK_ID);
         askedChapter = getIntent().getIntExtra(EXTRA_CHAPTER, 0);
+        fromCover = getIntent().getBooleanExtra(EXTRA_FROM_COVER, false);
+        wordsCame = !fromCover || savedInstanceState != null;
         if (bookId == null) {
             finish();
             return;
@@ -198,6 +205,13 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
     protected void onPause() {
         super.onPause();
         save();
+    }
+
+    /** Out of a cover: the page fades to the same paper behind it, and the book closes there. */
+    @Override
+    public void finish() {
+        super.finish();
+        if (fromCover) overridePendingTransition(R.anim.stay, R.anim.let_go_out);
     }
 
     // ── Loading ───────────────────────────────────────────────────────────
@@ -378,7 +392,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
                         position = back;
                         b.pages.setPosition(back);
                     }
-                    Toast.makeText(ReaderActivity.this, BookUi.error(ReaderActivity.this, e), Toast.LENGTH_SHORT).show();
+                    Say.bad(ReaderActivity.this, BookUi.error(ReaderActivity.this, e));
                 } else {
                     showError(e.is(ErrorCode.NOT_FOUND) ? getString(R.string.reader_error)
                             : BookUi.error(ReaderActivity.this, e), true);
@@ -401,6 +415,13 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
         int pos = atEnd ? adapter.positionOfPage(pages.count() - 1) : adapter.positionOfPage(pages.pageOf(offset));
         position = pos;
         b.pages.setPosition(pos);
+        if (!wordsCame) {
+            wordsCame = true;
+            b.pages.setAlpha(0f);
+            b.pages.setTranslationY(12 * getResources().getDisplayMetrics().density);
+            b.pages.animate().alpha(1f).translationY(0f).setDuration(420)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)).start();
+        }
         int no = chapterNo(cr);
         if (peeked.remove(no)) {
             // Read ahead or opened from the phone: now it's really open — let the server count it
@@ -818,7 +839,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
                 p.reactions = before.reactions;
                 if (isFinishing()) return;
                 adapter.notifyItemChanged(adapter.endPosition());
-                Toast.makeText(ReaderActivity.this, BookUi.error(ReaderActivity.this, e), Toast.LENGTH_SHORT).show();
+                Say.bad(ReaderActivity.this, BookUi.error(ReaderActivity.this, e));
             }
         });
     }
@@ -831,7 +852,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
             public void onSuccess(Book book) {
                 if (isFinishing()) return;
                 if (detail != null) detail.book = book;
-                Toast.makeText(ReaderActivity.this, R.string.book_added, Toast.LENGTH_SHORT).show();
+                Say.ok(ReaderActivity.this, R.string.book_added);
                 adapter.notifyItemChanged(adapter.endPosition());
             }
 
@@ -839,7 +860,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
             public void onError(ApiException err) {
                 if (isFinishing()) return;
                 e.library.setEnabled(true);
-                Toast.makeText(ReaderActivity.this, BookUi.error(ReaderActivity.this, err), Toast.LENGTH_SHORT).show();
+                Say.bad(ReaderActivity.this, BookUi.error(ReaderActivity.this, err));
             }
         });
     }
@@ -859,7 +880,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
 
     private void showContents() {
         if (detail == null) return;
-        BottomSheetDialog d = new BottomSheetDialog(this);
+        BottomSheetDialog d = new ConfessSheet(this);
         SheetReaderContentsBinding s = SheetReaderContentsBinding.inflate(getLayoutInflater());
         s.title.setText(detail.book.title);
         ReadingShelf.Entry here = shelf.find(bookId);
@@ -868,7 +889,7 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
         View currentRow = null;
         for (ChapterEntry c : released()) {
             boolean read = c.chapterNo <= furthest || (here != null && c.chapterNo < here.chapterNo);
-            View row = BookUi.contentsRow(getLayoutInflater(), s.list, c, read, c.chapterNo == current, v -> {
+            View row = BookUi.contentsRow(getLayoutInflater(), s.list, c, read, c.chapterNo == current, -1f, v -> {
                 d.dismiss();
                 if (c.chapterNo != current) openChapter(c.chapterNo, 0, false);
             });

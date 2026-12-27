@@ -1,28 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One PostMenu row: icon · label. -->
+<!-- One menu row: icon and name (MenuCard). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="48dp"
-    android:background="@drawable/bg_row_ripple"
+    android:layout_marginHorizontal="7dp"
+    android:background="@drawable/bg_menu_row"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/space_md">
+    android:paddingStart="13dp"
+    android:paddingEnd="18dp">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
+        android:layout_width="21dp"
+        android:layout_height="21dp"
         android:importantForAccessibility="no" />
 
     <TextView
         android:id="@+id/label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_12"
+        android:layout_marginStart="14dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
         android:textColor="@color/text_primary"
+        android:textSize="15sp"
         tools:text="Report confession" />
 </LinearLayout>

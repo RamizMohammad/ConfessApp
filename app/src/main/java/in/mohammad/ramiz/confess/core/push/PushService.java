@@ -92,7 +92,8 @@ public class PushService extends FirebaseMessagingService {
         boolean bookChapter = "book_chapter".equals(type);
         boolean releaseFailed = "book_release_failed".equals(type);
         boolean activity = "like".equals(type) || "comment".equals(type) || "follow".equals(type)
-                || "mention".equals(type)
+                || "mention".equals(type) || "echo".equals(type) || "update".equals(type)
+                || "stranger".equals(type) || "sealed_opened".equals(type)
                 || "story_reaction".equals(type) || "poll_result".equals(type) || "milestone".equals(type)
                 || "story_mention".equals(type) || "story_answer".equals(type) || "story_chain".equals(type)
                 || releaseFailed;
@@ -102,7 +103,7 @@ public class PushService extends FirebaseMessagingService {
         boolean digest = "digest".equals(type) || "digest".equals(data.get("template"));
         if (activity || digest) ActivityEvents.ping();             // bell dot refreshes if the app is open
         // About my own words → hidden on a secure lock screen (same as the server's PRIVATE visibility).
-        boolean personal = activity && !"follow".equals(type);
+        boolean personal = activity && !"follow".equals(type) && !"update".equals(type) || "ask_next".equals(type);
 
         String channel = Push.channelId(c, activity ? Push.CHANNEL_ACTIVITY
                 : marketing ? Push.CHANNEL_LETTY
@@ -116,6 +117,7 @@ public class PushService extends FirebaseMessagingService {
             open.putExtra(DeepLink.EXTRA_POST_ID, postId)
                     .putExtra(DeepLink.EXTRA_TO_RESPONSES, "comment".equals(type));
         }
+        if ("stranger".equals(type) || "sealed_opened".equals(type) && postId == null) open.putExtra(DeepLink.EXTRA_LETTER_BOX, true);
         if ("follow".equals(type) && alias != null) open.putExtra(DeepLink.EXTRA_ALIAS, alias);
         // Story pushes open the stories: theirs (mention · add yours · countdown) or mine (an answer).
         if ("story_answer".equals(type)) open.putExtra(DeepLink.EXTRA_STORIES_OF, "");
@@ -136,7 +138,7 @@ public class PushService extends FirebaseMessagingService {
         String tagType = "milestone".equals(type) ? "like" : type;
         String serverTag = data.get("tag");
         int id = (marketing && serverTag != null ? serverTag
-                : tagType + ":" + (postId != null ? postId : bookId != null ? bookId : alias != null ? alias : title)).hashCode();
+                : tagType + ":" + (postId != null ? postId : data.get("letterId") != null ? data.get("letterId") : bookId != null ? bookId : alias != null ? alias : title)).hashCode();
         PendingIntent tap = PendingIntent.getActivity(c, id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 

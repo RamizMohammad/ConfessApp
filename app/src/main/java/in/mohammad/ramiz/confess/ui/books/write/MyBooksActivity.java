@@ -24,6 +24,7 @@ import in.mohammad.ramiz.confess.databinding.ActivityMyBooksBinding;
 import in.mohammad.ramiz.confess.databinding.ItemMyBookBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.books.BookUi;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.Motion;
@@ -77,7 +78,7 @@ public class MyBooksActivity extends BaseActivity {
             public void onError(ApiException e) {
                 if (isFinishing()) return;
                 b.progress.setVisibility(View.GONE);
-                Snackbar.make(b.root, BookUi.error(MyBooksActivity.this, e), Snackbar.LENGTH_LONG)
+                Note.bad(b.root, BookUi.error(MyBooksActivity.this, e), Snackbar.LENGTH_LONG)
                         .setAction(R.string.action_retry, v -> load()).show();
             }
         });

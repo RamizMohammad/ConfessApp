@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voice confessions. What is agreed to is voice_rule_* : changing it needs a new VoiceRules.VERSION and VOICE_RULES. -->
+<resources>
+    <string name="voice_a">एक आवाज़ वाला कन्फ़ेशन</string>
+    <string name="voice_cd">आवाज़ वाला कन्फ़ेशन, %1$s</string>
+    <string name="voice_playing">चल रहा है</string>
+    <string name="voice_paused">रुका है</string>
+    <string name="voice_no_play">यह रिकॉर्डिंग अभी नहीं चल सकती।</string>
+    <string name="voice_say_it">बोलकर कहें</string>
+    <string name="voice_title">बोलकर कहें</string>
+    <string name="voice_press">दबाएँ और बोलें, 2 मिनट तक। जब तक आप न चाहें, कुछ बाहर नहीं जाता।</string>
+    <string name="voice_record">रिकॉर्ड करें</string>
+    <string name="voice_stop">रोकें</string>
+    <string name="voice_stop_says">हो जाए तो फिर दबाएँ।</string>
+    <string name="voice_clock">%2$s में से %1$s</string>
+    <string name="voice_short">यह बहुत छोटा था। एक बार फिर कहें।</string>
+    <string name="voice_no_mic">माइक्रोफ़ोन ख़ाली नहीं है। शायद कोई कॉल है, या कोई और ऐप उसे इस्तेमाल कर रहा है।</string>
+    <string name="voice_listen_first">एक बार सुन लें। क्या कोई पहचान लेगा कि यह आप हैं?</string>
+    <string name="voice_again">फिर से कहें</string>
+    <string name="voice_use">यही रखें</string>
+    <string name="voice_no_permission">इसके लिए Confess को माइक्रोफ़ोन चाहिए। आप फ़ोन की सेटिंग में इजाज़त दे सकते हैं।</string>
+    <string name="voice_hint">यह किस बारे में है? चाहें तो कुछ शब्द</string>
+    <string name="voice_words_limit">आवाज़ के साथ ज़्यादा से ज़्यादा %1$d अक्षर</string>
+    <string name="voice_remove">फेंक दें</string>
+    <string name="voice_remove_title">यह रिकॉर्डिंग फेंक दें?</string>
+    <string name="voice_remove_body">यह सिर्फ़ यहीं है। आपको फिर से कहना होगा।</string>
+    <string name="voice_leave_title">रिकॉर्डिंग छोड़कर जाएँ?</string>
+    <string name="voice_leave_body">रिकॉर्डिंग ड्राफ़्ट में नहीं रखी जा सकती। यह और इसके साथ लिखे शब्द चले जाएँगे।</string>
+    <string name="voice_leave">जाएँ</string>
+    <string name="voice_stay">रुकें</string>
+    <string name="voice_sending">आपकी आवाज़ भेजी जा रही है…</string>
+    <string name="voice_footnote">दूसरों के सुनने से पहले कोई रिकॉर्डिंग नहीं जाँचता, और आपको जानने वाला आपको पहचान सकता है। आप इसे कभी भी हटा सकते हैं।</string>
+    <string name="voice_enough">आज के लिए इतनी आवाज़ें काफ़ी हैं। कल फिर कोशिश करें, या लिख दें।</string>
+    <string name="voice_not_sent">आपकी आवाज़ अभी नहीं भेजी जा सकी। यह यहीं है, थोड़ी देर में फिर कोशिश करें।</string>
+    <string name="voice_taken_back">वापस ले लिया। रिकॉर्डिंग हट गई।</string>
+    <string name="voice_unchecked">यह रिकॉर्डिंग किसी ने नहीं जाँची। क्या इसमें कुछ ग़लत है?</string>
+    <string name="voice_hear_title">आवाज़ें जाँची नहीं जातीं</string>
+    <string name="voice_hear_body">आपसे पहले Confess में कोई रिकॉर्डिंग नहीं सुनता। अगर कोई किसी को चोट पहुँचाए या नियम तोड़े, तो रिपोर्ट करें। लोग यहाँ भरोसे से बोलते हैं: जो सुनें, उसे रिकॉर्ड या शेयर न करें।</string>
+    <string name="voice_hear_go">सुनें</string>
+    <string name="voice_rules_title">बोलने से पहले</string>
+    <string name="voice_rule_known">आप पहचाने जा सकते हैं</string>
+    <string name="voice_rule_known_body">आपका नाम नहीं दिखता, पर आवाज़ अपनी होती है। आपको जानने वाला समझ सकता है कि यह आप हैं। हम यह वादा नहीं कर सकते कि ऐसा नहीं होगा।</string>
+    <string name="voice_rule_unchecked">पहले कोई नहीं जाँचता</string>
+    <string name="voice_rule_unchecked_body">लिखे हुए शब्द बाहर जाने से पहले जाँचे जाते हैं। रिकॉर्डिंग नहीं। कोई भी रिपोर्ट कर सकता है: दो रिपोर्ट के बाद वह छिप जाती है, और हमारी टीम उसे सुन सकती है।</string>
+    <string name="voice_rule_kept">यह ताले में रखी जाती है</string>
+    <string name="voice_rule_kept_body">आपकी रिकॉर्डिंग एन्क्रिप्ट करके रखी जाती है और सिर्फ़ Confess में चलती है। जो कोई सुनता है, उसे रिकॉर्ड करने से हम नहीं रोक सकते।</string>
+    <string name="voice_rule_gone">हटाने पर हट जाती है</string>
+    <string name="voice_rule_gone_body">कन्फ़ेशन हटाएँ तो रिकॉर्डिंग भी चली जाती है। अगर उसकी रिपोर्ट हुई थी या वह छिपाई गई थी, तो क़ानून के अनुसार 180 दिन तक एक बंद कॉपी रखी जाती है।</string>
+    <string name="voice_rule_never">यह कभी न कहें</string>
+    <string name="voice_rule_never_body">पूरे नाम, नंबर या पते। धमकियाँ। 18 से कम उम्र के किसी के बारे में कुछ भी यौन। और किसी और की आवाज़ कभी नहीं।</string>
+    <string name="voice_rules_read">मैंने यह पढ़ लिया है और मैं सहमत हूँ</string>
+    <string name="voice_rules_agree">सहमत हूँ</string>
+    <string name="voice_now">अब एक बार फिर भेजें।</string>
+</resources>

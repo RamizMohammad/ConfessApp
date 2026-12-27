@@ -93,7 +93,6 @@ public final class ReactionPicker {
         window.setBackgroundDrawable(new ColorDrawable(0));          // transparent; the bar draws itself
         window.setOutsideTouchable(true);
         window.setElevation(10 * d);
-        window.setAnimationStyle(R.style.Animation_Confess_Popup);
 
         int size = Math.round(44 * d);
         for (int i = 0; i < Reactions.KEYS.length; i++) {
@@ -121,7 +120,7 @@ public final class ReactionPicker {
             items.add(e);
         }
 
-        // Above the heart (the first emoji sits over it); below when there's no room on top.
+        // Above the heart, as far to the side as the screen allows; below when there's no room on top.
         b.getRoot().measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         int h = b.getRoot().getMeasuredHeight();
         Rect visible = new Rect();
@@ -131,8 +130,10 @@ public final class ReactionPicker {
         int gap = Math.round(4 * d);
         boolean above = loc[1] - h - gap >= visible.top;
         int y = above ? -(anchor.getHeight() + h + gap) : gap;
+        window.setAnimationStyle(above ? R.style.Animation_Confess_Menu_BottomStart : R.style.Animation_Confess_Menu_TopStart);
         Haptics.click(ctx);
         window.showAsDropDown(anchor, -Math.round(4 * d), y);
+        in.mohammad.ramiz.confess.ui.components.MenuCard.dim(window, 0.34f);
     }
 
     /**
@@ -145,7 +146,7 @@ public final class ReactionPicker {
     private int indexAt(float rawX, float rawY) {
         int[] row = new int[2];
         b.row.getLocationOnScreen(row);
-        float top = row[1] - 72 * d, bottom = row[1] + b.row.getHeight() + 28 * d;   // forgiving vertically
+        float top = row[1] - 72 * d, bottom = row[1] + b.row.getHeight() + 14 * d;   // forgiving, but not down to the heart itself
         if (rawY < top || rawY > bottom) return -1;
         float x = rawX - row[0];
         if (hovered >= 0) {

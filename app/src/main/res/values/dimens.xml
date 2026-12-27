@@ -20,7 +20,9 @@
     <dimen name="radius_card">20dp</dimen>
     <dimen name="radius_plate">16dp</dimen>
     <dimen name="radius_input">14dp</dimen>
-    <dimen name="radius_sheet">24dp</dimen>
+    <dimen name="radius_sheet">30dp</dimen>
+    <dimen name="radius_pop">30dp</dimen>        <!-- dialogs and sheets -->
+    <dimen name="pop_edge">10dp</dimen>          <!-- how far they float from the edges -->
 
     <!-- Components -->
     <dimen name="button_height">52dp</dimen>
@@ -33,6 +35,16 @@
     <dimen name="paper_padding">24dp</dimen>
     <dimen name="paper_elevation">10dp</dimen>
 
+    <!-- Me and profiles -->
+    <dimen name="me_gap">14dp</dimen>               <!-- between two plates -->
+    <dimen name="me_banner_below_bar">52dp</dimen>   <!-- the avatar's middle is this far under the top bar -->
+    <dimen name="me_avatar_over">48dp</dimen>       <!-- how much of the avatar sits over the banner -->
+    <!-- The map and graph card (CityCard, MapCardPreview) -->
+    <dimen name="me_city_map">300dp</dimen>         <!-- the map picture, down into the graph -->
+    <dimen name="me_city_map_alone">190dp</dimen>   <!-- the card when the graph is hidden -->
+    <dimen name="me_city_pin">104dp</dimen>         <!-- my place, from the card's top -->
+    <dimen name="me_city_graph_top">166dp</dimen>   <!-- where "83 confessions" starts -->
+
     <!-- Avatars -->
     <dimen name="avatar_xs">28dp</dimen>
     <dimen name="avatar_sm">36dp</dimen>
@@ -40,14 +52,13 @@
     <dimen name="avatar_lg">72dp</dimen>
     <dimen name="avatar_xl">112dp</dimen>
 
-    <!-- Floating glass bottom bar (Home) -->
-    <dimen name="floating_bar_height">64dp</dimen>
-    <dimen name="floating_bar_radius">32dp</dimen>
+    <!-- The dock (Home): 66 for the tabs, and 10 above them for the hill the seal stands on -->
+    <dimen name="floating_bar_height">76dp</dimen>
+    <dimen name="floating_bar_radius">33dp</dimen>
     <dimen name="floating_bar_margin_h">16dp</dimen>
-    <dimen name="floating_bar_margin_bottom">12dp</dimen>
-    <dimen name="floating_bar_indicator_height">50dp</dimen>
-    <dimen name="floating_bar_compose">46dp</dimen>
+    <dimen name="floating_bar_margin_bottom">16dp</dimen>
+    <dimen name="floating_bar_compose">56dp</dimen>
     <!-- What scrolling lists keep free at the bottom so their last item clears the bar. -->
-    <dimen name="floating_bar_clearance">92dp</dimen>
+    <dimen name="floating_bar_clearance">100dp</dimen>
     <dimen name="glass_blur">22dp</dimen>
 </resources>

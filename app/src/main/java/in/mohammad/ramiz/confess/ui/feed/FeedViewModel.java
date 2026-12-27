@@ -38,6 +38,8 @@ import retrofit2.Call;
  *    quick double taps settle on the last state the user chose
  *  - delete / report / felt changes go through {@link PostEvents} so both tabs
  *    (and later the detail screen and "my letters") stay in step
+ *  - while someone reads, {@link #look} asks now and then for newer ones; they wait (FeedState.fresh)
+ *    until they're asked for ({@link #takeNew}), so the list never moves under a finger
  *  - every tab is saved on the phone (LocalStore): opening the app shows the saved
  *    confessions at once — also offline — and the fresh page replaces them quietly; a copy
  *    under 45 s old isn't fetched again
@@ -56,6 +58,8 @@ public class FeedViewModel extends ViewModel {
     }
 
     private static final long FRESH_MS = 45_000;
+    /** Not asked for newer ones more often than this. */
+    private static final long LOOK_MS = 60_000;
 
     private final PostRepository repo = new PostRepository();
     @Nullable private final LocalStore local = LocalStore.get();
@@ -91,6 +95,7 @@ public class FeedViewModel extends ViewModel {
             t.firstCall = null;
             t.moreCall = null;
             t.posts.clear();
+            t.forget();
             t.cursor = null;
             t.loaded = false;
             t.error = null;
@@ -157,6 +162,7 @@ public class FeedViewModel extends ViewModel {
             t.firstCall = null;
             t.moreCall = null;
             t.posts.clear();
+            t.forget();
             t.cursor = null;
             t.loaded = false;
             t.error = null;
@@ -178,6 +184,7 @@ public class FeedViewModel extends ViewModel {
         t.posts.clear();
         addUnique(t, saved.posts);
         t.cursor = saved.nextCursor;
+        t.loadedAt = System.currentTimeMillis() - local.ageMs(storeKey(t));
         t.loaded = true;
         t.footer = t.cursor == null ? FeedState.Footer.END : FeedState.Footer.NONE;
         t.screen = FeedState.Screen.CONTENT;
@@ -223,6 +230,9 @@ public class FeedViewModel extends ViewModel {
                 t.refreshing = false;
                 t.posts.clear();
                 addUnique(t, page.posts);
+                t.forget();
+                t.loadedAt = t.lookedAt = System.currentTimeMillis();
+                t.offline = false;
                 t.cursor = page.nextCursor;
                 t.footer = t.cursor == null ? FeedState.Footer.END : FeedState.Footer.NONE;
                 t.screen = t.posts.isEmpty() ? FeedState.Screen.EMPTY : FeedState.Screen.CONTENT;
@@ -238,12 +248,66 @@ public class FeedViewModel extends ViewModel {
                 if (t.posts.isEmpty()) {
                     t.screen = FeedState.Screen.ERROR;
                     t.error = e;
+                } else if (e.isOffline() && t.loadedAt > 0) {
+                    t.offline = true;              // keep what we have; the page says from when it is
                 } else {
                     say(0, e);                     // keep what we have, explain in a snackbar
                 }
                 t.publish();
             }
         });
+    }
+
+    // ── Newer ones, while someone reads ──────────────────────────────────────
+
+    /** Is there anything newer? Asks quietly, at most once a minute; what comes waits. */
+    public void look(@NonNull String sort) {
+        Tab t = tab(sort);
+        long now = System.currentTimeMillis();
+        if (!t.loaded || t.screen != FeedState.Screen.CONTENT || t.firstCall != null || t.lookCall != null
+                || t.waiting != null || now - t.lookedAt < LOOK_MS) return;
+        t.lookedAt = now;
+        t.lookCall = repo.feed(t.sort, t.scope, null, bursts, new ApiCallback<PostPage>() {
+            @Override
+            public void onSuccess(PostPage page) {
+                t.lookCall = null;
+                boolean was = t.offline;
+                t.offline = false;
+                int n = 0;
+                if (page.posts != null) {
+                    for (Post p : page.posts) {
+                        if (p == null || p.postId == null) continue;
+                        if (indexOf(t.posts, p.postId) >= 0) break;          // from here on they're all known
+                        if (!p.isMine) n++;
+                    }
+                }
+                if (n > 0) t.waiting = page;
+                t.fresh = n;
+                if (n > 0 || was) t.publish();
+            }
+
+            @Override
+            public void onError(ApiException e) {
+                t.lookCall = null;                 // nobody asked: nothing to say
+            }
+        });
+    }
+
+    /** "2 new" was tapped: they take the top of the list. False: nothing was waiting. */
+    public boolean takeNew(@NonNull String sort) {
+        Tab t = tab(sort);
+        PostPage page = t.waiting;
+        if (page == null || page.posts == null) return false;
+        if (t.moreCall != null) { t.moreCall.cancel(); t.moreCall = null; }
+        t.forget();
+        t.posts.clear();
+        addUnique(t, page.posts);
+        t.loadedAt = System.currentTimeMillis();
+        t.cursor = page.nextCursor;
+        t.footer = t.cursor == null ? FeedState.Footer.END : FeedState.Footer.NONE;
+        t.publish();
+        persist(t);
+        return true;
     }
 
     /** Called as the user nears the end of the list. */
@@ -304,22 +368,6 @@ public class FeedViewModel extends ViewModel {
 
     // ── Delete / report ──────────────────────────────────────────────────────
 
-    public void delete(@NonNull Post post) {
-        repo.delete(post.postId, new ApiCallback<JsonObject>() {
-            @Override
-            public void onSuccess(JsonObject data) {
-                PostEvents.removed(post.postId);
-                say(R.string.deleted, null);
-            }
-
-            @Override
-            public void onError(ApiException e) {
-                if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(post.postId);
-                say(0, e);
-            }
-        });
-    }
-
     public void report(@NonNull String postId, @NonNull String reason) {
         Post post = find(postId);
         if (post == null) return;
@@ -365,6 +413,7 @@ public class FeedViewModel extends ViewModel {
         if (c == null) return;
         if (c.kind == PostEvents.Kind.BLOCKED) {
             for (Tab t : tabs.values()) {
+                t.forget();                                       // what waits may hold theirs: ask again later
                 boolean changed = false;
                 for (int i = t.posts.size() - 1; i >= 0; i--) {
                     if (c.hides(t.posts.get(i))) { t.posts.remove(i); changed = true; }
@@ -383,6 +432,9 @@ public class FeedViewModel extends ViewModel {
                     if (i >= 0) { t.posts.set(i, c.post.copy()); t.publish(); persist(t); }
                     break;
                 case REMOVED:
+                    if (t.waiting != null && t.waiting.posts != null) {
+                        t.waiting.posts.removeIf(p -> p != null && c.postId.equals(p.postId));
+                    }
                     if (i >= 0) {
                         t.removedAt.put(c.postId, i);
                         t.posts.remove(i);
@@ -438,6 +490,7 @@ public class FeedViewModel extends ViewModel {
         for (Tab t : tabs.values()) {
             if (t.firstCall != null) t.firstCall.cancel();
             if (t.moreCall != null) t.moreCall.cancel();
+            if (t.lookCall != null) t.lookCall.cancel();
         }
     }
 
@@ -457,6 +510,12 @@ public class FeedViewModel extends ViewModel {
         @Nullable ApiException error;
         @Nullable Call<PostPage> firstCall;
         @Nullable Call<PostPage> moreCall;
+        /** Asked for newer ones; what came and waits, and how many of them are new. */
+        @Nullable Call<PostPage> lookCall;
+        @Nullable PostPage waiting;
+        int fresh;
+        long loadedAt, lookedAt;
+        boolean offline;
 
         Tab(String sort, String scope) {
             this.sort = sort;
@@ -464,9 +523,20 @@ public class FeedViewModel extends ViewModel {
             this.key = key(sort, scope);
         }
 
+        /** Nothing waits any more. */
+        void forget() {
+            if (lookCall != null) lookCall.cancel();
+            lookCall = null;
+            waiting = null;
+            fresh = 0;
+        }
+
         void publish() {
-            live.setValue(new FeedState(screen, new ArrayList<>(posts),
-                    screen == FeedState.Screen.CONTENT ? footer : FeedState.Footer.NONE, refreshing, error));
+            FeedState s = new FeedState(screen, new ArrayList<>(posts),
+                    screen == FeedState.Screen.CONTENT ? footer : FeedState.Footer.NONE, refreshing, error);
+            s.fresh = fresh;
+            s.savedAt = offline ? loadedAt : 0;
+            live.setValue(s);
         }
     }
 }

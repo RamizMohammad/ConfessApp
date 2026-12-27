@@ -18,7 +18,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 
@@ -33,6 +32,7 @@ import in.mohammad.ramiz.confess.data.repo.PostRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityBurstReaderBinding;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
@@ -216,6 +216,12 @@ public class BurstReaderActivity extends BaseActivity
     }
 
     @Override
+    public void onOpenFrom(@NonNull Post post, boolean toResponses,
+                           @NonNull in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding card) {
+        Nav.post(this, post, toResponses, card);
+    }
+
+    @Override
     public void onAuthor(@NonNull Post post) {
         if (post.author != null && post.author.alias != null) Nav.profile(this, post.author.alias);
     }
@@ -241,26 +247,15 @@ public class BurstReaderActivity extends BaseActivity
     public void onMore(@NonNull Post post, @NonNull View anchor) {
         PostMenu.show(anchor, post, new PostMenu.Listener() {
             @Override public void onDelete(@NonNull Post p) { confirmDelete(p); }
-            @Override public void onReportPost(@NonNull Post p) { ReportSheet.showIn(getSupportFragmentManager(), p.postId); }
+            @Override public void onReportPost(@NonNull Post p) { ReportSheet.show(getSupportFragmentManager(), p); }
             @Override public void onReportUser(@NonNull Post p, @NonNull String a) {
-                ReportSheet.showUser(getSupportFragmentManager(), a);
+                ReportSheet.showUser(getSupportFragmentManager(), a, p.author.avatar);
             }
         });
     }
 
     private void confirmDelete(@NonNull Post post) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_title)
-                .setMessage(R.string.delete_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (d, w) -> repo.delete(post.postId, new ApiCallback<JsonObject>() {
-                    @Override public void onSuccess(JsonObject data) { PostEvents.removed(post.postId); }
-                    @Override public void onError(ApiException e) {
-                        if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(post.postId);
-                        else sayError(e);
-                    }
-                }))
-                .show();
+        in.mohammad.ramiz.confess.ui.post.DeleteFlow.confession(this, post, null);
     }
 
     // ── ReportSheet.Outcome ───────────────────────────────────────────────
@@ -276,7 +271,7 @@ public class BurstReaderActivity extends BaseActivity
 
     @Override
     public void say(@NonNull String text) {
-        if (b != null) Snackbar.make(b.root, text, Snackbar.LENGTH_SHORT).show();
+        if (b != null) Note.tell(b.root, text, Snackbar.LENGTH_SHORT).show();
     }
 
     private void sayError(@NonNull ApiException e) {

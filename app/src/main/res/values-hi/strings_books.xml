@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Books: the shelf page (the reading room) -->
+<resources>
+    <string name="books_title">किताबें</string>
+    <string name="books_write">आपकी किताबें</string>
+    <string name="books_continue">पढ़ना जारी रखें</string>
+    <string name="books_tab_library">लाइब्रेरी</string>
+    <string name="books_tab_updated">नए अध्याय</string>
+    <string name="books_tab_new">नई</string>
+    <string name="books_empty_title">अभी कोई किताब नहीं</string>
+    <string name="books_empty_body">अध्यायों में कहानी सुनाने वाले पहले बनें।</string>
+    <string name="books_empty_write">किताब लिखें</string>
+    <string name="books_where">%2$d में से अध्याय %1$d, लेखक %3$s</string>
+    <string name="books_new_chapter">नया अध्याय</string>
+    <string name="book_finished">पूरी हुई</string>
+    <string name="book_start">पढ़ना शुरू करें</string>
+    <string name="book_continue">अध्याय %1$d जारी रखें</string>
+    <string name="books_search_cd">किताबें खोजें</string>
+    <string name="books_loading_cd">किताबें आ रही हैं</string>
+    <string name="books_latest_by">अभी नया अध्याय आया, लेखक %1$s</string>
+    <string name="books_shelf_empty">आपकी शेल्फ़ ख़ाली है</string>
+    <string name="books_shelf_empty_body">कोई किताब जोड़ें और वह यहाँ खड़ी मिलेगी। नया अध्याय आते ही आपको पता चलेगा।</string>
+    <string name="books_see_updated">देखें क्या नया आया</string>
+    <string name="books_away_title">किताबें नहीं आ पाईं</string>
+    <string name="books_away_offline">आप ऑफ़लाइन हैं। वापस आने पर फिर से कोशिश करें।</string>
+    <plurals name="books_chapters">
+        <item quantity="one">%1$d अध्याय</item>
+        <item quantity="other">%1$d अध्याय</item>
+    </plurals>
+</resources>

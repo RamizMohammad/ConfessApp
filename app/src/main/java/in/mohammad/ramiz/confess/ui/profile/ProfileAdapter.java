@@ -29,9 +29,8 @@ import in.mohammad.ramiz.confess.ui.feed.PostCardBinder;
 public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView.ViewHolder> {
 
     public interface Listener extends PostCardBinder.Listener {
-        void onEditAura();
-
-        void onEditAbout();
+        /** My own profile: Edit profile. */
+        void onEditProfile();
 
         /** Follow / Following button on someone else's profile. */
         void onFollow(boolean currentlyFollowing, @NonNull String alias);
@@ -41,7 +40,7 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         /** The Unblock button on a profile I blocked. */
         default void onUnblock(@NonNull String alias) { }
 
-        /** My own profile: the banner (or its button) was tapped. */
+        /** My own profile: the banner was tapped. */
         default void onEditBanner() { }
 
         /** Someone else's profile: the Message button. */
@@ -79,13 +78,36 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         this.withHeader = withHeader;
     }
 
+    /** The top bar's height (it lies over the banner): the avatar sits a little below it. */
+    private int bar;
+
+    /** The face as it was where they were tapped, until this page has drawn its own (ui.nav.Travel). */
+    @Nullable private android.graphics.Bitmap lent;
+
+    public void lend(@Nullable android.graphics.Bitmap face) {
+        lent = face;
+    }
+
+    /** The header sits where it stays. */
+    public boolean placed() {
+        return bar > 0;
+    }
+
+    public void setBar(int px) {
+        if (bar == px) return;
+        bar = px;
+        if (withHeader && getItemCount() > 0) notifyItemChanged(0);
+    }
+
     public void submit(@NonNull ProfileViewModel.State s, @Nullable Runnable done) {
         List<Row> rows = new ArrayList<>();
         if (s.header != null) {
             lastHeader = s.header;
             if (withHeader) rows.add(new Row(T_HEADER, s.header, null, null, 0));
-            for (Post p : s.posts) rows.add(new Row(T_POST, null, p, null, 0));
-            rows.add(new Row(T_FOOTER, null, null, s.footer, s.posts.size()));
+            if (!s.header.partial) {
+                for (Post p : s.posts) rows.add(new Row(T_POST, null, p, null, 0));
+                rows.add(new Row(T_FOOTER, null, null, s.footer, s.posts.size()));
+            }
         }
         submitList(rows, done);
     }
@@ -99,7 +121,14 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
         LayoutInflater inf = LayoutInflater.from(parent.getContext());
-        if (type == T_HEADER) return new Holder<>(ItemProfileHeaderBinding.inflate(inf, parent, false));
+        if (type == T_HEADER) {
+            ItemProfileHeaderBinding b = ItemProfileHeaderBinding.inflate(inf, parent, false);
+            b.banner.setLongFade();
+            b.banner.setPaintsBehind(true);
+            // Its height follows the texts above the buttons
+            b.page.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> v.post(() -> fitBanner(b)));
+            return new Holder<>(b);
+        }
         if (type == T_POST) return new Holder<>(ItemConfessionCardBinding.inflate(inf, parent, false));
         return new Holder<>(ItemResponsesFooterBinding.inflate(inf, parent, false));
     }
@@ -129,42 +158,65 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         super.onBindViewHolder(holder, position, payloads);
     }
 
+    /** The banner ends at the middle of Follow and Whisper, or of Edit profile on my own. */
+    private static void fitBanner(ItemProfileHeaderBinding b) {
+        View to = b.editProfile.getVisibility() == View.VISIBLE ? b.editProfile : b.theirActions;
+        if (to.getHeight() == 0) return;
+        android.graphics.Rect at = new android.graphics.Rect(0, 0, to.getWidth(), to.getHeight());
+        b.page.offsetDescendantRectToMyCoords(to, at);
+        height(b.banner, b.page.getTop() + at.centerY());
+    }
+
+    private static void height(View v, int px) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.height == px) return;
+        lp.height = px;
+        v.setLayoutParams(lp);
+    }
+
     private void bindHeader(ItemProfileHeaderBinding b, ProfileViewModel.Header h) {
         Context ctx = b.getRoot().getContext();
         b.banner.setAnimated(true);
-        b.banner.setFadeStart(0.72f);
+        if (bar > 0) {
+            int tall = bar + ctx.getResources().getDimensionPixelSize(R.dimen.me_banner_below_bar);
+            height(b.bannerTap, tall);
+            b.page.setPadding(0, tall - ctx.getResources().getDimensionPixelSize(R.dimen.me_avatar_over), 0, 0);
+        }
         b.banner.setBanner(Banner.resolve(h.banner, h.avatar, h.alias));
-        b.bannerEdit.setVisibility(h.isMe ? View.VISIBLE : View.GONE);
-        b.bannerEdit.setOnClickListener(h.isMe ? v -> listener.onEditBanner() : null);
-        b.bannerBox.setOnClickListener(h.isMe ? v -> listener.onEditBanner() : null);
-        b.bannerBox.setClickable(h.isMe);
+        b.bannerTap.setVisibility(h.isMe ? View.VISIBLE : View.GONE);
+        b.bannerTap.setOnClickListener(h.isMe ? v -> listener.onEditBanner() : null);
+        if (lent != null) b.avatar.borrow(lent);
+        lent = null;
         b.avatar.setAvatar(h.avatar);
         b.avatar.setStoryAlias(h.alias);
-        b.highlights.load(h.blocked ? null : h.alias);
-        b.alias.setText("@" + h.alias);
+        b.highlights.load(h.blocked || h.partial ? null : h.alias);
+        rest(b, h.partial);
+        b.alias.setText(h.alias);
 
         boolean hasAbout = h.about != null && !h.about.trim().isEmpty();
         if (hasAbout) {
             b.about.setVisibility(View.VISIBLE);
-            b.about.setText("“" + h.about.trim() + "”");
-            b.about.setTextColor(ctx.getColor(R.color.text_secondary));
-            b.about.setOnClickListener(h.isMe ? v -> listener.onEditAbout() : null);
+            b.about.setText(h.about.trim());
+            b.about.setTextColor(ctx.getColor(R.color.text_soft));
+            b.about.setOnClickListener(h.isMe ? v -> listener.onEditProfile() : null);
             b.about.setClickable(h.isMe);
         } else if (h.isMe) {
             b.about.setVisibility(View.VISIBLE);
             b.about.setText(R.string.profile_add_about);
             b.about.setTextColor(ctx.getColor(R.color.amber));
-            b.about.setOnClickListener(v -> listener.onEditAbout());
+            b.about.setOnClickListener(v -> listener.onEditProfile());
+            b.about.setClickable(true);
         } else {
             b.about.setVisibility(View.GONE);
         }
 
         String since = Formats.monthYear(h.createdAt);
         b.since.setVisibility(since.isEmpty() ? View.GONE : View.VISIBLE);
-        b.since.setText(ctx.getString(R.string.me_since, since.toUpperCase(java.util.Locale.getDefault())));
+        b.since.setText(ctx.getString(R.string.me_since, since));
 
-        b.actions.setVisibility(h.isMe ? View.VISIBLE : View.GONE);
-        b.followBox.setVisibility(h.isMe ? View.GONE : View.VISIBLE);
+        b.editProfile.setVisibility(h.isMe ? View.VISIBLE : View.GONE);
+        b.editProfile.setOnClickListener(v -> listener.onEditProfile());
+        b.theirActions.setVisibility(h.isMe ? View.GONE : View.VISIBLE);
         if (!h.isMe && h.blocked) {
             b.followBtn.setVisibility(View.VISIBLE);
             b.followingBtn.setVisibility(View.GONE);
@@ -179,19 +231,25 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         }
         b.messageBtn.setVisibility(!h.isMe && !h.blocked && h.canMessage ? View.VISIBLE : View.GONE);
         b.messageBtn.setOnClickListener(v -> listener.onMessage(h.alias, h.conversationId));
-        b.followCounts.setText(ctx.getString(R.string.profile_follow_counts,
-                Formats.count(h.followers), ctx.getString(R.string.followers_label),
-                Formats.count(h.following), ctx.getString(R.string.following_label)));
-        b.editAura.setOnClickListener(v -> listener.onEditAura());
-        b.editAbout.setOnClickListener(v -> listener.onEditAbout());
 
-        b.postCount.setText(Formats.count(h.postCount));
-        b.feltCell.setVisibility(h.feltCount != null ? View.VISIBLE : View.GONE);
-        if (h.feltCount != null) b.feltCount.setText(Formats.count(h.feltCount));
-
-        b.lettersTitle.setText(ctx.getString(h.isMe ? R.string.profile_my_letters : R.string.profile_their_letters,
-                Formats.count(h.postCount)));
+        b.statLetters.label.setText(R.string.me_card_letters);
+        b.statFollowers.label.setText(R.string.me_followers);
+        b.statFollowing.label.setText(R.string.me_following);
+        b.statLetters.value.setText(Formats.count(h.postCount));
+        b.statFollowers.value.setText(Formats.count(h.followers));
+        b.statFollowing.value.setText(Formats.count(h.following));
         bindGraph(b, h);
+    }
+
+    /** Everything but the face and the name: away while it's loading, then it fades in. */
+    private static void rest(ItemProfileHeaderBinding b, boolean loading) {
+        boolean was = Boolean.TRUE.equals(b.getRoot().getTag(R.id.banner));
+        if (loading == was) return;
+        b.getRoot().setTag(R.id.banner, loading);
+        for (View v : new View[]{b.banner, b.about, b.since, (View) b.stats.getParent()}) {
+            if (loading) v.setAlpha(0f);
+            else v.animate().alpha(1f).setDuration(240).withLayer().start();
+        }
     }
 
     /** Their confession graph in their own look — only when they show it (never their streak). */
@@ -213,15 +271,20 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         in.mohammad.ramiz.confess.ui.me.GraphStyle style = in.mohammad.ramiz.confess.ui.me.GraphStyle.parse(g.style);
         b.graph.setGraphStyle(style);
         style.paintLegend(b.graphLegend);
+        b.graph.setOnShown((n, weeks) -> b.graphSub.setText(ctx.getResources().getQuantityString(R.plurals.me_graph_total,
+                n, n, Math.max(1, Math.round(weeks * 7 / 30.4f)))));
         b.graph.setData(start, g.days);
-        b.graphSub.setText(ctx.getResources().getQuantityString(R.plurals.graph_total, g.total, g.total));
-        b.graphDay.setText(R.string.graph_hint);
+        b.graphDay.setText("");
         java.time.format.DateTimeFormatter day =
                 java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM", java.util.Locale.getDefault());
-        b.graph.setOnDayTap((d, n) -> {
-            String ds = d.format(day);
-            b.graphDay.setText(n > 0 ? ctx.getResources().getQuantityString(R.plurals.graph_day, n, n, ds)
-                    : ctx.getString(R.string.graph_day_none, ds));
+        b.graph.setOnDayTap(new in.mohammad.ramiz.confess.ui.me.ConfessionGraphView.OnDayTap() {
+            @Override public void onDay(@NonNull java.time.LocalDate d, int n) {
+                String ds = d.format(day);
+                b.graphDay.setText(n > 0 ? ctx.getResources().getQuantityString(R.plurals.graph_day, n, n, ds)
+                        : ctx.getString(R.string.graph_day_none, ds));
+            }
+
+            @Override public void onCleared() { b.graphDay.setText(""); }
         });
     }
 

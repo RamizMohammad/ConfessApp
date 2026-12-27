@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,6 +24,7 @@ import in.mohammad.ramiz.confess.databinding.ActivityJourneyBinding;
 import in.mohammad.ramiz.confess.databinding.ItemJourneyTaskBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
@@ -73,13 +73,12 @@ public class JourneyActivity extends BaseActivity {
                 show(j, before != null);
                 if (before != null && j.points > before.points) {
                     Haptics.click(JourneyActivity.this);
-                    Toast.makeText(JourneyActivity.this, getString(R.string.journey_earned, j.points - before.points),
-                            Toast.LENGTH_SHORT).show();
+                    Say.ok(JourneyActivity.this, getString(R.string.journey_earned, j.points - before.points));
                 }
             }
             @Override public void onError(ApiException e) {
                 if (journey == null && !isFinishing()) {
-                    Toast.makeText(JourneyActivity.this, e.userMessage(JourneyActivity.this), Toast.LENGTH_SHORT).show();
+                    Say.bad(JourneyActivity.this, e.userMessage(JourneyActivity.this));
                 }
             }
         });
@@ -287,6 +286,7 @@ public class JourneyActivity extends BaseActivity {
                 .icon(R.drawable.ic_gift)
                 .title(R.string.journey_rewards_dialog_title)
                 .body(note)
+                .single()
                 .primary(R.string.journey_rewards_ok, ConfessDialog::dismiss)
                 .show();
     }

@@ -17,7 +17,6 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +30,7 @@ import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.AvatarRenderer;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec.Part;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import in.mohammad.ramiz.confess.ui.components.Conmoji;
 import in.mohammad.ramiz.confess.ui.conmoji.FaceScanActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
@@ -414,10 +414,15 @@ public class ConmojiActivity extends BaseActivity {
 
     private void leave() {
         if (looks.isEmpty()) { finish(); return; }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.cm_discard_title)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.edit_discard_confirm, (d, w) -> finish())
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_trash)
+                .title(R.string.cm_discard_title)
+                .danger()
+                .primary(R.string.edit_discard_confirm, d -> {
+                    d.dismiss();
+                    finish();
+                })
+                .secondary(R.string.pop_keep_editing, null)
                 .show();
     }
 

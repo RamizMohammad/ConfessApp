@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. Welcome and the sign-in sheet. -->
+<resources>
+    <string name="welcome_join">Confess से जुड़ें</string>
+    <string name="welcome_have_account">मेरा अकाउंट पहले से है</string>
+    <string name="signin_title">अपना नाम दरवाज़े पर छोड़ दें</string>
+    <string name="signin_subtitle">Google बस यह बताता है कि यह आप ही हैं। यहाँ कोई भी आपका नाम या ईमेल नहीं देखता।</string>
+    <string name="signin_google">Google से आगे बढ़ें</string>
+    <string name="signin_working">दरवाज़ा खुल रहा है…</string>
+    <string name="signin_p1_title">आगे एक नया नाम चुनें</string>
+    <string name="signin_p1_body">लोग आपको बस इसी नाम से जानेंगे</string>
+    <string name="signin_p2_title">जब चाहें, चले जाएँ</string>
+    <string name="signin_p2_body">आपका लिखा सब कुछ आपके साथ जाएगा</string>
+    <string name="signin_terms">आगे बढ़कर आप <u>कम्युनिटी के नियम</u> मानते हैं</string>
+    <string name="signin_failed">Google से साइन इन नहीं हो पाया। फिर से कोशिश करें।</string>
+</resources>

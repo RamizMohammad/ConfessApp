@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Me: the Confess Map and the confession graph as one card (CityCard). The night map of my area lies
+    on top with my pin in it and fades into the graph's squares. Either half can be hidden (MePage).
+    Heights come from me_city_*: MapCardPreview cuts the picture so that my place sits under the pin.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_plate"
+    android:clipToOutline="true">
+
+    <!-- The map picture, melting into the plate below it -->
+    <in.mohammad.ramiz.confess.ui.me.CityFadeLayout
+        android:id="@+id/mapBox"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/me_city_map">
+
+        <!-- The streets in the dark (ghost, off, or before they light up) … -->
+        <ImageView
+            android:id="@+id/mapDark"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/me_city_map"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/me_city" />
+
+        <!-- … and lit, while I'm on the map -->
+        <ImageView
+            android:id="@+id/mapLit"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/me_city_map"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:visibility="invisible" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_city_top" />
+    </in.mohammad.ramiz.confess.ui.me.CityFadeLayout>
+
+    <ImageView
+        android:id="@+id/pin"
+        android:layout_width="164dp"
+        android:layout_height="164dp"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="22dp"
+        android:importantForAccessibility="no"
+        android:visibility="invisible"
+        tools:src="@drawable/ic_map_pin" />
+
+    <!-- Has to stay with the map picture (its licence) -->
+    <TextView
+        android:id="@+id/mapCredit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="144dp"
+        android:layout_marginEnd="14dp"
+        android:shadowColor="#B0000000"
+        android:shadowRadius="4"
+        android:text="@string/me_city_credit"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="#99FFFFFF"
+        android:textSize="10sp"
+        android:visibility="gone" />
+
+    <!-- Everything above the graph opens the map -->
+    <View
+        android:id="@+id/mapTap"
+        android:layout_width="match_parent"
+        android:layout_height="160dp"
+        android:background="@drawable/bg_row_ripple"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <LinearLayout
+        android:id="@+id/mapHead"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="12dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_12"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="@string/map_title"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/mapSub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/text_soft"
+                tools:text="On, everyone can see you" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/mapOpen"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_city_open"
+            android:importantForAccessibility="no"
+            android:padding="10dp"
+            android:src="@drawable/ic_arrow_right"
+            app:tint="@color/text_primary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/mapTurnOn"
+            style="@style/Widget.Confess.Button.Light"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:paddingHorizontal="16dp"
+            android:text="@string/me_map_turn_on"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/graphBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/me_city_graph_top"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <!-- "83 confessions, in 4 months", or the day that was tapped -->
+            <LinearLayout
+                android:id="@+id/graphHead"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_12"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/graphTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Number"
+                    android:textColor="@color/text_primary"
+                    tools:text="83 confessions" />
+
+                <TextView
+                    android:id="@+id/graphSub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_soft"
+                    tools:text="in 4 months" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/graphStreak"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_streak"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
+                android:textColor="@color/paper_ink"
+                android:textSize="13sp"
+                tools:text="7-day streak" />
+        </LinearLayout>
+
+        <in.mohammad.ramiz.confess.ui.me.ConfessionGraphView
+            android:id="@+id/graph"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/me_gap" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Colour, shape and who sees the graph (GraphStyleSheet) -->
+            <ImageButton
+                android:id="@+id/graphCustomize"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="-13dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/graph_customize"
+                android:padding="13dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_palette"
+                android:tooltipText="@string/graph_customize"
+                app:tint="@color/text_secondary" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/graphLegend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:text="@string/graph_less"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <View android:tag="swatch" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="6dp" android:background="@drawable/graph_level_0" />
+                <View android:tag="swatch" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="6dp" android:background="@drawable/graph_level_1" />
+                <View android:tag="swatch" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="6dp" android:background="@drawable/graph_level_2" />
+                <View android:tag="swatch" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="6dp" android:background="@drawable/graph_level_3" />
+                <View android:tag="swatch" android:layout_width="14dp" android:layout_height="14dp" android:layout_marginEnd="6dp" android:background="@drawable/graph_level_4" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/graph_more"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

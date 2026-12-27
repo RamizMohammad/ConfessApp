@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MoodRow: one mood. A quiet disc in its colour; picked, the disc is full and has a ring. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/mood"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:clipChildren="false"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="2dp">
+
+    <FrameLayout
+        android:id="@+id/disc"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:duplicateParentState="true">
+
+        <View
+            android:id="@+id/quiet"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center" />
+
+        <View
+            android:id="@+id/full"
+            android:layout_width="54dp"
+            android:layout_height="54dp"
+            android:layout_gravity="center"
+            android:alpha="0" />
+
+        <ImageView
+            android:id="@+id/sign"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            tools:src="@drawable/ic_mood_vent"
+            app:tint="#FFF1E2" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:lines="2"
+        android:paddingHorizontal="2dp"
+        android:textAppearance="@style/TextAppearance.Confess.DockName"
+        android:textColor="@color/dock_off"
+        android:textFontWeight="600"
+        tools:text="Just listen" />
+</LinearLayout>

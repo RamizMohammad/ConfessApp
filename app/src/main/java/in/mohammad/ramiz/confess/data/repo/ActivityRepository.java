@@ -21,14 +21,17 @@ import retrofit2.Call;
 /** Notifications (now server-side — no local Room table), push registration, feedback. */
 public final class ActivityRepository {
 
+    /** This app knows what to say about a confession that was covered or taken down. */
+    private static final String REVIEW = "review";
+
     /** scope: PostRepository.SCOPE_ALL | SCOPE_FOLLOWING. */
     public Call<NotificationPage> notifications(@NonNull String scope, @Nullable String cursor,
                                                 @NonNull ApiCallback<NotificationPage> cb) {
-        return Calls.enqueue(ApiClient.api().notifications(scope, cursor, null), cb);
+        return Calls.enqueue(ApiClient.api().notifications(scope, cursor, 30, REVIEW, true, true), cb);
     }
 
     public Call<UnreadCount> unreadCount(@NonNull ApiCallback<UnreadCount> cb) {
-        return Calls.enqueue(ApiClient.api().unreadCount(), cb);
+        return Calls.enqueue(ApiClient.api().unreadCount(REVIEW, true, true), cb);
     }
 
     /** ids == null → mark all read. */

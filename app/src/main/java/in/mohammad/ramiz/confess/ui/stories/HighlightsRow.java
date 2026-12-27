@@ -13,7 +13,6 @@ import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,7 +20,6 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
@@ -37,6 +35,8 @@ import in.mohammad.ramiz.confess.data.model.StoryExtras;
 import in.mohammad.ramiz.confess.data.model.StoryGroup;
 import in.mohammad.ramiz.confess.data.repo.HighlightRepository;
 import in.mohammad.ramiz.confess.ui.components.ChoiceSheet;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryPalette;
@@ -66,6 +66,7 @@ public class HighlightsRow extends HorizontalScrollView {
     @Nullable private String alias;
     private int loadedVersion = -1;
     private long loadedAt;
+    private boolean onlyWhenAny;
 
     public HighlightsRow(@NonNull Context c) {
         this(c, null);
@@ -79,6 +80,11 @@ public class HighlightsRow extends HorizontalScrollView {
         row.setGravity(Gravity.TOP);
         addView(row);
         setVisibility(GONE);
+    }
+
+    /** On Me: no row at all until the first highlight is there (it starts from a story). */
+    public void setOnlyWhenAny(boolean on) {
+        onlyWhenAny = on;
     }
 
     public void load(@Nullable String alias) {
@@ -109,13 +115,13 @@ public class HighlightsRow extends HorizontalScrollView {
         if (isMe) row.addView(bubble(ctx, newCover(ctx), ctx.getString(R.string.highlight_new_short), v -> newHighlight(ctx), null));
         for (StoryExtras.Highlight h : list) {
             row.addView(bubble(ctx, cover(ctx, h.cover, Sheets.dp(ctx, 64)), h.title,
-                    v -> Nav.highlight(ctx, h.id),
+                    v -> Nav.highlight(ctx, h.id, StoryOrigin.of(((android.view.ViewGroup) v).getChildAt(0))),   // its cover
                     isMe ? v -> {
                         manage(ctx, h);
                         return true;
                     } : null));
         }
-        setVisibility(isMe || !list.isEmpty() ? VISIBLE : GONE);
+        setVisibility(isMe && !onlyWhenAny || !list.isEmpty() ? VISIBLE : GONE);
     }
 
     @NonNull
@@ -202,19 +208,26 @@ public class HighlightsRow extends HorizontalScrollView {
                 .option(R.drawable.ic_pencil, R.string.highlight_rename, 0, false,
                         () -> rename(ctx, h.id, h.title, t -> load(alias)))
                 .danger(R.drawable.ic_trash, ctx.getString(R.string.highlight_delete), null, () ->
-                        new MaterialAlertDialogBuilder(ctx)
-                                .setTitle(ctx.getString(R.string.highlight_delete_title, h.title))
-                                .setMessage(R.string.highlight_delete_body)
-                                .setNegativeButton(R.string.action_cancel, null)
-                                .setPositiveButton(R.string.highlight_delete, (d, w) -> repo.delete(h.id, new ApiCallback<JsonObject>() {
-                                    @Override public void onSuccess(JsonObject data) {
-                                        changed();
-                                        load(alias);
-                                    }
-                                    @Override public void onError(ApiException e) {
-                                        Toast.makeText(ctx, e.userMessage(ctx), Toast.LENGTH_SHORT).show();
-                                    }
-                                }))
+                        ConfessDialog.with(ctx)
+                                .icon(R.drawable.ic_trash)
+                                .title(ctx.getString(R.string.highlight_delete_title, h.title))
+                                .body(R.string.highlight_delete_body)
+                                .danger()
+                                .primary(R.string.action_delete, d -> {
+                                    d.busy(true);
+                                    repo.delete(h.id, new ApiCallback<JsonObject>() {
+                                        @Override public void onSuccess(JsonObject data) {
+                                            d.done(() -> {
+                                                changed();
+                                                load(alias);
+                                            });
+                                        }
+                                        @Override public void onError(ApiException e) {
+                                            d.error(e.userMessage(ctx));
+                                        }
+                                    });
+                                })
+                                .secondary(R.string.pop_keep_it, null)
                                 .show())
                 .show();
     }
@@ -255,7 +268,7 @@ public class HighlightsRow extends HorizontalScrollView {
         List<Story> mine = new ArrayList<>();
         for (StoryGroup g : StoryTrayCache.get()) if (g.isMe && g.stories != null) mine.addAll(g.stories);
         if (mine.isEmpty()) {
-            Toast.makeText(ctx, R.string.highlight_need_story, Toast.LENGTH_LONG).show();
+            Say.bad(ctx, R.string.highlight_need_story);
             return;
         }
         LinearLayout col = Sheets.column(ctx);
@@ -302,7 +315,7 @@ public class HighlightsRow extends HorizontalScrollView {
         create.setOnClickListener(v -> {
             String t = name.getText() == null ? "" : name.getText().toString().trim();
             if (picked.isEmpty()) {
-                Toast.makeText(ctx, R.string.highlight_pick_one, Toast.LENGTH_SHORT).show();
+                Say.bad(ctx, R.string.highlight_pick_one);
                 return;
             }
             if (t.isEmpty()) {

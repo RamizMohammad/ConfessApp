@@ -29,6 +29,7 @@
     <string name="navbar_glass_sub">बार के पार पेज कितना दिखे।</string>
     <string name="navbar_glass_clear">साफ़</string>
     <string name="navbar_glass_dense">धुंधला</string>
+    <string name="dock_waiting">%1$d इंतज़ार में</string>
     <string name="tab_letty">Letty</string>
     <string name="navbar_tabs">बार में टैब</string>
     <string name="navbar_tabs_sub">Feed और Me हमेशा रहते हैं। दो और चुनें: नया टैब उस टैब की जगह ले लेगा जिसे आप हटाएँगे।</string>

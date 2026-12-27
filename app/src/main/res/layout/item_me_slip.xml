@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A draft on the ledge: a slip of paper with its first words, and when. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:layout_marginEnd="16dp"
+    android:clipChildren="false"
+    android:focusable="true"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:stateListAnimator="@animator/press_scale">
+
+    <TextView
+        android:id="@+id/slip"
+        android:layout_width="126dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_me_slip"
+        android:ellipsize="end"
+        android:fontFamily="@font/newsreader"
+        app:fontFamily="@font/newsreader"
+        android:gravity="top"
+        android:lineSpacingMultiplier="1.05"
+        android:maxLines="4"
+        android:minHeight="104dp"
+        android:paddingHorizontal="13dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/paper_ink"
+        android:textSize="15sp"
+        tools:text="I kept the ticket from the day we missed the film" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="17dp"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_secondary"
+        tools:text="Draft, yesterday" />
+</LinearLayout>

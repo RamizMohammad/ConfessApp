@@ -15,7 +15,7 @@ import in.mohammad.ramiz.confess.data.repo.JourneyRepository;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 
 /**
- * The "today's task" card (feed, Settings): "Day 3 · Follow 2 people · +15", or "done · N points";
+ * The "today's task" card (Settings): "Day 3 · Follow 2 people · +15", or "done · N points";
  * gone until it loads and once the Journey is over. Tap → the Journey.
  */
 public final class JourneyPill {

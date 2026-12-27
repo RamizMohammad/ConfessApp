@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- One shimmering placeholder chat row (Whispers, shown 5× while the first list loads).
-     Same shape as item_dm_chat: 56dp avatar · alias + time · one line of preview. -->
+     Same shape as item_dm_chat. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/margin_screen"
+    android:paddingHorizontal="@dimen/space_lg"
     android:paddingVertical="10dp">
 
     <View
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
         android:background="@drawable/bg_skeleton_circle" />
 
     <LinearLayout

@@ -46,6 +46,22 @@ public final class Formats {
         return (days / 365) + "y ago";
     }
 
+    /** "Now", "8 minutes ago", "3 hours ago", "Yesterday", "Tuesday", "3 Oct": in the reader's language. */
+    @androidx.annotation.NonNull
+    public static CharSequence ago(@androidx.annotation.NonNull android.content.Context c, @Nullable String iso) {
+        OffsetDateTime t = parse(iso);
+        if (t == null) return "";
+        long at = t.toInstant().toEpochMilli(), now = System.currentTimeMillis();
+        java.time.LocalDate day = t.atZoneSameInstant(ZoneId.systemDefault()).toLocalDate(), today = java.time.LocalDate.now();
+        if (now - at < 60_000) return c.getString(in.mohammad.ramiz.confess.R.string.ago_now);
+        if (day.equals(today) || now - at < 6 * 3_600_000L) {
+            return android.text.format.DateUtils.getRelativeTimeSpanString(at, now, android.text.format.DateUtils.MINUTE_IN_MILLIS);
+        }
+        if (day.equals(today.minusDays(1))) return c.getString(in.mohammad.ramiz.confess.R.string.ago_yesterday);
+        String pattern = day.isAfter(today.minusDays(7)) ? "EEEE" : day.getYear() == today.getYear() ? "d MMM" : "d MMM yyyy";
+        return day.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()));
+    }
+
     /** "Tonight, 02:48 AM"-style clock for the composer / detail header: "Oct 9 · 02:48". */
     public static String dayTime(@Nullable String iso) {
         OffsetDateTime t = parse(iso);
@@ -59,10 +75,16 @@ public final class Formats {
         OffsetDateTime t = parse(iso);
         if (t == null) return "";
         return t.atZoneSameInstant(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.getDefault()));
+                .format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.getDefault()));
     }
 
     @Nullable
+    /** The same moment in milliseconds; 0 when there is none. */
+    public static long millis(@Nullable String iso) {
+        OffsetDateTime t = parse(iso);
+        return t == null ? 0 : t.toInstant().toEpochMilli();
+    }
+
     public static OffsetDateTime parse(@Nullable String iso) {
         if (iso == null || iso.isEmpty()) return null;
         try {

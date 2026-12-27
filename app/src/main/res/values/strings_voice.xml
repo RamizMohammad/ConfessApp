@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voice confessions. What is agreed to is voice_rule_* : changing it needs a new VoiceRules.VERSION and VOICE_RULES. -->
+<resources>
+    <string name="voice_a">A voice confession</string>
+    <string name="voice_cd">Voice confession, %1$s</string>
+    <string name="voice_playing">Playing</string>
+    <string name="voice_paused">Not playing</string>
+    <string name="voice_no_play">This recording can\'t be played right now.</string>
+    <string name="voice_say_it">Say it instead</string>
+    <string name="voice_title">Say it</string>
+    <string name="voice_press">Press and talk, for up to 2 minutes. Nothing goes out until you let it.</string>
+    <string name="voice_record">Record</string>
+    <string name="voice_stop">Stop</string>
+    <string name="voice_stop_says">Press again when you\'re done.</string>
+    <string name="voice_clock">%1$s of %2$s</string>
+    <string name="voice_short">That was too short. Try once more.</string>
+    <string name="voice_no_mic">The microphone isn\'t free. Maybe there\'s a call, or another app is using it.</string>
+    <string name="voice_listen_first">Listen to it once. Would someone know it\'s you?</string>
+    <string name="voice_again">Say it again</string>
+    <string name="voice_use">Use it</string>
+    <string name="voice_no_permission">Confess needs the microphone for this. You can allow it in your phone\'s settings.</string>
+    <string name="voice_hint">What is it about? A few words, if you like</string>
+    <string name="voice_words_limit">With a voice, at most %1$d characters</string>
+    <string name="voice_remove">Throw it away</string>
+    <string name="voice_remove_title">Throw this recording away?</string>
+    <string name="voice_remove_body">It\'s only here. You would have to say it again.</string>
+    <string name="voice_leave_title">Leave without your recording?</string>
+    <string name="voice_leave_body">A recording can\'t be kept in Drafts. It will be gone, and any words with it.</string>
+    <string name="voice_leave">Leave</string>
+    <string name="voice_stay">Stay</string>
+    <string name="voice_sending">Sending your voice…</string>
+    <string name="voice_footnote">Nobody checks a recording before others hear it, and someone who knows you may recognise you. You can delete it anytime.</string>
+    <string name="voice_enough">That\'s enough voices for one day. Try again tomorrow, or write it.</string>
+    <string name="voice_not_sent">Your voice couldn\'t be sent right now. It\'s still here, try again in a moment.</string>
+    <string name="voice_taken_back">Taken back. The recording is gone.</string>
+    <string name="voice_unchecked">Nobody checked this recording. Is something wrong with it?</string>
+    <string name="voice_hear_title">Voices aren\'t checked</string>
+    <string name="voice_hear_body">Nobody at Confess listens to a recording before you do. If one hurts someone or breaks the rules, report it. People here speak in confidence: please don\'t record or share what you hear.</string>
+    <string name="voice_hear_go">Listen</string>
+    <string name="voice_rules_title">Before you speak</string>
+    <string name="voice_rule_known">You can be recognised</string>
+    <string name="voice_rule_known_body">Your name isn\'t shown, but a voice is personal. Someone who knows you may know it\'s you. We can\'t promise that they won\'t.</string>
+    <string name="voice_rule_unchecked">Nobody checks it first</string>
+    <string name="voice_rule_unchecked_body">Written words are checked before they go out. Recordings are not. Anyone can report one: after two reports it\'s hidden, and our team can listen to it.</string>
+    <string name="voice_rule_kept">It\'s stored locked</string>
+    <string name="voice_rule_kept_body">Your recording is encrypted where we keep it and plays only inside Confess. We can\'t stop someone from recording what they hear.</string>
+    <string name="voice_rule_gone">Deleting removes it</string>
+    <string name="voice_rule_gone_body">Delete the confession and the recording goes with it. If it was reported or hidden, a locked copy is kept for 180 days, as the law asks.</string>
+    <string name="voice_rule_never">Never say</string>
+    <string name="voice_rule_never_body">Full names, numbers or addresses. Threats. Anything sexual about someone under 18. And never someone else\'s voice.</string>
+    <string name="voice_rules_read">I\'ve read this and I agree</string>
+    <string name="voice_rules_agree">Agree</string>
+    <string name="voice_now">Now send it once more.</string>
+</resources>

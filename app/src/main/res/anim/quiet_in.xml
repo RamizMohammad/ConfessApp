@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Opened by a push or a link (and Search, which moves its own box): nothing on screen to come from, so it only fades. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android" android:duration="200" android:fromAlpha="0"
+    android:interpolator="@interpolator/arrive" android:toAlpha="1" />

@@ -7,10 +7,8 @@
 
     <!-- Books tab (the shelf) -->
     <string name="books_title">Books</string>
-    <string name="books_subtitle">Stories told chapter by chapter</string>
     <string name="books_write">Your books</string>
     <string name="books_continue">Continue reading</string>
-    <string name="books_resume">RESUME</string>
     <string name="books_tab_library">Library</string>
     <string name="books_tab_updated">Updated</string>
     <string name="books_tab_new">New</string>
@@ -19,11 +17,6 @@
     <string name="books_empty_title">No books yet</string>
     <string name="books_empty_body">Be the first to tell a story in chapters.</string>
     <string name="books_empty_write">Write a book</string>
-    <string name="books_badge_new">NEW</string>
-    <string name="books_badge_complete">COMPLETE</string>
-    <string name="books_card_meta">@%1$s · %2$s</string>
-    <string name="books_continue_progress">Chapter %1$d of %2$d</string>
-    <string name="books_continue_pct">%1$d%%</string>
 
     <plurals name="books_chapters">
         <item quantity="one">%d chapter</item>
@@ -34,27 +27,48 @@
         <item quantity="other">%d in libraries</item>
     </plurals>
 
+    <string name="books_where">Chapter %1$d of %2$d, by %3$s</string>
+    <string name="books_by_with">by %1$s, %2$s</string>
+    <string name="books_pick">Just updated</string>
+    <string name="books_new_chapter">New chapter</string>
+
     <!-- Book page -->
+    <string name="book_finished">Finished</string>
+    <string name="book_ongoing">Ongoing</string>
+    <string name="book_draft">Draft</string>
+    <string name="book_since">since %1$s</string>
+    <string name="book_finished_in">in %1$s</string>
+    <string name="book_draft_sub">only you see it</string>
+    <plurals name="book_stat_chapters">
+        <item quantity="one">chapter</item>
+        <item quantity="other">chapters</item>
+    </plurals>
+    <plurals name="book_stat_libraries">
+        <item quantity="one">library</item>
+        <item quantity="other">libraries</item>
+    </plurals>
+    <string name="book_read_count">%1$d of %2$d read</string>
+    <string name="book_here">You\'re here</string>
+    <string name="book_chapter_new">New</string>
+    <string name="book_chapter_felt">%1$s felt</string>
     <string name="book_status_ongoing">ONGOING</string>
     <string name="book_status_complete">COMPLETE</string>
     <string name="book_status_draft">NOT PUBLISHED</string>
     <string name="book_start">Start reading</string>
-    <string name="book_continue">Continue · Chapter %1$d</string>
+    <string name="book_continue">Continue chapter %1$d</string>
     <string name="book_read_again">Read again</string>
     <string name="book_add_library">Add to library</string>
     <string name="book_in_library">In your library</string>
-    <string name="book_added">Added to your library — you\'ll hear about new chapters</string>
+    <string name="book_added">Added to your library. You\'ll hear about new chapters</string>
     <string name="book_removed">Taken out of your library</string>
-    <string name="book_contents">Contents</string>
+    <string name="book_contents">Chapters</string>
     <string name="book_open_desk">Open writer\'s desk</string>
     <string name="book_report">Report this book</string>
     <string name="book_edit">Edit book</string>
     <string name="book_gone">This book isn\'t available any more.</string>
     <string name="book_no_chapters">The first chapter hasn\'t come out yet.</string>
     <string name="chapter_default">Chapter %1$d</string>
-    <string name="chapter_number">%1$02d</string>
-    <string name="chapter_meta_released">%1$s</string>
-    <string name="chapter_meta_counts">%1$s · %2$s felt · %3$s responses</string>
+    <string name="chapter_number">%1$d</string>
     <string name="cd_chapter_read">Read</string>
 
     <!-- Reader -->
@@ -210,4 +224,13 @@
     <!-- Notification settings -->
     <string name="nprefs_book_chapters">New chapters</string>
     <string name="nprefs_book_chapters_sub">When a book in your library gets a chapter</string>
+    <!-- The reading room -->
+    <string name="books_search_cd">Search books</string>
+    <string name="books_loading_cd">Books are on their way</string>
+    <string name="books_latest_by">Just updated, by %1$s</string>
+    <string name="books_shelf_empty">Your shelf is empty</string>
+    <string name="books_shelf_empty_body">Add a book and it stands here. You\'ll hear when a new chapter comes out.</string>
+    <string name="books_see_updated">See what\'s updated</string>
+    <string name="books_away_title">The books couldn\'t be fetched</string>
+    <string name="books_away_offline">You\'re offline. Try again when you\'re back.</string>
 </resources>

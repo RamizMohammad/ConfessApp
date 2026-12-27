@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Me: you and your letters -->
+    <string name="cd_me_picture">आपकी तस्वीर</string>
+    <plurals name="me_people_followers">
+        <item quantity="one">%1$s फ़ॉलोअर</item>
+        <item quantity="other">%1$s फ़ॉलोअर</item>
+    </plurals>
+    <string name="me_people_following">%1$s फ़ॉलोइंग</string>
+    <string name="me_find_people">फ़ॉलो करने के लिए लोग खोजें</string>
+    <string name="me_here_since">%1$s से यहाँ</string>
+    <string name="me_letter_place">%2$s में से %1$d</string>
+    <string name="cd_me_letter">%1$s। %2$s। %3$s ने महसूस किया, %4$s जवाब। लेटर %5$s</string>
+    <string name="cd_me_letter_next">अगला लेटर</string>
+    <string name="me_letter_gif">सिर्फ़ GIF वाला लेटर</string>
+    <plurals name="me_letters_all">
+        <item quantity="one">आपका %1$s लेटर</item>
+        <item quantity="other">सभी %1$s लेटर</item>
+    </plurals>
+    <string name="me_first_letter">यहाँ कोई आपका नाम नहीं जानता। आप उन्हें सबसे पहले क्या बताएँगे?</string>
+    <string name="me_first_write">लिखें</string>
+    <string name="me_journey_of">28 में से दिन %1$d</string>
+    <plurals name="me_journey_worth">
+        <item quantity="one">आज, %d पॉइंट का</item>
+        <item quantity="other">आज, %d पॉइंट का</item>
+    </plurals>
+    <string name="me_still">अभी आपके पास</string>
+    <string name="me_draft_when">ड्राफ़्ट, %1$s</string>
+    <string name="me_drafts_all">सभी %1$d ड्राफ़्ट</string>
+    <string name="me_book_waiting">अभी बाहर नहीं आई</string>
+    <string name="me_new_book">नई किताब</string>
+    <string name="me_back">जो लौटकर आया</string>
+    <plurals name="me_back_felt">
+        <item quantity="one">%1$s बार महसूस किया गया</item>
+        <item quantity="other">%1$s बार महसूस किया गया</item>
+    </plurals>
+    <string name="me_back_two">%1$s और %2$s</string>
+    <string name="me_back_many">%1$s, %2$s और दूसरे</string>
+    <string name="me_back_given">जो आपने दिए</string>
+    <string name="me_back_letters">आपके लेटर पर</string>
+    <plurals name="me_back_answers">
+        <item quantity="one">आपके लेटर पर %1$s जवाब</item>
+        <item quantity="other">आपके लेटर पर %1$s जवाब</item>
+    </plurals>
+    <plurals name="me_back_more">
+        <item quantity="one">%2$s, और %1$s जवाब</item>
+        <item quantity="other">%2$s, और %1$s जवाब</item>
+    </plurals>
+    <string name="me_back_wrote">जो जवाब आपने लिखे</string>
+    <string name="me_share">Confess किसी दोस्त के साथ शेयर करें</string>
+    <!-- Arranging it -->
+    <string name="me_arrange_title">अपना पेज सजाएँ</string>
+    <string name="me_arrange_how">किसी एक को दबाकर रखें और खिसकाएँ। आँख उसे पेज से हटा देती है।</string>
+    <string name="me_arrange_done">हो गया</string>
+    <string name="me_arrange_reset">पहले जैसा करें</string>
+    <string name="me_part_letters">आपके लेटर</string>
+    <string name="me_part_share">दोस्त के साथ शेयर करें</string>
+    <string name="cd_me_hide">%1$s को पेज से हटाएँ</string>
+    <string name="cd_me_show">%1$s को पेज पर वापस लाएँ</string>
+</resources>

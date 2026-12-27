@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "How long do words last?" (WordsLast), inside a Pop: a candle beside the choices. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:orientation="vertical"
+    android:paddingTop="18dp"
+    android:paddingBottom="20dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:paddingHorizontal="20dp"
+        android:text="@string/dm_timer_title"
+        android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+        android:textColor="@color/text_primary" />
+
+    <TextView
+        android:id="@+id/wordsBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:accessibilityLiveRegion="polite"
+        android:minLines="2"
+        android:paddingHorizontal="20dp"
+        android:text="@string/dm_timer_sheet_sub"
+        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+        android:textColor="@color/text_soft"
+        android:textSize="15sp" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/wordsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_12"
+        android:layout_weight="1"
+        android:clipChildren="false"
+        android:overScrollMode="never">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="334dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="@dimen/space_12">
+
+            <View
+                android:id="@+id/wordsGlow"
+                android:layout_width="400dp"
+                android:layout_height="400dp"
+                android:layout_gravity="bottom|left"
+                android:layout_marginLeft="-132dp"
+                android:layout_marginBottom="-170dp"
+                android:background="@drawable/bg_candle_light"
+                android:importantForAccessibility="no" />
+
+            <in.mohammad.ramiz.confess.ui.components.CandleView
+                android:id="@+id/wordsCandle"
+                android:layout_width="81dp"
+                android:layout_height="match_parent"
+                android:layout_gravity="bottom|start"
+                android:layout_marginStart="@dimen/space_lg" />
+
+            <View
+                android:id="@+id/wordsMark"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginStart="140dp"
+                android:background="@drawable/bg_wheel_pick"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:id="@+id/wordsRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="140dp"
+                android:orientation="vertical" />
+        </FrameLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/wordsDone"
+        style="@style/Widget.Confess.Button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="@dimen/space_12"
+        android:text="@string/dm_ok" />
+</LinearLayout>

@@ -15,7 +15,6 @@ import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 
@@ -38,6 +37,9 @@ import in.mohammad.ramiz.confess.databinding.ItemDeskChapterBinding;
 import in.mohammad.ramiz.confess.databinding.ItemDeskHeaderBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.books.BookUi;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Note;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
@@ -107,7 +109,7 @@ public class BookEditorActivity extends BaseActivity {
             public void onError(ApiException e) {
                 if (isFinishing()) return;
                 b.progress.setVisibility(View.GONE);
-                Snackbar.make(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG)
+                Note.bad(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG)
                         .setAction(R.string.action_retry, v -> load()).show();
             }
         });
@@ -147,36 +149,42 @@ public class BookEditorActivity extends BaseActivity {
                 busy = false;
                 if (isFinishing()) return;
                 render(d);
-                Snackbar.make(b.root, done ? R.string.desk_completed : R.string.desk_reopened, Snackbar.LENGTH_LONG).show();
+                Note.tell(b.root, done ? R.string.desk_completed : R.string.desk_reopened, Snackbar.LENGTH_LONG).show();
             }
 
             @Override
             public void onError(ApiException e) {
                 busy = false;
-                if (!isFinishing()) Snackbar.make(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG).show();
+                if (!isFinishing()) Note.bad(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.desk_delete_title)
-                .setMessage(R.string.desk_delete_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (dlg, w) -> books.delete(bookId, new ApiCallback<JsonObject>() {
-                    @Override
-                    public void onSuccess(JsonObject data) {
-                        if (isFinishing()) return;
-                        android.widget.Toast.makeText(BookEditorActivity.this, R.string.desk_deleted,
-                                android.widget.Toast.LENGTH_SHORT).show();
-                        finish();
-                    }
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_trash)
+                .title(R.string.desk_delete_title)
+                .body(R.string.desk_delete_body)
+                .danger()
+                .primary(R.string.action_delete, dlg -> {
+                    dlg.busy(true);
+                    books.delete(bookId, new ApiCallback<JsonObject>() {
+                        @Override
+                        public void onSuccess(JsonObject data) {
+                            if (isFinishing()) return;
+                            dlg.done(() -> {
+                                Say.ok(BookEditorActivity.this, R.string.desk_deleted);
+                                finish();
+                            });
+                        }
 
-                    @Override
-                    public void onError(ApiException e) {
-                        if (!isFinishing()) Snackbar.make(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG).show();
-                    }
-                }))
+                        @Override
+                        public void onError(ApiException e) {
+                            if (!isFinishing()) dlg.error(BookUi.error(BookEditorActivity.this, e));
+                        }
+                    });
+                })
+                .secondary(R.string.pop_keep_it, null)
                 .show();
     }
 
@@ -198,13 +206,13 @@ public class BookEditorActivity extends BaseActivity {
             public void onSuccess(BookDetail d) {
                 if (isFinishing()) return;
                 render(d);
-                Snackbar.make(b.root, R.string.desk_reordered, Snackbar.LENGTH_SHORT).show();
+                Note.ok(b.root, R.string.desk_reordered, Snackbar.LENGTH_SHORT).show();
             }
 
             @Override
             public void onError(ApiException e) {
                 if (isFinishing()) return;
-                Snackbar.make(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, BookUi.error(BookEditorActivity.this, e), Snackbar.LENGTH_LONG).show();
                 load();                                   // back to the server's order
             }
         });

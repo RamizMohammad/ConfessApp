@@ -1,29 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One number inside a Me card (premium): the number large, its label small under it. -->
+<!-- One count in the plate of three: number, then what it counts (Me and profiles). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="0dp"
     android:layout_height="wrap_content"
     android:layout_weight="1"
-    android:orientation="vertical"
-    android:paddingHorizontal="4dp"
-    android:paddingVertical="2dp">
+    android:gravity="center"
+    android:minHeight="56dp"
+    android:orientation="vertical">
 
     <TextView
         android:id="@+id/value"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:fontFamily="@font/newsreader"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Confess.Number"
         android:textColor="@color/text_primary"
-        android:textSize="30sp"
-        tools:text="382" />
+        tools:text="128" />
 
     <TextView
         android:id="@+id/label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:letterSpacing="0.12"
-        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-        android:textColor="@color/text_muted"
-        tools:text="RECEIVED" />
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_secondary"
+        tools:text="Followers" />
 </LinearLayout>

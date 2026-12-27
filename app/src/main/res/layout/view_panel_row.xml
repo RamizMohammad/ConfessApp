@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One place in the side panel. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_panel_row"
+    android:gravity="center_vertical"
+    android:minHeight="54dp"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="8dp">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="23dp"
+        android:layout_height="23dp"
+        android:importantForAccessibility="no"
+        app:tint="#C9A27A"
+        tools:src="@drawable/ic_book_open" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="#ECE8E1"
+        android:textSize="18sp"
+        app:lineHeight="24sp"
+        tools:text="Books" />
+
+    <TextView
+        android:id="@+id/value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="#B9B1BD"
+        android:textSize="14sp"
+        tools:text="Day 9" />
+</LinearLayout>

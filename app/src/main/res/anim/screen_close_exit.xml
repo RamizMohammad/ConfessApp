@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Leaving screen: sinks a few dp and fades out. -->
-<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:duration="200"
-    android:interpolator="@android:interpolator/fast_out_linear_in"
-    android:zAdjustment="top">
-    <translate android:fromYDelta="0" android:toYDelta="3%" />
-    <alpha android:fromAlpha="1" android:toAlpha="0" />
-</set>
+<!-- The page being closed leaves to the side it came from. -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android" android:duration="380" android:fromXDelta="0"
+    android:interpolator="@interpolator/page" android:toXDelta="100%" android:zAdjustment="top" />

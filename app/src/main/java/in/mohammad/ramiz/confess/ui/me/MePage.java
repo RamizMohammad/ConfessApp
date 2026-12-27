@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -21,18 +20,22 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.databinding.FragmentMeBinding;
 
 /**
- * The Me page, the reader's way (Settings → Appearance → Me page): the sections under the
- * header in any order, and any of them hidden. Letters · Drafts and Felt · Responses share a plate
- * each (rows), so the page stays short. Settings is not a section — it's the only way into
- * Settings, so it always stays, last, in one plate with "Arrange this page".
+ * The Me page, the reader's way ("Arrange this page"): its parts in any order, and any of them off the page.
+ * Drafts and books are one part ("Still with you"), so are felt and responses ("What came back"), and the
+ * Confess Map and the graph (one card, but each can be hidden). They are saved one by one, as earlier
+ * versions of the app did. Followers and following stand under the name, always; "Arrange this page" is
+ * always last.
  */
 public final class MePage {
 
     public static final String PEOPLE = "people", MAP = "map", GRAPH = "graph", LETTERS = "letters", DRAFTS = "drafts",
-            FELT = "felt", RESPONSES = "responses";
-    /** MAP (Confess Map) joins just above the graph — also for pages arranged before it existed. */
-    public static final List<String> DEFAULT_ORDER =
-            Collections.unmodifiableList(Arrays.asList(PEOPLE, MAP, GRAPH, LETTERS, DRAFTS, FELT, RESPONSES));
+            BOOKS = "books", FELT = "felt", RESPONSES = "responses", JOURNEY = "journey", SHARE = "share";
+    /** Two things that are one part: only in {@link #sections}, never saved. */
+    public static final String CITY = "city", STILL = "still", BACK = "back";
+    public static final List<String> DEFAULT_ORDER = Collections.unmodifiableList(
+            Arrays.asList(PEOPLE, LETTERS, JOURNEY, DRAFTS, BOOKS, FELT, RESPONSES, MAP, GRAPH, SHARE));
+    /** The order before the page was made new: whoever has it saved never really chose one. */
+    private static final String FIRST_ORDER = "people,map,graph,letters,drafts,books,felt,responses";
 
     private static final String PREFS = "me_page";
 
@@ -40,10 +43,11 @@ public final class MePage {
 
     // ── The reader's choices ──────────────────────────────────────────────
 
-    /** Every section once; a section added in a later version joins at its default position. */
+    /** Every part once; one added in a later version joins at its default position. */
     @NonNull
     public static List<String> order(@NonNull Context c) {
         String raw = prefs(c).getString("order", null);
+        if (FIRST_ORDER.equals(raw)) raw = null;
         List<String> out = new ArrayList<>();
         if (raw != null) {
             for (String k : raw.split(",")) if (DEFAULT_ORDER.contains(k) && !out.contains(k)) out.add(k);
@@ -53,6 +57,10 @@ public final class MePage {
             List<String> themed = a == null ? null : a.meOrder();
             if (themed != null) for (String k : themed) if (DEFAULT_ORDER.contains(k) && !out.contains(k)) out.add(k);
         }
+        if (!out.isEmpty()) {
+            if (!out.contains(JOURNEY)) out.add(out.indexOf(PEOPLE) + 1, JOURNEY);   // it always stood right under the counts
+            if (!out.contains(SHARE)) out.add(SHARE);
+        }
         for (int i = 0; i < DEFAULT_ORDER.size(); i++) {
             String k = DEFAULT_ORDER.get(i);
             if (!out.contains(k)) out.add(Math.min(i, out.size()), k);
@@ -60,8 +68,54 @@ public final class MePage {
         return out;
     }
 
-    public static void setOrder(@NonNull Context c, @NonNull List<String> order) {
+    /** What the reader arranges, and what stands on the page: the order with the pairs as one part each. */
+    @NonNull
+    public static List<String> sections(@NonNull Context c) {
+        List<String> out = new ArrayList<>();
+        for (String k : order(c)) {
+            String part = part(k);
+            if (!PEOPLE.equals(k) && !out.contains(part)) out.add(part);
+        }
+        return out;
+    }
+
+    @NonNull
+    private static String part(@NonNull String k) {
+        switch (k) {
+            case MAP: case GRAPH: return CITY;
+            case DRAFTS: case BOOKS: return STILL;
+            case FELT: case RESPONSES: return BACK;
+            default: return k;
+        }
+    }
+
+    /** The things a part is made of. */
+    @NonNull
+    public static String[] halves(@NonNull String part) {
+        switch (part) {
+            case CITY: return new String[]{MAP, GRAPH};
+            case STILL: return new String[]{DRAFTS, BOOKS};
+            case BACK: return new String[]{FELT, RESPONSES};
+            default: return new String[]{part};
+        }
+    }
+
+    /** Saves {@link #sections} back as an order. */
+    public static void setSections(@NonNull Context c, @NonNull List<String> sections) {
+        List<String> order = new ArrayList<>();
+        order.add(PEOPLE);
+        for (String k : sections) order.addAll(Arrays.asList(halves(k)));
         prefs(c).edit().putString("order", String.join(",", order)).apply();
+    }
+
+    /** Anything of this part on the page? */
+    public static boolean partShown(@NonNull Context c, @NonNull String part) {
+        for (String k : halves(part)) if (shown(c, k)) return true;
+        return false;
+    }
+
+    public static void setPartShown(@NonNull Context c, @NonNull String part, boolean shown) {
+        for (String k : halves(part)) setShown(c, k, shown);
     }
 
     public static boolean shown(@NonNull Context c, @NonNull String key) {
@@ -90,18 +144,18 @@ public final class MePage {
         return prefs(c).getStringSet("hidden", Collections.emptySet());
     }
 
-    // ── Per section ───────────────────────────────────────────────────────
+    // ── Per part ──────────────────────────────────────────────────────────
 
     @DrawableRes
     public static int icon(@NonNull String key) {
         switch (key) {
             case MAP: return R.drawable.ic_map_pin;
             case GRAPH: return R.drawable.ic_flame;
-            case LETTERS: return R.drawable.ic_letters;
-            case DRAFTS: return R.drawable.ic_pencil;
-            case FELT: return R.drawable.ic_heart;
-            case RESPONSES: return R.drawable.ic_message;
-            default: return R.drawable.ic_users;
+            case LETTERS: return R.drawable.ic_mail_open;
+            case STILL: return R.drawable.ic_book;
+            case BACK: return R.drawable.ic_heart;
+            case SHARE: return R.drawable.ic_gift;
+            default: return R.drawable.ic_sparkles;
         }
     }
 
@@ -110,111 +164,46 @@ public final class MePage {
         switch (key) {
             case MAP: return R.string.map_title;
             case GRAPH: return R.string.me_card_graph;
-            case LETTERS: return R.string.me_card_letters;
-            case DRAFTS: return R.string.me_card_drafts;
-            case FELT: return R.string.me_card_felt;
-            case RESPONSES: return R.string.me_card_responses;
-            default: return R.string.mepage_people;
-        }
-    }
-
-    @NonNull
-    private static View view(@NonNull FragmentMeBinding b, @NonNull String key) {
-        switch (key) {
-            case MAP: return b.cardMap;
-            case GRAPH: return b.cardGraph;
-            case LETTERS: return b.cardLetters;
-            case DRAFTS: return b.cardDrafts;
-            case FELT: return b.cardFelt;
-            case RESPONSES: return b.cardResponses;
-            default: return b.sectionPeople;
+            case LETTERS: return R.string.me_part_letters;
+            case STILL: return R.string.me_still;
+            case BACK: return R.string.me_back;
+            case SHARE: return R.string.me_part_share;
+            default: return R.string.journey_title;
         }
     }
 
     // ── Laying out the page ───────────────────────────────────────────────
 
-    /** Sections that share one plate (rows with hairlines between), to keep the page short. */
-    @androidx.annotation.Nullable
-    private static ViewGroup group(@NonNull FragmentMeBinding b, @NonNull String key) {
-        switch (key) {
-            case LETTERS: case DRAFTS: return b.groupWriting;
-            case FELT: case RESPONSES: return b.groupActivity;
-            default: return null;
+    @NonNull
+    private static View view(@NonNull FragmentMeBinding b, @NonNull String part) {
+        switch (part) {
+            case CITY: return b.cityCard.getRoot();
+            case LETTERS: return b.sectionLetters;
+            case STILL: return b.sectionShelf;
+            case BACK: return b.sectionBack;
+            case SHARE: return b.share;
+            default: return b.sectionJourney;
         }
     }
 
-    private static final Object DIVIDER = new Object();
-
     /**
-     * Sections in the reader's order (hidden ones gone), then the Settings plate (Settings +
-     * "Arrange this page"). Grouped sections (Letters · Drafts, Felt · Responses) share a plate:
-     * the plate takes the place of its first shown member, its rows follow the reader's order
-     * with hairlines between, and it disappears when all its rows are hidden.
-     * The edit buttons under the header stay first; the first plate gets the roomier gap.
+     * The parts in the reader's order, then the last lines. Highlights stay with the letters. What is
+     * hidden is up to MeFragment: some parts are also away while there is nothing in them.
      */
     public static void apply(@NonNull Context c, @NonNull FragmentMeBinding b) {
         ViewGroup content = b.content;
-        String state = String.join(",", order(c)) + "|" + new java.util.TreeSet<>(hidden(c));
+        List<String> parts = sections(c);
+        String state = String.join(",", parts);
         if (state.equals(content.getTag(R.id.me_page_state))) return;   // nothing changed: don't touch the page
         content.setTag(R.id.me_page_state, state);
-
-        List<View> blocks = new ArrayList<>();               // the plates, in page order
-        for (String key : order(c)) {
-            ViewGroup g = group(b, key);
-            View v = g != null ? g : view(b, key);
-            if (!blocks.contains(v)) blocks.add(v);
+        List<View> views = new ArrayList<>();
+        for (String k : parts) {
+            views.add(view(b, k));
+            if (LETTERS.equals(k)) views.add(b.highlights);
         }
-        for (View v : blocks) content.removeView(v);
-        content.removeView(b.groupEnd);
-
-        // Rows inside each group, in order, with hairlines between the shown ones.
-        float dp = c.getResources().getDisplayMetrics().density;
-        for (ViewGroup g : new ViewGroup[]{b.groupWriting, b.groupActivity}) {
-            g.removeAllViews();
-            boolean any = false;
-            for (String key : order(c)) {
-                if (group(b, key) != g) continue;
-                View row = view(b, key);
-                boolean show = shown(c, key);
-                row.setVisibility(show ? View.VISIBLE : View.GONE);
-                if (show && any) {
-                    View line = new View(c);
-                    line.setTag(DIVIDER);
-                    line.setBackgroundColor(0x12FFFFFF);
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                            Math.max(1, Math.round(dp)));
-                    lp.setMarginStart(Math.round(66 * dp));
-                    g.addView(line, lp);
-                }
-                g.addView(row);
-                any |= show;
-            }
-            g.setVisibility(any ? View.VISIBLE : View.GONE);
-        }
-
-        int roomy = c.getResources().getDimensionPixelSize(R.dimen.space_lg);
-        int close = c.getResources().getDimensionPixelSize(R.dimen.space_12);
-        boolean first = true;
-        for (String key : order(c)) {
-            ViewGroup g = group(b, key);
-            View v = g != null ? g : view(b, key);
-            if (v.getParent() == content) continue;          // a group already placed
-            boolean show = g != null ? g.getVisibility() == View.VISIBLE : shown(c, key);
-            v.setVisibility(show ? View.VISIBLE : View.GONE);
-            setTop(v, first && show ? roomy : close);
-            if (show) first = false;
-            content.addView(v);
-        }
-        setTop(b.groupEnd, first ? roomy : close);
-        content.addView(b.groupEnd);
-    }
-
-    private static void setTop(@NonNull View v, int px) {
-        ViewGroup.LayoutParams lp = v.getLayoutParams();
-        if (lp instanceof LinearLayout.LayoutParams) {
-            ((LinearLayout.LayoutParams) lp).topMargin = px;
-            v.setLayoutParams(lp);
-        }
+        views.add(b.ending);
+        for (View v : views) content.removeView(v);
+        for (View v : views) content.addView(v);
     }
 
     private static SharedPreferences prefs(@NonNull Context c) {

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Book pages: the page colour with the light of Books. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/ink" />
+    </item>
+    <item
+        android:gravity="top|fill_horizontal"
+        android:height="440dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.96"
+                android:centerY="0"
+                android:endColor="#004F8A6C"
+                android:gradientRadius="74%p"
+                android:startColor="#424F8A6C"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top|fill_horizontal"
+        android:height="440dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.04"
+                android:centerY="0"
+                android:endColor="#00E28846"
+                android:gradientRadius="74%p"
+                android:startColor="#29E28846"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

@@ -3,8 +3,8 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/sl_ripple_dark">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/surface_raised" />
-            <stroke android:width="@dimen/hairline" android:color="@color/hairline" />
+            <gradient android:angle="270" android:endColor="@color/surface_raised" android:startColor="@color/sheet_top" />
+            <stroke android:width="@dimen/hairline" android:color="#1AFFFFFF" />
             <corners android:radius="@dimen/radius_plate" />
         </shape>
     </item>

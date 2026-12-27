@@ -116,8 +116,19 @@ public final class Recolor {
                 if (c != null) {
                     ColorStateList to = ThemeTokens.remap(c);
                     if (to != c) { g.setColor(to); return true; }
+                    return false;
                 }
-                return false;
+                int[] ends = g.getColors();                           // a gradient: each colour on its own
+                if (ends == null) return false;
+                boolean moved = false;
+                for (int i = 0; i < ends.length; i++) {
+                    int to = ThemeTokens.remap(ends[i]);
+                    moved |= to != ends[i];
+                    ends[i] = to;
+                }
+                // Spreads the colours evenly again: a middle colour off centre isn't kept (none of ours is).
+                if (moved) g.setColors(ends);
+                return moved;
             }
             boolean changed = false;
             if (d instanceof LayerDrawable) {                         // includes RippleDrawable

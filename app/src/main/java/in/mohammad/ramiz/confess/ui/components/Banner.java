@@ -27,8 +27,9 @@ public final class Banner {
             MOON = 5, RAIN = 6, CONSTELLATION = 7, DUNES = 8, BOKEH = 9,
             // 6.3: illustrated scenes (BannerScenes)
             AURORA = 10, CITY = 11, LANTERNS = 12, BLOSSOM = 13, BEACH = 14,
-            RETRO = 15, MOUNTAINS = 16, CLOUDS = 17, FOREST = 18, MILKY_WAY = 19;
-    public static final int PATTERNS = 20;
+            RETRO = 15, MOUNTAINS = 16, CLOUDS = 17, FOREST = 18, MILKY_WAY = 19,
+            CONFESS = 20;                                        // Confess's own: the open envelope and its seal
+    public static final int PATTERNS = 21;
     public static final int COLOURS = 24;
 
     /** Tone of the wash behind the pattern. */
@@ -63,6 +64,9 @@ public final class Banner {
     private static int clamp(int v, int count, int fallback) {
         return v < 0 || v >= count ? fallback : v;
     }
+
+    /** The colours Confess's own scene comes in: amber into plum. */
+    public static final int CONFESS_SKY = 3, CONFESS_HORIZON = 11;
 
     /** A chosen banner with the default tone, strength and motion. */
     @NonNull

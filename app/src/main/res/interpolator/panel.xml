@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lets go fast and settles softly (the side panel's page). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android" android:controlX1="0.165" android:controlY1="0.84" android:controlX2="0.44" android:controlY2="1" />

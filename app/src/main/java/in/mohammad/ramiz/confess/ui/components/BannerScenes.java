@@ -16,7 +16,7 @@ import androidx.annotation.NonNull;
 import java.util.Random;
 
 /**
- * The illustrated banner scenes (Banner patterns 10–19): layered landscapes with depth, haze,
+ * The illustrated banner scenes (Banner patterns 10–20): layered landscapes with depth, haze,
  * light and reflections, all tinted by the banner's colour, drawn in code (nothing to download or
  * moderate). Each scene paints its still layers once into bitmaps (sky + far, near silhouettes) and
  * only the moving parts every frame, so a banner costs two bitmaps and a few dozen shapes a frame.
@@ -61,6 +61,7 @@ final class BannerScenes {
             case Banner.MOUNTAINS: s = new MountainLake(k, w, h, dp); break;
             case Banner.CLOUDS: s = new AboveClouds(k, w, h, dp); break;
             case Banner.FOREST: s = new ForestNight(k, w, h, dp); break;
+            case Banner.CONFESS: s = new ConfessDusk(k, w, h, dp); break;
             default: s = new MilkyWay(k, w, h, dp); break;
         }
         s.build();
@@ -266,8 +267,8 @@ final class BannerScenes {
             Path farP = range(far, horizon - h * 0.02f, h * 0.24f, horizon);
             fill.setColor(snow);
             lc.drawPath(farP, fill);
-            lc.save();                                         // rock below the snow line
-            lc.clipRect(0, horizon - h * 0.13f, w, horizon);
+            lc.save();                                         // rock below a ragged snow line
+            lc.clipPath(range(ridge(new Random(104), 6, 0.62f), horizon - h * 0.07f, h * 0.12f, horizon));
             fill.setColor(rock);
             lc.drawPath(farP, fill);
             lc.restore();
@@ -560,8 +561,8 @@ final class BannerScenes {
         }
 
         @Override void drawBack(Canvas c) {
-            int top = mix(k.base, k.mid, 0.5f), mid = mix(k.mid, 0xFFFF9EB0, 0.35f), hz = mix(k.glow, 0xFFFFD2B0, 0.55f);
-            vgrad(c, 0, h, new int[]{top, mid, hz, mix(hz, k.mid, 0.4f)}, new float[]{0f, 0.45f, 0.72f, 1f});
+            int top = mix(k.base, k.mid, 0.5f), mid = mix(k.mid2, 0xFFFF9EB0, 0.35f), hz = mix(k.glow, 0xFFFFD2B0, 0.55f);
+            vgrad(c, 0, h, new int[]{top, mid, hz, mix(hz, k.mid2, 0.4f)}, new float[]{0f, 0.45f, 0.72f, 1f});
             glow(c, sunX, sunY, w * 0.5f, 0xFFFFE2C0, Math.round(130 * k.boost));
             fill.setColor(lighten(hz, 0.55f));
             c.drawCircle(sunX, sunY, 18 * u, fill);
@@ -574,7 +575,7 @@ final class BannerScenes {
                 fill.setShader(null);
             }
             for (int i = 0; i < 2; i++) {                      // distant mountains in the haze
-                fill.setColor(mix(hz, k.mid, 0.35f + 0.25f * i));
+                fill.setColor(mix(hz, k.mid2, 0.35f + 0.25f * i));
                 c.drawPath(range(ridge(r, 6, 0.5f), h * (0.7f + 0.03f * i), h * (0.16f - 0.04f * i), h), fill);
             }
         }
@@ -667,7 +668,7 @@ final class BannerScenes {
         }
 
         @Override void drawBack(Canvas c) {
-            int top = mix(k.base, k.mid, 0.4f), mid = mix(k.mid, 0xFFFF7A6A, 0.4f), hz = mix(k.glow, 0xFFFFC27A, 0.6f);
+            int top = mix(k.base, k.mid, 0.4f), mid = mix(k.mid2, 0xFFFF7A6A, 0.4f), hz = mix(k.glow, 0xFFFFC27A, 0.6f);
             vgrad(c, 0, horizon, new int[]{top, mid, hz, lighten(hz, 0.25f)}, new float[]{0f, 0.45f, 0.85f, 1f});
             glow(c, sunX, horizon, w * 0.6f, 0xFFFFD49A, Math.round(150 * k.boost));
             c.save();
@@ -684,7 +685,7 @@ final class BannerScenes {
                 c.drawOval(new RectF(cx - cw / 2, cy - ch, cx + cw / 2, cy + ch), fill);
                 fill.setShader(null);
             }
-            vgrad(c, horizon, h, new int[]{mix(hz, k.mid, 0.45f), mix(k.mid, k.base, 0.5f), shade(k.base, 0.55f)},
+            vgrad(c, horizon, h, new int[]{mix(hz, k.mid2, 0.45f), mix(k.mid, k.base, 0.5f), shade(k.base, 0.55f)},
                     new float[]{0f, 0.4f, 1f});
         }
 
@@ -959,7 +960,7 @@ final class BannerScenes {
         }
 
         @Override void drawBack(Canvas c) {
-            int top = mix(k.base, k.mid, 0.55f), mid = mix(k.mid, 0xFFFFB07A, 0.3f), hz = lighten(mix(k.glow, 0xFFFFD2A0, 0.5f), 0.25f);
+            int top = mix(k.base, k.mid, 0.55f), mid = mix(k.mid2, 0xFFFFB07A, 0.3f), hz = lighten(mix(k.glow, 0xFFFFD2A0, 0.5f), 0.25f);
             vgrad(c, 0, h, new int[]{top, mid, hz, hz}, new float[]{0f, 0.35f, 0.6f, 1f});
             float sx = w * 0.7f, sy = h * 0.46f;
             fill.setColor(alphaOf(0xFFFFF0D0, Math.round(22 * k.boost)));
@@ -1136,6 +1137,294 @@ final class BannerScenes {
                 line.setShader(null);
             }
         }
+    }
+
+    // ── 20 · Confess: an evening valley, the wax seal for a sun, letters leaving the postbox ──
+
+    /** The Confess "C" for the seal (189 x 211 units), set once by BannerView. */
+    static Path letterC;
+
+    static final class ConfessDusk extends Scene {
+        final float cx, cy, sr, boxX, boxY;
+
+        ConfessDusk(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            cx = w * 0.6f;
+            cy = h * 0.33f;
+            sr = Math.min(h * 0.125f, w * 0.105f);
+            boxX = w * 0.87f;
+            boxY = hill(0.87f) + h * 0.006f;
+        }
+
+        /** The near hill's edge at {@code f} of the width: low on the left, a knoll on the right. */
+        private float hill(float f) {
+            float s = Math.max(0f, Math.min(1f, (f - 0.12f) / 0.66f));
+            float rise = s * s * (3f - 2f * s);
+            return h * (0.83f - 0.185f * rise + 0.008f * (float) Math.sin(f * 17f) + 0.02f * Math.max(0f, f - 0.86f) * 5f);
+        }
+
+        /** The hill behind it, with the village. */
+        private float field(float f) {
+            return h * (0.665f + 0.03f * (float) Math.sin(f * 4.2f + 0.7f) + 0.012f * (float) Math.sin(f * 9f));
+        }
+
+        private int sky() {
+            return mix(k.mid2, k.glow, 0.42f);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int top = mix(shade(k.base, 0.7f), 0xFF20163A, 0.45f), high = mix(k.base2, k.mid2, 0.5f);
+            int low = mix(k.mid2, k.glow, 0.3f), hz = lighten(mix(k.mid, k.glow, 0.62f), 0.14f);
+            vgrad(c, 0, h, new int[]{top, high, low, hz, hz}, new float[]{0f, 0.24f, 0.42f, 0.58f, 1f});
+            Random r = new Random(201);
+            stars(c, r, Math.round(w * h / (1500f * u * u) + 30), h * 0.3f, 0xFFFFF4DE, 0.85f);
+            glow(c, cx, cy, Math.max(w * 0.5f, h * 0.46f), lighten(k.glow, 0.2f), Math.round(165 * k.boost));
+            glow(c, cx, h * 0.58f, w * 0.6f, lighten(hz, 0.3f), Math.round(110 * k.boost));
+            for (int i = 0; i < 11; i++) {                     // long clouds, lit from below
+                float y = h * (0.1f + r.nextFloat() * 0.4f), x = r.nextFloat() * w, cw = (60 + r.nextFloat() * 150) * u;
+                float th = (2f + r.nextFloat() * 2.4f) * u;
+                fill.setShader(new LinearGradient(0, y - th, 0, y + th,
+                        alphaOf(high, 110), alphaOf(lighten(mix(low, k.glow, 0.4f), 0.3f), 150), Shader.TileMode.CLAMP));
+                c.drawOval(new RectF(x - cw / 2, y - th, x + cw / 2, y + th), fill);
+                c.drawOval(new RectF(x - cw * 0.2f, y - th * 1.9f, x + cw * 0.3f, y + th * 0.5f), fill);
+                fill.setShader(null);
+            }
+            seal(c);
+            for (int i = 0; i < 3; i++) {                      // mountains, each a little nearer and darker
+                int rock = mix(hz, mix(k.mid2, k.base2, 0.35f), 0.4f + 0.22f * i);
+                float base = h * (0.6f + 0.022f * i), amp = h * (0.17f - 0.04f * i);
+                fill.setShader(new LinearGradient(0, base - amp, 0, base + h * 0.03f, rock, mix(rock, hz, 0.55f), Shader.TileMode.CLAMP));
+                c.drawPath(range(ridge(r, 7, 0.48f), base, amp, h), fill);
+                fill.setShader(null);
+            }
+        }
+
+        /** The wax seal: a soft wavy edge, a pressed ring and the Confess C. */
+        private void seal(Canvas c) {
+            int wax = mix(k.glow, 0xFFE8A04C, 0.25f), deep = mix(k.mid, k.base, 0.25f);
+            glow(c, cx, cy, sr * 2.6f, lighten(k.glow, 0.45f), Math.round(200 * k.boost));
+            path.reset();
+            for (int i = 0; i <= 96; i++) {
+                float an = (float) (Math.PI * 2 * i / 96);
+                float rr = sr * (1f + 0.045f * (float) Math.sin(an * 9 + 0.6f) + 0.02f * (float) Math.sin(an * 4));
+                float x = cx + rr * (float) Math.cos(an), y = cy + rr * (float) Math.sin(an);
+                if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+            }
+            path.close();
+            fill.setShader(new RadialGradient(cx - sr * 0.35f, cy - sr * 0.4f, sr * 1.7f,
+                    new int[]{lighten(wax, 0.5f), wax, mix(wax, deep, 0.55f)}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            c.drawPath(path, fill);
+            fill.setShader(new LinearGradient(0, cy - sr * 0.8f, 0, cy + sr * 0.8f,
+                    mix(wax, deep, 0.3f), lighten(wax, 0.12f), Shader.TileMode.CLAMP));
+            c.drawCircle(cx, cy, sr * 0.76f, fill);
+            fill.setShader(null);
+            line.setStrokeWidth(Math.max(1, sr * 0.035f));
+            line.setColor(alphaOf(lighten(wax, 0.55f), 170));
+            c.drawCircle(cx, cy, sr * 0.79f, line);
+            if (letterC == null) return;
+            float z = sr * 0.0046f;
+            stamp(c, cx, cy + sr * 0.025f, z, alphaOf(lighten(wax, 0.6f), 170));   // light on the lower lip of the letter
+            stamp(c, cx, cy, z, shade(mix(k.base, 0xFF1B1A20, 0.4f), 0.9f));
+        }
+
+        private void stamp(Canvas c, float x, float y, float z, int col) {
+            c.save();
+            c.translate(x - 96 * z, y - 105 * z);
+            c.scale(z, z, 0, 0);
+            fill.setColor(col);
+            c.drawPath(letterC, fill);
+            c.restore();
+        }
+
+        @Override boolean hasFront() { return true; }
+
+        @Override void drawFront(Canvas c) {
+            Random r = new Random(202);
+            int hz = lighten(mix(k.mid, k.glow, 0.62f), 0.14f), dark = shade(mix(k.base, k.base2, 0.4f), 0.5f);
+            int land = mix(shade(mix(k.mid2, k.base2, 0.6f), 0.8f), dark, 0.25f);
+            vgrad(c, h * 0.54f, h * 0.72f, new int[]{alphaOf(hz, 0), alphaOf(hz, 90), alphaOf(hz, 0)}, new float[]{0f, 0.55f, 1f});
+            // The far bank: woods, then the field with the village
+            fill.setColor(mix(land, hz, 0.22f));
+            c.drawPath(forest(r, h * 0.655f, h * 0.02f, h * 0.05f, 6 * u, h * 0.012f), fill);
+            fill.setShader(new LinearGradient(0, h * 0.62f, 0, h * 0.84f, mix(land, hz, 0.12f), shade(land, 0.62f), Shader.TileMode.CLAMP));
+            path.reset();
+            path.moveTo(0, h);
+            for (int i = 0; i <= 40; i++) path.lineTo(w * i / 40f, field(i / 40f));
+            path.lineTo(w, h);
+            path.close();
+            c.drawPath(path, fill);
+            fill.setShader(null);
+            float[] at = {0.36f, 0.405f, 0.47f, 0.52f, 0.6f};
+            for (int i = 0; i < at.length; i++) house(c, r, at[i] * w, field(at[i]) + h * (0.012f + 0.012f * (i % 2)), (8.5f + 3f * r.nextFloat()) * u, land, dark);
+            vgrad(c, h * 0.66f, h * 0.8f, new int[]{alphaOf(hz, 0), alphaOf(hz, 46), alphaOf(hz, 0)}, null);
+            // The near hill, its edge caught by the last light
+            fill.setShader(new LinearGradient(0, h * 0.63f, 0, h, dark, shade(dark, 0.55f), Shader.TileMode.CLAMP));
+            path.reset();
+            path.moveTo(0, h);
+            for (int i = 0; i <= 60; i++) path.lineTo(w * i / 60f, hill(i / 60f));
+            path.lineTo(w, h);
+            path.close();
+            c.drawPath(path, fill);
+            fill.setShader(null);
+            line.setStrokeWidth(Math.max(1, 0.8f * u));
+            for (int i = 0; i < 60; i++) {
+                float f = (i + 0.5f) / 60f, lit = Math.max(0f, 1f - Math.abs(f - 0.62f) * 2.4f);
+                line.setColor(alphaOf(lighten(k.glow, 0.2f), Math.round(120 * lit)));
+                c.drawLine(w * i / 60f, hill(i / 60f), w * (i + 1) / 60f, hill((i + 1) / 60f), line);
+            }
+            for (int i = 0; i < 150; i++) {                    // grass
+                float f = r.nextFloat(), x = f * w, y = hill(f) + 1, tall = (2.2f + r.nextFloat() * 5f) * u, lean = (r.nextFloat() - 0.4f) * 3.2f * u;
+                line.setStrokeWidth(Math.max(0.6f, 0.6f * u));
+                line.setColor(mix(dark, k.glow, 0.08f + 0.12f * r.nextFloat()));
+                c.drawLine(x, y, x + lean, y - tall, line);
+            }
+            postbox(c, dark);
+            letty(c, w * 0.765f, hill(0.765f), 24 * u, dark);
+        }
+
+        /** A cottage with its window lit. */
+        private void house(Canvas c, Random r, float x, float y, float s, int land, int dark) {
+            float tall = s * 0.62f;
+            fill.setColor(mix(dark, land, 0.35f));
+            c.drawRect(x - s / 2, y - tall, x + s / 2, y, fill);
+            fill.setColor(shade(dark, 0.8f));
+            path.reset();
+            path.moveTo(x - s * 0.62f, y - tall);
+            path.lineTo(x - s * 0.1f, y - tall - s * 0.46f);
+            path.lineTo(x + s * 0.62f, y - tall);
+            path.close();
+            c.drawPath(path, fill);
+            c.drawRect(x + s * 0.16f, y - tall - s * 0.42f, x + s * 0.28f, y - tall - s * 0.1f, fill);
+            int warm = mix(0xFFFFD58A, k.glow, 0.25f);
+            glow(c, x - s * 0.12f, y - tall * 0.5f, s * 1.1f, warm, 120);
+            fill.setColor(lighten(warm, 0.25f));
+            c.drawRect(x - s * 0.24f, y - tall * 0.74f, x - s * 0.02f, y - tall * 0.3f, fill);
+            if (r.nextBoolean()) c.drawRect(x + s * 0.14f, y - tall * 0.74f, x + s * 0.3f, y - tall * 0.3f, fill);
+        }
+
+        /** The pillar box the letters leave from. */
+        private void postbox(Canvas c, int dark) {
+            float bw = 15 * u, bh = 34 * u, x = boxX, y = boxY;
+            int red = mix(0xFFB5432E, k.mid, 0.28f), sheen = lighten(mix(red, k.glow, 0.35f), 0.1f);
+            fill.setColor(shade(dark, 0.6f));
+            c.drawRoundRect(x - bw * 0.6f, y - bh * 0.1f, x + bw * 0.6f, y + u, u, u, fill);
+            fill.setShader(new LinearGradient(x - bw / 2, 0, x + bw / 2, 0, new int[]{sheen, red, shade(red, 0.45f)}, new float[]{0f, 0.4f, 1f}, Shader.TileMode.CLAMP));
+            c.drawRect(x - bw / 2, y - bh * 0.86f, x + bw / 2, y - bh * 0.07f, fill);
+            c.drawRoundRect(x - bw * 0.62f, y - bh * 0.95f, x + bw * 0.62f, y - bh * 0.83f, 1.6f * u, 1.6f * u, fill);
+            c.drawOval(new RectF(x - bw * 0.52f, y - bh * 1.06f, x + bw * 0.52f, y - bh * 0.82f), fill);
+            fill.setShader(null);
+            glow(c, x, y - bh * 0.7f, bw * 1.1f, lighten(k.glow, 0.3f), 130);   // light in the slot
+            fill.setColor(lighten(mix(k.glow, 0xFFFFE2A8, 0.5f), 0.35f));
+            c.drawRoundRect(x - bw * 0.32f, y - bh * 0.72f, x + bw * 0.32f, y - bh * 0.67f, 0.8f * u, 0.8f * u, fill);
+            fill.setColor(alphaOf(0xFFFBF1DE, 225));
+            c.drawRoundRect(x - bw * 0.24f, y - bh * 0.56f, x + bw * 0.24f, y - bh * 0.38f, 0.7f * u, 0.7f * u, fill);
+        }
+
+        /** Letty, sitting on the grass and watching the letters go. */
+        private void letty(Canvas c, float x, float ground, float s, int dark) {
+            float t = s * 0.78f;
+            int paper = mix(0xFFEDE6DA, k.glow, 0.18f), edge = shade(mix(k.base, 0xFF1B1A20, 0.5f), 0.9f);
+            fill.setColor(alphaOf(shade(dark, 0.4f), 160));
+            c.drawOval(new RectF(x - s * 0.6f, ground - s * 0.05f, x + s * 0.55f, ground + s * 0.1f), fill);
+            c.save();
+            c.translate(x, ground - t * 0.52f);
+            c.rotate(-7);
+            line.setColor(edge);
+            line.setStrokeWidth(s * 0.07f);
+            c.drawLine(-s * 0.2f, t * 0.44f, -s * 0.24f, t * 0.62f, line);
+            c.drawLine(s * 0.2f, t * 0.44f, s * 0.2f, t * 0.62f, line);
+            fill.setShader(new LinearGradient(-s / 2, 0, s / 2, 0, lighten(paper, 0.2f), shade(paper, 0.78f), Shader.TileMode.CLAMP));
+            c.drawRoundRect(-s / 2, -t / 2, s / 2, t / 2, s * 0.13f, s * 0.13f, fill);
+            fill.setShader(null);
+            line.setStrokeWidth(s * 0.055f);
+            c.drawRoundRect(-s / 2, -t / 2, s / 2, t / 2, s * 0.13f, s * 0.13f, line);
+            c.drawLine(-s * 0.44f, -t * 0.42f, 0, t * 0.02f, line);
+            c.drawLine(0, t * 0.02f, s * 0.44f, -t * 0.42f, line);
+            fill.setColor(mix(k.glow, 0xFFE8A04C, 0.4f));
+            c.drawCircle(0, 0, s * 0.12f, fill);
+            fill.setColor(edge);
+            c.drawOval(new RectF(-s * 0.27f, t * 0.12f, -s * 0.18f, t * 0.28f), fill);
+            c.drawOval(new RectF(s * 0.1f, t * 0.12f, s * 0.19f, t * 0.28f), fill);
+            c.restore();
+        }
+
+        /** Letters rise from the postbox, go over the seal and drift away to the left, one after the other. */
+        @Override void top(Canvas c, float t) {
+            Random r = new Random(203);
+            float tau = (float) (Math.PI * 2);
+            int n = 10, paper = mix(0xFFFBF1DE, k.glow, 0.12f), ink = mix(k.mid2, k.base, 0.4f);
+            for (int i = 0; i < n; i++) {
+                float p = (i / (float) n + r.nextFloat() * 0.05f + t) % 1f, lane = r.nextFloat(), sway = r.nextFloat();
+                float go = (float) Math.pow(p, 2.1);             // first up, then away: never across the C
+                float x = boxX - go * w * (0.98f + 0.12f * lane) + 5 * u * (float) Math.sin(tau * (p * 2 + sway));
+                float up = (float) Math.sin(Math.PI * 0.5 * Math.min(1f, p * 2.1f));
+                float y = boxY - 26 * u - up * (boxY - 26 * u - h * (0.05f + 0.1f * lane)) + 4 * u * (float) Math.sin(tau * (p * 3 + lane));
+                float s = (9 + 6 * r.nextFloat()) * u * (0.6f + 0.45f * p), hh = s * 0.66f;
+                float show = Math.min(1f, p * 9f) * Math.min(1f, (1 - p) * 5f);
+                c.save();
+                c.translate(x, y);
+                c.rotate(-18 + 30 * sway + 12 * (float) Math.sin(tau * (p * 2 + lane)));
+                fill.setColor(alphaOf(paper, Math.round(245 * show)));
+                c.drawRoundRect(-s / 2, -hh / 2, s / 2, hh / 2, s * 0.08f, s * 0.08f, fill);
+                line.setStrokeWidth(Math.max(0.8f, s * 0.05f));
+                line.setColor(alphaOf(ink, Math.round(200 * show)));
+                c.drawLine(-s * 0.46f, -hh * 0.42f, 0, hh * 0.1f, line);
+                c.drawLine(0, hh * 0.1f, s * 0.46f, -hh * 0.42f, line);
+                c.restore();
+            }
+        }
+    }
+
+    /** One letter of a path, or one number of it. */
+    private static final java.util.regex.Pattern PATH_PART = java.util.regex.Pattern.compile("([A-Za-z])|([-+]?(?:\\d+\\.?\\d*|\\.\\d+))");
+
+    /** A path from a string, as in a vector drawable: M, L, H, V, C, Q and Z, small letters too. (No arcs.) */
+    @NonNull
+    static Path outline(@NonNull String data) {
+        Path p = new Path();
+        java.util.regex.Matcher part = PATH_PART.matcher(data);
+        float[] v = new float[6];
+        int have = 0, need = 2;
+        char kind = 'M';
+        boolean from = false;                                // small letter: counted from where the pen is
+        float x = 0, y = 0, startX = 0, startY = 0;
+        while (part.find()) {
+            if (part.group(1) != null) {
+                char letter = part.group(1).charAt(0);
+                kind = Character.toUpperCase(letter);
+                from = kind != letter;
+                have = 0;
+                need = kind == 'C' ? 6 : kind == 'Q' ? 4 : kind == 'H' || kind == 'V' ? 1 : 2;
+                if (kind == 'Z') {
+                    p.close();
+                    x = startX;
+                    y = startY;
+                } else if ("MLHVCQ".indexOf(kind) < 0) {
+                    throw new IllegalArgumentException("Path letter not drawn here: " + letter);
+                }
+                continue;
+            }
+            if (kind == 'Z') continue;
+            float n = Float.parseFloat(part.group(2));
+            if (from) n += kind == 'V' || kind != 'H' && have % 2 == 1 ? y : x;
+            v[have++] = n;
+            if (have < need) continue;
+            have = 0;
+            if (kind == 'H') p.lineTo(v[0], y);
+            else if (kind == 'V') p.lineTo(x, v[0]);
+            else if (kind == 'M') p.moveTo(v[0], v[1]);
+            else if (kind == 'L') p.lineTo(v[0], v[1]);
+            else if (kind == 'Q') p.quadTo(v[0], v[1], v[2], v[3]);
+            else p.cubicTo(v[0], v[1], v[2], v[3], v[4], v[5]);
+            if (kind != 'V') x = kind == 'H' ? v[0] : v[need - 2];
+            if (kind != 'H') y = kind == 'V' ? v[0] : v[need - 1];
+            if (kind == 'M') {
+                startX = x;
+                startY = y;
+                kind = 'L';                                  // more pairs after an M are lines
+            }
+        }
+        return p;
     }
 
     // ── Colour helpers ───────────────────────────────────────────────────────

@@ -28,6 +28,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiClient;
 import in.mohammad.ramiz.confess.data.api.ApiException;
@@ -87,6 +88,7 @@ public final class MentionPopup {
         popup.setBackgroundDrawable(new ColorDrawable(0));          // the layout draws its own
         popup.setOutsideTouchable(true);
         popup.setElevation(dp(8));
+        popup.setAnimationStyle(R.style.Animation_Confess_Menu_TopStart);
         popup.setInputMethodMode(PopupWindow.INPUT_METHOD_NEEDED);   // sits above the keyboard
 
         edit.addTextChangedListener(new TextWatcher() {

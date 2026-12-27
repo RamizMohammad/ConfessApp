@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Me before the first letter: an empty one that asks. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/first"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="start"
+    android:minHeight="206dp"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/ask"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/newsreader"
+        app:fontFamily="@font/newsreader"
+        android:lineSpacingMultiplier="1.12"
+        android:text="@string/me_first_letter"
+        android:textColor="@color/paper_ink"
+        android:textSize="22sp" />
+
+    <TextView
+        android:id="@+id/write"
+        android:layout_width="wrap_content"
+        android:layout_height="46dp"
+        android:layout_marginTop="@dimen/space_md"
+        android:background="@drawable/bg_write_ink"
+        android:focusable="true"
+        android:gravity="center"
+        android:paddingHorizontal="22dp"
+        android:stateListAnimator="@animator/press_scale"
+        android:text="@string/me_first_write"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/paper"
+        android:textFontWeight="700" />
+</LinearLayout>

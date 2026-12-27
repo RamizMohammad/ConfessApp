@@ -31,6 +31,16 @@ public final class Moderation {
         return R.string.mod_generic;
     }
 
+    /** Any refusal of a few words of mine, in one line. */
+    @NonNull
+    public static String explain(@NonNull android.content.Context c, @NonNull ApiException e) {
+        if (e.is(in.mohammad.ramiz.confess.data.api.ErrorCode.CONTENT_FLAGGED)) {
+            return isEmptyAfterCleaning(e) ? c.getString(R.string.compose_empty_after_clean)
+                    : c.getString(R.string.response_flagged, c.getString(reason(e)));
+        }
+        return e.is(in.mohammad.ramiz.confess.data.api.ErrorCode.MODERATION_UNAVAILABLE) ? c.getString(R.string.response_unavailable) : e.userMessage(c);
+    }
+
     /** "Your confession is empty after removing formatting" — not a guideline problem. */
     public static boolean isEmptyAfterCleaning(@NonNull ApiException e) {
         return e.serverMessage.toLowerCase(Locale.ROOT).contains("empty");

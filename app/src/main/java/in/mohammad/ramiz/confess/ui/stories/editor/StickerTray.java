@@ -7,7 +7,6 @@ import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.Typeface;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -53,7 +52,9 @@ import java.util.Set;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.data.model.StoryCanvas;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
 import in.mohammad.ramiz.confess.ui.components.ReadingFonts;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * Vibes — the story editor's sticker panel. A night sheet of colourful bento tiles in two parts:
@@ -172,19 +173,11 @@ public final class StickerTray {
         fresh.removeAll(state.settled);
         state.settled.addAll(used);
 
-        BottomSheetDialog d = new BottomSheetDialog(ctx);
+        BottomSheetDialog d = new ConfessSheet(ctx);
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(ctx, 18);
         col.setPadding(pad, dp(ctx, 10), pad, dp(ctx, 26));
-
-        // Grabber
-        View grab = new View(ctx);
-        grab.setBackground(round(0xFF3A3842, dp(ctx, 3), 0, 0));
-        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(dp(ctx, 38), dp(ctx, 5));
-        glp.gravity = Gravity.CENTER_HORIZONTAL;
-        glp.bottomMargin = dp(ctx, 14);
-        col.addView(grab, glp);
 
         // Title row: "Add vibes ✦" · "2 of 5 asks · one of each"
         int asks = canvas.interactiveCount();
@@ -242,11 +235,8 @@ public final class StickerTray {
         col.addView(poses);
 
         ScrollView scroll = new ScrollView(ctx);
-        scroll.setBackground(topRound(NIGHT, dp(ctx, 26)));
         scroll.addView(col, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         d.setContentView(scroll);
-        View parent = (View) scroll.getParent();
-        if (parent != null) parent.setBackground(new ColorDrawable(0));
         d.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
         d.getBehavior().setSkipCollapsed(true);
 
@@ -371,7 +361,7 @@ public final class StickerTray {
                 v.setOnClickListener(x -> {
                     if (why != null) {
                         Haptics.click(ctx);
-                        android.widget.Toast.makeText(ctx, why, android.widget.Toast.LENGTH_SHORT).show();
+                        Say.bad(ctx, why);
                         return;
                     }
                     Haptics.tick(ctx);
@@ -762,14 +752,6 @@ public final class StickerTray {
         g.setColor(fill);
         g.setCornerRadius(radius);
         if (strokeW > 0) g.setStroke(strokeW, stroke);
-        return g;
-    }
-
-    @NonNull
-    private static GradientDrawable topRound(@ColorInt int fill, int r) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(fill);
-        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
         return g;
     }
 

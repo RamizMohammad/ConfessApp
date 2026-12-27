@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    A book's page (like an e-book store / library entry): cover, title, writer, blurb,
-    Start / Continue reading, Add to library, then the contents.
+    A book's page: cover, title, writer, three numbers on a plate, the writer's words on paper, the
+    chapters. Read and My library stay at the bottom. The amber fade is Home's.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -9,7 +9,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
+    android:background="@drawable/bg_home_fade"
     android:orientation="vertical">
 
     <LinearLayout
@@ -30,10 +30,21 @@
             android:contentDescription="@string/action_back"
             app:icon="@drawable/ic_arrow_left" />
 
-        <View
+        <!-- Comes in once the big title has gone under the bar -->
+        <TextView
+            android:id="@+id/barTitle"
             android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_xs"
+            android:layout_weight="1"
+            android:alpha="0"
+            android:ellipsize="end"
+            android:fontFamily="@font/newsreader"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textColor="@color/text_primary"
+            android:textSize="19sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/more"
@@ -44,7 +55,8 @@
             app:icon="@drawable/ic_more" />
     </LinearLayout>
 
-    <FrameLayout
+    <in.mohammad.ramiz.confess.ui.components.SoftTopLayout
+        android:id="@+id/soft"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
@@ -55,6 +67,7 @@
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:overScrollMode="never"
+            android:paddingBottom="116dp"
             android:visibility="invisible"
             tools:visibility="visible">
 
@@ -62,26 +75,43 @@
                 android:id="@+id/column"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
                 android:orientation="vertical"
-                android:paddingHorizontal="@dimen/margin_screen"
-                android:paddingBottom="@dimen/space_xl">
+                android:paddingHorizontal="16dp">
 
-                <in.mohammad.ramiz.confess.ui.books.BookCoverView
-                    android:id="@+id/cover"
-                    android:layout_width="148dp"
+                <FrameLayout
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:elevation="12dp" />
+                    android:clipChildren="false">
+
+                    <View
+                        android:layout_width="8dp"
+                        android:layout_height="256dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:background="@drawable/bg_page_block"
+                        android:importantForAccessibility="no" />
+
+                    <in.mohammad.ramiz.confess.ui.books.BookCoverView
+                        android:id="@+id/cover"
+                        android:layout_width="176dp"
+                        android:layout_height="264dp"
+                        android:layout_marginHorizontal="5dp"
+                        android:elevation="14dp"
+                        android:outlineAmbientShadowColor="#000000"
+                        android:outlineSpotShadowColor="#000000" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_lg"
+                    android:fontFamily="@font/newsreader"
                     android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.Confess.Headline"
                     android:textColor="@color/text_primary"
+                    android:textSize="30sp"
                     tools:text="The year I left home" />
 
                 <LinearLayout
@@ -89,109 +119,187 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/space_sm"
+                    android:layout_marginTop="2dp"
                     android:background="@drawable/bg_row_ripple"
                     android:gravity="center_vertical"
+                    android:minHeight="48dp"
                     android:orientation="horizontal"
-                    android:padding="@dimen/space_xs">
+                    android:paddingHorizontal="@dimen/space_sm">
 
                     <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
                         android:id="@+id/avatar"
-                        android:layout_width="@dimen/avatar_xs"
-                        android:layout_height="@dimen/avatar_xs" />
+                        android:layout_width="28dp"
+                        android:layout_height="28dp" />
 
                     <TextView
                         android:id="@+id/alias"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:textAppearance="@style/TextAppearance.Confess.Alias"
-                        android:textColor="@color/text_secondary"
-                        tools:text="\@mira" />
+                        android:layout_marginStart="9dp"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/text_primary"
+                        tools:text="mira" />
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="@dimen/space_12"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:background="@drawable/bg_plate"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="6dp"
+                    android:paddingTop="13dp"
+                    android:paddingBottom="13dp">
 
-                    <TextView
-                        android:id="@+id/status"
-                        style="@style/Confess.Tag"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        tools:text="ONGOING" />
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/stats"
-                        android:layout_width="wrap_content"
+                        <TextView
+                            android:id="@+id/chapters"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textColor="@color/text_primary"
+                            android:textFontWeight="700"
+                            android:textSize="19sp"
+                            tools:text="8" />
+
+                        <TextView
+                            android:id="@+id/chaptersLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Support"
+                            android:textColor="@color/text_secondary"
+                            tools:text="chapters" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/text_muted"
-                        tools:text="8 chapters · 23 in libraries" />
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/libraries"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textColor="@color/text_primary"
+                            android:textFontWeight="700"
+                            android:textSize="19sp"
+                            tools:text="23" />
+
+                        <TextView
+                            android:id="@+id/librariesLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Support"
+                            android:textColor="@color/text_secondary"
+                            tools:text="libraries" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/status"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textColor="@color/text_primary"
+                            android:textFontWeight="700"
+                            android:textSize="19sp"
+                            tools:text="Ongoing" />
+
+                        <TextView
+                            android:id="@+id/statusLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Support"
+                            android:textColor="@color/text_secondary"
+                            tools:text="since October" />
+                    </LinearLayout>
                 </LinearLayout>
 
+                <!-- The writer's own words: on paper, like everyone's -->
                 <TextView
                     android:id="@+id/blurb"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_paper"
                     android:fontFamily="@font/newsreader"
-                    android:gravity="center"
-                    android:lineSpacingExtra="4sp"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="16sp"
-                    android:textStyle="italic"
+                    android:lineSpacingExtra="5sp"
+                    android:paddingHorizontal="20dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="19dp"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="18sp"
                     tools:text="Twelve months, one city, and every letter I never sent." />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/read"
-                    style="@style/Widget.Confess.Button"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/button_height"
-                    android:layout_marginTop="@dimen/space_lg"
-                    app:icon="@drawable/ic_book_open"
-                    app:iconGravity="textStart"
-                    tools:text="Continue · Chapter 3" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/library"
-                    style="@style/Widget.Confess.Button.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/button_height"
-                    android:layout_marginTop="@dimen/space_sm"
-                    app:iconGravity="textStart"
-                    tools:text="Add to library" />
 
                 <TextView
                     android:id="@+id/hiddenNote"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
+                    android:layout_marginTop="14dp"
                     android:background="@drawable/bg_plate_error"
-                    android:padding="@dimen/space_12"
+                    android:padding="@dimen/space_md"
                     android:text="@string/desk_hidden"
                     android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
                     android:textColor="@color/text_primary"
                     android:visibility="gone" />
 
-                <TextView
-                    style="@style/Confess.SectionLabel"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:paddingTop="@dimen/space_32"
-                    android:text="@string/book_contents" />
+                    android:layout_marginTop="28dp"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal"
+                    android:paddingHorizontal="4dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/book_contents"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/text_primary"
+                        android:textFontWeight="700"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/readCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        tools:text="2 of 8 read" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/contents"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_plate"
-                    android:orientation="vertical" />
+                    android:orientation="vertical"
+                    android:paddingVertical="@dimen/space_xs" />
 
                 <TextView
                     android:id="@+id/noChapters"
@@ -200,10 +308,50 @@
                     android:padding="@dimen/space_md"
                     android:text="@string/book_no_chapters"
                     android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-                    android:textColor="@color/text_muted"
+                    android:textColor="@color/text_secondary"
                     android:visibility="gone" />
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
+
+        <!-- Always in reach: read, and my library -->
+        <LinearLayout
+            android:id="@+id/actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_bar_fade"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="26dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="@dimen/space_md"
+            android:visibility="invisible"
+            tools:visibility="visible">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/read"
+                style="@style/Widget.Confess.Button"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/button_height"
+                android:layout_weight="1"
+                android:maxLines="1"
+                tools:text="Continue chapter 3" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/library"
+                style="@style/Widget.Confess.Button.Outlined"
+                android:layout_width="@dimen/button_height"
+                android:layout_height="@dimen/button_height"
+                android:layout_marginStart="10dp"
+                android:minWidth="0dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                app:iconGravity="textStart"
+                app:iconPadding="0dp"
+                app:iconSize="22dp"
+                tools:icon="@drawable/ic_library_add" />
+        </LinearLayout>
 
         <com.google.android.material.progressindicator.CircularProgressIndicator
             android:id="@+id/progress"
@@ -223,5 +371,5 @@
             android:textAppearance="@style/TextAppearance.Confess.Body"
             android:textColor="@color/text_secondary"
             android:visibility="gone" />
-    </FrameLayout>
+    </in.mohammad.ramiz.confess.ui.components.SoftTopLayout>
 </LinearLayout>

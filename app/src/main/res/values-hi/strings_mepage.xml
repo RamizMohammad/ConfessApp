@@ -1,12 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hand-translated (scripts/translations/*.json, applied by scripts/apply_translations.py). Fix wording here: a rerun with the only-missing option keeps it. -->
 <resources>
-    <string name="settings_mepage">Me पेज</string>
-    <string name="mepage_sub">सेक्शन को अपने क्रम में खींचें और जो ज़रूरी नहीं उन्हें बंद करें। सेटिंग हमेशा सबसे नीचे रहती है।</string>
-    <string name="mepage_people">फ़ॉलोइंग और फ़ॉलोअर</string>
-    <string name="mepage_shown">दिख रहे</string>
-    <string name="mepage_hidden">छिपे हुए</string>
-    <string name="mepage_reset">पहले वाले पेज पर वापस</string>
     <string name="mepage_arrange">यह पेज सजाएँ</string>
-    <string name="cd_show_section">Me पेज पर %1$s दिखाएँ</string>
+    <string name="mepage_city">मैप और ग्राफ़</string>
+    <string name="me_map_off">बंद, सिर्फ़ भीड़ दिखती है</string>
+    <string name="me_map_on_everyone">चालू, सब आपको देख सकते हैं</string>
+    <string name="me_map_on_followers">चालू, आपके फ़ॉलोअर आपको देख सकते हैं</string>
+    <string name="me_map_on_mutuals">चालू, एक-दूसरे को फ़ॉलो करने वाले आपको देख सकते हैं</string>
+    <string name="me_map_turn_on">चालू करें</string>
+    <string name="me_map_ghost">घोस्ट मोड चालू है</string>
+    <string name="me_journey_today_done">आज का टास्क पूरा हुआ</string>
+    <string name="me_journey_all">28 में से %1$d टास्क पूरे</string>
+    <plurals name="me_journey_points">
+        <item quantity="one">%d पॉइंट</item>
+        <item quantity="other">%d पॉइंट</item>
+    </plurals>
+    <plurals name="me_graph_total">
+        <item quantity="one">%2$d महीनों में %1$d कन्फ़ेशन</item>
+        <item quantity="other">%2$d महीनों में %1$d कन्फ़ेशन</item>
+    </plurals>
+    <plurals name="me_graph_count">
+        <item quantity="one">%d कन्फ़ेशन</item>
+        <item quantity="other">%d कन्फ़ेशन</item>
+    </plurals>
+    <plurals name="me_graph_span">
+        <item quantity="one">%d महीने में</item>
+        <item quantity="other">%d महीनों में</item>
+    </plurals>
+    <string name="me_graph_none">अभी कोई कन्फ़ेशन नहीं</string>
+    <string name="me_graph_none_sub">आपके दिन यहाँ रोशन होंगे</string>
+    <string name="me_graph_day_none">उस दिन कुछ नहीं</string>
+    <plurals name="me_graph_streak">
+        <item quantity="one">%d दिन की स्ट्रीक</item>
+        <item quantity="other">%d दिन की स्ट्रीक</item>
+    </plurals>
 </resources>

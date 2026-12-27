@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: text size, − 18 + -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_room_pill"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/smaller"
+        style="@style/Widget.Confess.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/room_text_smaller"
+        app:icon="@drawable/ic_minus" />
+
+    <TextView
+        android:id="@+id/size"
+        android:layout_width="38dp"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/text_primary"
+        android:textFontWeight="700"
+        android:textSize="16sp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/bigger"
+        style="@style/Widget.Confess.IconButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/room_text_bigger"
+        app:icon="@drawable/ic_plus" />
+</LinearLayout>

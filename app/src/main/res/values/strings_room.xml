@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: my room (RoomView) and its pages (RoomPage) -->
+<resources>
+    <string name="room_title">Settings</string>
+    <string name="room_look">Paper and text</string>
+    <string name="room_bar">Bottom bar</string>
+    <string name="room_lock">Lock and privacy</string>
+    <string name="room_bell">Notifications</string>
+    <string name="room_whispers">Whispers</string>
+    <string name="room_help">Help and ideas</string>
+    <string name="room_find_cd">Search settings</string>
+    <string name="room_find_close">Close search</string>
+    <string name="room_find_hint">Find a setting</string>
+    <string name="room_find_try">Try one of these</string>
+    <string name="room_find_none">Nothing by that name. Try a shorter word.</string>
+    <string name="room_on">On</string>
+    <string name="room_off">Off</string>
+
+    <!-- Main page -->
+    <string name="room_me_sub">Your face, about and details</string>
+    <string name="room_group_looks">How it looks</string>
+    <string name="room_group_reaches">What reaches you</string>
+    <string name="room_group_gets_in">Who gets in</string>
+    <string name="room_group_confess">Confess</string>
+    <string name="room_book_pages">Book pages</string>
+    <string name="room_book_value">%1$s %2$d</string>
+    <string name="room_language">Language</string>
+    <string name="room_devices">Your devices</string>
+    <string name="room_friends">Close friends</string>
+    <string name="room_blocked">Blocked people</string>
+    <string name="room_new_in">New in %1$s</string>
+    <string name="room_sign_out">Sign out</string>
+    <string name="room_delete">Delete my account</string>
+
+    <!-- Paper and text -->
+    <string name="room_dark">Super dark</string>
+    <string name="room_dark_sub">Pure black, for the darkest rooms</string>
+    <string name="room_dark_sun">Pause in bright light</string>
+    <string name="room_dark_sun_sub">It steps aside in the sun</string>
+    <string name="room_dark_sun_now">It\'s bright where you are, so it\'s waiting</string>
+    <string name="room_paper">Paper</string>
+    <string name="room_paper_bright">Bright</string>
+    <string name="room_paper_dark">Dark</string>
+    <string name="room_paper_super">Super dark has its own paper</string>
+    <string name="room_words">Words on it</string>
+    <string name="room_words_auto">Auto</string>
+    <string name="room_words_dark">Dark</string>
+    <string name="room_words_light">Light</string>
+    <string name="room_text_size">Text size</string>
+    <string name="room_text_smaller">Smaller text</string>
+    <string name="room_text_bigger">Bigger text</string>
+    <string name="room_lines">Space between lines</string>
+    <string name="room_lines_close">Close</string>
+    <string name="room_lines_normal">Normal</string>
+    <string name="room_lines_airy">Airy</string>
+    <string name="room_typeface">Typeface</string>
+    <string name="room_bursts">When someone writes a few in a row</string>
+    <string name="room_bursts_slider">Slider</string>
+    <string name="room_bursts_stack">Stack</string>
+    <string name="room_bursts_each">One by one</string>
+    <string name="room_bursts_see">See how each looks</string>
+    <string name="room_sample_name">night_owl</string>
+    <string name="room_sample_when">2 hours ago</string>
+    <string name="room_sample_words">I still look for your car at every red light.</string>
+
+    <!-- Bottom bar -->
+    <string name="room_tabs">Tabs beside Feed and Me</string>
+    <string name="room_tabs_sub">Pick two. Hold a tab on the bar above and move it to change the order.</string>
+    <string name="room_tabs_left_out">The one you leave out is behind the page: swipe right on the feed.</string>
+    <string name="room_tab_books">Books</string>
+    <string name="room_tab_letty">Letty</string>
+    <string name="room_tab_left">Move left</string>
+    <string name="room_tab_right">Move right</string>
+    <string name="room_bar_where">Where it sits</string>
+    <string name="room_bar_floating">Floating</string>
+    <string name="room_bar_docked">Docked</string>
+    <string name="room_bar_made">Made of</string>
+    <string name="room_bar_glass">Glass</string>
+    <string name="room_bar_solid">Solid</string>
+    <string name="room_bar_clear">How clear</string>
+    <string name="room_bar_clear_from">Clear</string>
+    <string name="room_bar_clear_to">Frosted</string>
+    <string name="room_bar_names">Names under the icons</string>
+    <string name="room_bar_names_always">Always</string>
+    <string name="room_bar_names_selected">Selected</string>
+    <string name="room_bar_names_never">Never</string>
+    <string name="room_bar_closes">Close while reading</string>
+    <string name="room_bar_closes_sub">Only the seal stays while you read down. A little way up, the bar is back</string>
+    <string name="room_bar_moves">Icons draw themselves</string>
+    <string name="room_bar_moves_sub">When you change tab</string>
+    <string name="room_bar_reset">Back to how it came</string>
+
+    <!-- Lock and privacy -->
+    <string name="room_lock_password">Password lock</string>
+    <string name="room_lock_on">Only you have the key</string>
+    <string name="room_lock_off">Anyone with this phone can come in</string>
+    <string name="room_lock_again">Lock again after</string>
+    <string name="room_lock_finger">Fingerprint</string>
+    <string name="room_lock_finger_none">No fingerprint set up on this phone</string>
+    <string name="room_lock_shake">Shake to lock</string>
+    <string name="room_lock_change">Change password</string>
+    <string name="room_group_phone">On this phone</string>
+    <string name="room_private">Private screen</string>
+    <string name="room_private_sub">No screenshots of Confess</string>
+    <string name="room_group_collect">What Confess may collect</string>
+    <string name="room_counts">Counts of what gets used</string>
+    <string name="room_counts_sub">Never your words, name or place</string>
+    <string name="room_crashes">Crash reports</string>
+    <string name="room_crashes_sub">Only the technical part</string>
+
+    <!-- Notifications -->
+    <string name="room_bell_on">The bell rings for what you pick</string>
+    <string name="room_bell_off">Quiet. They still wait inside</string>
+    <string name="room_group_you">About you</string>
+    <string name="room_n_felt">Felt</string>
+    <string name="room_n_felt_sub">Someone felt your confession</string>
+    <string name="room_n_answers">Responses</string>
+    <string name="room_n_answers_sub">Someone answered you</string>
+    <string name="room_n_followers">Followers</string>
+    <string name="room_n_followers_sub">Someone follows you</string>
+    <string name="room_n_mentions">Mentions</string>
+    <string name="room_n_mentions_sub">Someone wrote your name</string>
+    <string name="room_group_writing">New writing</string>
+    <string name="room_n_following">People you follow</string>
+    <string name="room_n_chapters">New chapters</string>
+    <string name="room_n_chapters_sub">In your library</string>
+    <string name="room_n_everyone">Everyone</string>
+    <string name="room_n_everyone_sub">Every new confession</string>
+    <string name="room_n_nudges">Gentle nudges</string>
+    <string name="room_n_nudges_sub">A few quiet reminders a day</string>
+    <string name="room_group_sound">How it sounds</string>
+    <string name="room_sound">Sound</string>
+    <string name="room_sound_try">Try it</string>
+    <string name="room_sound_ring">Ring</string>
+    <string name="room_sound_more">More on this phone</string>
+    <string name="room_sound_more_sub">Android\'s own settings for Confess</string>
+    <string name="room_sound_off">This phone keeps Confess silent</string>
+    <string name="room_sound_off_sub">Tap to turn its sound on</string>
+
+    <!-- Whispers -->
+    <string name="room_w_who">Who can whisper to you</string>
+    <string name="room_w_everyone">Everyone</string>
+    <string name="room_w_following">I follow</string>
+    <string name="room_w_nobody">No one</string>
+    <string name="room_w_everyone_sub">New people wait in Requests until you let them in.</string>
+    <string name="room_w_following_sub">Only people you follow can start a chat.</string>
+    <string name="room_w_nobody_sub">No new chats. The ones you have go on.</string>
+    <string name="room_group_w_last">How long words last</string>
+    <string name="room_w_new">In new chats</string>
+    <string name="room_group_w_two">Between the two of you</string>
+    <string name="room_w_read">Show when I\'ve read</string>
+    <string name="room_w_typing">Show when I\'m writing</string>
+    <string name="room_w_both">Off hides theirs too</string>
+    <string name="room_w_ring">Ring for whispers</string>
+    <string name="room_w_words">Show the words</string>
+    <string name="room_w_words_sub">In notifications and on sealed letters</string>
+    <string name="room_group_w_keys">Phones with your keys</string>
+    <string name="room_w_this">%1$s, this phone</string>
+    <string name="room_w_reset">Start over with new keys</string>
+    <string name="room_w_reset_sub">Your chats on every phone go</string>
+
+    <!-- Help and ideas -->
+    <string name="room_group_new">New</string>
+    <string name="room_new">What\'s new</string>
+    <string name="room_tour">Take the tour</string>
+    <string name="room_tour_sub">Everything in a minute</string>
+    <string name="room_updates">Check for updates</string>
+    <string name="room_group_tell">Tell us</string>
+    <string name="room_idea">I have an idea</string>
+    <string name="room_broken">Something\'s broken</string>
+    <string name="room_broken_sub">With pictures, if you like</string>
+    <string name="room_rate">Rate Confess</string>
+    <string name="room_group_rules">The rules</string>
+    <string name="room_guidelines">Community guidelines</string>
+    <string name="room_privacy">Privacy policy</string>
+
+    <!-- Stories on Home -->
+    <string name="room_stories">Stories on Home</string>
+    <string name="room_stories_rope">On a rope</string>
+    <string name="room_stories_rope_sub">They hang and swing</string>
+    <string name="room_stories_simple">Simple</string>
+    <string name="room_stories_simple_sub">In a straight row</string>
+
+    <!-- Book pages -->
+    <string name="room_book_page">Page</string>
+    <string name="room_book_paper">Paper</string>
+    <string name="room_book_sepia">Sepia</string>
+    <string name="room_book_night">Night</string>
+    <string name="room_book_aa" translatable="false">Aa</string>
+    <string name="room_book_head">Chapter 3</string>
+    <string name="room_book_cd">An open book with your settings. Tap a page to turn it.</string>
+    <string name="room_book_turns">How a page turns</string>
+    <string name="room_book_curls">It curls</string>
+    <string name="room_book_slides">It slides</string>
+    <string name="room_book_at_once">At once</string>
+    <string name="room_book_lines">Lines under the words</string>
+    <string name="room_book_lines_sub">Like letter paper</string>
+    <string name="room_book_edge">Straight right edge</string>
+    <string name="room_book_edge_sub">Every line ends at the same place</string>
+    <string name="room_book_keys">Turn with the volume keys</string>
+    <string name="room_book_light">Light as on your phone</string>
+    <string name="room_book_light_sub">While you read</string>
+    <string name="room_book_light_how">How bright it is while you read</string>
+    <string name="room_book_soft">Soft</string>
+    <string name="room_book_bright">Bright</string>
+    <string name="room_book_tone">How dark the paper is</string>
+    <string name="room_book_tone_sub">The same as on confessions</string>
+
+    <!-- Language -->
+    <string name="room_lang_ready">Ready now</string>
+    <string name="room_lang_phone">Same as your phone</string>
+    <string name="room_lang_phone_sub">It speaks %1$s now</string>
+    <string name="room_lang_later">On their way</string>
+    <string name="room_lang_tap">Tap yours. We\'ll tell you when Confess speaks it.</string>
+    <string name="room_lang_noted">%1$s is noted. We\'ll tell you when it\'s here.</string>
+    <string name="room_lang_noted_state">Noted</string>
+    <string name="room_lang_south_asia">South Asia</string>
+    <string name="room_lang_east_asia">East and South-East Asia</string>
+    <string name="room_lang_europe">Europe and the Americas</string>
+    <string name="room_lang_middle_east">Middle East and Africa</string>
+    <string name="room_lang_show">Show on the map</string>
+    <string name="room_lang_words">Words stay as they were written</string>
+    <string name="room_lang_words_sub">Under a confession in another language you can tap Translate</string>
+    <string name="room_lang_find">Find a language</string>
+    <string name="room_lang_found_ready">%1$s, ready now</string>
+    <string name="room_lang_found_later">%1$s, on its way</string>
+    <string name="room_lang_none">No language by that name yet. Try a shorter word.</string>
+    <string name="room_lang_came">Confess speaks %1$s now</string>
+    <string name="room_lang_came_body">You asked for it, and it\'s here. You can change it any time in Settings, Language.</string>
+    <string name="room_lang_came_yes">Switch to it</string>
+    <string name="room_lang_came_no">Not now</string>
+
+    <!-- Your picture: its front is what others see, its back what only I see -->
+    <string name="room_picture">Your picture</string>
+    <string name="room_pic_front">What others see</string>
+    <string name="room_pic_back">Only you</string>
+    <string name="room_pic_side">Only you see\nthis side</string>
+    <string name="room_pic_turn">Your picture. Tap to turn it over</string>
+    <string name="room_pic_change">Change your face</string>
+    <string name="room_pic_pick">Pick a face</string>
+    <string name="room_pic_shuffle">Shuffle</string>
+    <string name="room_pic_now">Your face now</string>
+    <string name="room_pic_made">The face you made</string>
+    <string name="room_pic_make">Make your own</string>
+    <string name="room_pic_about">About you</string>
+    <string name="room_pic_about_hint">A line about you</string>
+    <string name="room_pic_count">%1$d of %2$d</string>
+    <string name="room_pic_private">Nobody else sees these</string>
+    <string name="room_pic_why">Why we ask</string>
+    <string name="room_pic_why_body">Your birthday: Confess is only for people 18 and over. India\'s Digital Personal Data Protection Act, 2023 doesn\'t let apps use the personal data of anyone under 18 without a parent\'s consent, so we ask once to make sure.\n\nYour phone number: only if you like. We use it to reach you about your own account, for example about a safety report or a complaint you made. You can change or remove it any time.\n\nNone of this is shown on your profile, shared, sold or used for ads.</string>
+    <string name="room_pic_email">Email</string>
+    <string name="room_pic_birthday">Birthday</string>
+    <string name="room_pic_birthday_add">Pick it once. Confess is 18 and over.</string>
+    <string name="room_pic_birthday_fix">Write to us to correct it</string>
+    <string name="room_pic_phone">Phone number, if you like</string>
+    <string name="room_pic_phone_wrong">Write the whole number, with its country code if it isn\'t from India</string>
+    <string name="room_pic_gender">Gender</string>
+    <string name="room_pic_gender_none">Not said</string>
+    <string name="room_pic_save">Save</string>
+
+    <!-- Other words people may look for (Search settings) -->
+    <string name="room_like_dark">dark mode night black amoled theme</string>
+    <string name="room_like_paper">brightness colour card dim</string>
+    <string name="room_like_font">font handwriting letters</string>
+    <string name="room_like_size">font zoom big small</string>
+    <string name="room_like_password">pin passcode app lock</string>
+    <string name="room_like_finger">biometric face unlock</string>
+    <string name="room_like_private">screenshot hide recents</string>
+    <string name="room_like_sound">ringtone tone music</string>
+    <string name="room_like_read">seen read receipts blue tick</string>
+    <string name="room_like_typing">typing indicator</string>
+    <string name="room_like_last">timer disappearing delete</string>
+    <string name="room_like_broken">bug problem report</string>
+    <string name="room_like_idea">feature request feedback suggestion</string>
+    <string name="room_like_devices">sessions sign out phones</string>
+    <string name="room_like_help">help support contact</string>
+    <string name="room_like_push">push alerts mute</string>
+    <string name="room_like_language">translate hindi english tamil region locale</string>
+    <string name="room_like_book_page">sepia night paper theme reader background</string>
+    <string name="room_like_edge">justify align</string>
+    <string name="room_like_light">brightness screen</string>
+    <string name="room_like_stories">rope lamps feed story tray wire</string>
+    <string name="room_like_picture">avatar photo profile face edit name</string>
+    <string name="room_like_make">avatar studio conmoji face</string>
+    <string name="room_like_about">bio about line status</string>
+    <string name="room_like_birthday">date of birth age dob</string>
+    <string name="room_like_phone">mobile number contact</string>
+</resources>

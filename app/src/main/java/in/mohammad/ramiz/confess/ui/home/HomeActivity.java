@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import com.google.gson.JsonObject;
@@ -35,6 +34,7 @@ import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityHomeBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.books.BooksFragment;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.feed.FeedFragment;
 import in.mohammad.ramiz.confess.ui.me.MeFragment;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
@@ -46,7 +46,10 @@ import in.mohammad.ramiz.confess.ui.nav.Nav;
  * (centre) opens the composer. All pages stay alive so scroll positions survive; only the page on
  * screen is RESUMED, which is how each page knows it's showing (Whispers' socket, Letty's model).
  */
-public class HomeActivity extends BaseActivity {
+public class HomeActivity extends BaseActivity implements in.mohammad.ramiz.confess.core.ScreenRate.Host {
+
+    /** Router: just unlocked, signed in or joined. The feed turns its light on (FeedFragment). */
+    public static final String EXTRA_ARRIVED = "arrived";
 
     /** The account whose Whispers keys were checked (and made if missing) this launch. */
     @androidx.annotation.Nullable private static String dmCheckedFor;
@@ -54,19 +57,21 @@ public class HomeActivity extends BaseActivity {
     private static final String TAG_FEED = NavBar.FEED;
     private static final String TAG_BOOKS = NavBar.BOOKS;
     private static final String TAG_ME = NavBar.ME;
-    private static final String STATE_TAB = "tab";
+    private static final String STATE_TAB = "tab", STATE_PANEL = "panel";
 
     private ActivityHomeBinding b;
     private HomePages pages;
     private String tab = TAG_FEED;
+    /** The splash's seal is still on its way into the dock. */
+    @Nullable private in.mohammad.ramiz.confess.ui.components.SealOpening opening;
     /** The reader's finger is moving the pages (vs. a tap on the bar): haptic tick on landing. */
     private boolean dragging;
     private final ActivityResultLauncher<Intent> composer = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
-            r -> { if (r.getResultCode() == RESULT_OK) onReleased(); });
+            r -> { if (r.getResultCode() == RESULT_OK) onReleased(r.getData()); });
     private final ActivityResultLauncher<String> notificationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) Snackbar.make(b.pager, R.string.notify_ask_on, Snackbar.LENGTH_SHORT)
+                if (granted) Note.ok(b.pager, R.string.notify_ask_on, Snackbar.LENGTH_SHORT)
                         .setAnchorView(b.bottomBar.getRoot()).show();
             });
 
@@ -86,8 +91,12 @@ public class HomeActivity extends BaseActivity {
 
         b.bottomBar.tabFeed.setOnClickListener(v -> select(TAG_FEED));
         b.bottomBar.tabMessages.setOnClickListener(v -> select(NavBar.MESSAGES));
-        in.mohammad.ramiz.confess.data.dm.DmEvents.unread().observe(this, n ->
-                b.bottomBar.messagesDot.setVisibility(n != null && n > 0 ? android.view.View.VISIBLE : android.view.View.GONE));
+        in.mohammad.ramiz.confess.data.dm.DmEvents.unread().observe(this, n -> {
+            NavBar.waiting(b.bottomBar, n == null ? 0 : n);
+            b.panel.setUnread(n == null ? 0 : n);
+        });
+        // Super dark was switched in the side panel: the screen is redrawn with the panel still open
+        if (savedInstanceState != null && savedInstanceState.getBoolean(STATE_PANEL)) b.panel.openAtOnce();
         b.bottomBar.tabBooks.setOnClickListener(v -> select(TAG_BOOKS));
         b.bottomBar.tabLetty.setOnClickListener(v -> select(NavBar.LETTY));
         b.bottomBar.tabMe.setOnClickListener(v -> select(TAG_ME));
@@ -96,14 +105,15 @@ public class HomeActivity extends BaseActivity {
             openComposer();
         });
 
+        if (savedInstanceState == null) comeIn();
         Push.sync(this);
 
         // Back on "Books" / "Me" returns to the feed first, like the old app.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (b.drawer.isOpen()) {
-                    b.drawer.close(true);
+                if (b.panel.isOpen()) {
+                    b.panel.close();
                 } else if (!TAG_FEED.equals(tab)) {
                     select(TAG_FEED);
                 } else {
@@ -115,6 +125,16 @@ public class HomeActivity extends BaseActivity {
                 }
             }
         });
+    }
+
+    /** From the splash: Home opens out of its seal, which then falls into the dock ({@link NavBar#landed}). */
+    private void comeIn() {
+        opening = in.mohammad.ramiz.confess.ui.components.SealOpening.take(this);
+        if (opening == null) return;
+        boolean floating = dockFor(tab) == 0f;
+        b.bottomBar.getRoot().setVisibility(View.INVISIBLE);
+        if (floating) NavBar.fold(b.bottomBar, 1f);
+        opening.home(b.getRoot(), b.bottomBar.compose, () -> NavBar.landed(b.bottomBar, floating), () -> opening = null);
     }
 
     private boolean leaving;
@@ -131,11 +151,11 @@ public class HomeActivity extends BaseActivity {
         leaving = true;
         in.mohammad.ramiz.confess.ui.components.ConfessDialog d =
                 in.mohammad.ramiz.confess.ui.components.ConfessDialog.with(this)
+                        .letty(t != null && t.done ? R.drawable.letty_pose_wave : R.drawable.letty_pose_sleepy)
                         .title(R.string.exit_title)
                         .onDismiss(() -> leaving = false);
         if (t != null && !t.done) {
-            d.icon(R.drawable.ic_sparkles)
-                    .body(getString(R.string.exit_body_task, t.title, t.points))
+            d.body(getString(R.string.exit_body_task, t.title, t.points))
                     .primary(R.string.exit_do_task, x -> {
                         x.dismiss();
                         in.mohammad.ramiz.confess.ui.nav.Nav.journey(this);
@@ -167,13 +187,16 @@ public class HomeActivity extends BaseActivity {
             b.pager.setCurrentItem(Math.max(0, pages.indexOf(tab)), false);
         }
         NavBar.render(this, b.bottomBar, tab, false);
+        if (opening == null) NavBar.foldTo(b.bottomBar, false, false);
+        // A book opened from the side panel: its cover is still over this page, and only fades now
+        if (!TAG_BOOKS.equals(tab)) in.mohammad.ramiz.confess.ui.books.BookOpening.back(this, () -> null);
         // Back from What's new: its "Try it" for something on Home
         String fromNews = in.mohammad.ramiz.confess.ui.whatsnew.WhatsNewActivity.pendingAction;
         if (fromNews != null) {
             in.mohammad.ramiz.confess.ui.whatsnew.WhatsNewActivity.pendingAction = null;
             if ("drawer".equals(fromNews)) {
                 select(TAG_FEED);
-                b.drawer.postDelayed(() -> { if (!isFinishing()) b.drawer.open(); }, 250);
+                b.panel.postDelayed(() -> { if (!isFinishing()) b.panel.open(); }, 250);
             } else if ("books".equals(fromNews)) {
                 openBooks();
             }
@@ -187,6 +210,7 @@ public class HomeActivity extends BaseActivity {
         // A finished background update → Restart; a required one or one left half-way → Play's screen.
         in.mohammad.ramiz.confess.core.AppUpdates.onHomeResume(this);
         trackTab(tab);
+        b.panel.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) b.panel.refresh(); }, 600);   // once this page stands still
         in.mohammad.ramiz.confess.data.dm.DmEngine.get(this).refreshBadge();   // the Messages tab's dot
         // Whispers is on for everyone: this phone gets its keys right away (once per launch, quietly),
         // not only when the Messages tab is first opened — so anyone can message (or request) you.
@@ -199,26 +223,30 @@ public class HomeActivity extends BaseActivity {
         // Tapped a push: open that confession (only once unlocked).
         if (!SessionManager.get().needsUnlock()) {
             String[] link = DeepLink.consume();
-            if (link != null) Nav.post(this, link[0], "1".equals(link[1]));
             String who = DeepLink.consumeAlias();
-            if (who != null) Nav.profile(this, who);
             String storiesOf = DeepLink.consumeStoriesOf();
-            if (storiesOf != null) {
-                in.mohammad.ramiz.confess.data.model.Me meNow = SessionManager.get().cachedMe();
-                String whose = storiesOf.isEmpty() ? (meNow != null ? meNow.alias : null) : storiesOf;
-                if (whose != null) Nav.storiesOfAlias(this, whose);
-            }
-            if (DeepLink.consumeActivity()) Nav.notifications(this);
             String dmChat = DeepLink.consumeDmConversation();
-            if (dmChat != null) Nav.chat(this, dmChat, null);
-            if (DeepLink.consumeDmDevices()) Nav.messageSettings(this);
+            boolean letterBox = DeepLink.consumeLetterBox();
             DeepLink.Chapter chapter = DeepLink.consumeChapter();
-            if (chapter != null) {
-                if (chapter.edit) Nav.chapterEditor(this, chapter.bookId, chapter.chapterNo);
-                else Nav.reader(this, chapter.bookId, chapter.chapterNo);
-            }
+            Nav.quietly(() -> {                              // nothing here was tapped: they only fade in
+                if (link != null) Nav.post(this, link[0], "1".equals(link[1]));
+                if (who != null) Nav.profile(this, who);
+                if (storiesOf != null) {
+                    in.mohammad.ramiz.confess.data.model.Me meNow = SessionManager.get().cachedMe();
+                    String whose = storiesOf.isEmpty() ? (meNow != null ? meNow.alias : null) : storiesOf;
+                    if (whose != null) Nav.storiesOfAlias(this, whose);
+                }
+                if (DeepLink.consumeActivity()) Nav.notifications(this);
+                if (letterBox) Nav.letterBox(this);
+                if (dmChat != null) Nav.chat(this, dmChat, null);
+                if (DeepLink.consumeDmDevices()) Nav.messageSettings(this);
+                if (chapter != null) {
+                    if (chapter.edit) Nav.chapterEditor(this, chapter.bookId, chapter.chapterNo);
+                    else Nav.reader(this, chapter.bookId, chapter.chapterNo);
+                }
+            });
             // The feature tour, once per install / update — not over a notification just opened.
-            boolean openedLink = link != null || who != null || chapter != null || dmChat != null || storiesOf != null;
+            boolean openedLink = link != null || who != null || chapter != null || dmChat != null || storiesOf != null || letterBox;
             if (!openedLink && in.mohammad.ramiz.confess.ui.tour.Tour.maybeShow(this)) return;
             checkBiometricAfterReset();
             in.mohammad.ramiz.confess.core.GuidelinesReminder.maybeShow(this);
@@ -229,6 +257,12 @@ public class HomeActivity extends BaseActivity {
             in.mohammad.ramiz.confess.core.AppUpdates.maybePrompt(this);
             in.mohammad.ramiz.confess.core.RateApp.maybeShow(this);
             b.getRoot().postDelayed(() -> maybeAskNotifications(0), 1500);
+            // Battery saver or a hot phone: the screen runs slower, say why (not over another popup)
+            b.getRoot().postDelayed(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                // A language they noted came with this update
+                if (!in.mohammad.ramiz.confess.ui.settings.LanguageWishes.tell(this)) in.mohammad.ramiz.confess.core.ScreenRate.explain(this);
+            }, 1200);
         }
     }
 
@@ -268,7 +302,7 @@ public class HomeActivity extends BaseActivity {
     private void clearBiometricNotice(boolean enable) {
         new UserRepository().setBiometric(enable, new ApiCallback<JsonObject>() {
             @Override public void onSuccess(JsonObject data) {
-                if (enable) Snackbar.make(b.pager, R.string.bio_on_done, Snackbar.LENGTH_SHORT)
+                if (enable) Note.ok(b.pager, R.string.bio_on_done, Snackbar.LENGTH_SHORT)
                         .setAnchorView(b.bottomBar.getRoot()).show();
                 new UserRepository().me(new ApiCallback<Me>() {   // refresh the cached flags
                     @Override public void onSuccess(Me me) { }
@@ -350,13 +384,55 @@ public class HomeActivity extends BaseActivity {
         composer.launch(Nav.composeIntent(this), Nav.composeAnimation(this));
     }
 
-    private void onReleased() {
+    /** As long as the server waits before it tells anybody about a new confession (POST_ANNOUNCE_DELAY_SECONDS), or a little less. */
+    private static final int TAKE_BACK_MS = 9000;
+
+    private void onReleased(@androidx.annotation.Nullable Intent data) {
+        b.panel.shut();
+        String says = data == null ? null : data.getStringExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_SAYS);
+        if (data != null && data.getBooleanExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_CARE, false)) {
+            b.getRoot().postDelayed(() -> { if (!isFinishing()) in.mohammad.ramiz.confess.core.Care.tell(this); }, 900);
+        }
+        if (says != null) {                          // sealed, to a stranger, or only kept: this page doesn't change
+            Note.ok(b.pager, says, Snackbar.LENGTH_LONG).setAnchorView(b.bottomBar.getRoot())
+                    .setAction(R.string.letterbox_look, v -> Nav.letterBox(this)).show();
+            return;
+        }
         show(TAG_FEED, false);
         Fragment f = pages.fragment(TAG_FEED);
-        if (f instanceof FeedFragment) ((FeedFragment) f).showNewConfession();
-        Snackbar.make(b.pager, R.string.compose_released, Snackbar.LENGTH_LONG)
-                .setAnchorView(b.bottomBar.getRoot())
-                .show();
+        if (f instanceof FeedFragment) ((FeedFragment) f).showNewConfession(
+                data == null ? null : data.getStringExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_POST_ID));
+        String id = data == null ? null : data.getStringExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_POST_ID);
+        String words = data == null ? null : data.getStringExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_TEXT);
+        if (id == null || words == null) {
+            in.mohammad.ramiz.confess.ui.components.PaperToast.show(this, R.string.compose_released);
+            return;
+        }
+        boolean allow = data.getBooleanExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_ALLOW, true);
+        boolean spoken = data.getBooleanExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_VOICE, false);
+        Note.undo(b.pager, R.string.compose_released, R.string.take_back, TAKE_BACK_MS, () -> takeBack(id, words, allow, spoken))
+                .setAnchorView(b.bottomBar.getRoot()).show();
+    }
+
+    /** Not out there any more: gone from everywhere, and the words are a draft again. A recording is gone. */
+    private void takeBack(@NonNull String id, @NonNull String words, boolean allow, boolean spoken) {
+        new in.mohammad.ramiz.confess.data.repo.PostRepository().delete(id, new ApiCallback<JsonObject>() {
+            @Override public void onSuccess(JsonObject data) {
+                in.mohammad.ramiz.confess.core.PostEvents.removed(id);
+                Me who = SessionManager.get().cachedMe();
+                String draft = in.mohammad.ramiz.confess.data.drafts.Drafts.get(HomeActivity.this).save(who == null ? null : who.id, null, words, allow);
+                if (isFinishing() || isDestroyed()) return;
+                Snackbar said = Note.ok(b.pager, spoken ? R.string.voice_taken_back : R.string.taken_back, Snackbar.LENGTH_LONG).setAnchorView(b.bottomBar.getRoot());
+                if (draft != null) said.setAction(R.string.taken_back_open, v -> composer.launch(Nav.composeIntent(HomeActivity.this)
+                        .putExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_DRAFT_ID, draft), Nav.composeAnimation(HomeActivity.this)));
+                said.show();
+            }
+            @Override public void onError(ApiException e) {
+                if (e.is(in.mohammad.ramiz.confess.data.api.ErrorCode.NOT_FOUND)) onSuccess(null);
+                else if (!isFinishing() && !isDestroyed()) Note.bad(b.pager, e.userMessage(HomeActivity.this), Snackbar.LENGTH_LONG)
+                        .setAnchorView(b.bottomBar.getRoot()).show();
+            }
+        });
     }
 
     /** Google Analytics: which home page is on screen (feed · letty · messages · books · me). */
@@ -390,6 +466,7 @@ public class HomeActivity extends BaseActivity {
             boolean glide = animate && Math.abs(b.pager.getCurrentItem() - at) == 1 && NavBar.animate(this);
             b.pager.setCurrentItem(at, glide);
         }
+        if (opening == null) open();
         NavBar.render(this, b.bottomBar, which, animate);   // TAG_* are NavBar's tab keys
     }
 
@@ -400,8 +477,16 @@ public class HomeActivity extends BaseActivity {
         View inner = b.pager.getChildAt(0);
         if (inner != null) inner.setOverScrollMode(View.OVER_SCROLL_NEVER);
         b.gate.attach(b.pager);
-        b.gate.attachDrawer(b.drawer);
-        b.drawer.setHost(this::openTab);
+        b.gate.attachPanel(b.panel);
+        b.panel.attach(new SidePanel.Host() {
+            @Override public void turnTo(@NonNull String which) { show(which, false); }
+
+            @Override public void compose(@Nullable String draftId) {
+                Intent page = Nav.composeIntent(HomeActivity.this);
+                if (draftId != null) page.putExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_DRAFT_ID, draftId);
+                composer.launch(page, Nav.composeAnimation(HomeActivity.this));
+            }
+        }, b.page, b.gate, b.bottomBar.glass);
         int start = Math.max(0, pages.indexOf(tab));
         b.pager.setCurrentItem(start, false);
 
@@ -410,12 +495,13 @@ public class HomeActivity extends BaseActivity {
         b.pager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageScrollStateChanged(int state) {
-                if (state == ViewPager2.SCROLL_STATE_DRAGGING) dragging = true;
-                else if (state == ViewPager2.SCROLL_STATE_IDLE) {
+                if (state == ViewPager2.SCROLL_STATE_DRAGGING) {
+                    dragging = true;
+                    if (opening == null) open();             // the light shows where they are going
+                } else if (state == ViewPager2.SCROLL_STATE_IDLE) {
                     dragging = false;
-                    b.bottomBar.indicator.setScaleX(1f);
                     applyDock(dockFor(tab), false);          // settle exactly…
-                    // …then the lens, once the settled bar is laid out (its tabs may have moved)
+                    // …then the light, once the settled bar is laid out (its tabs may have moved)
                     b.bottomBar.row.post(() -> NavBar.placeIndicator(b.bottomBar, tab, false));
                 }
             }
@@ -426,7 +512,7 @@ public class HomeActivity extends BaseActivity {
                 String next = pages.keyAfter(position);
                 float a = dockFor(pages.key(position)), z = next == null ? a : dockFor(next);
                 applyDock(a + (z - a) * offset, false);
-                if (!dragging) return;                       // a tap on the bar: render() glides the lens
+                if (!dragging) return;                       // a tap on the bar: render() slides the light
                 NavBar.slideIndicator(b.bottomBar, pages.key(position), pages.keyAfter(position), offset);
             }
 
@@ -442,11 +528,44 @@ public class HomeActivity extends BaseActivity {
         });
     }
 
+    // ── Closing while they read ───────────────────────────────────────────
+
+    /** How far they have moved in one direction, in pixels (down is positive). */
+    private int read;
+
+    /**
+     * A page of Home moved by {@code dy}, and is {@code y} away from its top (pixels). Down: the dock closes into
+     * its seal. A little way up, or near the top: it's open again.
+     */
+    public static void reading(@Nullable android.app.Activity home, @NonNull String page, int dy, int y) {
+        if (home instanceof HomeActivity) ((HomeActivity) home).reading(page, dy, y);
+    }
+
+    private void reading(@NonNull String page, int dy, int y) {
+        if (b == null || !page.equals(tab) || opening != null || dy == 0) return;
+        float dp = getResources().getDisplayMetrics().density;
+        read = dy > 0 == read > 0 ? read + dy : dy;
+        if (y < 30 * dp || read < -18 * dp) open();
+        else if (read > 26 * dp && y > 60 * dp && mayClose()) NavBar.foldTo(b.bottomBar, true, true);
+    }
+
+    private void open() {
+        read = 0;
+        NavBar.foldTo(b.bottomBar, false, true);
+    }
+
+    /** Only the floating one, if they like it, and never when someone finds the tabs by touch (TalkBack). */
+    private boolean mayClose() {
+        if (dock != 0f || !NavBar.folds(this) || !in.mohammad.ramiz.confess.ui.util.Motion.enabled()) return false;
+        android.view.accessibility.AccessibilityManager am = getSystemService(android.view.accessibility.AccessibilityManager.class);
+        return am == null || !am.isTouchExplorationEnabled();
+    }
+
     // ── Floating ↔ docked ─────────────────────────────────────────────────
 
     /** The navigation bar's height (gesture pill / buttons), from the last inset pass. */
     private int navInset;
-    /** 0 = floating pill · 1 = docked edge to edge; in between while swiping onto / off Letty, Whispers. */
+    /** 0 = floating · 1 = docked edge to edge; in between while swiping onto / off Letty, Whispers. */
     private float dock = -1f;
 
     /** How docked the bar is on this page: the reader's choice, but always docked on Letty / Whispers. */
@@ -458,6 +577,13 @@ public class HomeActivity extends BaseActivity {
     /** The bar follows the inset pass (navigation bar height); the shape follows {@link #dock}. */
     private void placeBar() {
         View bar = b.bottomBar.getRoot();
+        bar.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) {
+                b.bottomBar.glass.outline(o);
+            }
+        });
+        bar.setElevation(12 * getResources().getDisplayMetrics().density);
+        b.bottomBar.glass.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> bar.invalidateOutline());
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
             navInset = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
             applyDock(dock < 0 ? dockFor(tab) : dock, true);
@@ -465,7 +591,7 @@ public class HomeActivity extends BaseActivity {
         });
         androidx.core.view.ViewCompat.requestApplyInsets(bar);
         // Floating ↔ docked changes the bar's width every frame of the morph, so every tab moves.
-        // The lens follows the selected tab on each of those layouts — also mid-way through a tapped
+        // The light follows the selected tab on each of those layouts — also mid-way through a tapped
         // switch (e.g. Whispers → Me), where a glide aimed at the old layout would end up half
         // outside the floating bar. A finger swipe moves it itself, frame by frame.
         b.bottomBar.row.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
@@ -503,15 +629,35 @@ public class HomeActivity extends BaseActivity {
         }
         // Docked: the glass fills down to the screen edge; only the tabs stay above the navigation bar.
         View row = b.bottomBar.row;
-        row.setPadding(row.getPaddingLeft(), 0, row.getPaddingRight(), Math.round(navInset * t));
+        int in = Math.round((8 + 6 * t) * r.getDisplayMetrics().density);
+        row.setPadding(in, 0, in, Math.round(navInset * t));
         b.bottomBar.glass.setCornerRadius(r.getDimension(R.dimen.floating_bar_radius) * u);
-        b.bottomBar.glass.setEdge(t > 0.5f ? in.mohammad.ramiz.confess.ui.components.GlassView.EDGE_TOP
-                : in.mohammad.ramiz.confess.ui.components.GlassView.EDGE_OUTLINE);
+        b.foot.setAlpha(.9f * u);
+        bar.invalidateOutline();
+    }
+
+    /** The feed's top bar: Letty was tapped. */
+    public void openPanel() {
+        b.panel.open();
+    }
+
+    /** Another screen covers this one: the page is back in its place when you return. */
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (opening != null) opening.stop();
+        if (!redrawing()) b.panel.shut();
+    }
+
+    /** Only being redrawn with another look (Super dark), not left. */
+    private boolean redrawing() {
+        return isChangingConfigurations() || in.mohammad.ramiz.confess.ui.base.ThemeSwitch.busy();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putString(STATE_TAB, tab);
+        out.putBoolean(STATE_PANEL, redrawing() && b.panel.isOpen());
     }
 }

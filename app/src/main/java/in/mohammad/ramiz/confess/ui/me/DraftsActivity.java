@@ -21,6 +21,7 @@ import in.mohammad.ramiz.confess.data.model.Me;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityDraftsBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.Motion;
@@ -110,11 +111,9 @@ public class DraftsActivity extends BaseActivity implements DraftsAdapter.Listen
         Haptics.tick(this);
         drafts.delete(userId, draft.id);
         load();
-        Snackbar.make(b.root, R.string.drafts_deleted, Snackbar.LENGTH_LONG)
-                .setAction(R.string.drafts_undo, v -> {
-                    drafts.restore(userId, draft);
-                    load();
-                })
-                .show();
+        Note.undo(b.root, R.string.drafts_deleted, R.string.drafts_undo, () -> {
+            drafts.restore(userId, draft);
+            load();
+        }).show();
     }
 }

@@ -10,6 +10,7 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.databinding.ActivityProfileBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
+import in.mohammad.ramiz.confess.ui.nav.Travel;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -31,13 +32,16 @@ public class ProfileActivity extends BaseActivity implements ProfileScreen.Host 
         if (alias == null) { finish(); return; }
 
         ProfileViewModel vm = new ViewModelProvider(this).get(ProfileViewModel.class);
+        Travel.Carried face = arrives(savedInstanceState, () -> screen == null ? null : screen.face());
+        if (face != null) vm.carry(face.avatar);
         vm.start(alias);
 
         b.profile.back.setVisibility(View.VISIBLE);
         b.profile.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
-        b.profile.tag.setText(vm.isMe() ? R.string.profile_mine_tag : R.string.profile_tag);
+        b.profile.tag.setText(alias);
 
         screen = new ProfileScreen(this, b.profile, this, vm, getSupportFragmentManager(), this);
+        if (face != null) screen.arrive(face);
         this.vm = vm;
         this.alias = alias;
         if (!vm.isMe()) {

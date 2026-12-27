@@ -7,14 +7,15 @@ import android.os.LocaleList;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.app.LocaleManagerCompat;
 import androidx.core.os.LocaleListCompat;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import in.mohammad.ramiz.confess.R;
 
@@ -26,7 +27,8 @@ import in.mohammad.ramiz.confess.R;
  * Changing it redraws every open screen in the new language by itself.
  *
  * A language is "ready" once its translation is in the app: each translated folder carries
- * {@code lang_ready = 1} (the translation script sets it). Others show as "coming soon".
+ * {@code lang_ready = 1} (the translation script sets it). Others are "on their way": people can note
+ * one ({@code LanguageWishes}) and hear when it's here.
  */
 public final class AppLanguage {
 
@@ -45,7 +47,7 @@ public final class AppLanguage {
 
     /**
      * Every language Confess offers, Indian languages first, then the world's most used.
-     * Keep in step with res/xml/locales_config.xml and the translation script's list.
+     * Keep in step with res/xml/locales_config.xml, the translation script's list and LanguagePlaces (its place on the map).
      */
     public static final List<Lang> ALL = Collections.unmodifiableList(java.util.Arrays.asList(
             new Lang("en", "English", "English", false),
@@ -83,7 +85,7 @@ public final class AppLanguage {
             new Lang("zh-Hant", "繁體中文", "Chinese (Traditional)", false),
             new Lang("sw", "Kiswahili", "Swahili", false)));
 
-    private static final Map<String, Boolean> readyCache = new HashMap<>();
+    private static final Map<String, Boolean> readyCache = new ConcurrentHashMap<>();
 
     private AppLanguage() { }
 
@@ -129,6 +131,15 @@ public final class AppLanguage {
         return ok;
     }
 
+    /** Look all of them up ahead, away from the screen: asking for one reads its resources. */
+    public static void lookUp(@NonNull Context c) {
+        if (readyCache.size() >= ALL.size() - 1) return;
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            for (Lang l : ALL) ready(app, l);
+        }, "languages").start();
+    }
+
     /** The phone's languages that Confess offers (for "Suggested"), in the phone's order. */
     @NonNull
     public static List<Lang> phoneLanguages() {
@@ -139,6 +150,35 @@ public final class AppLanguage {
             if (m != null && !out.contains(m)) out.add(m);
         }
         return out;
+    }
+
+    /** The language of the phone itself, whatever is chosen in Confess. */
+    @NonNull
+    public static Locale phoneLocale(@NonNull Context c) {
+        LocaleListCompat l = LocaleManagerCompat.getSystemLocales(c);
+        Locale first = l.isEmpty() ? null : l.get(0);
+        return first != null ? first : Locale.getDefault();
+    }
+
+    /** What the app speaks when it follows the phone: the phone's language if Confess has it, or English. */
+    @NonNull
+    public static Lang phone(@NonNull Context c) {
+        Lang m = match(phoneLocale(c));
+        return m != null && ready(c, m) ? m : ALL.get(0);
+    }
+
+    @Nullable
+    public static Lang byTag(@Nullable String tag) {
+        return tag == null ? null : find(tag);
+    }
+
+    /** Its name in the language the app speaks now: "Tamil", "तमिल". */
+    @NonNull
+    public static String nameOf(@NonNull Context c, @NonNull Lang lang) {
+        Locale here = c.getResources().getConfiguration().getLocales().get(0);
+        if ("en".equals(here.getLanguage())) return lang.englishName;
+        String n = Locale.forLanguageTag(lang.tag).getDisplayName(here);
+        return n.isEmpty() ? lang.englishName : n;
     }
 
     /** For the server (Accept-Language): what the app shows, as a BCP 47 tag. */

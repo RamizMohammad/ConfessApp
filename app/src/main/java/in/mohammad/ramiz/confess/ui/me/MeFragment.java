@@ -1,53 +1,70 @@
 package in.mohammad.ramiz.confess.ui.me;
 
+import android.content.Intent;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.FollowEvents;
 import in.mohammad.ramiz.confess.core.Formats;
+import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.core.PostEvents;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
-import in.mohammad.ramiz.confess.data.drafts.Drafts;
 import in.mohammad.ramiz.confess.data.api.ApiException;
+import in.mohammad.ramiz.confess.data.drafts.Drafts;
+import in.mohammad.ramiz.confess.data.local.LocalStore;
+import in.mohammad.ramiz.confess.data.model.Book;
+import in.mohammad.ramiz.confess.data.model.BookPage;
 import in.mohammad.ramiz.confess.data.model.ConfessionGraph;
 import in.mohammad.ramiz.confess.data.model.Me;
+import in.mohammad.ramiz.confess.data.model.Post;
+import in.mohammad.ramiz.confess.data.model.PostPage;
+import in.mohammad.ramiz.confess.data.repo.BookRepository;
+import in.mohammad.ramiz.confess.data.repo.PostRepository;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.FragmentMeBinding;
 import in.mohammad.ramiz.confess.ui.components.Banner;
+import in.mohammad.ramiz.confess.ui.components.PaperTone;
+import in.mohammad.ramiz.confess.ui.feed.CardText;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
-import in.mohammad.ramiz.confess.ui.profile.BannerSheet;
+import in.mohammad.ramiz.confess.ui.profile.BannerEditor;
+import in.mohammad.ramiz.confess.ui.settings.MeArrangeActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * S11 · Me tab. Old: ProfileFragment (profile + a grid of setting buttons).
- *
- * Profile header, then four cards stacked vertically:
- *   Graph      → my confessions per day (last 6 months) + my streak
- *   Letters    → all my letters
- *   Felt       → given · received   → who felt each letter (expand per letter)
- *   Responses  → made · received    → responses on each letter (expand per letter)
- *   Settings
+ * Me: you and your letters. My scene with my picture and my name in it, and right under them my newest
+ * letters ({@link LettersPile}). Below, things show themselves instead of being named:
+ *   The Journey      the day, four weeks, today's task
+ *   Still with you   drafts and books on one ledge ({@link MeShelf})
+ *   What came back   who felt them, the newest answer ({@link CameBack})
+ *   Map and graph    {@link CityCard}
+ * then sharing and "Arrange this page". {@link MePage} orders and hides the parts; one with nothing in
+ * it isn't there. While the page scrolls, picture and name move up into the bar ({@link #onMove}).
  */
 public class MeFragment extends Fragment {
 
     private FragmentMeBinding b;
-    @Nullable private in.mohammad.ramiz.confess.ui.map.MapCardPreview mapPreview;
+    @Nullable private CityCard city;
+    @Nullable private MeShelf shelf;
+    @Nullable private CameBack back;
     private final UserRepository users = new UserRepository();
+    private final PostRepository posts = new PostRepository();
 
     @Nullable
     @Override
@@ -60,99 +77,57 @@ public class MeFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         EdgeInsets.padTop(b.topBar);
         in.mohammad.ramiz.confess.ui.home.NavBar.reserveSpace(b.scroll);  // clears the floating bar
-        b.topGlass.setBlurSource(b.refresh);                              // the page, frosted, under the top bar
-        setUpBanner();
+        setUpTop();
+        setUpLetters();
 
-        b.feltGiven.label.setText(R.string.me_given);
-        b.feltReceived.label.setText(R.string.me_received);
-        b.feltReceived.value.setTextColor(ContextCompat.getColor(requireContext(), R.color.amber));
-        b.responsesMade.label.setText(R.string.me_made);
-        b.responsesReceived.label.setText(R.string.me_received);
-        b.responsesReceived.value.setTextColor(ContextCompat.getColor(requireContext(), R.color.amber));
+        b.followers.setOnClickListener(v -> {
+            if (alone) Nav.search(requireContext()); else Nav.people(requireContext(), true);
+        });
+        b.following.setOnClickListener(v -> Nav.people(requireContext(), false));
+        b.about.setOnClickListener(v -> Nav.editProfile(requireContext()));
+        b.editProfile.setOnClickListener(v -> Nav.editProfile(requireContext()));
+        b.settings.setOnClickListener(v -> Nav.settings(requireContext()));
+        b.highlights.setOnlyWhenAny(true);
+        b.share.setOnClickListener(v -> startActivity(
+                new Intent(requireContext(), in.mohammad.ramiz.confess.ui.invite.ShareInviteActivity.class)));
+        shelf = new MeShelf(b.shelf, b.shelfScroll, b.ledge);
+        back = new CameBack(b.back);
+        city = new CityCard(b.cityCard, this::openGraphStyle);
 
-        b.refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.amber));
-        b.refresh.setProgressBackgroundColorSchemeColor(ContextCompat.getColor(requireContext(), R.color.surface_high));
-        b.refresh.setOnRefreshListener(this::refresh);
+        // Arranging: the line at the end, or holding a part
+        View.OnLongClickListener hold = v -> {
+            Haptics.click(requireContext());
+            openArrange();
+            return true;
+        };
+        for (View part : new View[]{b.allLetters, b.letterBox, b.journeyCard.getRoot(), b.shelfTitle, b.backTitle, b.back.feltRow,
+                b.back.answerRow, b.share}) part.setOnLongClickListener(hold);
+        b.arrange.setOnClickListener(v -> openArrange());
+        arrange();
 
-        b.cardLetters.setOnClickListener(v -> Nav.myLetters(requireContext()));
-        b.statLetters.setOnClickListener(v -> Nav.myLetters(requireContext()));
-        b.cardDrafts.setOnClickListener(v -> Nav.drafts(requireContext()));
-        b.cardFollowing.setOnClickListener(v -> Nav.people(requireContext(), false));
-        b.cardFollowers.setOnClickListener(v -> Nav.people(requireContext(), true));
+        // Live theme (data/theme): greeting + banners at the top of the page, the ambient effect,
+        // and the theme's order / hidden parts when the reader never arranged the page.
+        in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.content.getChildAt(0), "me_top", "meGreeting", getViewLifecycleOwner());
+        in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "me", getViewLifecycleOwner());
+        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.get().live().observe(getViewLifecycleOwner(), a -> arrange());
+
         // Followed / unfollowed someone anywhere → my "following" number changes.
         FollowEvents.changes().observe(getViewLifecycleOwner(), c -> { if (c != null && isResumed()) refresh(); });
-        b.cardFelt.setOnClickListener(v -> Nav.received(requireContext(), ReceivedActivity.MODE_FELT));
-        b.cardResponses.setOnClickListener(v -> Nav.received(requireContext(), ReceivedActivity.MODE_RESPONSES));
-        b.cardSettings.setOnClickListener(v -> Nav.settings(requireContext()));
-        b.graph.setOnDayTap(this::onGraphDay);
-        b.graphCustomize.setOnClickListener(v -> openGraphStyle());
-        b.graphHeader.setOnClickListener(v -> toggleGraph());
-        b.graphExpand.setOnClickListener(v -> toggleGraph());
-        b.graphDay.setOnClickListener(v -> { if (b != null && b.graph.isWeekOnly()) toggleGraph(); });
-        applyGraphOpen(graphOpen(), false);
-        // Confess Map: opens the map (the first time it asks whether to join).
-        in.mohammad.ramiz.confess.ui.map.MapCardPreview.roundClip(b.cardMap, 22f);
-        mapPreview = new in.mohammad.ramiz.confess.ui.map.MapCardPreview();
-        b.cardMap.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(),
-                in.mohammad.ramiz.confess.ui.map.ConfessMapActivity.class)));
-        b.meShare.setOnClickListener(v -> startActivity(new android.content.Intent(requireContext(),
-                in.mohammad.ramiz.confess.ui.invite.ShareInviteActivity.class)));
-        b.meArrange.setOnClickListener(v -> startActivity(
-                new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.class)
-                        .putExtra(in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.EXTRA_SECTION,
-                                in.mohammad.ramiz.confess.ui.settings.AppearanceActivity.SECTION_ME)));
-        MePage.apply(requireContext(), b);
-        // Live theme (data/theme): greeting + banners at the top of the page, the ambient effect,
-        // and the theme's section order / hidden sections when the reader never arranged the page.
-        if (b.content.getChildCount() > 0) {
-            in.mohammad.ramiz.confess.ui.theme.ThemeSlot.above(b.content.getChildAt(0), "me_top", "meGreeting",
-                    getViewLifecycleOwner());
-        }
-        in.mohammad.ramiz.confess.ui.theme.AmbientEffect.attach(b.getRoot(), "me", getViewLifecycleOwner());
-        in.mohammad.ramiz.confess.data.theme.AppearanceRepo.get().live().observe(getViewLifecycleOwner(),
-                a -> MePage.apply(requireContext(), b));
-        b.editProfile.setOnClickListener(v -> Nav.editProfile(requireContext()));   // aura + about
-        b.about.setOnClickListener(v -> Nav.editProfile(requireContext()));
-
-        // Posting / deleting / felt anywhere changes my counters.
-        PostEvents.changes().observe(getViewLifecycleOwner(), c -> {
-            if (c != null && c.kind != PostEvents.Kind.UPDATED && isResumed()) refresh();
-        });
+        PostEvents.changes().observe(getViewLifecycleOwner(), this::letterChanged);
 
         render(SessionManager.get().cachedMe());       // fresh numbers come in onResume (the page on screen)
     }
 
-    /** The cards ease in the first time Me is actually on screen (Home's pager resumes only that page). */
-    private boolean cardsEntered = false;
-
-    /** The Journey card: right under Following · Letters · Followers, wherever the page puts them. */
-    private void placeJourneyCard() {
-        if (b == null) return;
-        View card = b.journeyCard.getRoot();
-        android.view.ViewGroup content = b.content;
-        if (card.getParent() == content && b.sectionPeople.getParent() == content) {
-            int want = content.indexOfChild(b.sectionPeople) + 1;
-            if (content.indexOfChild(card) != want) {
-                content.removeView(card);
-                content.addView(card, Math.min(content.indexOfChild(b.sectionPeople) + 1, content.getChildCount()));
-            }
-        }
-        in.mohammad.ramiz.confess.ui.journey.JourneyCard.bind(b.journeyCard);
-        in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(requireActivity(),
-                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("me_journey", 30, () -> b != null ? b.journeyCard.getRoot() : null, R.string.hint_me_journey));
-    }
-
-    private void enterCards() {
-        if (cardsEntered || b == null) return;
-        cardsEntered = true;
-        Motion.enterStack(b.content);
+    private void openArrange() {
+        startActivity(new Intent(requireContext(), MeArrangeActivity.class).putExtra(Nav.EXTRA_QUIET, true),
+                androidx.core.app.ActivityOptionsCompat.makeCustomAnimation(requireContext(), R.anim.quiet_in, R.anim.stay).toBundle());
     }
 
     @Override
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (!hidden && b != null) {
-            enterCards();
+            comeIn();
             refresh();
         }
     }
@@ -160,18 +135,45 @@ public class MeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        int tone = PaperTone.stamp(requireContext()) * 1000 + CardText.stamp(requireContext());
+        if (toneSeen != null && toneSeen != tone) b.pile.redraw();   // paper or text changed in Settings
+        toneSeen = tone;
         loadInviteCount();
-        if (b != null) MePage.apply(requireContext(), b);   // back from Appearance → Me page
-        placeJourneyCard();
-        renderMapCard();
-        Me cached = SessionManager.get().cachedMe();
-        if (cached != null) renderDrafts(cached.id);
-        enterCards();
+        arrange();                                       // back from arranging, or from the map
+        bindJourney();
+        loadBooks();
+        comeIn();
+        if (landing) {                                   // I let go of one meanwhile: it comes down on top
+            landing = false;
+            b.pile.land();
+        }
         refresh();
+    }
+
+    @Nullable private Integer toneSeen;
+
+    private long boxAt;
+
+    /** How many letters and answers from strangers wait to be opened. */
+    private void loadBox() {
+        long t = android.os.SystemClock.uptimeMillis();
+        if (boxAt != 0 && t - boxAt < LETTERS_MS) return;
+        boxAt = t;
+        new in.mohammad.ramiz.confess.data.repo.LettersRepository().box(new ApiCallback<in.mohammad.ramiz.confess.data.model.Letters.Box>() {
+            @Override public void onSuccess(in.mohammad.ramiz.confess.data.model.Letters.Box box) {
+                if (b == null) return;
+                int n = box == null ? 0 : box.unopened();
+                on(b.letterBoxNew, n > 0);
+                if (n > 0) b.letterBoxNew.setText(getString(R.string.letterbox_new, n));
+            }
+            @Override public void onError(ApiException e) { }
+        });
     }
 
     private void refresh() {
         loadGraph();
+        loadBox();
+        loadLetters(false);
         users.me(new ApiCallback<Me>() {
             @Override public void onSuccess(Me me) {
                 if (b == null) return;
@@ -184,42 +186,215 @@ public class MeFragment extends Fragment {
         });
     }
 
+    /** Nobody follows me and I follow nobody: one line that helps instead of two zeros. */
+    private boolean alone;
+
     private void render(@Nullable Me me) {
         if (me == null || b == null) return;
         b.banner.setBanner(Banner.resolve(me.banner, me.avatar, me.alias));
         b.avatar.setAvatar(me.avatar);
         b.avatar.setStoryAlias(me.alias);
         b.highlights.load(me.alias);
-        b.alias.setText("@" + me.alias);
+        b.alias.setText(me.alias);
 
         boolean hasAbout = me.about != null && !me.about.trim().isEmpty();
-        b.about.setText(hasAbout ? "“" + me.about.trim() + "”" : getString(R.string.profile_add_about));
-        b.about.setTextColor(ContextCompat.getColor(requireContext(), hasAbout ? R.color.text_secondary : R.color.amber));
+        b.about.setText(hasAbout ? me.about.trim() : getString(R.string.profile_add_about));
+
+        alone = me.followers + me.following == 0;
+        b.followers.setText(alone ? getString(R.string.me_find_people) : number(me.followers,
+                getResources().getQuantityString(R.plurals.me_people_followers, me.followers, Formats.count(me.followers))));
+        b.following.setVisibility(alone ? View.GONE : View.VISIBLE);
+        b.following.setText(number(me.following, getString(R.string.me_people_following, Formats.count(me.following))));
 
         String since = Formats.monthYear(me.createdAt);
         b.since.setVisibility(since.isEmpty() ? View.GONE : View.VISIBLE);
-        b.since.setText(since);                                   // calendar icon + "Oct 2026"
-        b.since.setContentDescription(getString(R.string.me_since, since));
+        b.since.setText(getString(R.string.me_here_since, since));
 
-        b.letterCount.setText(Formats.count(me.postCount));
-        b.statLettersCount.setText(Formats.count(me.postCount));
-        b.followingCount.setText(Formats.count(me.following));
-        b.followersCount.setText(Formats.count(me.followers));
-        renderDrafts(me.id);
-        b.feltGiven.value.setText(Formats.count(me.likesGiven));
-        b.feltReceived.value.setText(Formats.count(me.likesReceived));
-        b.responsesMade.value.setText(Formats.count(me.commentsMade));
-        b.responsesReceived.value.setText(Formats.count(me.commentsReceived));
-        if (me.streak != null) {                        // the chip right away; the graph follows
-            b.graphStreak.setText(me.streak.days > 0 ? getResources().getQuantityString(R.plurals.graph_streak, me.streak.days, me.streak.days)
-                    : getString(R.string.graph_streak_start));
+        letterCount = me.postCount;
+        showLetters();
+        parts(me);
+        if (city == null) return;
+        if (me.streak != null) city.setStreak(me.streak.days);    // right away; the graph follows
+        city.showMap();                                           // a new avatar shows on the pin too
+    }
+
+    /** "128 followers": the number stands out. */
+    @NonNull
+    private static CharSequence number(int n, @NonNull String line) {
+        String is = Formats.count(n);
+        int at = line.indexOf(is);
+        if (at < 0) return line;
+        SpannableString s = new SpannableString(line);
+        s.setSpan(new StyleSpan(Typeface.BOLD), at, at + is.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return s;
+    }
+
+    // ── The parts of the page ────────────────────────────────────────────────
+
+    /** The reader's order, and what of it is on the page. */
+    private void arrange() {
+        if (b == null || city == null) return;
+        android.content.Context c = requireContext();
+        MePage.apply(c, b);
+        on(b.sectionLetters, MePage.shown(c, MePage.LETTERS));
+        on(b.sectionJourney, MePage.shown(c, MePage.JOURNEY));
+        on(b.share, MePage.shown(c, MePage.SHARE));
+        on(b.cityCard.getRoot(), MePage.partShown(c, MePage.CITY));
+        city.arrange(MePage.shown(c, MePage.MAP), MePage.shown(c, MePage.GRAPH));
+        parts(SessionManager.get().cachedMe());
+    }
+
+    /** Those that are only there while there is something in them. */
+    private void parts(@Nullable Me me) {
+        if (b == null || me == null || shelf == null || back == null) return;
+        android.content.Context c = requireContext();
+        List<Drafts.Draft> drafts = MePage.shown(c, MePage.DRAFTS) ? Drafts.get(c).list(me.id) : new ArrayList<>();
+        List<Book> mine = !MePage.shown(c, MePage.BOOKS) ? null : me.id != null && me.id.equals(booksOf) ? books : new ArrayList<>();
+        on(b.sectionShelf, shelf.show(drafts, mine));
+        on(b.sectionBack, back.show(me, MePage.shown(c, MePage.FELT), MePage.shown(c, MePage.RESPONSES)));
+    }
+
+    private static void on(@NonNull View v, boolean shown) {
+        int to = shown ? View.VISIBLE : View.GONE;
+        if (v.getVisibility() != to) v.setVisibility(to);
+    }
+
+    private void bindJourney() {
+        if (b == null) return;
+        in.mohammad.ramiz.confess.ui.journey.JourneyCard.bind(b.journeyCard);
+        in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(requireActivity(),
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("me_journey", 30, () -> b != null ? b.journeyCard.getRoot() : null, R.string.hint_me_journey));
+    }
+
+    // ── My letters ───────────────────────────────────────────────────────────
+
+    /** My newest letters, saved on the phone: they are there at once, also without internet. */
+    private static final String SAVED = "me/letters";
+    private static final long LETTERS_MS = 30_000;
+
+    private final List<Post> letters = new ArrayList<>();
+    @Nullable private String lettersCursor;
+    @Nullable private retrofit2.Call<PostPage> lettersCall;
+    private int letterCount = -1;
+    private boolean lettersKnown, landing;
+    private long lettersAt;
+
+    private void setUpLetters() {
+        b.pile.setListener(new LettersPile.Listener() {
+            @Override public void onOpen(@NonNull Post post) {
+                Nav.post(requireContext(), post.postId, false);
+            }
+            @Override public void onWrite() {
+                Nav.compose(requireContext());
+            }
+            @Override public void onNearEnd() {
+                moreLetters();
+            }
+        });
+        b.allLetters.setOnClickListener(v -> Nav.myLetters(requireContext()));
+        b.letterBox.setOnClickListener(v -> {
+            boxAt = 0;                                        // they may be opened now
+            Nav.letterBox(requireContext());
+        });
+        LocalStore l = LocalStore.get();
+        PostPage saved = lettersKnown || l == null ? null : l.read(SAVED, PostPage.class);
+        if (saved != null && saved.posts != null && !saved.posts.isEmpty()) {
+            take(saved, true);
+            lettersAt = 0;                                    // still asks for fresh ones
         }
+    }
+
+    private void loadLetters(boolean now) {
+        long t = android.os.SystemClock.uptimeMillis();
+        if (lettersCall != null || !now && lettersAt != 0 && t - lettersAt < LETTERS_MS) return;
+        if (!MePage.shown(requireContext(), MePage.LETTERS)) return;
+        lettersCall = posts.myPosts(null, new ApiCallback<PostPage>() {
+            @Override public void onSuccess(PostPage page) {
+                lettersCall = null;
+                if (page == null || page.posts == null) return;
+                lettersAt = android.os.SystemClock.uptimeMillis();
+                take(page, true);
+                LocalStore l = LocalStore.get();
+                if (l != null) l.write(SAVED, page);
+                showLetters();
+            }
+            @Override public void onError(ApiException e) {
+                lettersCall = null;                           // what was there stays
+            }
+        });
+    }
+
+    private void moreLetters() {
+        if (lettersCursor == null || lettersCall != null) return;
+        lettersCall = posts.myPosts(lettersCursor, new ApiCallback<PostPage>() {
+            @Override public void onSuccess(PostPage page) {
+                lettersCall = null;
+                if (page == null || page.posts == null) return;
+                take(page, false);
+                showLetters();
+            }
+            @Override public void onError(ApiException e) {
+                lettersCall = null;
+            }
+        });
+    }
+
+    private void take(@NonNull PostPage page, boolean fromTop) {
+        if (fromTop) letters.clear();
+        for (Post p : page.posts) if (p != null && p.postId != null && indexOf(p.postId) < 0) letters.add(p);
+        lettersCursor = page.nextCursor;
+        lettersKnown = true;
+    }
+
+    private int indexOf(@NonNull String postId) {
+        for (int i = 0; i < letters.size(); i++) if (postId.equals(letters.get(i).postId)) return i;
+        return -1;
+    }
+
+    private void showLetters() {
+        if (b == null) return;
+        int n = Math.max(letterCount, letters.size());
+        if (letters.isEmpty() && (!lettersKnown && letterCount != 0)) b.pile.waiting();
+        else b.pile.show(letters, n);
+        on(b.allLetters, n > 0);
+        if (n > 0) b.allLettersText.setText(getResources().getQuantityString(R.plurals.me_letters_all, n, Formats.count(n)));
+    }
+
+    /** Written, deleted, felt or answered anywhere in the app. */
+    private void letterChanged(@Nullable PostEvents.Change c) {
+        if (c == null || b == null || c.kind == PostEvents.Kind.BLOCKED) return;
+        int at = indexOf(c.postId);
+        if (c.kind == PostEvents.Kind.UPDATED) {
+            if (at < 0 || c.post == null) return;
+            letters.set(at, c.post);
+            showLetters();
+            return;
+        }
+        if (c.kind == PostEvents.Kind.REMOVED && at >= 0) {
+            letters.remove(at);
+            letterCount = Math.max(0, letterCount - 1);
+            showLetters();
+        } else if (c.kind == PostEvents.Kind.CREATED && at < 0 && c.post != null && c.post.isMine && recent(c.post)) {
+            letters.add(0, c.post);
+            lettersKnown = true;
+            letterCount = Math.max(0, letterCount) + 1;
+            showLetters();
+            if (isResumed()) b.pile.land(); else landing = true;
+        } else {
+            return;
+        }
+        lettersAt = 0;
+        if (isResumed()) refresh();
+    }
+
+    /** The last change is told again to a page that is made later: only a letter from just now lands. */
+    private static boolean recent(@NonNull Post p) {
+        return System.currentTimeMillis() - Formats.millis(p.createdAt) < 10 * 60_000L;
     }
 
     // ── Confession graph ─────────────────────────────────────────────────────
 
     private static final int GRAPH_WEEKS = 26;
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault());
 
     @Nullable private ConfessionGraph lastGraph;
 
@@ -233,172 +408,169 @@ public class MeFragment extends Fragment {
                 lastGraph.style = chosen.spec();
                 lastGraph.isPublic = pub;
             }
-            applyGraphStyle(chosen);
+            if (city != null) city.setStyle(chosen);
         });
-    }
-
-    private void applyGraphStyle(@NonNull GraphStyle style) {
-        b.graph.setGraphStyle(style);
-        style.paintLegend(b.graphLegend);
     }
 
     private void loadGraph() {
         if (!MePage.shown(requireContext(), MePage.GRAPH)) return;
         users.confessionGraph(GRAPH_WEEKS, new ApiCallback<ConfessionGraph>() {
             @Override public void onSuccess(ConfessionGraph g) {
-                if (b != null) renderGraph(g);
+                if (city == null || g.start == null || g.days == null) return;
+                lastGraph = g;
+                city.setGraph(g);
             }
             @Override public void onError(ApiException e) { }
         });
     }
 
-    private void renderGraph(@NonNull ConfessionGraph g) {
-        if (g.start == null || g.days == null) return;
-        lastGraph = g;
-        applyGraphStyle(GraphStyle.parse(g.style));
-        try {
-            b.graph.setData(LocalDate.parse(g.start), g.days);
-        } catch (Exception e) {
-            return;
-        }
-        String total = getResources().getQuantityString(R.plurals.graph_total, g.total, g.total);
-        int best = g.streak != null ? g.streak.best : 0;
-        b.graphSub.setText(total);
-        int streak = g.streak != null ? g.streak.days : 0;
-        b.graphStreak.setText(streak > 0 ? getResources().getQuantityString(R.plurals.graph_streak, streak, streak) : getString(R.string.graph_streak_start));
-        bestStreak = best;
-        renderGraphHint();
-        b.graph.setContentDescription(getString(R.string.graph_cd, total, b.graphStreak.getText()));
-    }
+    // ── The top: scene, picture, name, bar ───────────────────────────────────
 
-    // ── Open (six months) / closed (this week) ───────────────────────────────
+    /** Heights in the design, under a status bar: bar 48, picture from 16, name from 112. */
+    private static final float BAR_DP = 48, FACE_TOP_DP = 12, NAME_TOP_DP = 112, SCENE_DP = 416;
+    private int statusBar;
+    /** How far the page is pulled down, and how much of the light is on (0 to 1). */
+    private float pulled, light = 1f, face = 1f;
 
-    private int bestStreak;
-
-    private boolean graphOpen() {
-        return requireContext().getSharedPreferences("me_page", android.content.Context.MODE_PRIVATE)
-                .getBoolean("graph_open", false);
-    }
-
-    private void toggleGraph() {
-        if (b == null) return;
-        boolean open = !graphOpen();
-        requireContext().getSharedPreferences("me_page", android.content.Context.MODE_PRIVATE)
-                .edit().putBoolean("graph_open", open).apply();
-        in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
-        applyGraphOpen(open, true);
-    }
-
-    /** Closed: just this week, big cells, no legend. Open: the months + legend. */
-    private void applyGraphOpen(boolean open, boolean animate) {
-        if (b == null) return;
-        if (animate && Motion.enabled()) {
-            android.transition.AutoTransition t = new android.transition.AutoTransition();
-            t.setDuration(260);
-            t.setInterpolator(new android.view.animation.DecelerateInterpolator());
-            android.transition.TransitionManager.beginDelayedTransition(b.content, t);
-            b.graph.setAlpha(0f);
-            b.graph.animate().alpha(1f).setStartDelay(120).setDuration(220).start();
-            b.graphExpand.animate().rotation(open ? 180f : 0f).setDuration(260).start();
-        } else {
-            b.graphExpand.setRotation(open ? 180f : 0f);
-        }
-        b.graph.setWeekOnly(!open);
-        b.graphLegend.setVisibility(open ? View.VISIBLE : View.GONE);
-        b.graphExpand.setContentDescription(getString(open ? R.string.graph_collapse : R.string.graph_expand));
-        renderGraphHint();
-    }
-
-    private void renderGraphHint() {
-        if (b == null) return;
-        if (b.graph.isWeekOnly()) {
-            int week = b.graph.weekTotal();
-            b.graphDay.setText(getResources().getQuantityString(R.plurals.graph_week_total, week, week));
-        } else {
-            b.graphDay.setText(bestStreak > 1 ? getString(R.string.graph_hint_best, bestStreak) : getString(R.string.graph_hint));
-        }
-    }
-
-    private void onGraphDay(@NonNull LocalDate day, int count) {
-        if (b == null) return;
-        String d = day.format(DAY);
-        b.graphDay.setText(count > 0 ? getResources().getQuantityString(R.plurals.graph_day, count, count, d)
-                : getString(R.string.graph_day_none, d));
-    }
-
-    // ── Banner ───────────────────────────────────────────────────────────────
-
-    /**
-     * The banner runs edge to edge under the status bar and the (clear) top bar, behind the whole
-     * header (avatar · @alias · about · since). Scrolling moves it at half speed and frosts the top bar (glass).
-     */
-    private void setUpBanner() {
-        float dp = getResources().getDisplayMetrics().density;
+    private void setUpTop() {
         b.banner.setAnimated(true);
-        b.banner.setFadeStart(0.72f);
-        b.topBar.setBackgroundColor(0);
-        b.topGlass.setAlpha(0f);
+        b.banner.setPaintsBehind(true);
+        b.banner.setFadeStart(.54f);
+        b.sceneShade.setBackground(new SideShade());
+        if (in.mohammad.ramiz.confess.data.theme.ThemeTokens.superDark()) {
+            b.sceneBox.setForeground(new android.graphics.drawable.ColorDrawable(0x85000000));
+        }
+        android.view.WindowInsets known = requireActivity().getWindow().getDecorView().getRootWindowInsets();
+        fold(known == null ? 0 : known.getInsets(android.view.WindowInsets.Type.systemBars()).top);
         b.topBar.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
-            if (b == null || bt - t == ob - ot) return;
-            int top = bt - t;                                // the header starts below the top bar
-            ViewGroup.LayoutParams glp = b.topGlass.getLayoutParams();
-            glp.height = top;                                // the glass sits exactly behind the bar
-            b.topGlass.setLayoutParams(glp);
-            b.headerContent.setPadding(b.headerContent.getPaddingLeft(), top + Math.round(12 * dp),
-                    b.headerContent.getPaddingRight(), b.headerContent.getPaddingBottom());
-            b.refresh.setProgressViewOffset(false, top - Math.round(24 * dp), top + Math.round(40 * dp));
+            if (v.getPaddingTop() == statusBar) return;
+            v.post(() -> {                                   // what it is by then: it is often told twice while Me opens
+                if (b != null && b.topBar.getPaddingTop() != statusBar) fold(b.topBar.getPaddingTop());
+            });
         });
-        // Stretch the banner down behind the stats tiles (when they're the first section), else the header.
-        View.OnLayoutChangeListener stretch = (v, l, t, r, bt, ol, ot, or, ob) -> {
-            if (b != null) b.banner.post(this::stretchBanner);
-        };
-        b.bannerBox.addOnLayoutChangeListener(stretch);
-        b.content.addOnLayoutChangeListener(stretch);
-        b.scroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener)
-                (v, x, y, ox, oy) -> onScrolled(y));
-        View.OnClickListener edit = v -> BannerSheet.show(requireContext(), SessionManager.get().cachedMe(),
-                spec -> {
-                    Me cached = SessionManager.get().cachedMe();
-                    if (cached != null) render(cached);
-                    refresh();
-                });
-        b.bannerBox.setOnClickListener(edit);
+        b.alias.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> onMove());
+        b.scroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, ox, oy) -> {
+            onMove();
+            in.mohammad.ramiz.confess.ui.home.HomeActivity.reading(getActivity(), in.mohammad.ramiz.confess.ui.home.NavBar.ME, y - oy, y);
+        });
+
+        b.refresh.setOnRefreshListener(() -> {
+            loadLetters(true);
+            refresh();
+        });
+
+        View.OnClickListener edit = v -> BannerEditor.show(requireContext(), SessionManager.get().cachedMe(), spec -> {
+            Me cached = SessionManager.get().cachedMe();
+            if (cached != null) render(cached);
+            refresh();
+        });
+        b.sceneTap.setOnClickListener(edit);
         b.bannerEdit.setOnClickListener(edit);
+        // My story, when I have one; otherwise my picture is what I'd want to change
+        b.seeMe.setOnClickListener(v -> {
+            if (!b.avatar.performClick()) Nav.editProfile(requireContext());
+        });
     }
 
-    /** Banner height: down to the bottom of the stats tiles + a little, when they come first; else the header. */
-    private void stretchBanner() {
+    /** The status bar is known: everything starts under it. */
+    private void fold(int status) {
+        statusBar = status;
+        float dp = density();
+        b.page.setPadding(0, status, 0, 0);
+        height(b.sceneBox, status + Math.round(SCENE_DP * dp));
+        height(b.sceneShade, status + Math.round(286 * dp));
+        height(b.topShade, status + Math.round((BAR_DP + 24) * dp));
+        b.refresh.setBelow(status + Math.round(BAR_DP * dp), px -> {
+            if (b == null) return;
+            pulled = px;
+            onMove();
+        });
+        onMove();
+    }
+
+    /** Everything that follows the scroll. Only moves, scales and fades: nothing is laid out or drawn again. */
+    private void onMove() {
         if (b == null) return;
-        View firstShown = null;
-        for (int i = 0; i < b.content.getChildCount(); i++) {
-            View c = b.content.getChildAt(i);
-            if (c.getVisibility() == View.VISIBLE && c.getHeight() > 0) { firstShown = c; break; }
-        }
-        int h = b.bannerBox.getHeight();
-        if (firstShown == b.sectionPeople) {
-            h = b.content.getTop() + b.sectionPeople.getBottom()
-                    + getResources().getDimensionPixelSize(R.dimen.space_lg);
-        }
-        if (h <= 0) return;
-        ViewGroup.LayoutParams lp = b.banner.getLayoutParams();
-        if (lp.height != h) {
-            lp.height = h;
-            b.banner.setLayoutParams(lp);
+        float dp = density(), y = b.scroll.getScrollY();
+        int h = b.alias.getHeight();
+
+        // My name goes up with the page until it stands in the bar, slides in beside the picture and stays
+        float way = (NAME_TOP_DP - BAR_DP / 2f) * dp + h / 2f, up = part(y, way), aside = part(y - 42 * dp, 32 * dp);
+        b.alias.setPivotX(0f);
+        b.alias.setPivotY(h / 2f);
+        b.alias.setTranslationX(46 * dp * aside);
+        b.alias.setTranslationY(statusBar + NAME_TOP_DP * dp - way * up + pulled);
+        b.alias.setScaleX(1f - .24f * up);
+        b.alias.setScaleY(1f - .24f * up);
+        b.alias.setAlpha(face);
+
+        // My picture gets there first: 88 to 36, in the first 50
+        float small = part(y, 50 * dp), size = (1f - .59f * small) * (.7f + .3f * face);
+        b.me.setTranslationX(-26 * dp * small);
+        b.me.setTranslationY(statusBar + (FACE_TOP_DP - 36 * small) * dp);
+        b.me.setScaleX(size);
+        b.me.setScaleY(size);
+        b.me.setAlpha(Math.min(1f, face * 1.6f));
+        b.pencil.setAlpha(Math.max(0f, 1f - 1.6f * small));
+
+        b.about.setAlpha((1f - part(y - 50 * dp, 36 * dp)) * face);
+        b.people.setAlpha((1f - part(y - 80 * dp, 36 * dp)) * face);
+        b.topShade.setAlpha(part(y - 84 * dp, 56 * dp));
+
+        // The scene moves slower than the page and is gone once the letters are read
+        float seen = Math.min(1f, 1.15f - y / (140 * dp)) * light;
+        b.sceneBox.setVisibility(seen > 0f ? View.VISIBLE : View.INVISIBLE);
+        b.sceneBox.setAlpha(Math.max(0f, seen));
+        b.sceneBox.setTranslationY(-.4f * y);
+        b.sceneBox.setPivotX(b.sceneBox.getWidth() / 2f);
+        b.sceneBox.setPivotY(0f);
+        float grown = 1f + pulled / Math.max(1, b.sceneBox.getLayoutParams().height);
+        b.sceneBox.setScaleX(grown);
+        b.sceneBox.setScaleY(grown);
+    }
+
+    private static float part(float of, float all) {
+        return all <= 0f ? (of > 0f ? 1f : 0f) : Math.max(0f, Math.min(1f, of / all));
+    }
+
+    /** Me comes in the first time it is really on screen (Home's pager resumes only that page). */
+    private boolean cameIn;
+
+    /** The scene gets light, my picture settles in its place, the letters and the rest rise one after another. */
+    private void comeIn() {
+        if (cameIn || b == null) return;
+        cameIn = true;
+        if (!Motion.enabled()) return;
+        light = .12f;
+        face = 0f;
+        onMove();
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(700);
+        a.setInterpolator(null);
+        a.addUpdateListener(x -> {
+            if (b == null) return;
+            float t = (float) x.getAnimatedValue();
+            light = .12f + .88f * Motion.ARRIVE.getInterpolation(t);
+            face = Motion.ARRIVE.getInterpolation(t);
+            onMove();
+        });
+        a.start();
+        int n = 0;
+        for (int i = 0; i < b.content.getChildCount() && n < 6; i++) {
+            View v = b.content.getChildAt(i);
+            if (v.getVisibility() == View.VISIBLE) Motion.rowUp(v, 44 * density(), 120 + 70L * n++, 550);
         }
     }
 
-    private void onScrolled(int y) {
-        if (b == null) return;
-        float range = Math.max(1, b.banner.getHeight() - b.topBar.getHeight());
-        float f = Math.max(0f, Math.min(1f, y / range));
-        b.topGlass.setAlpha(f);                                  // clear over the banner → frosted glass
-        b.banner.setTranslationY(Math.min(y, b.banner.getHeight()) * 0.45f);      // parallax
+    private float density() {
+        return getResources().getDisplayMetrics().density;
     }
 
-    /** Drafts live on the phone, so their count is read locally (also when coming back from the composer). */
-    private void renderDrafts(@Nullable String userId) {
-        if (b == null) return;
-        b.draftCount.setText(Formats.count(Drafts.get(requireContext()).count(userId)));
+    private static void height(@NonNull View v, int px) {
+        ViewGroup.LayoutParams lp = v.getLayoutParams();
+        if (lp.height == px) return;
+        lp.height = px;
+        v.setLayoutParams(lp);
     }
 
     /** Re-selecting the Me tab. */
@@ -408,33 +580,49 @@ public class MeFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        if (mapPreview != null) { mapPreview.release(); mapPreview = null; }
         super.onDestroyView();
+        if (city != null) city.release();
+        if (lettersCall != null) lettersCall.cancel();
+        lettersCall = null;
+        city = null;
+        shelf = null;
+        back = null;
+        toneSeen = null;
+        cameIn = true;                                       // coming back to it isn't coming in
+        light = face = 1f;
+        pulled = 0f;
         b = null;
     }
 
-    /** The map card's line: off · on (who can see me) · ghost — from the local copy of my settings. */
-    private void renderMapCard() {
-        if (b == null) return;
-        if (mapPreview != null && MePage.shown(requireContext(), MePage.MAP)) mapPreview.load(b.mapPreview);
-        in.mohammad.ramiz.confess.data.model.MapModels.Settings m =
-                in.mohammad.ramiz.confess.data.map.MapRepository.cached();
-        boolean live = m.enabled && !m.ghost;
-        b.mapSub.setTextColor(ContextCompat.getColor(requireContext(), live ? R.color.text_secondary : R.color.text_muted));
-        if (!m.enabled) b.mapSub.setText(R.string.map_me_sub_off);
-        else if (m.ghost) b.mapSub.setText(R.string.map_me_sub_ghost);
-        else b.mapSub.setText(getString(R.string.map_me_sub_on,
-                getString(in.mohammad.ramiz.confess.ui.map.ConfessMapActivity.audienceName(m.audience))));
+    // ── Books and invites (quietly: the page works without them) ─────────────
+
+    @Nullable private static String booksOf;
+    private static List<Book> books = new ArrayList<>();
+    private static long booksFetchedAt;
+
+    private void loadBooks() {
+        Me me = SessionManager.get().cachedMe();
+        if (b == null || me == null || me.id == null || !MePage.shown(requireContext(), MePage.BOOKS)) return;
+        long now = android.os.SystemClock.uptimeMillis();
+        if (me.id.equals(booksOf) && now - booksFetchedAt < 60_000) return;   // at most once a minute
+        new BookRepository().mine(new ApiCallback<BookPage>() {
+            @Override public void onSuccess(BookPage page) {
+                if (page == null || page.books == null) return;
+                booksOf = me.id;
+                books = new ArrayList<>(page.books);
+                booksFetchedAt = now;
+                if (b != null && isAdded()) parts(SessionManager.get().cachedMe());
+            }
+            @Override public void onError(ApiException e) { }
+        });
     }
 
-    /** "3 friends joined with your card" under Share with friends (quietly: the row works without it). */
+    /** "3 friends joined with your card" under Share. */
     private static int inviteJoined = -1;
     private static long inviteFetchedAt;
 
     private void loadInviteCount() {
-        if (inviteJoined > 0 && b != null) {
-            b.meShareSub.setText(getResources().getQuantityString(R.plurals.invite_row_joined, inviteJoined, inviteJoined));
-        }
+        showJoined();
         long now = android.os.SystemClock.uptimeMillis();
         if (inviteFetchedAt != 0 && now - inviteFetchedAt < 60_000) return;   // at most once a minute
         inviteFetchedAt = now;
@@ -442,15 +630,15 @@ public class MeFragment extends Fragment {
                 new ApiCallback<in.mohammad.ramiz.confess.data.model.InviteInfo>() {
                     @Override public void onSuccess(in.mohammad.ramiz.confess.data.model.InviteInfo data) {
                         if (data != null) inviteJoined = data.joined;
-                        if (b == null || !isAdded() || data == null) return;
-                        if (data.joined > 0) {
-                            b.meShareSub.setText(getResources().getQuantityString(
-                                    R.plurals.invite_row_joined, data.joined, data.joined));
-                        } else {
-                            b.meShareSub.setText(R.string.invite_row_sub);
-                        }
+                        if (isAdded()) showJoined();
                     }
                     @Override public void onError(ApiException error) { inviteFetchedAt = 0; }
                 });
+    }
+
+    private void showJoined() {
+        if (b == null) return;
+        b.shareSub.setText(inviteJoined > 0 ? getResources().getQuantityString(R.plurals.invite_row_joined, inviteJoined, inviteJoined)
+                : getString(R.string.invite_row_sub));
     }
 }

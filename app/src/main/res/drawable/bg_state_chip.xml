@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chapter state pill (released / scheduled / draft); tinted from code. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/surface_high" />
+    <gradient android:angle="270" android:endColor="@color/high_deep" android:startColor="@color/high_light" />
     <corners android:radius="999dp" />
 </shape>

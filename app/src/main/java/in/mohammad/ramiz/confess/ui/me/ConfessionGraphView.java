@@ -14,11 +14,8 @@ import android.view.animation.DecelerateInterpolator;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
 
 import java.time.LocalDate;
-import java.time.format.TextStyle;
-import java.util.Locale;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.ui.util.Motion;
@@ -26,27 +23,25 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
 /**
  * The confession graph (Me page and profiles) — GitHub-style: one column per week (Monday on top),
  * one cell per day, deeper the more you confessed, in the owner's GraphStyle (palette + shape).
- * Month names above, M/W/F on the left,
- * today outlined. Shows as many recent weeks as fit the width; tap a day to hear about it.
+ * The cells fill the width with as many recent weeks as fit ({@link OnShown} says how many, and how
+ * many confessions they hold); tap a day to hear about it.
  * Columns ease in left to right the first time data arrives.
- *
- * Week mode ({@link #setWeekOnly}): just this week, Monday → Sunday, as seven big cells in a row with
- * the day letters under them (the Me page's collapsed graph). Days still to come are faint outlines.
  */
 public class ConfessionGraphView extends View {
 
     public interface OnDayTap {
         void onDay(@NonNull LocalDate day, int count);
+
+        /** The picked day was tapped again: nothing is picked now. */
+        default void onCleared() { }
     }
 
     private final float dp = getResources().getDisplayMetrics().density;
-    private final float gap = 3 * dp, minCell = 9 * dp, maxCell = 15 * dp;
-    private final float labelW = 14 * dp, monthH = 16 * dp;
-    private final float ringPad = 2.5f * dp;               // room for today's outline at the edges
+    private final float gap = 4 * dp, wantCell = 16 * dp, maxCell = 22 * dp;
+    private final float ringPad = 2.5f * dp;               // room for the tapped day's outline at the edges
 
     private final Paint cellPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final Path path = new Path();
     @NonNull private GraphStyle style = GraphStyle.DEFAULT;
@@ -59,10 +54,8 @@ public class ConfessionGraphView extends View {
     private float progress = 1f;
     private boolean entered;
     @Nullable private OnDayTap listener;
-    private final String[] weekdayLabels;
-    private boolean weekOnly;
-    private final float weekGap = 8 * dp, weekMaxCell = 34 * dp, weekLabelH = 18 * dp;
-    private final Paint futurePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    @Nullable private OnShown onShown;
+    private boolean tell;                                  // new days or a new width: say what's shown
 
     public ConfessionGraphView(Context c) { this(c, null); }
 
@@ -70,37 +63,7 @@ public class ConfessionGraphView extends View {
         super(c, a);
         ringPaint.setStyle(Paint.Style.STROKE);
         ringPaint.setStrokeWidth(1.5f * dp);
-        textPaint.setColor(ContextCompat.getColor(c, R.color.text_muted));
-        textPaint.setTextSize(10 * getResources().getDisplayMetrics().scaledDensity);
-        try {
-            textPaint.setTypeface(ResourcesCompat.getFont(c, R.font.manrope));
-        } catch (Exception ignored) { }
-        weekdayLabels = new String[]{c.getString(R.string.graph_mon), c.getString(R.string.graph_wed),
-                c.getString(R.string.graph_fri)};
-        futurePaint.setStyle(Paint.Style.STROKE);
-        futurePaint.setStrokeWidth(1f * dp);
-        futurePaint.setColor(0x26ECE8E1);
         setClickable(true);
-    }
-
-    /** Only this week (seven big cells) instead of the months. */
-    public void setWeekOnly(boolean only) {
-        if (weekOnly == only) return;
-        weekOnly = only;
-        selected = -1;
-        requestLayout();
-        invalidate();
-    }
-
-    public boolean isWeekOnly() {
-        return weekOnly;
-    }
-
-    /** Confessions in this (the last) week. */
-    public int weekTotal() {
-        int from = Math.max(0, (cols - 1) * 7), n = 0;
-        for (int i = from; i < days.length; i++) n += days[i];
-        return n;
     }
 
     public void setGraphStyle(@NonNull GraphStyle s) {
@@ -118,12 +81,23 @@ public class ConfessionGraphView extends View {
         listener = l;
     }
 
+    /** What fits on this phone: the confessions in the weeks on screen, and how many weeks that is. */
+    public interface OnShown {
+        void onShown(int confessions, int weeks);
+    }
+
+    public void setOnShown(@Nullable OnShown l) {
+        onShown = l;
+        tell = true;
+    }
+
     /** days[i] = confessions on start + i (start is a Monday). */
     public void setData(@NonNull LocalDate start, @NonNull int[] days) {
         this.start = start;
         this.days = days;
         cols = (days.length + 6) / 7;
         selected = -1;
+        tell = true;
         requestLayout();
         invalidate();
         if (!entered && Motion.enabled() && days.length > 0) {
@@ -142,19 +116,25 @@ public class ConfessionGraphView extends View {
     @Override
     protected void onMeasure(int wSpec, int hSpec) {
         int w = MeasureSpec.getSize(wSpec);
-        if (weekOnly) {
-            float avail = w - getPaddingLeft() - getPaddingRight() - 2 * ringPad;
-            cell = Math.min(weekMaxCell, (avail - 6 * weekGap) / 7f);
-            setMeasuredDimension(w, Math.round(getPaddingTop() + 2 * ringPad + cell + weekLabelH + getPaddingBottom()));
-            return;
-        }
-        float avail = w - getPaddingLeft() - getPaddingRight() - labelW - 2 * ringPad;
+        float avail = w - getPaddingLeft() - getPaddingRight() - 2 * ringPad;
         int c = Math.max(1, cols);
-        shown = Math.max(1, Math.min(c, (int) ((avail + gap) / (minCell + gap))));
+        int fits = Math.max(1, Math.min(c, Math.round((avail + gap) / (wantCell + gap))));
+        if (fits != shown) tell = true;
+        shown = fits;
         cell = Math.min(maxCell, (avail - gap * (shown - 1)) / shown);
         first = c - shown;
-        int h = Math.round(getPaddingTop() + monthH + 7 * cell + 6 * gap + ringPad + getPaddingBottom());
-        setMeasuredDimension(w, h);
+        setMeasuredDimension(w, Math.round(getPaddingTop() + 7 * cell + 6 * gap + 2 * ringPad + getPaddingBottom()));
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int l, int t, int r, int b) {
+        super.onLayout(changed, l, t, r, b);
+        if (!tell || onShown == null || days.length == 0) return;
+        tell = false;
+        int n = 0;
+        for (int i = Math.max(0, first * 7); i < days.length; i++) n += days[i];
+        int total = n, weeks = shown;
+        post(() -> { if (onShown != null) onShown.onShown(total, weeks); });   // it sets text: not during layout
     }
 
     private float colX(int col) {
@@ -165,78 +145,12 @@ public class ConfessionGraphView extends View {
     }
 
     private float rowY(int row) {
-        return getPaddingTop() + monthH + row * (cell + gap);
-    }
-
-    /** Week mode: the cells spread over the width, centred. */
-    private float weekX(int d) {
-        float used = 7 * cell + 6 * weekGap;
-        float left = getPaddingLeft() + (getWidth() - getPaddingLeft() - getPaddingRight() - used) / 2f;
-        return left + d * (cell + weekGap);
-    }
-
-    private void drawWeek(@NonNull Canvas canvas) {
-        int today = days.length - 1, base = Math.max(0, (cols - 1) * 7);
-        float y = getPaddingTop() + ringPad;
-        Paint.FontMetrics fm = textPaint.getFontMetrics();
-        LocalDate monday = start == null ? null : start.plusDays(base);
-        for (int d = 0; d < 7; d++) {
-            int i = base + d;
-            float x = weekX(d);
-            float t = Math.max(0f, Math.min(1f, progress * 12 - d));
-            r.set(x, y, x + cell, y + cell);
-            if (i < days.length) {
-                int color = style.color(level(days[i]));
-                cellPaint.setColor(color);
-                cellPaint.setAlpha(Math.round(((color >>> 24) & 0xFF) * t));
-                drawCell(canvas, r, cellPaint, false);
-                if (i == today || i == selected) {
-                    ringPaint.setColor(i == selected ? ContextCompat.getColor(getContext(), R.color.text_primary)
-                            : style.color(4));
-                    ringPaint.setAlpha(Math.round(255 * t));
-                    r.inset(-2f * dp, -2f * dp);
-                    drawCell(canvas, r, ringPaint, true);
-                }
-            } else {
-                r.inset(1f * dp, 1f * dp);                         // still to come
-                drawCell(canvas, r, futurePaint, true);
-            }
-            if (monday != null) {
-                String letter = monday.plusDays(d).getDayOfWeek().getDisplayName(TextStyle.NARROW, Locale.getDefault());
-                textPaint.setColor(ContextCompat.getColor(getContext(), i == today ? R.color.amber : R.color.text_muted));
-                float tw = textPaint.measureText(letter);
-                canvas.drawText(letter, x + (cell - tw) / 2f, y + cell + weekLabelH / 2f + 2 * dp - (fm.ascent + fm.descent) / 2f, textPaint);
-            }
-        }
-        textPaint.setColor(ContextCompat.getColor(getContext(), R.color.text_muted));
+        return getPaddingTop() + ringPad + row * (cell + gap);
     }
 
     @Override
     protected void onDraw(@NonNull Canvas canvas) {
         if (start == null || days.length == 0) return;
-        if (weekOnly) { drawWeek(canvas); return; }
-        int today = days.length - 1;
-
-        // Month names over the first column of each month (skipped when they'd collide).
-        float lastLabelEnd = -1;
-        for (int col = first; col < cols; col++) {
-            LocalDate monday = start.plusDays(col * 7L);
-            LocalDate prev = monday.minusDays(7);
-            if (col != first && monday.getMonthValue() == prev.getMonthValue()) continue;
-            String m = monday.getMonth().getDisplayName(TextStyle.SHORT, Locale.getDefault());
-            float x = colX(col);
-            if (x < lastLabelEnd + 4 * dp) continue;
-            canvas.drawText(m, x, getPaddingTop() + monthH - 5 * dp, textPaint);
-            lastLabelEnd = x + textPaint.measureText(m);
-        }
-        // M · W · F
-        int[] rows = {0, 2, 4};
-        Paint.FontMetrics fm = textPaint.getFontMetrics();
-        for (int i = 0; i < 3; i++) {
-            float cy = rowY(rows[i]) + cell / 2f - (fm.ascent + fm.descent) / 2f;
-            canvas.drawText(weekdayLabels[i], colX(first) - labelW, cy, textPaint);
-        }
-
         for (int col = first; col < cols; col++) {
             float x = colX(col);
             // Ease-in: each column fades in a little after the one to its left.
@@ -250,9 +164,8 @@ public class ConfessionGraphView extends View {
                 cellPaint.setColor(color);
                 cellPaint.setAlpha(Math.round(((color >>> 24) & 0xFF) * t));
                 drawCell(canvas, r, cellPaint, false);
-                if (i == today || i == selected) {
-                    ringPaint.setColor(i == selected ? ContextCompat.getColor(getContext(), R.color.text_primary)
-                            : style.color(4));
+                if (i == selected) {
+                    ringPaint.setColor(ContextCompat.getColor(getContext(), R.color.text_primary));
                     ringPaint.setAlpha(Math.round(255 * t));
                     r.inset(-1.5f * dp, -1.5f * dp);
                     drawCell(canvas, r, ringPaint, true);
@@ -310,25 +223,18 @@ public class ConfessionGraphView extends View {
     public boolean onTouchEvent(MotionEvent e) {
         if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
         if (e.getAction() != MotionEvent.ACTION_UP || start == null) return super.onTouchEvent(e);
-        if (weekOnly) {
-            int d = (int) Math.floor((e.getX() - weekX(0) + weekGap / 2f) / (cell + weekGap));
-            int i = Math.max(0, (cols - 1) * 7) + d;
-            if (d < 0 || d > 6 || i >= days.length) return true;
-            selected = i;
-            invalidate();
-            performClick();
-            if (listener != null) listener.onDay(start.plusDays(i), days[i]);
-            return true;
-        }
         int col = first + (int) Math.floor((e.getX() - colX(first)) / (cell + gap));
         int row = (int) Math.floor((e.getY() - rowY(0)) / (cell + gap));
         if (col < first || col >= cols || row < 0 || row > 6) return true;
         int i = col * 7 + row;
         if (i >= days.length) return true;
-        selected = i;
+        boolean again = i == selected;
+        selected = again ? -1 : i;
         invalidate();
         performClick();
-        if (listener != null) listener.onDay(start.plusDays(i), days[i]);
+        if (listener != null) {
+            if (again) listener.onCleared(); else listener.onDay(start.plusDays(i), days[i]);
+        }
         return true;
     }
 

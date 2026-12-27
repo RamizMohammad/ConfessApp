@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An account's first day, in place of the chat (FirstDay): the candle is the wait, as tall as the time that's left.
+     Its light is the chat page's own. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_lg"
+    android:paddingBottom="@dimen/space_md">
+
+    <FrameLayout
+        android:id="@+id/dayRoom"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipChildren="false">
+
+        <in.mohammad.ramiz.confess.ui.components.CandleView
+            android:id="@+id/dayCandle"
+            android:layout_width="81dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center_horizontal" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/dayWords"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_sm"
+        android:paddingTop="28dp"
+        android:paddingBottom="@dimen/space_xl">
+
+        <TextView
+            android:id="@+id/dayLeft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/amber_light"
+            android:textSize="15sp"
+            tools:text="23 h 37 min left" />
+
+        <TextView
+            android:id="@+id/dayTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:accessibilityHeading="true"
+            android:breakStrategy="balanced"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+            android:textColor="@color/text_primary"
+            android:textSize="25sp"
+            app:lineHeight="32sp"
+            tools:text="You can whisper to kobra from 9:19 pm tomorrow" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:breakStrategy="balanced"
+            android:gravity="center"
+            android:text="@string/dm_first_why"
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_soft"
+            android:textSize="15sp"
+            app:lineHeight="22sp" />
+    </LinearLayout>
+
+    <!-- Who can hear from me already: only when somebody follows me -->
+    <LinearLayout
+        android:id="@+id/dayFollowers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_plate"
+        android:foreground="@drawable/bg_row_ripple"
+        android:gravity="center_vertical"
+        android:minHeight="68dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="14dp"
+        android:paddingVertical="10dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_users"
+            app:tint="@color/amber" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/dm_first_followers"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/dm_first_followers_sub"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/text_secondary" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_right"
+            app:tint="@color/text_muted" />
+    </LinearLayout>
+</LinearLayout>

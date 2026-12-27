@@ -1,48 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Empty / error state inside the shelf. -->
+<!-- An empty shelf, or one that couldn't be fetched: Letty sits on the board, and under it is what to do. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/space_lg"
-    android:paddingTop="@dimen/space_xl"
     android:paddingBottom="@dimen/space_xl">
 
-    <ImageView
-        android:id="@+id/icon"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_icon_tile"
-        android:importantForAccessibility="no"
-        android:padding="16dp"
-        android:src="@drawable/ic_book_open"
-        app:tint="@color/amber" />
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="144dp">
+
+        <view
+            class="in.mohammad.ramiz.confess.ui.books.ShelfRow$Board"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageView
+            android:id="@+id/letty"
+            android:layout_width="100dp"
+            android:layout_height="90dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="22dp"
+            android:importantForAccessibility="no"
+            tools:src="@drawable/letty_pose_chai" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginTop="4dp"
         android:gravity="center"
-        android:textAppearance="@style/TextAppearance.Confess.Headline"
-        android:textColor="@color/text_primary" />
+        android:paddingHorizontal="32dp"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/text_primary"
+        android:textFontWeight="700"
+        android:textSize="18sp"
+        tools:text="Your shelf is empty" />
 
     <TextView
         android:id="@+id/body"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginTop="4dp"
         android:gravity="center"
-        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-        android:textColor="@color/text_secondary" />
+        android:paddingHorizontal="48dp"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        tools:text="Add a book and it stands here." />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/action"
-        style="@style/Widget.Confess.Button.Outlined"
+        style="@style/Widget.Confess.Button.Quiet"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
-        android:visibility="gone" />
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:minHeight="48dp"
+        android:paddingHorizontal="24dp"
+        android:textSize="15sp"
+        android:visibility="gone"
+        tools:text="See what's updated"
+        tools:visibility="visible" />
 </LinearLayout>

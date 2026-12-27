@@ -3,11 +3,6 @@
 <resources>
     <string name="detail_title">LETTER</string>
     <string name="cd_share">Share</string>
-    <string name="detail_felt_count">%1$s felt</string>
-    <plurals name="detail_responses">
-        <item quantity="one">%1$s response</item>
-        <item quantity="other">%1$s responses</item>
-    </plurals>
     <string name="detail_responses_header">RESPONSES (%1$s)</string>
     <string name="detail_responses_order">OLDEST FIRST</string>
     <string name="detail_gone_title">This confession is gone.</string>

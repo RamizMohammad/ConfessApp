@@ -26,6 +26,8 @@ public class Post {
     @Nullable public String letterTo;
     /** GIF confession: a GIPHY GIF (the text is then ≤ 150). */
     @Nullable public Gif gif;
+    /** Spoken, not written: played with GET posts/{id}/voice (VoicePlayer). */
+    @Nullable public Voice voice;
     @Nullable public Poll poll;
     /** Set when this confession is a book chapter (opened from a reaction push, say). */
     @Nullable public ChapterMeta chapter;
@@ -35,6 +37,10 @@ public class Post {
     @Nullable public Integer riskScore;
     /** Scored at or above the server's threshold: blurred for others until tapped. */
     public boolean sensitive;
+    /** What happened next (how many times its writer added to it), and the me-toos under it. */
+    public int updateCount, echoCount;
+    /** Its writer seems to be in danger: a helpline stands under it. */
+    public boolean care;
 
     /** Shallow copy — lists hand out copies so DiffUtil can see what changed. */
     public Post copy() {
@@ -54,10 +60,14 @@ public class Post {
         p.letterTo = letterTo;
         p.gif = gif;
         p.poll = poll;
+        p.voice = voice;
         p.chapter = chapter;
         p.burst = burst;
         p.riskScore = riskScore;
         p.sensitive = sensitive;
+        p.updateCount = updateCount;
+        p.echoCount = echoCount;
+        p.care = care;
         return p;
     }
 }

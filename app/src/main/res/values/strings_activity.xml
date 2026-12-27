@@ -1,25 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Section 8 — Notifications (S10) + push. Old: NotificationPage (local Room list) + FirebaseMessaging. -->
 <resources>
-    <string name="notif_title">Whispers &amp; Echoes</string>
-    <string name="notif_mark_all">Mark all read</string>
-    <string name="notif_filter_all">All</string>
-    <string name="notif_filter_felt">Felt</string>
-    <string name="notif_filter_responses">Responses</string>
-    <string name="notif_today">Today</string>
-    <string name="notif_week">This week</string>
-    <string name="notif_earlier">Earlier</string>
-    <string name="notif_new_count">%1$d new</string>
-    <string name="notif_felt"> felt your confession</string>
-    <string name="notif_responded"> responded to your confession</string>
-    <string name="notif_on">On “%1$s”</string>
-    <string name="notif_cd_felt">%1$s felt your confession, %2$s</string>
-    <string name="notif_cd_responded">%1$s responded to your confession, %2$s</string>
-    <string name="notif_empty_title">Quiet nights are good too.</string>
-    <string name="notif_empty_body">When someone feels or answers your confessions, it shows up here.</string>
-    <string name="notif_empty_filtered">Nothing of this kind yet.</string>
-
-    <!-- Push -->
+    <!-- Push. The notifications page has its own file: strings_notifpage.xml -->
     <string name="channel_activity">Reactions &amp; replies</string>
     <string name="channel_activity_desc">When someone reacts to or replies to your confessions, reacts to your story, follows you, or your poll closes</string>
     <string name="channel_new_posts">New confessions</string>
@@ -42,7 +24,4 @@
     <string name="push_eyebrow_streak_count">🔥 %d-day streak</string>
     <string name="push_cta_default">Open Confess</string>
 
-    <!-- Notifications page (custom look) -->
-    <string name="notif_waiting">New echoes waiting</string>
-    <string name="notif_caught_up">All caught up</string>
 </resources>

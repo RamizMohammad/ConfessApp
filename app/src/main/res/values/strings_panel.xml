@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind Home's page (swipe right on the feed, or tap Letty in its top bar) -->
+<resources>
+    <string name="panel_cd">Side panel</string>
+    <string name="panel_open_cd">Open the side panel</string>
+    <string name="panel_back_cd">Back to the page</string>
+    <string name="panel_your_page">See your page</string>
+    <string name="panel_draft_today">Unfinished, from today</string>
+    <string name="panel_draft_night">Unfinished, from last night</string>
+    <string name="panel_draft_yesterday">Unfinished, from yesterday</string>
+    <string name="panel_draft_day">Unfinished, from %1$s</string>
+    <string name="panel_draft_go">Keep writing</string>
+    <string name="panel_task">Today, day %1$d</string>
+    <string name="panel_task_worth">Worth %1$d points</string>
+    <string name="panel_task_post">Write it</string>
+    <string name="panel_task_story">Make a story</string>
+    <string name="panel_task_people">Find people</string>
+    <string name="panel_task_friend">Pick someone</string>
+    <string name="panel_task_books">Open Books</string>
+    <string name="panel_task_me">Open your page</string>
+    <string name="panel_task_feed">Go to the feed</string>
+    <string name="panel_book_here">You stopped here</string>
+    <string name="panel_book_chapter">Chapter %1$d of %2$d</string>
+    <string name="panel_book_by">by %1$s</string>
+    <string name="panel_book_go">Keep reading</string>
+    <string name="panel_nothing">Nothing is waiting for you</string>
+    <string name="panel_nothing_body">Stay as long as you like.</string>
+    <string name="panel_books">Books</string>
+    <string name="panel_whispers">Whispers</string>
+    <string name="panel_letty">Letty</string>
+    <string name="panel_journey">Your Journey</string>
+    <string name="panel_day">Day %1$d</string>
+    <string name="panel_map">Confession map</string>
+    <string name="panel_super_dark">Super dark</string>
+    <string name="panel_settings">Settings</string>
+</resources>

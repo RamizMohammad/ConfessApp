@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Me → Drafts -->
-    <string name="me_card_drafts">Drafts</string>
-    <string name="me_card_drafts_sub">Unsent — only on this phone</string>
     <string name="drafts_title">DRAFTS</string>
     <string name="drafts_summary">Only on this phone · encrypted</string>
     <string name="drafts_empty_title">No drafts</string>

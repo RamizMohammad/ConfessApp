@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. Joining: the name check, the password and sign-up answers. -->
+<resources>
+    <string name="alias_hint">aapka_naam</string>
+    <string name="alias_checking">जाँच रहे हैं…</string>
+    <string name="alias_not_allowed">यह नाम नहीं रख सकते</string>
+    <string name="alias_not_allowed_offensive">इस नाम में ऐसे शब्द हैं जिनकी यहाँ इजाज़त नहीं।</string>
+    <string name="alias_not_allowed_hateful">यह नाम लोगों के किसी समूह को निशाना बनाता है।</string>
+    <string name="alias_not_allowed_identity">इससे किसी की पहचान खुल सकती है।</string>
+    <string name="alias_shuffle">बदलें</string>
+    <string name="strength_weak">कमज़ोर</string>
+    <string name="strength_fair">ठीक</string>
+    <string name="strength_strong">मज़बूत</string>
+    <string name="bio_prompt_title">पक्का करें कि यह आप हैं</string>
+    <string name="bio_prompt_subtitle">अपने फ़िंगरप्रिंट से Confess खोलें</string>
+    <string name="bio_failed">फ़िंगरप्रिंट से खोलना चालू नहीं हुआ।</string>
+    <string name="avatar_female">महिला</string>
+    <string name="avatar_male">पुरुष</string>
+    <string name="register_alias_taken">यह नाम अभी-अभी किसी ने ले लिया। कोई दूसरा चुनें।</string>
+    <string name="register_alias_not_allowed">यह नाम नहीं रख सकते। कोई दूसरा चुनें।</string>
+    <string name="register_expired">साइन इन का समय निकल गया। Google से फिर आगे बढ़ें।</string>
+</resources>

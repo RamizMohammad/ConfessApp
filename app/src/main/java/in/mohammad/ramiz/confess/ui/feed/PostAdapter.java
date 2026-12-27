@@ -1,16 +1,12 @@
 package in.mohammad.ramiz.confess.ui.feed;
 
 import android.content.Context;
-import android.graphics.drawable.GradientDrawable;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -33,6 +29,7 @@ import in.mohammad.ramiz.confess.databinding.ItemBurstSliderBinding;
 import in.mohammad.ramiz.confess.databinding.ItemBurstStackBinding;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.databinding.ItemFeedFooterBinding;
+import in.mohammad.ramiz.confess.ui.components.MoodColors;
 import in.mohammad.ramiz.confess.ui.components.PaperTone;
 
 /**
@@ -45,6 +42,9 @@ import in.mohammad.ramiz.confess.ui.components.PaperTone;
  * opens them full screen. The same adapter, in "pages" mode, fills a slider: plain cards at their
  * own height, no footer. The slider takes the height of the card on screen and grows / shrinks
  * smoothly while you swipe between a short one and a long one (like a photo carousel).
+ *
+ * Home adds two rows of its own: a note while there is no internet ({@link #setNote}) and, between
+ * what's new since last time and what was already there, "That's everything new" ({@link #setSeen}).
  */
 public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewHolder> {
 
@@ -52,6 +52,10 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
     private static final int TYPE_FOOTER = 2;
     private static final int TYPE_SLIDER = 3;
     private static final int TYPE_STACK = 4;
+    private static final int TYPE_NOTE = 5;
+    private static final int TYPE_MARK = 6;
+    /** Fewer new ones than this need no "That's everything new". */
+    private static final int MARK_AFTER = 3;
     private static final String PAYLOAD_FELT = "felt";
 
     /** What a burst row needs from the screen. */
@@ -63,16 +67,28 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         void onBurstShown();
     }
 
-    /** A list row: a confession, a burst, or the footer. */
+    /** A list row: a confession, a burst, a line of Home's own, or the footer. */
     public static final class Row {
         @Nullable final Post post;
         @Nullable final Bursts.Group group;
         @Nullable final FeedState.Footer footer;
+        /** A line over the first confession. */
+        @Nullable final String note;
 
         private Row(@Nullable Post post, @Nullable Bursts.Group group, @Nullable FeedState.Footer footer) {
+            this(post, group, footer, null);
+        }
+
+        private Row(@Nullable Post post, @Nullable Bursts.Group group, @Nullable FeedState.Footer footer, @Nullable String note) {
             this.post = post;
             this.group = group;
             this.footer = footer;
+            this.note = note;
+        }
+
+        /** "That's everything new": a row with nothing in it. */
+        boolean mark() {
+            return post == null && group == null && footer == null && note == null;
         }
     }
 
@@ -87,6 +103,8 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
     private final Map<String, Integer> sliderPage = new HashMap<>();
     @Nullable private List<Post> lastPosts;
     private FeedState.Footer lastFooter = FeedState.Footer.NONE;
+    @Nullable private String note;
+    private long seen;
 
     public PostAdapter(@NonNull PostCardBinder.Listener listener, @NonNull Runnable onRetryMore) {
         this(listener, onRetryMore, false);
@@ -117,13 +135,30 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         scope = s;
     }
 
+    /** A line over the first confession, from the next {@link #submit} on; null = none. */
+    public void setNote(@Nullable String text) {
+        note = text;
+    }
+
+    /** When the newest one they had already seen was made (ms), from the next {@link #submit} on; 0 = nothing to mark. */
+    public void setSeen(long at) {
+        seen = at;
+    }
+
     public void submit(@NonNull List<Post> posts, @NonNull FeedState.Footer footer, @Nullable Runnable done) {
         lastPosts = posts;
         lastFooter = footer;
         boolean group = !pages && bursts != null && burstMode != Bursts.SEPARATE;
-        List<Row> rows = new ArrayList<>(posts.size() + 1);
-        boolean anyBurst = false;
+        List<Row> rows = new ArrayList<>(posts.size() + 3);
+        boolean anyBurst = false, marked = seen == 0;
+        int fresh = 0;
+        if (note != null && !posts.isEmpty()) rows.add(new Row(null, null, null, note));
         for (Post p : posts) {
+            if (!marked && Formats.millis(p.createdAt) <= seen) {
+                marked = true;
+                if (fresh >= MARK_AFTER) rows.add(new Row(null, null, null));
+            }
+            fresh++;
             Bursts.Group g = group ? Bursts.of(p, scope) : null;
             if (g != null) {
                 rows.add(new Row(null, g, null));
@@ -137,12 +172,25 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         if (anyBurst && bursts != null) bursts.onBurstShown();
     }
 
+    /** Where the first confession (or burst) stands: 1 while there is a note over it. */
+    public int firstPost() {
+        return getItemCount() > 0 && getItem(0).note != null ? 1 : 0;
+    }
+
+    /** The confession on this row; null for a burst, the footer or no row. */
+    @Nullable
+    public String postIdAt(int position) {
+        if (position < 0 || position >= getItemCount()) return null;
+        Row r = getItem(position);
+        return r.post == null ? null : r.post.postId;
+    }
+
     @Override
     public int getItemViewType(int position) {
         Row r = getItem(position);
         if (r.post != null) return TYPE_POST;
         if (r.group != null) return Bursts.asStack(r.group, burstMode) ? TYPE_STACK : TYPE_SLIDER;
-        return TYPE_FOOTER;
+        return r.note != null ? TYPE_NOTE : r.mark() ? TYPE_MARK : TYPE_FOOTER;
     }
 
     @NonNull
@@ -160,6 +208,9 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         }
         if (viewType == TYPE_SLIDER) return new SliderHolder(ItemBurstSliderBinding.inflate(inf, parent, false), parent);
         if (viewType == TYPE_STACK) return new StackHolder(ItemBurstStackBinding.inflate(inf, parent, false));
+        if (viewType == TYPE_NOTE || viewType == TYPE_MARK) {
+            return new PlainHolder(inf.inflate(viewType == TYPE_NOTE ? R.layout.item_feed_note : R.layout.item_feed_mark, parent, false));
+        }
         return new FooterHolder(ItemFeedFooterBinding.inflate(inf, parent, false));
     }
 
@@ -174,6 +225,8 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             ((StackHolder) holder).bind(row.group);
         } else if (holder instanceof FooterHolder) {
             bindFooter(((FooterHolder) holder).b, row.footer);
+        } else if (row.note != null && holder.itemView instanceof android.widget.TextView) {
+            ((android.widget.TextView) holder.itemView).setText(row.note);
         }
     }
 
@@ -332,7 +385,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         /**
          * At rest the slider is exactly as tall as the card on screen — read from that card itself,
          * not from the estimates or the page index (either can be stale after the app comes back,
-         * which left a tall empty gap under a short card). Dots follow the same card.
+         * which left a tall empty gap under a short card). The counter follows the same card.
          */
         void syncToScreen() {
             // Decide a moment later (HEIGHT_SETTLE_MS), once the layout pass and any late size change
@@ -408,7 +461,10 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             boolean fresh = group == null || !group.id.equals(g.id);
             group = g;
             entry = g.entry();
-            b.label.setText(itemView.getContext().getString(R.string.burst_slider_label, g.alias(), g.total));
+            b.pages.setContentDescription(itemView.getContext().getString(R.string.cd_burst_pile, g.alias(), g.total));
+            int paper = PaperTone.paper(itemView.getContext());
+            b.edge1.setCardBackgroundColor(ColorUtils.blendARGB(paper, 0xFF000000, 0.11f));
+            b.edge2.setCardBackgroundColor(ColorUtils.blendARGB(paper, 0xFF000000, 0.28f));
             // Paper tone, text tone, super dark or card text changed since these pages were drawn → redraw
             // them (and re-measure: a new text size changes every card's height).
             Context c = itemView.getContext();
@@ -459,7 +515,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             });
         }
 
-        /** Dots (up to 10) and "73 / 217" (· loading at the edge of what's loaded). */
+        /** "1 of 3" under the pile ("loading" at the edge of what's loaded). */
         void showPage() {
             if (entry == null || group == null) return;
             Context ctx = itemView.getContext();
@@ -467,28 +523,6 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             String counter = ctx.getString(R.string.burst_counter, Math.min(page + 1, total), total);
             if (entry.loading && page >= shownCount - 2) counter = ctx.getString(R.string.burst_counter_loading, counter);
             b.counter.setText(counter);
-            b.dots.setVisibility(total <= 10 ? View.VISIBLE : View.GONE);
-            if (total > 10) return;
-            if (b.dots.getChildCount() != total) {
-                b.dots.removeAllViews();
-                int size = dp(ctx, 6), gap = dp(ctx, 3);
-                for (int i = 0; i < total; i++) {
-                    View dot = new View(ctx);
-                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-                    lp.setMarginStart(gap);
-                    lp.setMarginEnd(gap);
-                    dot.setLayoutParams(lp);
-                    b.dots.addView(dot);
-                }
-            }
-            int on = ContextCompat.getColor(ctx, R.color.amber);
-            int off = ColorUtils.setAlphaComponent(ContextCompat.getColor(ctx, R.color.text_secondary), 90);
-            for (int i = 0; i < b.dots.getChildCount(); i++) {
-                GradientDrawable d = new GradientDrawable();
-                d.setShape(GradientDrawable.OVAL);
-                d.setColor(i == page ? on : off);
-                b.dots.getChildAt(i).setBackground(d);
-            }
         }
 
         /** Each loaded card's natural height (measured once per card, kept in {@link #pageHeights}). */
@@ -543,13 +577,15 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
             Post newest = g.head;
             int paper = PaperTone.paper(ctx);
             b.card.setCardBackgroundColor(paper);
+            b.read.setTextColor(MoodColors.accent(ctx));
+            b.read.setIconTint(android.content.res.ColorStateList.valueOf(MoodColors.accent(ctx)));
             b.sheet1.setCardBackgroundColor(ColorUtils.blendARGB(paper, 0xFF000000, 0.07f));
             b.sheet2.setCardBackgroundColor(ColorUtils.blendARGB(paper, 0xFF000000, 0.14f));
             String alias = g.alias();
             b.avatar.setAvatar(newest.author != null ? newest.author.avatar : null);
             b.avatar.setStoryAlias(alias);
-            b.alias.setText("@" + alias);
-            b.time.setText(Formats.relative(newest.createdAt));
+            b.alias.setText(alias);
+            b.time.setText(Formats.ago(ctx, newest.createdAt));
             b.span.setText(R.string.burst_stack_sub);
             View.OnClickListener open = v -> {
                 if (bursts != null && group != null) bursts.onOpenBurst(group);
@@ -582,11 +618,14 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         }
     }
 
-    static int dp(@NonNull Context ctx, float v) {
-        return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, ctx.getResources().getDisplayMetrics()));
-    }
-
     // ── Holders ───────────────────────────────────────────────────────────
+
+    /** The note and the mark: nothing in them changes. */
+    static final class PlainHolder extends RecyclerView.ViewHolder {
+        PlainHolder(@NonNull View v) {
+            super(v);
+        }
+    }
 
     static final class PostHolder extends RecyclerView.ViewHolder {
         final ItemConfessionCardBinding b;
@@ -613,7 +652,9 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         public boolean areItemsTheSame(@NonNull Row a, @NonNull Row b) {
             if (a.post != null && b.post != null) return Objects.equals(a.post.postId, b.post.postId);
             if (a.group != null && b.group != null) return a.group.id.equals(b.group.id);
-            return a.post == null && b.post == null && a.group == null && b.group == null;   // the one footer
+            // The one note, the one mark, the one footer
+            return a.post == null && b.post == null && a.group == null && b.group == null
+                    && a.mark() == b.mark() && (a.note == null) == (b.note == null);
         }
 
         @Override
@@ -624,7 +665,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
                 return a.group.total == b.group.total && Objects.equals(a.group.head.postId, b.group.head.postId)
                         && a.group.scope.equals(b.group.scope);
             }
-            return a.footer == b.footer;
+            return a.footer == b.footer && Objects.equals(a.note, b.note);
         }
 
         @Nullable

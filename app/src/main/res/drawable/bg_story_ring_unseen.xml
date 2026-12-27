@@ -3,8 +3,8 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="oval">
-            <gradient android:type="sweep" android:startColor="@color/amber" android:centerColor="@color/brick"
-                android:endColor="@color/amber" />
+            <gradient android:type="sweep" android:startColor="@color/amber_light" android:centerColor="@color/ember"
+                android:endColor="@color/amber_light" />
         </shape>
     </item>
     <item android:bottom="2.5dp" android:left="2.5dp" android:right="2.5dp" android:top="2.5dp">

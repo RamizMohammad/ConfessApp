@@ -3,7 +3,6 @@ package in.mohammad.ramiz.confess.ui.me;
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,6 +24,8 @@ import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.databinding.ItemGraphOptionBinding;
 import in.mohammad.ramiz.confess.databinding.SheetGraphStyleBinding;
 import in.mohammad.ramiz.confess.core.Haptics;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * Customise my confession graph, like the banner sheet: a live preview (my real graph), the
@@ -51,7 +52,7 @@ public final class GraphStyleSheet {
         original = style;
         originalPublic = isPublic;
         chosen = style;
-        d = new BottomSheetDialog(ctx);
+        d = new ConfessSheet(ctx);
         s = SheetGraphStyleBinding.inflate(LayoutInflater.from(ctx));
     }
 
@@ -139,7 +140,7 @@ public final class GraphStyleSheet {
         new UserRepository().updateGraph(chosen.spec(), isPublic, new ApiCallback<JsonObject>() {
             @Override public void onSuccess(JsonObject data) {
                 Haptics.click(ctx);
-                Toast.makeText(ctx, R.string.graph_style_saved, Toast.LENGTH_SHORT).show();
+                Say.ok(ctx, R.string.graph_style_saved);
                 d.dismiss();
                 if (saved != null) saved.onSaved(chosen, isPublic);
             }
@@ -149,7 +150,7 @@ public final class GraphStyleSheet {
                 Haptics.reject(ctx);
                 s.save.setText(R.string.graph_style_save);
                 render();
-                Toast.makeText(ctx, e.userMessage(ctx), Toast.LENGTH_LONG).show();
+                Say.bad(ctx, e.userMessage(ctx));
             }
         });
     }

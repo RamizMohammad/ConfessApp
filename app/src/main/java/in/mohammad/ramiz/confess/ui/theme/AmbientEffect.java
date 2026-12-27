@@ -31,7 +31,6 @@ import in.mohammad.ramiz.confess.data.theme.AppearanceRepo;
  */
 public final class AmbientEffect extends Drawable implements Runnable {
 
-    private static final long FRAME_MS = 33;
 
     @NonNull private final View host;
     @NonNull private final String kind;
@@ -106,7 +105,7 @@ public final class AmbientEffect extends Drawable implements Runnable {
         host.getOverlay().add(this);
         host.addOnLayoutChangeListener(resize);
         running = true;
-        scheduleSelf(this, SystemClock.uptimeMillis() + FRAME_MS);
+        scheduleSelf(this, SystemClock.uptimeMillis());
     }
 
     private void remove() {
@@ -126,11 +125,11 @@ public final class AmbientEffect extends Drawable implements Runnable {
             remove();
             return;
         }
-        if (host.isShown() && host.getWindowVisibility() == View.VISIBLE) {
+        if (host.isShown() && host.hasWindowFocus()) {
             invalidateSelf();
-            scheduleSelf(this, SystemClock.uptimeMillis() + FRAME_MS);
+            scheduleSelf(this, SystemClock.uptimeMillis());          // the screen's next frame
         } else {
-            scheduleSelf(this, SystemClock.uptimeMillis() + 1000);   // hidden tab / screen: barely awake
+            scheduleSelf(this, SystemClock.uptimeMillis() + 400);    // hidden, or something is open over it: barely awake
         }
     }
 

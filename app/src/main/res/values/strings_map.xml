@@ -2,9 +2,6 @@
 <resources>
     <!-- Confess Map -->
     <string name="map_title">Confess Map</string>
-    <string name="map_me_sub_off">See where Confess is · off</string>
-    <string name="map_me_sub_on">You\'re on the map · %1$s</string>
-    <string name="map_me_sub_ghost">Ghost mode · you and others are hidden</string>
     <string name="map_audience_everyone">Everyone</string>
     <string name="map_audience_followers">My followers</string>
     <string name="map_audience_mutuals">Mutual follows</string>

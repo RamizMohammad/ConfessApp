@@ -26,6 +26,7 @@ import in.mohammad.ramiz.confess.data.gif.GiphyClient;
 import in.mohammad.ramiz.confess.data.model.Gif;
 import in.mohammad.ramiz.confess.databinding.DialogGifPickerBinding;
 import in.mohammad.ramiz.confess.databinding.ItemGifTileBinding;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
 import okhttp3.Call;
 
 /**
@@ -81,7 +82,7 @@ public final class GifPicker {
         this.stickers = stickers;
         this.listener = listener;
         b = DialogGifPickerBinding.inflate(LayoutInflater.from(ctx));
-        dialog = new BottomSheetDialog(ctx);
+        dialog = new ConfessSheet(ctx);
         int height = Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.82f);
         dialog.setContentView(b.getRoot(), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height));
         BottomSheetBehavior<?> behavior = dialog.getBehavior();

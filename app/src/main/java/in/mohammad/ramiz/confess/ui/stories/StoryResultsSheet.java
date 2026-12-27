@@ -6,7 +6,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,6 +26,7 @@ import in.mohammad.ramiz.confess.data.model.StoryCanvas;
 import in.mohammad.ramiz.confess.data.model.StoryExtras;
 import in.mohammad.ramiz.confess.data.model.StorySticker;
 import in.mohammad.ramiz.confess.data.repo.StoryRepository;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.stories.editor.Sheets;
 
 /**
@@ -213,13 +213,13 @@ public final class StoryResultsSheet {
                 cb.onShareAnswer(l.q == null ? "" : l.q, a.text);
             });
             MaterialButton del = Sheets.ghost(ctx, ctx.getString(R.string.story_results_delete));
-            del.setTextColor(ContextCompat.getColor(ctx, R.color.brick));
+            del.setTextColor(ContextCompat.getColor(ctx, R.color.brick_text));
             del.setOnClickListener(v -> repo.deleteAnswer(s.id, a.id, new ApiCallback<JsonObject>() {
                 @Override public void onSuccess(JsonObject data) {
                     body.removeView(card);
                 }
                 @Override public void onError(ApiException e) {
-                    Toast.makeText(ctx, e.userMessage(ctx), Toast.LENGTH_SHORT).show();
+                    Say.bad(ctx, e.userMessage(ctx));
                 }
             }));
             actions.addView(del);

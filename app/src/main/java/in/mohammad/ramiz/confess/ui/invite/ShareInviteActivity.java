@@ -39,6 +39,7 @@ import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityShareInviteBinding;
 import in.mohammad.ramiz.confess.databinding.ViewInviteCardBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -280,7 +281,7 @@ public class ShareInviteActivity extends BaseActivity {
         ev.putString("target", "copy");
         ev.putString("alias", showAlias ? "on" : "off");
         Analytics.event("invite_share", ev);
-        Snackbar.make(b.root, R.string.invite_copied, Snackbar.LENGTH_SHORT).setAnchorView(b.bottom).show();
+        Note.ok(b.root, R.string.invite_copied, Snackbar.LENGTH_SHORT).setAnchorView(b.bottom).show();
     }
 
     private int dp(int v) {

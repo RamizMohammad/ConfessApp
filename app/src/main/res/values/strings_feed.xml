@@ -76,8 +76,6 @@
     <string name="reaction_tears">Tears</string>
     <string name="cd_reacted">You reacted: %1$s</string>
     <string name="cd_react_hint">Long-press for more reactions</string>
-    <string name="cd_report_menu">Report or more</string>
-    <string name="cd_delete_menu">Delete</string>
     <string name="delete_title">Delete this confession?</string>
     <string name="delete_body">It disappears for everyone, along with its responses. This can\'t be undone.</string>
     <string name="deleted">Confession deleted.</string>
@@ -94,8 +92,20 @@
     <string name="reported">Reported. You won\'t see it again.</string>
 
     <!-- Profile -->
-    <string name="me_since">MEMBER SINCE %1$s</string>
+    <string name="me_since">Member since %1$s</string>
 
     <string name="cd_felt_on">Felt. Tap to take it back</string>
     <string name="cd_card">Confession by %1$s, %2$s</string>
+    <!-- Home: outside, over the valley -->
+    <string name="feed_new">%1$s new</string>
+    <string name="cd_feed_new">%1$s new confessions. Tap to see them</string>
+    <string name="cd_notifications_new">Notifications, %1$d new</string>
+    <string name="feed_offline">No internet. This is what was here at %1$s.</string>
+    <string name="feed_mark_title">That\'s everything new</string>
+    <string name="feed_mark_sub">Older ones from here on.</string>
+    <string name="feed_time_mine">%1$s, by you</string>
+    <string name="letter_unsent">Unsent letter</string>
+    <string name="menu_copy">Copy the words</string>
+    <string name="menu_score">Sensitivity %1$d of 100</string>
+    <string name="cd_card_more">More for this confession</string>
 </resources>

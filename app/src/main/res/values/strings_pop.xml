@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dialogs and sheets: words shared by all of them. -->
+<resources>
+    <string name="pop_your_confession">Your confession</string>
+    <string name="pop_your_response">Your response</string>
+    <string name="pop_keep_it">Keep it</string>
+    <string name="pop_keep_account">Keep my account</string>
+    <string name="pop_hold_delete">Hold to delete forever</string>
+    <string name="pop_keep_editing">Keep editing</string>
+</resources>

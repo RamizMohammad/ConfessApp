@@ -12,7 +12,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * Super dark: pure black backgrounds, near-black cards with soft white text (asked for by readers
@@ -248,6 +248,6 @@ public final class SuperDark {
         if (a != null && !a.isFinishing() && !a.isDestroyed()) {
             in.mohammad.ramiz.confess.ui.base.ThemeSwitch.recreate(a, null);    // the night-sky scene
         }
-        if (say != null) Toast.makeText(app, say, Toast.LENGTH_SHORT).show();
+        if (say != null) Say.ok(app, say);
     }
 }

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IdCardView: the paper card of who you are here. Its other side holds what only you see. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/idCardTurn"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+    <FrameLayout
+        android:id="@+id/idCardFront"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_id_card"
+        android:elevation="10dp"
+        android:padding="20dp">
+
+        <ImageView
+            android:id="@+id/idCardNoFace"
+            android:layout_width="62dp"
+            android:layout_height="62dp"
+            android:background="@drawable/bg_id_face"
+            android:importantForAccessibility="no"
+            android:padding="17dp"
+            android:src="@drawable/ic_user"
+            app:tint="#A3978A" />
+
+        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+            android:id="@+id/idCardFace"
+            android:layout_width="62dp"
+            android:layout_height="62dp"
+            android:importantForAccessibility="no"
+            android:visibility="invisible" />
+
+        <LinearLayout
+            android:id="@+id/idCardSince"
+            android:layout_width="wrap_content"
+            android:layout_height="62dp"
+            android:layout_marginStart="78dp"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/card_joined"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="#5E5A57" />
+
+            <TextView
+                android:id="@+id/idCardMonth"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/paper_ink"
+                android:textFontWeight="600" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/idCardName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:ellipsize="end"
+            android:fontFamily="@font/newsreader"
+            android:hint="@string/card_name"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/paper_ink"
+            android:textColorHint="#8B8178"
+            android:textSize="23dp" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/idCardBack"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_id_card"
+        android:elevation="10dp"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:rotationY="180"
+        android:visibility="invisible">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_eye_off"
+            android:drawablePadding="8dp"
+            android:drawableTint="#5E5A57"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/card_private"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="#5E5A57"
+            android:textFontWeight="600" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/card_born"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="#5E5A57" />
+
+        <TextView
+            android:id="@+id/idCardBorn"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/newsreader"
+            android:hint="@string/card_birthday"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/paper_ink"
+            android:textColorHint="#8B8178"
+            android:textSize="23dp" />
+    </LinearLayout>
+
+    <in.mohammad.ramiz.confess.ui.components.WaxSeal
+        android:id="@+id/idCardSeal"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="13dp"
+        android:layout_marginBottom="-19dp"
+        android:elevation="14dp"
+        android:visibility="invisible" />
+</FrameLayout>

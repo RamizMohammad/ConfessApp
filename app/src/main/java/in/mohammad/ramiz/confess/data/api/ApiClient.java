@@ -157,7 +157,7 @@ public final class ApiClient {
         return GSON;
     }
 
-    private static final Gson GSON = new GsonBuilder().create();   // nulls are omitted
+    private static final Gson GSON = new GsonBuilder().registerTypeAdapterFactory(new VoiceWords()).create();   // nulls are omitted
 
     // ── Construction ─────────────────────────────────────────────────────────
 

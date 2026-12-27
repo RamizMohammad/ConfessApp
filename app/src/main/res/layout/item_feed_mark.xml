@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home, between what's new since last time and what was already there. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_xl"
+    android:paddingTop="22dp"
+    android:paddingBottom="@dimen/space_lg">
+
+    <ImageView
+        android:layout_width="64dp"
+        android:layout_height="58dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/letty_pose_sleepy" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:accessibilityHeading="true"
+        android:gravity="center"
+        android:text="@string/feed_mark_title"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_primary"
+        android:textFontWeight="700"
+        android:textSize="17sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center"
+        android:text="@string/feed_mark_sub"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp" />
+</LinearLayout>

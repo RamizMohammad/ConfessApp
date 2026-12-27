@@ -175,7 +175,7 @@ final class ResultsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
                     h.text.setText(R.string.search_sensitive);
                     h.text.setTextColor(ContextCompat.getColor(ctx, R.color.text_muted));
                 } else {
-                    h.text.setText(highlight(ctx, p.text == null ? "" : p.text));
+                    h.text.setText(highlight(ctx, in.mohammad.ramiz.confess.ui.feed.PostCardBinder.words(ctx, p)));
                     h.text.setTextColor(ContextCompat.getColor(ctx, R.color.text_primary));
                 }
                 h.row.setOnClickListener(v -> listener.onConfession(p));

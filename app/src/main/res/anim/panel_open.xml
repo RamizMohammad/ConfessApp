@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    A place picked in the side panel: it comes in where Home's page stands at the side (73.8% of the width across,
+    86% of its size), then over everything. Same numbers as SidePanel (panel_shift, SMALL).
+-->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+    <alpha android:duration="200" android:fromAlpha="0" android:interpolator="@android:anim/linear_interpolator" android:toAlpha="1" />
+    <scale android:duration="460" android:fromXScale="0.86" android:fromYScale="0.86" android:interpolator="@interpolator/panel"
+        android:pivotX="0" android:pivotY="50%" android:startOffset="130" android:toXScale="1" android:toYScale="1" />
+    <translate android:duration="460" android:fromXDelta="73.8%" android:interpolator="@interpolator/panel" android:startOffset="130"
+        android:toXDelta="0" />
+</set>

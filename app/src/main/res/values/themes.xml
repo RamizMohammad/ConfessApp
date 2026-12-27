@@ -73,7 +73,7 @@
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Confess.Sheet</item>
 
         <!-- Default component styles -->
-        <item name="materialButtonStyle">@style/Widget.Confess.Button</item>
+        <item name="materialButtonStyle">@style/Widget.Confess.Button.Flat</item>
         <item name="borderlessButtonStyle">@style/Widget.Confess.Button.Ghost</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.Confess.Button.Outlined</item>
         <item name="textInputStyle">@style/Widget.Confess.TextInputLayout</item>
@@ -86,10 +86,12 @@
         <item name="snackbarTextViewStyle">@style/Widget.Confess.Snackbar.Text</item>
         <item name="snackbarButtonStyle">@style/Widget.Confess.Snackbar.Button</item>
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Confess.BottomSheetDialog</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.Confess.Calendar</item>
+        <item name="materialTimePickerTheme">@style/ThemeOverlay.Confess.Clock</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Confess.AlertDialog</item>
         <item name="bottomNavigationStyle">@style/Widget.Confess.BottomNavigation</item>
         <item name="toolbarStyle">@style/Widget.Confess.Toolbar</item>
-        <!-- Screen-to-screen motion: a soft rise + fade (see anim/screen_*). -->
+        <!-- Screen-to-screen motion: the new page slides in from the side (see anim/screen_*). -->
         <item name="android:windowAnimationStyle">@style/Animation.Confess.Screen</item>
     </style>
 
@@ -102,13 +104,80 @@
 
     <style name="Theme.Confess" parent="Base.Theme.Confess" />
 
-    <!-- PostMenu popup window animation -->
-    <style name="Animation.Confess.Popup" parent="">
-        <item name="android:windowEnterAnimation">@anim/popup_in</item>
-        <item name="android:windowExitAnimation">@anim/popup_out</item>
+    <!-- A dialog (Pop): the whole screen, see-through; Pop draws the shade and moves the card itself. -->
+    <style name="ThemeOverlay.Confess.Pop" parent="">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:enforceNavigationBarContrast">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <!-- Menus grow out of the button that opened them: one for each corner (MenuCard). -->
+    <style name="Animation.Confess.Menu.TopEnd" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_in_top_end</item>
+        <item name="android:windowExitAnimation">@anim/menu_out_top_end</item>
+    </style>
+    <style name="Animation.Confess.Menu.BottomEnd" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_in_bottom_end</item>
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_end</item>
+    </style>
+    <style name="Animation.Confess.Menu.TopMiddle" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_in_top_middle</item>
+        <item name="android:windowExitAnimation">@anim/menu_out_top_middle</item>
+    </style>
+    <style name="Animation.Confess.Menu.BottomMiddle" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_in_bottom_middle</item>
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_middle</item>
+    </style>
+    <style name="Animation.Confess.Menu.TopStart" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_in_top_start</item>
+        <item name="android:windowExitAnimation">@anim/menu_out_top_start</item>
+    </style>
+    <style name="Animation.Confess.Menu.BottomStart" parent="">
+        <item name="android:windowEnterAnimation">@anim/menu_in_bottom_start</item>
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_start</item>
+    </style>
+    <style name="Animation.Confess.Sheet" parent="">
+        <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+        <item name="android:windowExitAnimation">@anim/sheet_out</item>
+    </style>
+    <style name="Animation.Confess.Middle" parent="">
+        <item name="android:windowEnterAnimation">@anim/middle_in</item>
+        <item name="android:windowExitAnimation">@anim/middle_out</item>
+    </style>
+
+    <!-- The banner editor: a dialog that is a whole screen (BannerEditor). -->
+    <style name="Theme.Confess.Editor" parent="Theme.Confess">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Confess.Editor</item>
+    </style>
+
+    <style name="Animation.Confess.Editor" parent="">
+        <item name="android:windowEnterAnimation">@anim/slide_up_in</item>
+        <item name="android:windowExitAnimation">@anim/slide_down_out</item>
     </style>
 
     <!-- Splash (Android 12+ SplashScreen API) — used from Section 2. -->
+    <!-- The story viewer, and the pages where something is made (writing, a new story, book or chapter): see-through,
+         so they can grow out of a ring or a button on the page behind them. -->
+    <style name="Theme.Confess.Story" parent="Theme.Confess">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
+
+    <!-- The pages that stand in the evening (welcome, unlock, maintenance): no empty window before their first
+         picture, the page before them stays until then (Router). -->
+    <style name="Theme.Confess.Evening" parent="Theme.Confess">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+
     <!-- Invisible trampoline for links (LinkActivity). -->
     <style name="Theme.Confess.Link" parent="Theme.Confess">
         <item name="android:windowIsTranslucent">true</item>
@@ -119,7 +188,7 @@
 
     <style name="Theme.Confess.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ink</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_letty_anim</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_seal_anim</item>
         <item name="windowSplashScreenAnimationDuration">1000</item>
         <item name="postSplashScreenTheme">@style/Theme.Confess</item>
     </style>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notifications page: my city at night. -->
+<resources>
+    <string name="notif_title">Notifications</string>
+    <string name="notif_mark_all">Mark all as seen</string>
+    <string name="notif_only_following">Only people I follow</string>
+    <string name="notif_filter_all">All</string>
+    <string name="notif_filter_felt">Felt</string>
+    <string name="notif_filter_responses">Responses</string>
+    <string name="notif_filter_follows">Follows</string>
+    <string name="notif_today">Today</string>
+    <string name="notif_week">This week</string>
+    <string name="notif_earlier">Earlier</string>
+    <string name="ago_now">Now</string>
+    <string name="ago_yesterday">Yesterday</string>
+
+    <!-- In the sky over the city -->
+    <string name="notif_new_count">%1$s new</string>
+    <string name="notif_new_line">Every lit window is someone</string>
+    <string name="notif_quiet">All quiet</string>
+    <string name="notif_quiet_line">You\'ve seen everyone</string>
+    <string name="notif_looking">Looking</string>
+    <string name="notif_looking_line">Who\'s awake tonight?</string>
+    <string name="notif_first">Your city</string>
+    <string name="notif_first_line">The lights are waiting</string>
+    <string name="notif_theirs">Quiet</string>
+    <string name="notif_theirs_line">From the people you follow</string>
+    <string name="notif_out">Lights out</string>
+    <string name="notif_out_line">You\'re offline</string>
+    <string name="notif_fail_line">Something went wrong</string>
+
+    <!-- Rows. The names are bold: keep the b tags around them -->
+    <string name="notif_felt_one">&lt;b&gt;%1$s&lt;/b&gt; felt this</string>
+    <string name="notif_felt_two">&lt;b&gt;%1$s&lt;/b&gt; and &lt;b&gt;%2$s&lt;/b&gt; felt this</string>
+    <plurals name="notif_felt_many">
+        <item quantity="one">&lt;b&gt;%1$s&lt;/b&gt;, &lt;b&gt;%2$s&lt;/b&gt; and &lt;b&gt;%3$d other&lt;/b&gt; felt this</item>
+        <item quantity="other">&lt;b&gt;%1$s&lt;/b&gt;, &lt;b&gt;%2$s&lt;/b&gt; and &lt;b&gt;%3$d others&lt;/b&gt; felt this</item>
+    </plurals>
+    <plurals name="notif_felt_and">
+        <item quantity="one">&lt;b&gt;%1$s&lt;/b&gt; and &lt;b&gt;%2$d other&lt;/b&gt; felt this</item>
+        <item quantity="other">&lt;b&gt;%1$s&lt;/b&gt; and &lt;b&gt;%2$d others&lt;/b&gt; felt this</item>
+    </plurals>
+    <string name="notif_answered">&lt;b&gt;%1$s&lt;/b&gt; answered you</string>
+    <string name="notif_followed">&lt;b&gt;%1$s&lt;/b&gt; follows you now</string>
+    <string name="notif_mentioned">&lt;b&gt;%1$s&lt;/b&gt; wrote your name</string>
+    <string name="notif_wrote">&lt;b&gt;%1$s&lt;/b&gt; wrote something new</string>
+    <string name="notif_covered">Your confession is &lt;b&gt;behind a cover&lt;/b&gt; now</string>
+    <string name="notif_removed">We &lt;b&gt;took down&lt;/b&gt; one of your confessions</string>
+    <string name="notif_someone">Someone</string>
+    <string name="notif_on">On “%1$s”</string>
+    <string name="notif_covered_why">Readers tap once before they see it, because it may be heavy for some. It\'s still yours, and still up.</string>
+    <string name="notif_removed_why">%1$s Nobody else was told.</string>
+    <string name="notif_why_religion">It attacked people for their religion.</string>
+    <string name="notif_why_sexual">It contained a sexual threat.</string>
+    <string name="notif_why_nation">It insulted a country or its people.</string>
+    <string name="notif_why_private">It shared someone\'s private details.</string>
+    <string name="notif_why_child">It wasn\'t safe for children.</string>
+    <string name="notif_why_threat">It threatened to hurt someone.</string>
+    <string name="notif_why_harm">It could lead someone to hurt themselves.</string>
+    <string name="notif_why_other">It went against the guidelines.</string>
+    <string name="notif_guidelines">Read the guidelines</string>
+    <string name="notif_answer">Answer</string>
+    <string name="notif_answer_hint">Say something kind</string>
+    <string name="notif_send">Send your answer</string>
+    <string name="notif_you_answered">You answered</string>
+    <string name="notif_follow_back">Follow back</string>
+    <string name="notif_following">Following</string>
+    <string name="notif_show_everyone">Show everyone who felt this</string>
+    <string name="notif_new_cd">New. %1$s</string>
+    <string name="notif_end">That\'s everyone</string>
+
+    <!-- Nothing to show -->
+    <string name="notif_empty_title">The first light is on its way</string>
+    <string name="notif_empty_body">When someone feels or answers your words, a window lights up here.</string>
+    <string name="notif_empty_action">Write a confession</string>
+    <string name="notif_theirs_title">Nothing from them yet</string>
+    <string name="notif_theirs_body">Felt, responses and follows from people you follow will show here.</string>
+    <string name="notif_theirs_action">Show everyone</string>
+    <string name="notif_kind_title">Nothing of this kind yet</string>
+    <string name="notif_kind_body">The other windows are still there under All.</string>
+    <string name="notif_out_title">We can\'t reach the city</string>
+    <string name="notif_out_body">Your notifications are safe. They\'ll be here when you\'re back online.</string>
+
+    <!-- Off on this phone -->
+    <string name="notif_off_title">Notifications are off</string>
+    <string name="notif_off_body">New ones only show here</string>
+    <string name="notif_off_on">Turn on</string>
+</resources>

@@ -42,7 +42,7 @@ public class BannerView extends View {
     private int gl, md, bs, md2, bs2;
     /** Pattern strength: multiplies every pattern alpha (scrims and fades stay as they are). */
     private float boost = 1f;
-    /** Patterns 10–19 are illustrated scenes (BannerScenes), built for this size and colour. */
+    /** Patterns 10–20 are illustrated scenes (BannerScenes), built for this size and colour. */
     @Nullable private BannerScenes.Scene scene;
     private boolean sceneStale = true;
     private float corner;
@@ -50,6 +50,13 @@ public class BannerView extends View {
     /** Where the fade into the page starts, as a fraction of the height. */
     private float fadeFrom = 0.5f;
     private boolean animated;
+    /** Behind a whole header: a long, soft fade from the middle down to the page (Me, profiles). */
+    private boolean longFade;
+    /** Paint scenes off the main thread; what was asked for last, and since when the new one is showing. */
+    private boolean paintsBehind;
+    @Nullable private Banner asked;
+    private int askedW, askedH;
+    private long shownAt;
 
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -79,6 +86,7 @@ public class BannerView extends View {
         super(c, a);
         dp = getResources().getDisplayMetrics().density;
         ink = ContextCompat.getColor(c, R.color.ink);
+        if (BannerScenes.letterC == null) BannerScenes.letterC = BannerScenes.outline(c.getString(R.string.path_logo_c));
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
@@ -94,8 +102,10 @@ public class BannerView extends View {
         if (b.equals(banner)) return;
         boolean newShapes = b.pattern != banner.pattern;
         boolean newClock = newShapes || b.motion != banner.motion;
+        // Another speed alone keeps the painted scene.
+        if (newShapes || b.colour != banner.colour || b.blend != banner.blend || b.tone != banner.tone
+                || b.strength != banner.strength) sceneStale = true;
         banner = b;
-        sceneStale = true;
         colours();
         if (newShapes) build();
         if (newClock) {
@@ -105,6 +115,69 @@ public class BannerView extends View {
         shaders();
         invalidate();
     }
+
+    /**
+     * Like {@link #setBanner}, without a stutter for big views: a scene is painted on a background thread
+     * first, then {@code ready} runs. For a view that isn't drawn yet (alpha 0): the caller fades it in.
+     */
+    public void prepare(@NonNull Banner b, @NonNull Runnable ready) {
+        int ticket = ++job;
+        setBanner(b);
+        int w = getWidth(), h = getHeight();
+        if (!BannerScenes.isScene(b.pattern) || w == 0 || h == 0 || !sceneStale) {
+            ready.run();
+            return;
+        }
+        BannerScenes.Palette k = new BannerScenes.Palette(gl, md, bs, md2, bs2, boost);
+        float d = dp;
+        PAINTER.execute(() -> {
+            BannerScenes.Scene made = BannerScenes.create(b.pattern, k, w, h, d);
+            MAIN.post(() -> {
+                if (ticket != job || !isAttachedToWindow() || w != getWidth() || h != getHeight()) {
+                    made.release();
+                    if (ticket == job) ready.run();          // resized meanwhile: it paints itself on the next draw
+                    return;
+                }
+                if (scene != null) scene.release();
+                scene = made;
+                sceneStale = false;
+                invalidate();
+                ready.run();
+            });
+        });
+    }
+
+    /** Still pictures of banners (the editor's cards), painted off the main thread. */
+    public interface Still {
+        void onStill(@NonNull android.graphics.Bitmap picture);
+    }
+
+    /** A still {@code w} by {@code h} px picture of {@code b}; {@code to} is called on the main thread. */
+    public static void still(@NonNull Context c, @NonNull Banner b, int w, int h, @NonNull Still to) {
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+        BannerView v = new BannerView(c);                    // the soft patterns are a few shapes: drawn right here
+        v.fade = false;
+        v.setBanner(b);
+        if (!BannerScenes.isScene(b.pattern)) {
+            v.layout(0, 0, w, h);
+            v.draw(new Canvas(out));
+            to.onStill(out);
+            return;
+        }
+        BannerScenes.Palette k = new BannerScenes.Palette(v.gl, v.md, v.bs, v.md2, v.bs2, v.boost);
+        float d = v.dp;
+        PAINTER.execute(() -> {
+            BannerScenes.Scene s = BannerScenes.create(b.pattern, k, w, h, d);
+            s.draw(new Canvas(out), 0.3f);
+            s.release();
+            MAIN.post(() -> to.onStill(out));
+        });
+    }
+
+    private static final java.util.concurrent.ExecutorService PAINTER = java.util.concurrent.Executors.newFixedThreadPool(2);
+    private static final android.os.Handler MAIN = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Counts {@link #prepare} calls: only the last one is shown. */
+    private int job;
 
     /** Palette colour → the three colours drawn, after tone; plus the blend colour. */
     private void colours() {
@@ -164,6 +237,79 @@ public class BannerView extends View {
         invalidate();
     }
 
+    /** Reaches far down behind the avatar and the texts, melting into the page all the way. */
+    public void setLongFade() {
+        longFade = true;
+        setFadeStart(0.45f);
+    }
+
+    /**
+     * For a big banner whose size settles while its page loads: scenes are painted on a background thread,
+     * and until the new one is ready the old one (or the plain wash) stays.
+     */
+    public void setPaintsBehind(boolean on) {
+        paintsBehind = on;
+    }
+
+    /** The dark band under the status bar; it doesn't grow with a tall header. */
+    private float scrimHeight(int h) {
+        return longFade ? Math.min(h * 0.38f, 72 * dp) : h * 0.38f;
+    }
+
+    private void paintBehind(int w, int h) {
+        if (askedW == w && askedH == h && banner.equals(asked)) return;
+        asked = banner;
+        askedW = w;
+        askedH = h;
+        int ticket = ++job;
+        Banner b = banner;
+        BannerScenes.Palette k = new BannerScenes.Palette(gl, md, bs, md2, bs2, boost);
+        float d = dp;
+        PAINTER.execute(() -> {
+            BannerScenes.Scene made = BannerScenes.create(b.pattern, k, w, h, d);
+            MAIN.post(() -> {
+                if (ticket != job || !b.equals(banner) || w != getWidth() || h != getHeight() || !isAttachedToWindow()) {
+                    made.release();
+                    if (ticket == job) {                     // nothing newer is on its way: ask again on the next draw
+                        asked = null;
+                        invalidate();
+                    }
+                    return;
+                }
+                if (scene == null) shownAt = android.os.SystemClock.uptimeMillis();
+                else scene.release();
+                scene = made;
+                sceneStale = false;
+                asked = null;
+                invalidate();
+            });
+        });
+    }
+
+    /** The scene for now: the right one, the old one stretched to the new size, or the wash. */
+    private void drawBehind(@NonNull Canvas c, int w, int h) {
+        if (scene == null || sceneStale) paintBehind(w, h);
+        if (scene == null) {
+            c.drawRect(0, 0, w, h, wash);
+            return;
+        }
+        float at = clock == null ? 0.3f : t;
+        if (scene.w == w && scene.h == h) {
+            scene.draw(c, at);
+        } else {
+            int s = c.save();
+            c.scale(w / (float) scene.w, h / (float) scene.h);
+            scene.draw(c, at);
+            c.restoreToCount(s);
+        }
+        float in = (android.os.SystemClock.uptimeMillis() - shownAt) / 280f;
+        if (in >= 1f || !ValueAnimator.areAnimatorsEnabled()) return;
+        wash.setAlpha(Math.round(255 * (1f - Math.max(0f, in))));   // the first scene comes in over the wash
+        c.drawRect(0, 0, w, h, wash);
+        wash.setAlpha(255);
+        postInvalidateOnAnimation();
+    }
+
     public void setAnimated(boolean on) {
         animated = on;
         if (on) start(); else stop();
@@ -183,6 +329,15 @@ public class BannerView extends View {
             invalidate();
         });
         clock.start();
+        if (!hasWindowFocus()) clock.pause();                // starts moving once the page is in front
+    }
+
+    /** Holds still while something is open over this window; that needs the frames. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (clock == null) return;
+        if (hasFocus) clock.resume(); else clock.pause();
     }
 
     private void stop() {
@@ -209,6 +364,7 @@ public class BannerView extends View {
         if (scene != null) scene.release();
         scene = null;
         sceneStale = true;
+        asked = null;
     }
 
     @Override
@@ -309,8 +465,12 @@ public class BannerView extends View {
         glowPaint.setShader(glowShader);
         veil.setShader(new LinearGradient(0, h * 0.45f, 0, h, new int[]{alpha(ink, 0), alpha(ink, 70), alpha(ink, 0)},
                 new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
-        topScrim.setShader(new LinearGradient(0, 0, 0, h * 0.38f, alpha(ink, 120), alpha(ink, 0), Shader.TileMode.CLAMP));
-        bottomFade.setShader(fade
+        topScrim.setShader(new LinearGradient(0, 0, 0, scrimHeight(h), alpha(ink, 120), alpha(ink, 0), Shader.TileMode.CLAMP));
+        bottomFade.setShader(fade && longFade
+                ? new LinearGradient(0, h * fadeFrom, 0, h,
+                new int[]{alpha(ink, 0), alpha(ink, 107), alpha(ink, 204), alpha(ink, 242), ink},
+                new float[]{0f, 0.27f, 0.55f, 0.78f, 1f}, Shader.TileMode.CLAMP)
+                : fade
                 ? new LinearGradient(0, h * fadeFrom, 0, h, new int[]{alpha(ink, 0), alpha(ink, 140), ink},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP)
                 : new LinearGradient(0, h * 0.5f, 0, h, alpha(ink, 0), alpha(ink, 90), Shader.TileMode.CLAMP));
@@ -332,7 +492,9 @@ public class BannerView extends View {
         }
         float tau = (float) (Math.PI * 2);
         float keep = boost;
-        if (BannerScenes.isScene(banner.pattern)) {
+        if (BannerScenes.isScene(banner.pattern) && paintsBehind) {
+            drawBehind(c, w, h);
+        } else if (BannerScenes.isScene(banner.pattern)) {
             if (scene == null || sceneStale) {
                 if (scene != null) scene.release();
                 scene = BannerScenes.create(banner.pattern,
@@ -360,7 +522,7 @@ public class BannerView extends View {
                 arcs(c, w, h);
         }
         boost = 1f;                                          // scrims and fades at their own strength
-        c.drawRect(0, 0, w, h * 0.38f, topScrim);
+        c.drawRect(0, 0, w, scrimHeight(h), topScrim);
         if (fade && fadeFrom > 0.6f) c.drawRect(0, 0, w, h, veil);
         c.drawRect(0, h * (fade ? fadeFrom : 0.5f), w, h, bottomFade);
         boost = keep;

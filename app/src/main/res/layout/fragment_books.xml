@@ -1,70 +1,174 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Books tab — the shelf, styled like Whispers: an amber glow behind a slim top bar (the small
-    title fades in once the big header has scrolled away · the writer's desk on the right), over one
-    list: header (item_books_header) → continue reading → Library / Updated / New → covers.
+    Books, the reading room. From back to front: the room (ReadingRoom) → the page, pulled down as one (the books I'm
+    reading, standing on the room's table → Library / Updated / New → shelves) → the bar ("Books", search, the ones I write).
+    The three names stand at the end of the header: once the table has scrolled away they are in the bar by themselves;
+    BooksFragment only makes them smaller. How high things stand comes from the room's drawing (BooksFragment.fold).
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink">
 
-    <!-- The same soft amber lamp as Whispers and Letty -->
-    <View
-        android:id="@+id/glow"
+    <in.mohammad.ramiz.confess.ui.books.ReadingRoom
+        android:id="@+id/room"
         android:layout_width="match_parent"
-        android:layout_height="420dp"
-        android:background="@drawable/bg_letty_glow"
-        android:importantForAccessibility="no" />
+        android:layout_height="wrap_content" />
 
-    <LinearLayout
+    <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
+        android:id="@+id/refresh"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="match_parent">
 
-        <FrameLayout
-            android:id="@+id/topBar"
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="@dimen/toolbar_height"
-            android:paddingHorizontal="@dimen/space_sm">
+            android:layout_height="match_parent"
+            android:clipChildren="false">
 
-            <TextView
-                android:id="@+id/title"
-                android:layout_width="wrap_content"
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/appBar"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:alpha="0"
-                android:fontFamily="@font/newsreader"
-                android:text="@string/books_title"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="italic" />
+                android:background="@android:color/transparent"
+                android:clipChildren="false"
+                android:outlineProvider="none"
+                android:stateListAnimator="@null"
+                android:translationZ="1dp"
+                app:elevation="0dp"
+                app:liftOnScroll="false">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/write"
-                style="@style/Widget.Confess.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end|center_vertical"
-                android:contentDescription="@string/books_write"
-                app:icon="@drawable/ic_feather" />
-        </FrameLayout>
+                <FrameLayout
+                    android:id="@+id/header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    app:layout_scrollFlags="scroll|exitUntilCollapsed">
 
-        <View
-            android:id="@+id/topLine"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/hairline"
-            android:alpha="0"
-            android:background="@color/hairline" />
+                    <LinearLayout
+                        android:id="@+id/above"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="78dp"
+                        android:clipChildren="false"
+                        android:clipToPadding="false"
+                        android:orientation="vertical">
 
-        <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
-            android:id="@+id/refresh"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+                        <!-- The books I'm reading (BooksOnTable) -->
+                        <androidx.recyclerview.widget.RecyclerView
+                            android:id="@+id/table"
+                            android:layout_width="match_parent"
+                            android:layout_height="246dp"
+                            android:clipChildren="false"
+                            android:clipToPadding="false"
+                            android:contentDescription="@string/books_continue"
+                            android:nestedScrollingEnabled="false"
+                            android:overScrollMode="never" />
+
+                        <LinearLayout
+                            android:id="@+id/reading"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="20dp">
+
+                            <LinearLayout
+                                android:id="@+id/words"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/bookTitle"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:ellipsize="end"
+                                    android:fontFamily="@font/newsreader"
+                                    android:gravity="center"
+                                    android:maxLines="1"
+                                    android:shadowColor="#99000000"
+                                    android:shadowRadius="10"
+                                    android:textColor="@color/text_primary"
+                                    android:textSize="25sp"
+                                    app:fontFamily="@font/newsreader"
+                                    app:lineHeight="31sp"
+                                    tools:text="The year I left home" />
+
+                                <TextView
+                                    android:id="@+id/where"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="3dp"
+                                    android:ellipsize="end"
+                                    android:gravity="center"
+                                    android:maxLines="1"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="#C9BDB9"
+                                    android:textSize="14sp"
+                                    tools:text="Chapter 3 of 8, by mira" />
+                            </LinearLayout>
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/read"
+                                style="@style/Widget.Confess.Button"
+                                android:layout_width="match_parent"
+                                android:layout_height="@dimen/button_height"
+                                android:layout_marginTop="18dp"
+                                android:maxLines="1"
+                                tools:text="Continue chapter 3" />
+                        </LinearLayout>
+
+                        <!-- Live themes put their banner here -->
+                        <Space
+                            android:id="@+id/banner"
+                            android:layout_width="match_parent"
+                            android:layout_height="0dp" />
+                    </LinearLayout>
+
+                    <!-- The page's colour behind the bar; only there once the page has scrolled -->
+                    <View
+                        android:id="@+id/shade"
+                        android:layout_width="match_parent"
+                        android:layout_height="120dp"
+                        android:layout_gravity="bottom"
+                        android:layout_marginBottom="-24dp"
+                        android:alpha="0"
+                        android:background="@drawable/bg_home_shade" />
+
+                    <LinearLayout
+                        android:id="@+id/tabs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_gravity="bottom|start"
+                        android:layout_marginStart="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tabLibrary"
+                            style="@style/HomeTab"
+                            android:text="@string/books_tab_library"
+                            android:textFontWeight="700"
+                            android:textSize="24sp" />
+
+                        <TextView
+                            android:id="@+id/tabUpdated"
+                            style="@style/HomeTab"
+                            android:text="@string/books_tab_updated"
+                            android:textFontWeight="700"
+                            android:textSize="24sp" />
+
+                        <TextView
+                            android:id="@+id/tabNew"
+                            style="@style/HomeTab"
+                            android:text="@string/books_tab_new"
+                            android:textFontWeight="700"
+                            android:textSize="24sp" />
+                    </LinearLayout>
+                </FrameLayout>
+            </com.google.android.material.appbar.AppBarLayout>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/list"
@@ -72,8 +176,54 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:overScrollMode="never"
-                android:paddingHorizontal="14dp"
-                android:paddingBottom="@dimen/space_lg" />
-        </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
-    </LinearLayout>
+                android:paddingBottom="@dimen/space_lg"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
+
+    <!-- The bar stays. Nothing in it but its buttons takes a finger, so the page scrolls from here too. -->
+    <FrameLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="20dp"
+            android:accessibilityHeading="true"
+            android:gravity="center_vertical"
+            android:shadowColor="#99000000"
+            android:shadowRadius="10"
+            android:text="@string/books_title"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary"
+            android:textFontWeight="700"
+            android:textSize="26sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:layout_marginEnd="6dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/search"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/books_search_cd"
+                app:icon="@drawable/ic_search" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/write"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/books_write"
+                app:icon="@drawable/ic_feather" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

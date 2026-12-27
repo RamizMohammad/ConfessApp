@@ -618,6 +618,30 @@ public final class DmEngine {
         }, done);
     }
 
+    /** What the chat list says about one chat: its last words (null: none on this phone) and how many I haven't read. */
+    public static final class Glance {
+        @Nullable public final DmMessage last;
+        public final int unread;
+
+        Glance(@Nullable DmMessage last, int unread) {
+            this.last = last;
+            this.unread = unread;
+        }
+    }
+
+    /** A {@link Glance} at each of these chats, read off the main thread. Never fails. */
+    public void glances(@NonNull List<String> ids, @NonNull java.util.function.Consumer<java.util.Map<String, Glance>> done) {
+        reader.execute(() -> {
+            java.util.Map<String, Glance> out = new java.util.HashMap<>();
+            try {
+                for (String id : ids) out.put(id, new Glance(store().lastMessage(id), store().unreadCount(id)));
+            } catch (Exception e) {
+                Log.w(TAG, "chats not read", e);
+            }
+            main.post(() -> done.accept(out));
+        });
+    }
+
     @Nullable
     public DmMessage lastMessageNow(@NonNull String conv) {
         return store().lastMessage(conv);

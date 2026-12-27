@@ -52,6 +52,9 @@ public final class DeepLink {
     private static boolean toResponses;
     @Nullable private static String dmConversation;
     private static boolean dmDevices;
+    private static boolean letterBox;
+    /** A letter from a stranger, an answer, or a sealed letter that opened: the letter box. */
+    public static final String EXTRA_LETTER_BOX = "deeplink_letter_box";
 
     private DeepLink() { }
 
@@ -66,6 +69,8 @@ public final class DeepLink {
         // FCM data keys ("type", "postId", "alias") as extras instead.
         String type = intent.getStringExtra("type");
         if (intent.getBooleanExtra(EXTRA_ACTIVITY, false) || "digest".equals(type)) activity = true;
+        if (intent.getBooleanExtra(EXTRA_LETTER_BOX, false) || "stranger".equals(type)
+                || "sealed_opened".equals(type) && intent.getStringExtra("postId") == null) letterBox = true;
         String stories = intent.getStringExtra(EXTRA_STORIES_OF);
         if (stories == null && type != null && type.startsWith("story_") && !"story_reaction".equals(type)) {
             // Shown by Android while the app was closed: the raw FCM keys.
@@ -84,6 +89,11 @@ public final class DeepLink {
         if (id == null) return;
         postId = id;
         toResponses = responses;
+    }
+
+    /** A push or a link is waiting to be opened: no opening before it. */
+    public static boolean waiting() {
+        return postId != null || activity || alias != null || storiesOf != null || dmConversation != null || dmDevices || letterBox || chapter != null;
     }
 
     /** The pending target as {postId, "1"|"0"}, cleared on read; null if none. */
@@ -142,6 +152,13 @@ public final class DeepLink {
         boolean d = dmDevices;
         dmDevices = false;
         return d;
+    }
+
+    /** The letter box should open, cleared on read. */
+    public static boolean consumeLetterBox() {
+        boolean l = letterBox;
+        letterBox = false;
+        return l;
     }
 
     /** A profile to open (from a follow push), cleared on read. */

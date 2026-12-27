@@ -1,134 +1,254 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S1 · Welcome — headline, stacked paper notes (as many as fit; tap one for a sample feed), "Join the world". -->
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Where Confess begins: welcome, and joining on the same page (JoinFlow), so the evening behind it never starts over. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_welcome"
-    android:paddingHorizontal="@dimen/margin_screen">
+    android:background="@color/ink"
+    android:clipChildren="false">
 
-    <!-- Logo + live clock -->
-    <ImageView
-        android:id="@+id/wordmark"
-        android:layout_width="wrap_content"
-        android:layout_height="26dp"
-        android:layout_marginTop="@dimen/space_md"
-        android:adjustViewBounds="true"
-        android:contentDescription="@string/app_name"
-        android:src="@drawable/logo_lockup"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <in.mohammad.ramiz.confess.ui.components.DuskView
+        android:id="@+id/dusk"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-    <TextClock
-        android:id="@+id/clock"
-        style="@style/Confess.Tag"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:format12Hour="hh:mm a"
-        android:format24Hour="HH:mm"
-        android:textColor="@color/text_primary"
-        android:textAllCaps="true"
-        app:layout_constraintBottom_toBottomOf="@id/wordmark"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/wordmark" />
-
-    <!-- Headline -->
-    <TextView
-        android:id="@+id/headline1"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xl"
-        android:text="@string/tagline_line1"
-        android:textAppearance="@style/TextAppearance.Confess.Display"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/wordmark" />
-
-    <TextView
-        android:id="@+id/headline2"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="@string/tagline_line2"
-        android:textAppearance="@style/TextAppearance.Confess.Display"
-        android:textColor="@color/amber"
-        android:textStyle="italic"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headline1" />
-
-    <TextView
-        android:id="@+id/sub"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_md"
-        android:text="@string/tagline_sub"
-        android:textAppearance="@style/TextAppearance.Confess.Body"
-        android:textColor="@color/text_secondary"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/headline2" />
-
-    <!-- Stacked notes (filled + rotated in code) -->
-    <FrameLayout
-        android:id="@+id/noteStack"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+    <!-- Welcome -->
+    <LinearLayout
+        android:id="@+id/welcome"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:clipChildren="false"
         android:clipToPadding="false"
-        app:layout_constraintBottom_toTopOf="@id/peekHint"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/sub" />
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_lg">
 
-    <TextView
-        android:id="@+id/peekHint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_md"
-        android:drawableStart="@drawable/ic_eye"
-        android:drawablePadding="@dimen/space_xs"
-        android:drawableTint="@color/text_muted"
+        <ImageView
+            android:id="@+id/wordmark"
+            android:layout_width="118dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:adjustViewBounds="true"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/logo_lockup" />
+
+        <TextView
+            android:id="@+id/headline1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_32"
+            android:text="@string/tagline_line1"
+            android:textAppearance="@style/TextAppearance.Confess.Opening"
+            android:textColor="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/headline2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/tagline_line2"
+            android:textAppearance="@style/TextAppearance.Confess.Opening"
+            android:textColor="@color/text_primary" />
+
+        <TextView
+            android:id="@+id/sub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12"
+            android:text="@string/welcome_sub"
+            android:textAppearance="@style/TextAppearance.Confess.Body"
+            android:textColor="#E9DDD6"
+            android:textSize="17sp" />
+
+        <FrameLayout
+            android:id="@+id/notes"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/space_md"
+            android:layout_weight="1"
+            android:clipChildren="false">
+
+            <LinearLayout
+                android:id="@+id/noteBack"
+                android:layout_width="236dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_id_card"
+                android:contentDescription="@string/welcome_peek_hint"
+                android:elevation="10dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="13dp"
+                android:stateListAnimator="@null">
+
+                <TextView
+                    android:id="@+id/noteBackText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/newsreader"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="18sp"
+                    app:lineHeight="26sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                        android:id="@+id/noteBackFace"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/noteBackName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="#5E5A57"
+                        android:textFontWeight="600" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/noteFront"
+                android:layout_width="236dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_id_card"
+                android:contentDescription="@string/welcome_peek_hint"
+                android:elevation="10dp"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp"
+                android:paddingTop="@dimen/space_md"
+                android:paddingBottom="13dp"
+                android:stateListAnimator="@null">
+
+                <TextView
+                    android:id="@+id/noteFrontText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/newsreader"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="18sp"
+                    app:lineHeight="26sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                        android:id="@+id/noteFrontFace"
+                        android:layout_width="26dp"
+                        android:layout_height="26dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/noteFrontName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="#5E5A57"
+                        android:textFontWeight="600" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/join"
+            style="@style/Widget.Confess.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/welcome_join" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/haveAccount"
+            style="@style/Widget.Confess.Button.Ghost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:layout_marginBottom="@dimen/space_12"
+            android:text="@string/welcome_have_account"
+            android:textColor="@color/text_soft" />
+    </LinearLayout>
+
+    <!-- Joining -->
+    <FrameLayout
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_join_panel"
+        android:clickable="true"
+        android:visibility="invisible">
+
+        <FrameLayout
+            android:id="@+id/steps"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <in.mohammad.ramiz.confess.ui.components.IdCardView
+        android:id="@+id/card"
+        android:layout_width="262dp"
+        android:layout_height="146dp"
+        android:importantForAccessibility="noHideDescendants"
+        android:visibility="invisible" />
+
+    <LinearLayout
+        android:id="@+id/stepBar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch_target"
         android:gravity="center_vertical"
-        android:text="@string/welcome_peek_hint"
-        android:textAppearance="@style/TextAppearance.Confess.Meta"
-        android:textColor="@color/text_muted"
-        app:layout_constraintBottom_toTopOf="@id/join"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_sm"
+        android:paddingEnd="20dp"
+        android:visibility="invisible">
 
-    <!-- Actions -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/join"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_md"
-        android:text="@string/welcome_join"
-        app:icon="@drawable/ic_arrow_right"
-        app:layout_constraintBottom_toTopOf="@id/footer"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/action_back"
+            app:icon="@drawable/ic_arrow_left" />
+
+        <LinearLayout
+            android:id="@+id/lines"
+            android:layout_width="0dp"
+            android:layout_height="4dp"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_weight="1"
+            android:orientation="horizontal" />
+    </LinearLayout>
+
+    <!-- Going in -->
+    <in.mohammad.ramiz.confess.ui.components.LettingGoView
+        android:id="@+id/envelope"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
 
     <TextView
-        android:id="@+id/footer"
-        android:layout_width="wrap_content"
+        android:id="@+id/making"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/welcome_footer"
-        android:textAppearance="@style/TextAppearance.Confess.Meta"
-        android:textColor="@color/text_muted"
-        app:layout_constraintBottom_toTopOf="@id/haveAccount"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/haveAccount"
-        style="@style/Widget.Confess.Button.Ghost"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/space_sm"
-        android:text="@string/welcome_have_account"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:text="@string/join_making"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
         android:textColor="@color/text_primary"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:textSize="17sp"
+        android:visibility="gone" />
+
+    <in.mohammad.ramiz.confess.ui.components.LightView
+        android:id="@+id/light"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+</FrameLayout>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings, Bottom bar: the edge of the little screen, drawn over it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/transparent" />
+    <stroke android:width="@dimen/hairline" android:color="#1FFFFFFF" />
+    <corners android:radius="24dp" />
+</shape>

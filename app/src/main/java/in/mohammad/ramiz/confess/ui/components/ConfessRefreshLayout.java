@@ -36,6 +36,11 @@ import in.mohammad.ramiz.confess.R;
  * disc pops once when the release point is reached. While refreshing the list rests a little lowered,
  * and springs back up with a small bounce when it's done. Let go too early and it glides back.
  *
+ * The gap is the page itself: its own background shows through, with only a soft light around the
+ * loader, so nothing looks like a separate box. Where a page starts with a picture (the banner on
+ * Me and profiles), {@link #setStretch} lets the picture grow into the gap instead. Around a page with
+ * a header of its own (Home), {@link #setBelow} opens the gap under the bar and tells the page how far.
+ *
  * The stock spinner is kept but made invisible: its position and scale drive the drawing, so the
  * loader moves exactly as the platform one would. Still with the phone's animations off.
  * Drop-in: use it in XML wherever SwipeRefreshLayout was; colour calls are ignored (the loader is
@@ -52,9 +57,10 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF ring = new RectF();
     private final Paint gapGlow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint edgeLine = new Paint();
-    private int gapGlowW = -1;
-    private float gapGlowCy = Float.NaN;
+    private float gapGlowR = Float.NaN, gapGlowCy = Float.NaN;
+    /** The picture the page starts with (it may change: a list's first row), and the one stretched now. */
+    @Nullable private java.util.function.Supplier<View> stretch;
+    @Nullable private View stretched;
     private final float dp;
     private int lastTop = Integer.MIN_VALUE;
     private long spinStart;
@@ -83,6 +89,8 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
             invalidate();
         }
         followContent();
+        stretchPicture();
+        tellShift();
         return true;
     };
 
@@ -108,13 +116,109 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
         arc.setColor(amber);
         glow.setColor((amber & 0x00FFFFFF) | 0x26000000);
         amberColor = amber;
-        edgeLine.setColor(amber);
         quietColor = ContextCompat.getColor(context, R.color.text_secondary);
         label.setTextAlign(Paint.Align.CENTER);
         label.setTextSize(12f * getResources().getDisplayMetrics().scaledDensity);
         label.setLetterSpacing(0.04f);
+        label.setShadowLayer(6f * dp, 0f, 0f, 0x99000000);          // readable over a banner too
         hideStockSpinner();
         setWillNotDraw(false);
+    }
+
+    /**
+     * The page starts with a picture: while the list is pulled down, the picture grows from its lower
+     * edge up to the top of the screen, so no empty gap opens over it. The supplier is asked every
+     * frame of a pull and may return null.
+     */
+    public void setStretch(@Nullable java.util.function.Supplier<View> picture) {
+        stretch = picture;
+    }
+
+    // ── Around a whole page (Home) ───────────────────────────────────────
+
+    /** Told how far the page is pulled down, in pixels, every time that changes. */
+    public interface Shift {
+        void onShift(float px);
+    }
+
+    /** Height of the bar that stays in place over the page; 0 = this only holds a list. */
+    private int below;
+    @Nullable private Shift shift;
+    private float told;
+    private float touchX, touchY;
+    private boolean fromTop, sideways;
+
+    /**
+     * This holds the whole page, with a header that scrolls away and a bar of {@code px} that doesn't:
+     * the gap and the loader open under the bar. A pull has to begin at the very top, and never takes
+     * over from something that slides sideways.
+     */
+    public void setBelow(int px, @Nullable Shift listener) {
+        below = Math.max(1, px);
+        shift = listener;
+    }
+
+    private void tellShift() {
+        View c = content();
+        if (shift == null || c == null) return;
+        float now = c.getTranslationY() + drawShift;
+        if (now == told) return;
+        told = now;
+        shift.onShift(now);
+    }
+
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent e) {
+        if (below == 0) return super.onInterceptTouchEvent(e);
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            touchX = e.getX();
+            touchY = e.getY();
+            fromTop = !canChildScrollUp();
+            sideways = false;
+            return super.onInterceptTouchEvent(e);
+        }
+        if (e.getActionMasked() == MotionEvent.ACTION_MOVE && !sideways) {
+            float dx = Math.abs(e.getX() - touchX);
+            sideways = dx > android.view.ViewConfiguration.get(getContext()).getScaledTouchSlop()
+                    && dx > Math.abs(e.getY() - touchY);
+        }
+        return fromTop && !sideways && super.onInterceptTouchEvent(e);
+    }
+
+    /** What's inside keeps the screens around us off its finger; the pull itself stays possible. */
+    @Override
+    public void requestDisallowInterceptTouchEvent(boolean disallow) {
+        if (below == 0) {
+            super.requestDisallowInterceptTouchEvent(disallow);
+        } else if (getParent() != null) {
+            getParent().requestDisallowInterceptTouchEvent(disallow);
+        }
+    }
+
+    private void stretchPicture() {
+        if (stretch == null) return;
+        View list = content();
+        float gap = list == null ? 0f : Math.max(0f, list.getTranslationY() + drawShift);
+        if (gap == 0f && stretched == null) return;
+        View v = gap == 0f ? null : stretch.get();
+        if (stretched != null && stretched != v) {
+            stretched.setScaleX(1f);
+            stretched.setScaleY(1f);
+            stretched.setTranslationY(0f);
+        }
+        stretched = v;
+        if (v == null || v.getHeight() == 0) return;
+        // It is drawn above its own row and above the list: nobody on the way up may cut it
+        for (android.view.ViewParent p = v.getParent(); p instanceof android.view.ViewGroup; p = p.getParent()) {
+            ((android.view.ViewGroup) p).setClipChildren(false);
+            if (p == this) break;
+        }
+        float scale = (v.getHeight() + gap) / v.getHeight();
+        v.setPivotX(v.getWidth() / 2f);
+        v.setPivotY(0f);
+        v.setScaleX(scale);
+        v.setScaleY(scale);
+        v.setTranslationY(-gap);
     }
 
     /** Keep the platform spinner for its motion, but draw nothing of it. */
@@ -223,6 +327,7 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
 
     /** How much of our top edge sits under the status bar or a camera cutout (0 when we start below). */
     private float covered() {
+        if (below > 0) return 0f;                                  // the bar above already keeps clear of it
         android.view.WindowInsets wi = getRootWindowInsets();
         if (wi == null) return 0f;
         int top = wi.getInsets(android.view.WindowInsets.Type.systemBars()
@@ -323,6 +428,11 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
         if (pull <= 0.01f && !isRefreshing()) return;
         boolean refreshing = isRefreshing();
         float scale = Math.max(0f, Math.min(1f, s.getScaleX()));
+        if (below > 0) {                                             // it comes up with the gap, never over what stands there
+            View page = content();
+            float open = page == null ? 0f : page.getTranslationY() + drawShift;
+            scale *= Math.max(0f, Math.min(1f, (open - 34f * dp) / (38f * dp)));
+        }
         if (scale <= 0.01f) return;
 
         float cx = getWidth() / 2f;
@@ -332,23 +442,24 @@ public class ConfessRefreshLayout extends SwipeRefreshLayout {
         float cy = list != null ? gap - (r + 38f * dp) : s.getTop() + s.getHeight() / 2f;   // label just above the list
         float cover = covered();
         cy = Math.max(cy, cover + r + 10f * dp);                      // never under the notch / status bar
+        cy += below;
+        gap += below;
 
-        // The gap the pull opens: an amber glow from the lamp (the loader) instead of plain black
-        if (gap > 1f) {
-            float strength = refreshing ? 1f : Math.min(1f, pull);
-            int a = Math.round(0x47 * strength * scale);
+        // A soft light around the loader. It ends inside the gap on every side, so it has no edge.
+        float glowR = Math.min(cy - below, gap - cy);
+        if (gap > below + 1f && glowR > r) {
+            int a = Math.round(0x52 * (refreshing ? 1f : Math.min(1f, pull)) * scale);
             if (a > 0) {
-                if (gapGlowW != getWidth() || Math.abs(gapGlowCy - cy) > 0.5f) {
-                    gapGlowW = getWidth();
+                if (Math.abs(gapGlowR - glowR) > 0.5f || Math.abs(gapGlowCy - cy) > 0.5f
+                        || Float.isNaN(gapGlowR)) {
+                    gapGlowR = glowR;
                     gapGlowCy = cy;
-                    gapGlow.setShader(new android.graphics.RadialGradient(cx, cy, Math.max(getWidth() * 0.75f, 1f),
-                            new int[]{amberColor | 0xFF000000, (amberColor & 0x00FFFFFF) | 0x55000000, amberColor & 0x00FFFFFF},
-                            new float[]{0f, 0.45f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+                    gapGlow.setShader(new android.graphics.RadialGradient(cx, cy, glowR,
+                            new int[]{amberColor | 0xFF000000, (amberColor & 0x00FFFFFF) | 0x73000000, amberColor & 0x00FFFFFF},
+                            new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
                 }
                 gapGlow.setAlpha(a);
-                canvas.drawRect(0f, 0f, getWidth(), gap, gapGlow);
-                edgeLine.setAlpha(Math.round(0x40 * strength));      // a soft amber lip on the list's edge
-                canvas.drawRect(0f, gap - Math.max(1f, dp), getWidth(), gap, edgeLine);
+                canvas.drawCircle(cx, cy, glowR, gapGlow);
             }
         }
 

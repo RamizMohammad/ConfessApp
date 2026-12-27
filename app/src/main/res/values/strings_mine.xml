@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Me: you and your letters -->
+    <string name="cd_me_picture">Your picture</string>
+    <plurals name="me_people_followers">
+        <item quantity="one">%1$s follower</item>
+        <item quantity="other">%1$s followers</item>
+    </plurals>
+    <string name="me_people_following">%1$s following</string>
+    <string name="me_find_people">Find people to follow</string>
+    <string name="me_here_since">Here since %1$s</string>
+    <!-- 1: which one, 2: how many there are -->
+    <string name="me_letter_place">%1$d of %2$s</string>
+    <string name="cd_me_letter">%1$s. %2$s. Felt %3$s, answers %4$s. Letter %5$s</string>
+    <string name="cd_me_letter_next">Next letter</string>
+    <string name="me_letter_gif">A letter with only a GIF</string>
+    <plurals name="me_letters_all">
+        <item quantity="one">Your %1$s letter</item>
+        <item quantity="other">All %1$s letters</item>
+    </plurals>
+    <string name="me_first_letter">Nobody here knows your name. What would you tell them first?</string>
+    <string name="me_first_write">Write it</string>
+    <string name="me_journey_of">Day %1$d of 28</string>
+    <plurals name="me_journey_worth">
+        <item quantity="one">Today, worth %d point</item>
+        <item quantity="other">Today, worth %d points</item>
+    </plurals>
+    <string name="me_still">Still with you</string>
+    <string name="me_draft_when">Draft, %1$s</string>
+    <string name="me_drafts_all">All %1$d drafts</string>
+    <string name="me_book_waiting">Not out yet</string>
+    <string name="me_new_book">New book</string>
+    <string name="me_back">What came back</string>
+    <plurals name="me_back_felt">
+        <item quantity="one">Felt %1$s time</item>
+        <item quantity="other">Felt %1$s times</item>
+    </plurals>
+    <string name="me_back_two">%1$s and %2$s</string>
+    <string name="me_back_many">%1$s, %2$s and others</string>
+    <string name="me_back_given">The ones you gave</string>
+    <string name="me_back_letters">On your letters</string>
+    <plurals name="me_back_answers">
+        <item quantity="one">%1$s answer to your letters</item>
+        <item quantity="other">%1$s answers to your letters</item>
+    </plurals>
+    <plurals name="me_back_more">
+        <item quantity="one">%2$s, and %1$s more answer</item>
+        <item quantity="other">%2$s, and %1$s more answers</item>
+    </plurals>
+    <string name="me_back_wrote">The answers you wrote</string>
+    <string name="me_share">Share Confess with a friend</string>
+    <!-- Arranging it -->
+    <string name="me_arrange_title">Arrange your page</string>
+    <string name="me_arrange_how">Hold one and move it. The eye takes it off the page.</string>
+    <string name="me_arrange_done">Done</string>
+    <string name="me_arrange_reset">Back to how it came</string>
+    <string name="me_part_letters">Your letters</string>
+    <string name="me_part_share">Share with a friend</string>
+    <string name="cd_me_hide">Take %1$s off the page</string>
+    <string name="cd_me_show">Put %1$s back on the page</string>
+</resources>

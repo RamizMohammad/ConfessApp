@@ -28,6 +28,7 @@ import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityPeopleBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.Motion;
@@ -110,7 +111,7 @@ public class PeopleActivity extends BaseActivity implements PeopleAdapter.Listen
                 call = null;
                 b.refresh.setRefreshing(false);
                 b.loading.setVisibility(View.GONE);
-                Snackbar.make(b.root, e.userMessage(PeopleActivity.this), Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, e.userMessage(PeopleActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -163,7 +164,7 @@ public class PeopleActivity extends BaseActivity implements PeopleAdapter.Listen
             @Override public void onError(ApiException e) {
                 int j = indexOf(p.alias);
                 if (j >= 0) set(j, !next);
-                Snackbar.make(b.root, e.userMessage(PeopleActivity.this), Snackbar.LENGTH_SHORT).show();
+                Note.bad(b.root, e.userMessage(PeopleActivity.this), Snackbar.LENGTH_SHORT).show();
             }
         });
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings and lists: the page colour with a little blue light. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/ink" />
+    </item>
+    <item
+        android:gravity="top|fill_horizontal"
+        android:height="440dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.84"
+                android:centerY="0"
+                android:endColor="#003E5E9B"
+                android:gradientRadius="74%p"
+                android:startColor="#383E5E9B"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

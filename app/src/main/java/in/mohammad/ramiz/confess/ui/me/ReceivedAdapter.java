@@ -150,7 +150,7 @@ public class ReceivedAdapter extends ListAdapter<ReceivedAdapter.Row, RecyclerVi
         Post p = row.post;
         if (p == null) return;
         Context ctx = b.getRoot().getContext();
-        String text = p.text == null ? "" : p.text.trim();
+        String text = in.mohammad.ramiz.confess.ui.feed.PostCardBinder.words(in.mohammad.ramiz.confess.ConfessApp.getAppContext(), p);
         b.text.setText("“" + text + "”");
         b.time.setText(Formats.relative(p.createdAt));
         int n = felt ? p.likeCount : p.commentCount;
@@ -158,7 +158,7 @@ public class ReceivedAdapter extends ListAdapter<ReceivedAdapter.Row, RecyclerVi
         b.count.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 felt ? R.drawable.ic_heart_filled : R.drawable.ic_message, 0, 0, 0);
         b.count.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(
-                ctx.getColor(felt ? R.color.amber : R.color.paper_ink)));
+                ctx.getColor(felt ? R.color.amber_ink : R.color.paper_ink)));
         b.chevron.animate().rotation(row.expanded ? 180f : 0f).setDuration(180).start();
         b.card.setContentDescription(text + ", " + n + ". "
                 + ctx.getString(row.expanded ? R.string.cd_collapse : R.string.cd_expand));

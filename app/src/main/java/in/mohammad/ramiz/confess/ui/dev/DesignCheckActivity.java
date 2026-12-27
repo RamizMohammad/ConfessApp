@@ -16,7 +16,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 
@@ -40,6 +39,9 @@ import in.mohammad.ramiz.confess.databinding.ActivityDesignCheckBinding;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.ui.components.Aura;
 import in.mohammad.ramiz.confess.ui.components.AuraAvatarView;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -71,20 +73,25 @@ public class DesignCheckActivity extends AppCompatActivity {
         b.btnPrimary.setOnClickListener(v -> Haptics.click(this));
         b.btnServerCheck.setOnClickListener(v -> runServerCheck());
         b.btnSnackbar.setOnClickListener(v ->
-                Snackbar.make(b.getRoot(), "Your letter was released into the dark.", Snackbar.LENGTH_LONG)
+                Note.ok(b.getRoot(), "Your letter was released into the dark.", Snackbar.LENGTH_LONG)
                         .setAction("Undo", x -> { })
                         .show());
         b.btnSheet.setOnClickListener(v -> {
-            BottomSheetDialog sheet = new BottomSheetDialog(this);
+            BottomSheetDialog sheet = new ConfessSheet(this);
             sheet.setContentView(LayoutInflater.from(this).inflate(R.layout.sheet_design_sample, null));
             sheet.show();
         });
         b.btnDialog.setOnClickListener(v ->
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle("Delete this confession?")
-                        .setMessage("It will disappear for everyone, along with its responses. This can't be undone.")
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .setPositiveButton(R.string.action_delete, null)
+                ConfessDialog.with(this)
+                        .quote("Your confession", "I still look for your car at every red light, even though I know you moved cities two winters ago.")
+                        .title("Delete this confession?")
+                        .body("It disappears for everyone, with its responses. This can’t be undone.")
+                        .danger()
+                        .primary(R.string.action_delete, d -> {
+                            d.busy(true);
+                            b.getRoot().postDelayed(() -> d.done(null), 900);
+                        })
+                        .secondary(R.string.pop_keep_it, null)
                         .show());
     }
 
@@ -131,7 +138,7 @@ public class DesignCheckActivity extends AppCompatActivity {
     private void bindSampleCard() {
         ItemConfessionCardBinding card = b.sampleCard;
         card.avatar.setAvatar("aura_04");
-        card.alias.setText("@solitary_star");
+        card.alias.setText("solitary_star");
         card.time.setText("2h ago");
         card.text.setText("I still look for your car at every red light, even though I moved three states "
                 + "away two years ago. I don't miss you, I just miss who I was before you made me quiet.");

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. Keep the lists in the same order as in English. -->
+<resources>
+    <string name="banner_tab_scene">सीन</string>
+    <string name="banner_tab_colour">रंग</string>
+    <string name="banner_tab_mood">मूड</string>
+    <string name="banner_match">अवतार जैसा</string>
+    <string name="banner_swipe">और देखने के लिए स्वाइप करें</string>
+    <string name="banner_on_page">मेरे पेज पर</string>
+    <string name="banner_everyone">सबको ऐसा ही दिखेगा।</string>
+    <string name="banner_keep">और बदलें</string>
+    <string name="banner_sky">आसमान</string>
+    <string name="banner_horizon">क्षितिज</string>
+    <string name="banner_same">वही</string>
+    <string name="cd_banner_same">आसमान जैसा ही</string>
+    <string name="banner_suits">इस सीन पर जँचते हैं</string>
+    <string name="banner_all_colours">सभी रंग</string>
+    <string name="banner_into">%1$s से %2$s</string>
+    <string name="banner_details">बारीकियाँ</string>
+    <string name="banner_movement">हलचल</string>
+    <string name="banner_save">बैनर सेव करें</string>
+    <string name="banner_saved">बैनर सेव हो गया</string>
+    <string name="banner_app">पूरे ऐप में लगाएँ</string>
+    <string name="banner_app_hint">हर पेज के पीछे इसी के रंग। यह सिर्फ़ आपको दिखेगा।</string>
+    <string name="banner_app_saved">सेव हो गया</string>
+    <string name="cd_banner_edit">बैनर बदलें</string>
+    <string name="cd_banner_close">बिना सेव किए बंद करें</string>
+    <string name="cd_banner_shuffle">कुछ नया दिखाएँ</string>
+    <string name="cd_banner_stage">आपका बैनर: %1$s, %2$s। दूसरे सीन के लिए स्वाइप करें।</string>
+    <string-array name="banner_groups">
+        <item>सभी</item>
+        <item>रात का आसमान</item>
+        <item>पानी</item>
+        <item>ज़मीन</item>
+        <item>हल्के</item>
+    </string-array>
+    <string-array name="banner_patterns">
+        <item>चमक</item>
+        <item>तारे</item>
+        <item>लहरें</item>
+        <item>चिट्ठी का काग़ज़</item>
+        <item>लिफ़ाफ़े</item>
+        <item>चाँद</item>
+        <item>बारिश</item>
+        <item>तारामंडल</item>
+        <item>रेत के टीले</item>
+        <item>धुंधली रोशनी</item>
+        <item>उत्तरी रोशनी</item>
+        <item>रात का शहर</item>
+        <item>लालटेन</item>
+        <item>फूलों की पहाड़ी</item>
+        <item>समुद्र पर सूर्यास्त</item>
+        <item>रेट्रो सूरज</item>
+        <item>पहाड़ी झील</item>
+        <item>बादलों के ऊपर</item>
+        <item>रात का जंगल</item>
+        <item>आकाशगंगा</item>
+        <item>Confess</item>
+    </string-array>
+    <string-array name="banner_moods">
+        <item>गहरा</item>
+        <item>उजला</item>
+        <item>आधी रात</item>
+    </string-array>
+    <string-array name="banner_strengths">
+        <item>हल्की</item>
+        <item>सामान्य</item>
+        <item>गहरी</item>
+    </string-array>
+    <string-array name="banner_motions">
+        <item>रुका</item>
+        <item>धीमा</item>
+        <item>आम</item>
+        <item>तेज़</item>
+    </string-array>
+</resources>

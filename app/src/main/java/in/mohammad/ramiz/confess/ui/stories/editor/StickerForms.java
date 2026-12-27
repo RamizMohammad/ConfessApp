@@ -6,7 +6,6 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -42,6 +41,7 @@ import in.mohammad.ramiz.confess.data.model.Book;
 import in.mohammad.ramiz.confess.data.model.BookPage;
 import in.mohammad.ramiz.confess.data.model.StoryCanvas;
 import in.mohammad.ramiz.confess.ui.components.MentionPopup;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * The little forms behind each sticker: what the poll asks, the slider's emoji, the countdown's
@@ -181,12 +181,12 @@ public final class StickerForms {
                 if (!t.isEmpty()) out.add(t);
             }
             if (out.size() < 2) {
-                Toast.makeText(ctx, R.string.sticker_poll_need_two, Toast.LENGTH_SHORT).show();
+                Say.bad(ctx, R.string.sticker_poll_need_two);
                 return;
             }
             for (int i = 0; i < out.size(); i++) for (int j = i + 1; j < out.size(); j++) {
                 if (out.get(i).equalsIgnoreCase(out.get(j))) {
-                    Toast.makeText(ctx, R.string.sticker_poll_same, Toast.LENGTH_SHORT).show();
+                    Say.bad(ctx, R.string.sticker_poll_same);
                     return;
                 }
             }
@@ -356,7 +356,7 @@ public final class StickerForms {
             }
             ZonedDateTime w = when[0];
             if (!w.isAfter(ZonedDateTime.now(zone).plusMinutes(1)) || w.isAfter(ZonedDateTime.now(zone).plusDays(30))) {
-                Toast.makeText(act, R.string.sticker_countdown_range, Toast.LENGTH_SHORT).show();
+                Say.bad(act, R.string.sticker_countdown_range);
                 return;
             }
             l.title = t;

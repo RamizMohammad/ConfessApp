@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under the seal: only there for its shadow, and smaller than the wax at its narrowest, so it never shows. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="4.5dp">
+    <shape android:shape="oval">
+        <solid android:color="#AE5819" />
+    </shape>
+</inset>

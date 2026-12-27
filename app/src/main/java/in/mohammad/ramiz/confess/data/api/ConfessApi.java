@@ -436,14 +436,79 @@ public interface ConfessApi {
     @POST("api/v2/highlights/items/{itemId}/report")
     Call<JsonObject> reportHighlightItem(@Path("itemId") String itemId, @Body ReportRequest body);
 
+    // ── Voice confessions ─────────────────────────────────────────────────
+    @POST("api/v2/posts/voice/agree")
+    Call<JsonObject> agreeVoice(@Body JsonObject body);
+
+    @Multipart
+    @POST("api/v2/posts/voice")
+    Call<Post> createVoice(@Part("payload") okhttp3.RequestBody payload, @Part MultipartBody.Part file);
+
+    /** The recording itself. */
+    @GET("api/v2/posts/{postId}/voice")
+    Call<okhttp3.ResponseBody> voice(@Path("postId") String postId);
+
+    // ── Sealed letters, letters to a stranger, what happened next, me too ──
+    @GET("api/v2/sealed")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.SealedList> sealed();
+
+    @POST("api/v2/sealed")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Sealed> seal(@Body in.mohammad.ramiz.confess.data.model.Letters.Seal body);
+
+    @DELETE("api/v2/sealed/{id}")
+    Call<JsonObject> throwSealed(@Path("id") String id);
+
+    @GET("api/v2/strangers")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Box> strangers();
+
+    @PUT("api/v2/strangers")
+    Call<JsonObject> takePart(@Body JsonObject body);
+
+    @POST("api/v2/strangers")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Stranger> toStranger(@Body in.mohammad.ramiz.confess.data.model.TextRequest body);
+
+    @POST("api/v2/strangers/{id}/open")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Stranger> openStranger(@Path("id") String id);
+
+    @POST("api/v2/strangers/{id}/answer")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Stranger> answerStranger(@Path("id") String id,
+                                                                               @Body in.mohammad.ramiz.confess.data.model.TextRequest body);
+
+    @POST("api/v2/strangers/{id}/report")
+    Call<JsonObject> reportStranger(@Path("id") String id, @Body ReportRequest body);
+
+    /** never: and nothing from this person again. */
+    @DELETE("api/v2/strangers/{id}")
+    Call<JsonObject> putStrangerAway(@Path("id") String id, @Query("never") boolean never);
+
+    @GET("api/v2/posts/{postId}/updates")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Updates> updates(@Path("postId") String postId);
+
+    @POST("api/v2/posts/{postId}/updates")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Update> addUpdate(@Path("postId") String postId,
+                                                                       @Body in.mohammad.ramiz.confess.data.model.TextRequest body);
+
+    @DELETE("api/v2/posts/{postId}/updates/{id}")
+    Call<JsonObject> removeUpdate(@Path("postId") String postId, @Path("id") String id);
+
+    @GET("api/v2/posts/{postId}/echoes")
+    Call<in.mohammad.ramiz.confess.data.model.Letters.Echoes> echoes(@Path("postId") String postId, @Query("limit") int limit);
+
+    @POST("api/v2/posts/{postId}/echoes")
+    Call<Comment> addEcho(@Path("postId") String postId, @Body in.mohammad.ramiz.confess.data.model.TextRequest body);
+
     // ── Notifications ─────────────────────────────────────────────────────
     @GET("api/v2/notifications")
     Call<NotificationPage> notifications(@Query("scope") String scope,
                                          @Query("cursor") @Nullable String cursor,
-                                         @Query("limit") @Nullable Integer limit);
+                                         @Query("limit") @Nullable Integer limit,
+                                         @Query("include") @Nullable String include,
+                                         @Query("answers") boolean answers,
+                                         @Query("more") boolean more);
 
     @GET("api/v2/notifications/unread-count")
-    Call<UnreadCount> unreadCount();
+    Call<UnreadCount> unreadCount(@Query("include") @Nullable String include, @Query("answers") boolean answers,
+                                  @Query("more") boolean more);
 
     @POST("api/v2/notifications/read")
     Call<JsonObject> markRead(@Body MarkReadRequest body);

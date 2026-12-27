@@ -25,6 +25,7 @@ import java.lang.ref.WeakReference;
 import in.mohammad.ramiz.confess.BuildConfig;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Note;
 
 /**
  * App updates through Google Play (in-app updates API), inline by default:
@@ -159,7 +160,7 @@ public final class AppUpdates {
 
     /** Settings → Check for updates. {@code anchor}: where the "latest" / "not from Play" message shows. */
     public static void checkNow(@NonNull Activity a, @NonNull View anchor) {
-        Snackbar.make(anchor, R.string.update_checking, Snackbar.LENGTH_SHORT).show();
+        Note.tell(anchor, R.string.update_checking, Snackbar.LENGTH_SHORT).show();
         AppUpdateManager m = manager(a);
         m.getAppUpdateInfo()
                 .addOnSuccessListener(info -> {
@@ -169,17 +170,17 @@ public final class AppUpdates {
                         offerRestart();
                     } else if (info.installStatus() == InstallStatus.DOWNLOADING || info.installStatus() == InstallStatus.PENDING) {
                         listen(m);
-                        Snackbar.make(anchor, R.string.update_downloading_start, Snackbar.LENGTH_SHORT).show();
+                        Note.tell(anchor, R.string.update_downloading_start, Snackbar.LENGTH_SHORT).show();
                     } else if (available(info)) {
                         if (required(a, info)) requiredPopup(a, m, info);
                         else popup(a, m, info);
                     } else {
-                        Snackbar.make(anchor, R.string.update_latest, Snackbar.LENGTH_SHORT).show();
+                        Note.tell(anchor, R.string.update_latest, Snackbar.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(e -> {
                     if (a.isFinishing() || a.isDestroyed()) return;
-                    Snackbar.make(anchor, R.string.update_not_play, Snackbar.LENGTH_LONG).show();
+                    Note.bad(anchor, R.string.update_not_play, Snackbar.LENGTH_LONG).show();
                 });
     }
 
@@ -218,6 +219,7 @@ public final class AppUpdates {
                 .title(R.string.update_required_title)
                 .body(R.string.update_required_body)
                 .cancelable(false)
+                .single()
                 .primary(R.string.update_now, d -> {
                     d.dismiss();
                     requiredShowing = false;
@@ -301,7 +303,7 @@ public final class AppUpdates {
         View root = a.findViewById(android.R.id.content);
         if (root == null) return;
         if (bar != null) bar.dismiss();
-        bar = Snackbar.make(root, R.string.update_downloaded, Snackbar.LENGTH_INDEFINITE)
+        bar = Note.ok(root, R.string.update_downloaded, Snackbar.LENGTH_INDEFINITE)
                 .setAction(R.string.update_restart, v -> {
                     downloaded = false;
                     if (manager != null) manager.completeUpdate();   // Play installs and reopens Confess
@@ -322,7 +324,7 @@ public final class AppUpdates {
         }
         View root = a.findViewById(android.R.id.content);
         if (root == null) return;
-        bar = Snackbar.make(root, t, Snackbar.LENGTH_LONG);
+        bar = Note.tell(root, t, Snackbar.LENGTH_LONG);
         barOwner = new WeakReference<>(a);
         anchor(a, bar);
         bar.show();

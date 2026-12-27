@@ -2,20 +2,21 @@
 <!--
   Story viewer: the story's canvas full screen (text cards are drawn as a one-text canvas), segmented progress on top,
   who + when, ⋯ / close. Tap right → next, left → back, hold → pause,
-  swipe down → close. On my own stories: "Seen by N" at the bottom.
+  swipe down → close. The window is see-through (Theme.Confess.Story): the page it was opened from is
+  behind it while it grows out of a ring, is pulled down, or goes back. On my own stories: "Seen by N" at the bottom.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/ink">
+    android:layout_height="match_parent">
 
     <FrameLayout
         android:id="@+id/page"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/ink">
 
         <!-- The card (also the touch surface) -->
         <FrameLayout

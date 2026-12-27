@@ -1,65 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    A burst as a slider: one writer's confessions, oldest first, swiped sideways like a photo
-    carousel. At rest as tall as the card on screen (wraps it; mid-swipe set in code), with dots + "2 / 3" underneath.
+    Several confessions one person wrote together, as a pile: swipe the top one away for the next,
+    oldest first. The two edges under it stay where they are. As tall as the card on screen
+    (PostAdapter sets the height while you swipe), with "1 of 3" underneath.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
     android:orientation="vertical"
-    android:paddingBottom="@dimen/space_xs">
+    android:paddingBottom="7dp">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/edge2"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="32dp"
+            app:cardBackgroundColor="@color/paper"
+            app:cardCornerRadius="@dimen/radius_card"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/edge1"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="22dp"
+            android:layout_marginBottom="8dp"
+            app:cardBackgroundColor="@color/paper"
+            app:cardCornerRadius="@dimen/radius_card"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp" />
+
+        <!-- 16 above the lower edge; a card's own margin under it takes 7 of that -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/pages"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="9dp"
+            android:clipToPadding="false"
+            android:elevation="1dp"
+            android:overScrollMode="never" />
+    </FrameLayout>
 
     <TextView
-        android:id="@+id/label"
-        android:layout_width="match_parent"
+        android:id="@+id/counter"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_screen"
-        android:layout_marginTop="@dimen/space_sm"
-        android:drawableStart="@drawable/ic_arrow_right"
-        android:drawablePadding="@dimen/space_xs"
-        android:drawableTint="@color/amber"
-        android:ellipsize="end"
-        android:gravity="center_vertical"
-        android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="6dp"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
         android:textColor="@color/text_secondary"
-        tools:text="\@ramiz · 3 confessions · swipe, oldest first" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/pages"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clipToPadding="false"
-        android:overScrollMode="never" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_screen"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
-
-        <LinearLayout
-            android:id="@+id/dots"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal" />
-
-        <TextView
-            android:id="@+id/counter"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_secondary"
-            tools:text="1 / 3" />
-    </LinearLayout>
+        tools:text="1 of 3, oldest first" />
 </LinearLayout>

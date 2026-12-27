@@ -13,7 +13,6 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import in.mohammad.ramiz.confess.BuildConfig;
 import in.mohammad.ramiz.confess.R;
@@ -26,13 +25,17 @@ import in.mohammad.ramiz.confess.data.repo.AuthRepository;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.data.security.AppSignature;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
+import in.mohammad.ramiz.confess.databinding.ActivityLaunchBinding;
 import in.mohammad.ramiz.confess.ui.auth.GoogleAuth;
 import in.mohammad.ramiz.confess.core.DeepLink;
 import in.mohammad.ramiz.confess.ui.base.Router;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.DuskView;
+import in.mohammad.ramiz.confess.ui.components.SealOpening;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * Splash + router. No UI of its own: the system splash (ink + logo) stays up
- * while we decide where to go.
+ * Splash + router: the system splash (ink + the seal) stays up while we decide where to go.
  *
  *   copy not signed by us (release) → blocking notice, nothing else runs
  *   server not answering 200 on /ready → Maintenance (skipped when the phone is offline)
@@ -41,12 +44,14 @@ import in.mohammad.ramiz.confess.ui.base.Router;
  *                                      (falls back to the current token while it's valid)
  *   no session                       → Welcome
  *
- * The splash plays Letty's opening (splash_letty_anim) and, on the way out, zooms her into
- * the app ({@link #playOut}).
+ * The splash presses the Confess seal into warm wax (splash_seal_anim). The page that opens then draws that same
+ * picture over itself first and goes on from there ({@link SealOpening}): Home opens out of the seal, which falls into
+ * the dock; with a password it lands on their card; the first time it rises and becomes the evening sun. Opened from a
+ * push there is no opening.
  *
- * Slow start (still deciding {@link #SLOW_MS} after launch): the splash cross-fades into
- * "Loading your experience" with two steps, your internet first, then our server, so a slow
- * network never looks like a frozen app ({@link #showLoading}). A quick start never shows it.
+ * Slow start (still deciding {@link #SLOW_MS} after launch): the seal rises here, over the evening, and a card says where
+ * we are: your internet first, then our server, so a slow network never looks like a frozen app
+ * ({@link #showLoading}). A quick start never shows it.
  */
 public class LauncherActivity extends AppCompatActivity {
 
@@ -56,7 +61,7 @@ public class LauncherActivity extends AppCompatActivity {
     /** Never keep the splash longer than this, whatever the network does. */
     private static final long MAX_WAIT_MS = 8_000;
 
-    /** Long enough for Letty's splash animation (splash_letty_anim, 1000 ms) to finish on a fresh launch. */
+    /** Long enough for the splash's animation (splash_seal_anim, 1000 ms) to finish on a fresh launch. */
     private static final long MIN_SPLASH_MS = 1050;
 
     /** Still deciding this long after launch → show what we're waiting on instead of a still splash. */
@@ -68,9 +73,16 @@ public class LauncherActivity extends AppCompatActivity {
     /** Below this (Android's estimate of the download speed), call the connection slow. */
     private static final int SLOW_KBPS = 1_500;
 
-    /** "Loading your experience" is on screen (the system splash has gone). */
+    /** The card of a slow start is on screen (the system splash has gone). */
     private boolean loadingShown = false;
-    @Nullable private in.mohammad.ramiz.confess.databinding.ActivityLaunchLoadingBinding loading;
+    /** The evening under the splash of a slow start. */
+    @Nullable private ActivityLaunchBinding page;
+    /** The same, while its card is up. */
+    @Nullable private ActivityLaunchBinding loading;
+    /** The seal is on its way up into it. */
+    private boolean landing = false;
+    /** The next page goes on from the splash's picture. */
+    private boolean handed = false;
     private boolean serverDone = false;
     private boolean serverUp = false;
 
@@ -95,6 +107,7 @@ public class LauncherActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        in.mohammad.ramiz.confess.ui.util.EdgeInsets.edgeToEdge(this);
         splash.setKeepOnScreenCondition(() -> !leaving);
         splash.setOnExitAnimationListener(this::playOut);
         if (savedInstanceState == null) holdSplashUntil = SystemClock.uptimeMillis() + MIN_SPLASH_MS;
@@ -120,21 +133,23 @@ public class LauncherActivity extends AppCompatActivity {
             serverUp = up;
             if (loading != null) serverStep(up);
             if (up) route();
-            else finishWith(Router::toMaintenance);
+            else finishWith(Destination.MAINTENANCE);
         });
     }
 
-    // ── Slow start: "Loading your experience" ─────────────────────────────
+    // ── Slow start ───────────────────────────────────────────────────────
 
     /** Still waiting → let the splash go and show the two steps: internet, then server. */
     private void showLoading() {
         if (decided || loadingShown || isFinishing() || isDestroyed()) return;
         loadingShown = true;
-        loading = in.mohammad.ramiz.confess.databinding.ActivityLaunchLoadingBinding.inflate(getLayoutInflater());
-        setContentView(loading.getRoot());
-        loading.getRoot().setAlpha(0f);
-        loading.getRoot().animate().alpha(1f).setDuration(260).start();
-        leaving = true;                                   // the splash fades out over it (playOut)
+        loading = evening(DuskView.SLOW);
+        android.view.View card = loading.slow;
+        card.setVisibility(android.view.View.VISIBLE);
+        card.setAlpha(0f);
+        card.setTranslationY(48 * getResources().getDisplayMetrics().density);
+        card.animate().alpha(1f).translationY(0f).setStartDelay(Motion.enabled() ? 420 : 0).setDuration(360).setInterpolator(Motion.ARRIVE).start();
+        leaving = true;                                   // → playOut: the seal rises over it
 
         // 1 · your internet (Android already knows: validated or not, and roughly how fast).
         handler.postDelayed(() -> {
@@ -149,14 +164,10 @@ public class LauncherActivity extends AppCompatActivity {
                     : quality == NET_SLOW ? R.string.launch_internet_slow : R.string.launch_internet_unverified);
 
             // 2 · our server (the check has been running since launch).
-            loading.stepServer.animate().alpha(1f).setDuration(200).start();
             if (serverDone) {                             // answered already; still signing in
                 serverStep(serverUp);
                 return;
             }
-            loading.serverIcon.setVisibility(android.view.View.INVISIBLE);
-            loading.serverSpin.setVisibility(android.view.View.VISIBLE);
-            loading.serverState.setText(R.string.launch_server_working);
             handler.postDelayed(() -> {
                 if (loading != null && !serverDone) loading.serverState.setText(R.string.launch_server_still);
             }, STILL_TRYING_MS);
@@ -165,7 +176,6 @@ public class LauncherActivity extends AppCompatActivity {
 
     private void serverStep(boolean up) {
         if (loading == null) return;
-        loading.stepServer.setAlpha(1f);
         loading.serverSpin.setVisibility(android.view.View.GONE);
         loading.serverIcon.setVisibility(android.view.View.VISIBLE);
         if (up) {
@@ -193,12 +203,12 @@ public class LauncherActivity extends AppCompatActivity {
         SessionManager session = SessionManager.get();
         if (!session.isSignedIn() && !session.needsUpgrade()) {
             session.clear();
-            finishWith(Router::toWelcome);
+            finishWith(Destination.WELCOME);
             return;
         }
         if (session.isRefreshable()) {
-            refreshProfileQuietly();
-            finishWith(Router::toApp);
+            if (!session.needsUnlock()) refreshProfileQuietly();     // the unlock page asks by itself, once it stands still
+            finishWith(Destination.APP);
             return;
         }
 
@@ -210,7 +220,7 @@ public class LauncherActivity extends AppCompatActivity {
                 new AuthRepository().login(idToken, new ApiCallback<Me>() {
                     @Override
                     public void onSuccess(Me me) {
-                        finishWith(Router::toApp);
+                        finishWith(Destination.APP);
                     }
 
                     @Override
@@ -235,10 +245,10 @@ public class LauncherActivity extends AppCompatActivity {
     /** Couldn't refresh: keep going if the old token still works, else start over. */
     private void fallback() {
         if (SessionManager.get().isSignedIn()) {
-            finishWith(Router::toApp);
+            finishWith(Destination.APP);
         } else {
             SessionManager.get().clear();
-            finishWith(Router::toWelcome);
+            finishWith(Destination.WELCOME);
         }
     }
 
@@ -251,11 +261,14 @@ public class LauncherActivity extends AppCompatActivity {
 
     /** Re-signed APK: no sign-in, no network — just say so and point to the real app. */
     private void showTampered() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.tampered_title)
-                .setMessage(R.string.tampered_body)
-                .setCancelable(false)
-                .setPositiveButton(R.string.tampered_action, (d, w) -> {
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_alert)
+                .title(R.string.tampered_title)
+                .body(R.string.tampered_body)
+                .cancelable(false)
+                .single()
+                .primary(R.string.tampered_action, d -> {
+                    d.dismiss();
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW,
                                 Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())));
@@ -267,64 +280,109 @@ public class LauncherActivity extends AppCompatActivity {
                 .show();
     }
 
-    private interface Destination {
-        void go(AppCompatActivity from);
+    private enum Destination {
+        WELCOME, APP, MAINTENANCE;
+
+        void go(@NonNull AppCompatActivity from, boolean landed) {
+            switch (this) {
+                case WELCOME: Router.toWelcome(from, landed); break;
+                case MAINTENANCE: Router.toMaintenance(from, landed); break;
+                default: Router.toApp(from, landed); break;
+            }
+        }
+
+        /** How the evening stands on that page, or null for Home, which isn't in it. */
+        @Nullable
+        DuskView.Look look() {
+            switch (this) {
+                case WELCOME: return DuskView.WELCOME;
+                case MAINTENANCE: return DuskView.BREAK;
+                default: return SessionManager.get().needsUnlock() ? DuskView.COMING_BACK : null;
+            }
+        }
+    }
+
+    /** Put the evening under the splash. */
+    @NonNull
+    private ActivityLaunchBinding evening(@NonNull DuskView.Look at) {
+        if (page != null) return page;
+        ActivityLaunchBinding p = ActivityLaunchBinding.inflate(getLayoutInflater());
+        page = p;
+        setContentView(p.getRoot());
+        p.dusk.set(at);
+        int edge = ((android.view.ViewGroup.MarginLayoutParams) p.slow.getLayoutParams()).bottomMargin;
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(p.slow, (v, all) -> {
+            android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) v.getLayoutParams();
+            lp.bottomMargin = edge + all.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
+            v.setLayoutParams(lp);
+            return all;
+        });
+        return p;
     }
 
     private void finishWith(Destination destination) {
         if (decided) return;
         decided = true;
         handler.removeCallbacksAndMessages(null);
+        pending = destination;
         if (loadingShown) {
             // The splash is already gone: let the ✓ register for a beat, then go.
-            pending = destination;
-            handler.postDelayed(this::go, 350);
+            handler.postDelayed(this::afterSlow, landing ? 1100 : 350);
             return;
         }
         long wait = Math.max(0, holdSplashUntil - SystemClock.uptimeMillis());
-        pending = destination;
         handler.postDelayed(() -> {
             leaving = true;                              // → playOut, which then goes
-            handler.postDelayed(this::go, 1500);         // in case the exit animation never comes
+            handler.postDelayed(this::go, 2200);         // in case the exit animation never comes
         }, wait);
     }
 
+    /** After a slow start: the card goes down, and the evening moves on to where the next page has it. */
+    private void afterSlow() {
+        DuskView.Look look = pending == null ? null : pending.look();
+        if (page == null || look == null || !Motion.enabled()) {
+            go();
+            return;
+        }
+        page.slow.animate().cancel();
+        page.slow.animate().alpha(0f).translationY(page.slow.getHeight() * .4f).setStartDelay(0).setDuration(220).setInterpolator(Motion.LEAVE).start();
+        page.dusk.go(look, 600);
+        handler.postDelayed(this::go, 640);
+    }
+
     /**
-     * The splash leaves: Letty dips, then zooms toward you and fades as the dark curtain lifts —
-     * straight into the app (whose background is the same ink, so nothing flashes).
+     * The splash is done. It stays as it is until the next page has drawn the same picture ({@link SealOpening}). On a
+     * slow start that page is this one: the seal goes up as the sun, and the card comes.
      */
     private void playOut(@NonNull androidx.core.splashscreen.SplashScreenViewProvider provider) {
-        final android.view.View screen;
+        android.view.View screen = null;
         try {
             screen = provider.getView();
-        } catch (RuntimeException e) {
+        } catch (RuntimeException ignored) {
+            // nothing to hand over
+        }
+        android.view.View icon = splashIcon(provider);
+        boolean plays = Motion.enabled() && screen != null && icon != null && icon.getWidth() > 0;
+        if (loadingShown && page != null) {
+            if (plays) SealOpening.hand(screen, icon);
+            SealOpening seal = plays ? SealOpening.take(this) : null;
+            if (seal == null) {
+                leaveSplash(provider);
+                return;
+            }
+            landing = true;
+            seal.sun(page.dusk, DuskView.SLOW, () -> leaveSplash(provider), () -> landing = false);
+            return;
+        }
+        if (pending == null) {
             leaveSplash(provider);
             return;
         }
-        final android.view.View icon = splashIcon(provider);
-        if (loadingShown) {                               // slow start: cross-fade into the loading screen
-            screen.animate().alpha(0f).setDuration(260).withEndAction(() -> {
-                try {
-                    provider.remove();
-                } catch (RuntimeException ignored) {
-                    // already gone
-                }
-            }).start();
-            return;
+        if (plays && !DeepLink.waiting()) {
+            SealOpening.hand(screen, icon);
+            handed = true;
         }
-        if (!android.animation.ValueAnimator.areAnimatorsEnabled() || pending == null) {
-            leaveSplash(provider);
-            return;
-        }
-        if (icon != null) {
-            icon.animate().scaleX(0.9f).scaleY(0.9f).setDuration(110)
-                    .setInterpolator(new android.view.animation.DecelerateInterpolator())
-                    .withEndAction(() -> icon.animate().scaleX(2.6f).scaleY(2.6f).alpha(0f).setDuration(340)
-                            .setInterpolator(new android.view.animation.AccelerateInterpolator(1.4f)).start())
-                    .start();
-        }
-        screen.animate().alpha(0f).setStartDelay(220).setDuration(260)
-                .withEndAction(() -> leaveSplash(provider)).start();
+        go();                                            // the splash stands there until the next page covers it
     }
 
     /**
@@ -346,14 +404,14 @@ public class LauncherActivity extends AppCompatActivity {
         } catch (RuntimeException ignored) {
             // already gone
         }
-        go();
+        if (!loadingShown) go();                         // after a slow start, afterSlow() goes
     }
 
     private void go() {
         if (gone || pending == null) return;
         gone = true;
         handler.removeCallbacksAndMessages(null);
-        pending.go(this);                                // Router fades into the next screen
+        pending.go(this, handed || page != null && pending.look() != null);
     }
 
     @Override

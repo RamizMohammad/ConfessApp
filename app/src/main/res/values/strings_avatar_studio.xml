@@ -2,6 +2,7 @@
 <resources>
     <string name="avs_title">Your avatar</string>
     <string name="avs_shuffle">Shuffle</string>
+    <string name="avs_as_others">See it the way others do</string>
     <string name="avs_use">Use this avatar</string>
     <string name="avs_design">Design your avatar</string>
     <string name="avs_edit">Edit your avatar</string>

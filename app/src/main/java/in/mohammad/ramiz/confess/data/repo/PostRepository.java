@@ -113,6 +113,13 @@ public final class PostRepository {
                 new in.mohammad.ramiz.confess.data.model.CommentRequest(text, gif)), cb);
     }
 
+    /** A response that answers somebody's response (commentId, null = an ordinary one): they hear about it. */
+    public Call<Comment> answer(@NonNull String postId, @androidx.annotation.Nullable String commentId, @NonNull String text,
+                                @NonNull ApiCallback<Comment> cb) {
+        return Calls.enqueue(ApiClient.api().addComment(postId,
+                new in.mohammad.ramiz.confess.data.model.CommentRequest(text, null, commentId)), cb);
+    }
+
     public Call<JsonObject> deleteComment(@NonNull String commentId, @NonNull ApiCallback<JsonObject> cb) {
         return Calls.enqueue(ApiClient.api().deleteComment(commentId), cb);
     }

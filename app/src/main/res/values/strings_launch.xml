@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Launch: shown only when getting in takes a while (LauncherActivity.showLoading). -->
 <resources>
-    <string name="launch_loading_title">Loading your experience</string>
-    <string name="launch_loading_sub">Hang on a second, Letty is setting things up.</string>
-    <string name="launch_step_internet">Checking your internet</string>
-    <string name="launch_step_server">Reaching Confess</string>
+    <string name="launch_loading_title">Almost there</string>
+    <string name="launch_loading_sub">It\'s a little slow today. Here\'s where we are.</string>
+    <string name="launch_step_internet">Your internet</string>
+    <string name="launch_step_server">Confess</string>
     <string name="launch_internet_ok">Connected</string>
-    <string name="launch_internet_slow">Your connection is slow, this may take a bit longer</string>
-    <string name="launch_internet_unverified">Connected, but the internet seems patchy</string>
-    <string name="launch_server_waiting">Waiting…</string>
+    <string name="launch_internet_slow">Slow</string>
+    <string name="launch_internet_unverified">Patchy</string>
     <string name="launch_server_working">Connecting…</string>
-    <string name="launch_server_still">Still trying, thanks for waiting</string>
+    <string name="launch_server_still">Still trying…</string>
     <string name="launch_server_ok">Connected</string>
 </resources>

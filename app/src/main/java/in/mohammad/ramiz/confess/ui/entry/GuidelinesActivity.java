@@ -1,13 +1,11 @@
 package in.mohammad.ramiz.confess.ui.entry;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
@@ -21,31 +19,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 import in.mohammad.ramiz.confess.R;
-import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.data.api.ApiClient;
 import in.mohammad.ramiz.confess.data.model.TermsSection;
 import in.mohammad.ramiz.confess.databinding.ActivityGuidelinesBinding;
 import in.mohammad.ramiz.confess.databinding.ItemGuidelineSectionBinding;
-import in.mohammad.ramiz.confess.ui.auth.OnboardingDraft;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
-import in.mohammad.ramiz.confess.ui.base.Router;
-import in.mohammad.ramiz.confess.ui.onboarding.AliasActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
- * S3 · Community guidelines. Old: TermsAndCondition + TermsListAdapter.
- * Content is the real assets/terms.json (21 sections) shown as expandable cards.
- *
- * Modes:
- *   onboarding (default) — sticky "I accept" + "Continue to alias"
- *   EXTRA_READ_ONLY      — just reading (from the sign-in sheet / settings)
+ * Community guidelines, to read: the real assets/terms.json (21 sections) as cards that open.
+ * Agreeing to them happens while joining (JoinFlow's five promises).
  */
 public class GuidelinesActivity extends BaseActivity {
 
-    public static final String EXTRA_READ_ONLY = "read_only";
-
     private ActivityGuidelinesBinding b;
-    private boolean readOnly;
 
     @Override
     protected boolean requiresSession() {
@@ -57,15 +44,8 @@ public class GuidelinesActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         b = ActivityGuidelinesBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        readOnly = getIntent().getBooleanExtra(EXTRA_READ_ONLY, false);
-
         EdgeInsets.padTop(b.topBar);
-        if (readOnly) {
-            b.acceptBar.setVisibility(View.GONE);
-            EdgeInsets.padBottom(b.scroll, false);
-        } else {
-            EdgeInsets.padBottom(b.acceptBar, false);
-        }
+        EdgeInsets.padBottom(b.scroll, false);
 
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         b.scroll.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener)
@@ -74,12 +54,6 @@ public class GuidelinesActivity extends BaseActivity {
         List<TermsSection> sections = loadTerms();
         for (int i = 0; i < sections.size(); i++) addSection(sections.get(i), i == 0);
         b.scroll.post(this::updateProgress);
-
-        b.accept.setOnCheckedChangeListener((c, checked) -> {
-            Haptics.tick(this);
-            b.continueBtn.setEnabled(checked);
-        });
-        b.continueBtn.setOnClickListener(v -> continueToAlias());
     }
 
     // ── Content ──────────────────────────────────────────────────────────────
@@ -164,22 +138,6 @@ public class GuidelinesActivity extends BaseActivity {
         int range = child == null ? 0 : child.getHeight() - b.scroll.getHeight();
         int p = range <= 0 ? 1000 : Math.min(1000, Math.round(1000f * b.scroll.getScrollY() / range));
         b.readProgress.setProgressCompat(p, true);
-    }
-
-    // ── Continue ─────────────────────────────────────────────────────────────
-
-    private void continueToAlias() {
-        OnboardingDraft draft = OnboardingDraft.get();
-        if (draft == null || draft.googleIdToken == null) {
-            // Process was killed and the in-memory Google token is gone — start again.
-            Toast.makeText(this, R.string.guidelines_expired, Toast.LENGTH_LONG).show();
-            Router.toWelcome(this);
-            return;
-        }
-        draft.guidelinesAccepted = true;
-        in.mohammad.ramiz.confess.core.GuidelinesReminder.markSeen(this);
-        Haptics.click(this);
-        startActivity(new Intent(this, AliasActivity.class));
     }
 
     private int dp(int v) {

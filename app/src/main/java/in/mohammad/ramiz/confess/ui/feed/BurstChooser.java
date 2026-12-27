@@ -13,6 +13,7 @@ import com.google.android.material.card.MaterialCardView;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.SheetBurstChooserBinding;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
 
 /**
  * The "how should bursts look?" sheet: three looping previews (slider · stack card · one by one),
@@ -27,7 +28,7 @@ public final class BurstChooser {
     private BurstChooser() { }
 
     public static void show(@NonNull Context ctx, @NonNull Picked picked) {
-        BottomSheetDialog d = new BottomSheetDialog(ctx);
+        BottomSheetDialog d = new ConfessSheet(ctx);
         SheetBurstChooserBinding s = SheetBurstChooserBinding.inflate(d.getLayoutInflater());
         s.preview0.setMode(Bursts.SLIDER);
         s.preview1.setMode(Bursts.STACK);

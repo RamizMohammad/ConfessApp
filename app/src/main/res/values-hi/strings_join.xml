@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. Getting in: welcome, joining and the paper card. -->
+<resources>
+    <string name="welcome_sub">न नाम। न फ़ोटो। बस आप।</string>
+    <string name="join_next">आगे</string>
+    <string name="join_step">5 में से चरण %1$d</string>
+    <string name="join_promises_title">पाँच वादे</string>
+    <string name="join_promises_sub">इन्हीं से यह जगह नर्म रहती है, और सब छिपे रहते हैं।</string>
+    <string name="promise_1">किसी की पहचान न खोलें</string>
+    <string name="promise_1_sub">न नाम, न नंबर, न दफ़्तर का पता</string>
+    <string name="promise_2">जो दिल खोले, उसके साथ नर्म रहें</string>
+    <string name="promise_2_sub">न अपमान, न धमकी, न नफ़रत</string>
+    <string name="promise_3">बच्चों की हिफ़ाज़त करें</string>
+    <string name="promise_3_sub">नाबालिगों से जुड़ा कुछ भी यौन नहीं, कभी नहीं</string>
+    <string name="promise_4">किसी को ख़ुद को चोट पहुँचाने के लिए न उकसाएँ</string>
+    <string name="promise_4_sub">अपना दिल कहें, किसी को उकसाएँ नहीं</string>
+    <string name="promise_5">किताबों और स्टोरी पर भी यही लागू है</string>
+    <string name="promise_5_sub">लिखावट लंबी, वादे वही</string>
+    <string name="join_promise">मैं 18 या उससे ऊपर हूँ, और वादा करता/करती हूँ</string>
+    <string name="join_read">पूरे नियम पढ़ें</string>
+    <string name="join_name_title">अपना नया नाम चुनें</string>
+    <string name="join_name_rules">3 से 15 अक्षर, अंक या _ (अंग्रेज़ी में)</string>
+    <string name="join_name_yours">यह आपका हुआ। इसे बाद में बदल नहीं सकते।</string>
+    <string name="join_name_taken">यह नाम किसी और का है। ये ख़ाली हैं:</string>
+    <string name="join_name_taken_only">यह नाम किसी और का है। कोई दूसरा आज़माएँ।</string>
+    <string name="join_name_offline">अभी जाँच नहीं पा रहे। क्या इंटरनेट चालू है?</string>
+    <string name="join_name_more">और नाम</string>
+    <string name="join_birthday_title">आपका जन्म कब हुआ?</string>
+    <string name="join_birthday_sub">Confess 18 और उससे ऊपर के लोगों के लिए है। यह तारीख़ कोई और नहीं देखता।</string>
+    <string name="join_young">Confess सिर्फ़ 18 और उससे ऊपर के लोगों के लिए है। तब ज़रूर आइए। हमने आपके बारे में कुछ भी सेव नहीं किया है।</string>
+    <string name="join_why">हम क्यों पूछते हैं</string>
+    <string name="join_phone_title">फ़ोन नंबर जोड़ें</string>
+    <string name="join_phone_sub">ज़रूरी नहीं, सिर्फ़ आपके अकाउंट में मदद के लिए</string>
+    <string name="join_phone_wrong">10 अंक लिखें, या देश के कोड से शुरू करें, जैसे +44</string>
+    <string name="wheel_day">दिन</string>
+    <string name="wheel_month">महीना</string>
+    <string name="wheel_year">साल</string>
+    <string name="join_face_title">एक ऐसा चेहरा चुनें जो आपका नहीं</string>
+    <string name="join_face_note">ज़रूरी नहीं। इससे चेहरे सुझाए जाते हैं, और यह सिर्फ़ आपको दिखता है।</string>
+    <string name="join_face_own">ख़ुद बनाऊँ</string>
+    <string name="join_lock_title">इस पर ताला लगाएँ?</string>
+    <string name="join_lock_sub">कभी आपका फ़ोन किसी और के हाथ में हो सकता है। Confess पहले पासवर्ड पूछ सकता है।</string>
+    <string name="join_lock_hint">Confess का पासवर्ड</string>
+    <string name="join_lock_min">कम से कम 8</string>
+    <string name="join_finger_title">मेरे फ़िंगरप्रिंट से खोलें</string>
+    <string name="join_finger_sub">पासवर्ड भी काम करता रहेगा</string>
+    <string name="join_lock_seal">सील करें</string>
+    <string name="join_lock_skip">अभी नहीं</string>
+    <string name="join_making">आपकी जगह बन रही है…</string>
+    <string name="card_joined">शामिल हुए</string>
+    <string name="card_name">आपका नया नाम</string>
+    <string name="card_private">यह हिस्सा सिर्फ़ आप देखते हैं</string>
+    <string name="card_born">जन्म</string>
+    <string name="card_birthday">आपका जन्मदिन</string>
+</resources>

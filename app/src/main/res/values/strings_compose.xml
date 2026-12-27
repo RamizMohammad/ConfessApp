@@ -1,30 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Section 6 — Composer (S8). Old: CreatePost. -->
 <resources>
-    <string name="compose_discard">Discard</string>
-    <string name="compose_status">UNSENT NOTE</string>
     <string name="cd_compose_help">Community guidelines</string>
-    <string name="compose_prompt">Oh so you have something melting you down?</string>
-    <string name="compose_prompt_sub">Tell us and make your heart lighter.</string>
-    <string name="compose_hint">Something melting you, tell us…</string>
+    <string name="compose_prompt">What\'s been sitting with you?</string>
+    <string name="compose_hint">I never told anyone, but…</string>
     <string name="compose_cd_editor">Your confession</string>
-    <string name="compose_tonight">Tonight · %1$s</string>
-    <string name="compose_today">Today · %1$s</string>
-    <string name="compose_stamp">ONLY YOUR ALIAS IS SHOWN</string>
+    <string name="compose_tonight">Tonight, %1$s</string>
+    <string name="compose_today">Today, %1$s</string>
     <string name="compose_draft_kept">Draft kept</string>
     <string name="compose_draft_restored">Draft restored</string>
 
     <string name="compose_allow">Allow responses</string>
     <string name="compose_allow_on">Others can respond with gentle words</string>
     <string name="compose_allow_off">No one can respond to this one</string>
-    <string name="compose_counter">%1$d</string>
-    <string name="compose_counter_max">/ %1$d</string>
     <string name="compose_too_long">%1$d characters over the limit</string>
 
-    <string name="compose_release">Release into the dark</string>
     <string name="compose_checking">Reading your words…</string>
-    <string name="compose_footnote">Only your alias and avatar are shown.\nYou can delete it anytime.</string>
-    <string name="compose_released">Released. Your words are out there now.</string>
+    <string name="compose_released">Your words are out there now.</string>
 
     <!-- Moderation -->
     <string name="mod_flagged_title">This can\'t be posted.</string>
@@ -44,15 +36,12 @@
     <!-- Leaving -->
     <string name="compose_leave_discard">Discard</string>
     <string name="compose_saved_to_drafts">Saved to drafts</string>
-    <string name="compose_discard_title">Discard this confession?</string>
-    <string name="compose_discard_body">It won\'t be kept in your drafts.</string>
     <!-- Post types -->
-    <string name="compose_to">To:</string>
+    <string name="compose_to">To</string>
     <string name="compose_to_hint">someone who\'ll never read this</string>
     <string name="compose_letter">Unsent letter</string>
     <string name="compose_poll">Poll</string>
-    <string name="compose_poll_title">Ask them</string>
-    <string name="compose_poll_sub">2–4 choices · votes are anonymous · results show after voting</string>
+    <string name="compose_poll_sub">Votes are anonymous. Results show after voting.</string>
     <string name="compose_poll_hint">Choice %1$d</string>
     <string name="compose_poll_add">Add a choice</string>
     <string name="compose_poll_remove">Remove choice</string>
@@ -66,9 +55,38 @@
     <!-- Two-step writing: write → before it goes out -->
     <string name="compose_instant">Instant publish</string>
     <string name="compose_publish_next">Publish</string>
-    <string name="compose_release_short">Release</string>
-    <string name="compose_options_label">BEFORE IT GOES OUT</string>
-    <string name="compose_options_title">How should it land?</string>
     <string name="compose_options_back">Edit</string>
     <string name="compose_options_note">Only your alias and avatar are shown. You can delete it anytime.</string>
+    <string name="compose_options_label">BEFORE IT GOES OUT</string>
+    <!-- The writing page (7.0) -->
+    <string name="cd_compose_close">Close</string>
+    <string name="cd_compose_back">Back to your words</string>
+    <string name="compose_now">Publish now</string>
+    <string name="compose_next">Next</string>
+    <string name="compose_publish">Publish</string>
+    <string name="compose_before">Before it goes out</string>
+    <string name="compose_respond">How should people respond?</string>
+    <string name="compose_prompt_letter">Write what you never sent</string>
+    <string name="compose_count">%1$d of %2$d</string>
+    <string name="compose_tool_letter">Letter</string>
+    <string name="compose_tool_mood">Mood</string>
+    <!-- Closing the page with something on it -->
+    <string name="compose_close_title">Keep this for later?</string>
+    <string name="compose_close_body">You\'ll find it in Drafts, only on this phone.</string>
+    <string name="compose_close_keep">Keep draft</string>
+    <!-- The writing page, 27 Dec: the question by the hour, the seal, what a mood tells people -->
+    <string name="compose_prompt_morning">What did you wake up with?</string>
+    <string name="compose_prompt_evening">What are you still carrying?</string>
+    <string name="compose_prompt_night">What\'s keeping you awake?</string>
+    <string name="compose_poll_for">Open for</string>
+    <string name="compose_seal_hint">Ready? Press the seal</string>
+    <string name="compose_seal_go">Press the seal to let it go</string>
+    <string name="compose_seal_cd">Let it go</string>
+    <string name="compose_preview_cd">Your confession as people will see it: %1$s. Tap to change it.</string>
+    <string name="compose_mood_none">Pick one if it helps people answer. You can leave it open.</string>
+    <string name="compose_mood_vent">Tells people you only need to let it out.</string>
+    <string name="compose_mood_advice">Tells people you\'d like to hear what they would do.</string>
+    <string name="compose_mood_listen">People can feel it, but nobody can write back.</string>
+    <string name="compose_mood_happy">Tells people something good happened.</string>
+    <string name="compose_mood_heartbreak">Tells people to be gentle.</string>
 </resources>

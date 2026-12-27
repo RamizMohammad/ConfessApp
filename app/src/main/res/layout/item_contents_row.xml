@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One line of a book's contents: number, title, date / reactions; a tick when read. -->
+<!-- One chapter: number, title, date and hearts; then a tick when read, how far I am in the one I'm
+     reading, or "New". -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -17,11 +18,11 @@
 
     <TextView
         android:id="@+id/number"
-        android:layout_width="32dp"
+        android:layout_width="30dp"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Confess.Meta"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
         android:textColor="@color/amber"
-        tools:text="03" />
+        tools:text="3" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -37,20 +38,47 @@
             android:fontFamily="@font/newsreader"
             android:maxLines="2"
             android:textColor="@color/text_primary"
-            android:textSize="17sp"
+            android:textSize="18sp"
             tools:text="The first night" />
 
         <TextView
             android:id="@+id/meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted"
-            tools:text="Oct 9 · 12 felt · 3 responses" />
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_secondary"
+            tools:text="Oct 9, 12 felt" />
     </LinearLayout>
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/here"
+        style="@style/Widget.Confess.Progress.Linear"
+        android:layout_width="44dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_sm"
+        android:max="100"
+        android:visibility="gone"
+        app:indicatorColor="@color/amber"
+        app:trackColor="#29FFFFFF"
+        app:trackCornerRadius="2dp"
+        app:trackThickness="4dp" />
+
+    <TextView
+        android:id="@+id/fresh"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_sm"
+        android:background="@drawable/bg_badge_new"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="2dp"
+        android:text="@string/book_chapter_new"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/paper_ink"
+        android:textFontWeight="700"
+        android:textSize="11sp"
+        android:visibility="gone" />
 
     <ImageView
         android:id="@+id/mark"
@@ -58,7 +86,7 @@
         android:layout_height="@dimen/icon_size_sm"
         android:layout_marginStart="@dimen/space_sm"
         android:contentDescription="@string/cd_chapter_read"
-        android:src="@drawable/ic_check_check"
+        android:src="@drawable/ic_check"
         android:visibility="gone"
         app:tint="@color/text_muted"
         tools:visibility="visible" />

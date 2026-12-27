@@ -15,7 +15,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="440dp"
-        android:background="@drawable/bg_letty_glow"
+        android:background="@drawable/bg_light_day"
         android:importantForAccessibility="no" />
 
     <androidx.core.widget.NestedScrollView

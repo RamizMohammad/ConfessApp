@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings, Bottom bar: a bit of the feed for the bar to float over. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/ink" /></item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:centerColor="#0FE28846" android:endColor="#00E28846" android:startColor="#33E28846" />
+        </shape>
+    </item>
+    <item android:gravity="top|fill_horizontal" android:height="84dp" android:left="14dp" android:right="14dp" android:top="-22dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/paper" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item android:gravity="top|fill_horizontal" android:height="96dp" android:left="14dp" android:right="14dp" android:top="74dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/paper" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,41 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Today ─────────────── 2 new": a serif italic heading, a hairline running to the count. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Today, This week, Earlier. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/label"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/margin_screen"
-    android:paddingTop="@dimen/space_lg"
-    android:paddingBottom="@dimen/space_xs">
-
-    <TextView
-        android:id="@+id/label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:fontFamily="@font/newsreader"
-        android:textColor="@color/text_primary"
-        android:textSize="19sp"
-        android:textStyle="italic"
-        tools:text="Today" />
-
-    <View
-        android:layout_width="0dp"
-        android:layout_height="@dimen/hairline"
-        android:layout_marginHorizontal="@dimen/space_12"
-        android:layout_weight="1"
-        android:background="@color/hairline" />
-
-    <TextView
-        android:id="@+id/count"
-        android:layout_width="wrap_content"
-        android:layout_height="22dp"
-        android:background="@drawable/bg_letty_chip"
-        android:gravity="center"
-        android:paddingHorizontal="10dp"
-        android:textColor="@color/amber"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        tools:text="2 new" />
-</LinearLayout>
+    android:accessibilityHeading="true"
+    android:paddingStart="@dimen/space_lg"
+    android:paddingTop="@dimen/space_md"
+    android:paddingEnd="@dimen/space_lg"
+    android:paddingBottom="@dimen/space_sm"
+    android:textAppearance="@style/TextAppearance.Confess.Section"
+    android:textColor="@color/text_secondary"
+    android:textSize="15sp"
+    tools:text="Today" />

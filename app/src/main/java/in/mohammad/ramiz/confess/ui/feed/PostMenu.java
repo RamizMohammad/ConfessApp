@@ -1,30 +1,24 @@
 package in.mohammad.ramiz.confess.ui.feed;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
-import android.graphics.Rect;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.PopupWindow;
 
-import androidx.annotation.ColorRes;
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import in.mohammad.ramiz.confess.R;
-import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.data.model.Post;
-import in.mohammad.ramiz.confess.databinding.ItemPopupRowBinding;
-import in.mohammad.ramiz.confess.databinding.PopupPostMenuBinding;
+import in.mohammad.ramiz.confess.ui.components.MenuCard;
+import in.mohammad.ramiz.confess.ui.components.Say;
+import in.mohammad.ramiz.confess.ui.nav.Nav;
+import in.mohammad.ramiz.confess.ui.people.BlockFlow;
 
 /**
- * The card's ⋯ menu — our own popup instead of the system PopupMenu.
+ * The menu behind a card's small arrow (or holding the card): our own popup, not the system's.
+ *   any    → Add to your story, Copy the words, its sensitivity when it was scored
  *   mine   → Delete confession
- *   theirs → Report confession · Report @alias · Block @alias
+ *   theirs → Report confession, Report @alias, Block @alias
  * plus {@link #showPerson} for a profile's flag: Report @alias · Block / Unblock @alias.
- * Opens beside the ⋯ (above it when there's no room below) and right-aligned to it.
+ * Opens beside the button (above it when there's no room below) and right-aligned to it.
  */
 public final class PostMenu {
 
@@ -57,130 +51,64 @@ public final class PostMenu {
         void onUnblock(@NonNull String alias);
     }
 
+    /** From this sensitivity on, the server has a confession blurred for others (SENSITIVE_THRESHOLD). */
+    private static final int SCORE_BLUR = 85;
+
     private PostMenu() { }
 
     public static void show(@NonNull View anchor, @NonNull Post post, @NonNull Listener l) {
         Context ctx = anchor.getContext();
-        PopupPostMenuBinding b = PopupPostMenuBinding.inflate(LayoutInflater.from(ctx));
-        PopupWindow window = new PopupWindow(b.getRoot(),
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        window.setOutsideTouchable(true);
-        window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
-        window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));   // shape → shadow outline
-
+        MenuCard m = new MenuCard(ctx);
         String alias = post.author != null ? post.author.alias : null;
+        // Not for a burst (it stands for several), a voice (a story can't play it) or someone else's sensitive one
+        if (post.postId != null && post.burst == null && post.voice == null && (!post.sensitive || post.isMine)) {
+            m.row(R.drawable.ic_story_add, ctx.getString(R.string.cd_add_to_story), false, false,
+                    () -> Nav.addToStory(ctx, post.postId));
+        }
+        if (post.text != null && !post.text.trim().isEmpty() && !Sensitive.hidden(post)) {
+            m.row(R.drawable.ic_copy, ctx.getString(R.string.menu_copy), false, false, () -> PostCardBinder.copy(ctx, post.text));
+        }
+        if (post.riskScore != null) {
+            int s = post.riskScore;
+            m.row(R.drawable.ic_shield, ctx.getString(R.string.menu_score, s), false, false,
+                    () -> Say.tell(ctx, ctx.getString(s >= SCORE_BLUR ? R.string.score_explain_blurred : R.string.score_explain, s, SCORE_BLUR)));
+        }
         if (post.isMine) {
-            row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.menu_delete), R.color.brick, () -> {
-                window.dismiss();
-                l.onDelete(post);
-            });
+            m.row(R.drawable.ic_trash, ctx.getString(R.string.menu_delete), true, false, () -> l.onDelete(post));
         } else {
-            row(b, ctx, R.drawable.ic_flag, ctx.getString(R.string.menu_report_post), R.color.text_primary, () -> {
-                window.dismiss();
-                l.onReportPost(post);
-            });
+            m.row(R.drawable.ic_flag, ctx.getString(R.string.menu_report_post), false, false, () -> l.onReportPost(post));
             if (alias != null && !alias.isEmpty()) {
-                row(b, ctx, R.drawable.ic_user, ctx.getString(R.string.menu_report_user, alias), R.color.text_primary, () -> {
-                    window.dismiss();
-                    l.onReportUser(post, alias);
-                });
-                row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick, () -> {
-                    window.dismiss();
-                    in.mohammad.ramiz.confess.ui.people.BlockFlow.confirm(ctx, alias, () -> l.onBlocked(alias));
-                });
+                m.row(R.drawable.ic_user, ctx.getString(R.string.menu_report_user, alias), false, false,
+                        () -> l.onReportUser(post, alias));
+                m.row(R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), true, false,
+                        () -> BlockFlow.confirm(ctx, alias, post.author.avatar, () -> l.onBlocked(alias)));
             }
         }
-        place(anchor, b, window);
+        m.show(anchor, false);
     }
 
     public static void showPerson(@NonNull View anchor, @NonNull String alias, boolean blocked,
                                   @NonNull PersonListener l) {
         Context ctx = anchor.getContext();
-        PopupPostMenuBinding b = PopupPostMenuBinding.inflate(LayoutInflater.from(ctx));
-        PopupWindow window = new PopupWindow(b.getRoot(),
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        window.setOutsideTouchable(true);
-        window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
-        window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));
-        row(b, ctx, R.drawable.ic_flag, ctx.getString(R.string.menu_report_user, alias), R.color.text_primary, () -> {
-            window.dismiss();
-            l.onReportUser(alias);
-        });
-        if (blocked) {
-            row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_unblock_user, alias), R.color.text_primary, () -> {
-                window.dismiss();
-                l.onUnblock(alias);
-            });
-        } else {
-            row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick, () -> {
-                window.dismiss();
-                l.onBlock(alias);
-            });
-        }
-        place(anchor, b, window);
+        MenuCard m = new MenuCard(ctx);
+        m.row(R.drawable.ic_flag, ctx.getString(R.string.menu_report_user, alias), false, false, () -> l.onReportUser(alias));
+        if (blocked) m.row(R.drawable.ic_ban, ctx.getString(R.string.menu_unblock_user, alias), false, false, () -> l.onUnblock(alias));
+        else m.row(R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), true, false, () -> l.onBlock(alias));
+        m.show(anchor, false);
     }
 
-    /** mine → Delete · on my confession → Delete + Report + Block · otherwise → Report + Block. */
+    /** mine → Delete · on my confession → Report + Block + Delete · otherwise → Report + Block. */
     public static void showResponse(@NonNull View anchor, @NonNull String alias, boolean mine, boolean canDelete,
                                     @NonNull ResponseListener l) {
         Context ctx = anchor.getContext();
-        PopupPostMenuBinding b = PopupPostMenuBinding.inflate(LayoutInflater.from(ctx));
-        PopupWindow window = new PopupWindow(b.getRoot(),
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        window.setOutsideTouchable(true);
-        window.setElevation(ctx.getResources().getDisplayMetrics().density * 12);
-        window.setAnimationStyle(R.style.Animation_Confess_Popup);
-        window.setBackgroundDrawable(ContextCompat.getDrawable(ctx, R.drawable.bg_popup_menu));
-        if (canDelete) {
-            row(b, ctx, R.drawable.ic_trash, ctx.getString(R.string.response_delete), R.color.brick, () -> {
-                window.dismiss();
-                l.onDelete();
-            });
-        }
+        MenuCard m = new MenuCard(ctx);
         if (!mine) {
-            row(b, ctx, R.drawable.ic_flag, ctx.getString(R.string.menu_report_response), R.color.text_primary, () -> {
-                window.dismiss();
-                l.onReport();
-            });
+            m.row(R.drawable.ic_flag, ctx.getString(R.string.menu_report_response), false, false, l::onReport);
             if (!alias.isEmpty()) {
-                row(b, ctx, R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), R.color.brick, () -> {
-                    window.dismiss();
-                    l.onBlock(alias);
-                });
+                m.row(R.drawable.ic_ban, ctx.getString(R.string.menu_block_user, alias), true, false, () -> l.onBlock(alias));
             }
         }
-        place(anchor, b, window);
-    }
-
-    private static void place(@NonNull View anchor, @NonNull PopupPostMenuBinding b, @NonNull PopupWindow window) {
-        Context ctx = anchor.getContext();
-        // Right-align to the ⋯; flip above it when the bottom of the screen is too close.
-        b.getRoot().measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        int w = b.getRoot().getMeasuredWidth(), h = b.getRoot().getMeasuredHeight();
-        Rect visible = new Rect();
-        anchor.getWindowVisibleDisplayFrame(visible);
-        int[] loc = new int[2];
-        anchor.getLocationOnScreen(loc);
-        int gap = Math.round(ctx.getResources().getDisplayMetrics().density * 4);
-        int x = anchor.getWidth() - w;
-        boolean below = loc[1] + anchor.getHeight() + gap + h <= visible.bottom;
-        int y = below ? gap : -(anchor.getHeight() + h + gap);
-        Haptics.tick(ctx);
-        window.showAsDropDown(anchor, x, y);
-    }
-
-    private static void row(@NonNull PopupPostMenuBinding parent, @NonNull Context ctx, @DrawableRes int icon,
-                            @NonNull String label, @ColorRes int color, @NonNull Runnable onClick) {
-        ItemPopupRowBinding r = ItemPopupRowBinding.inflate(LayoutInflater.from(ctx), parent.rows, false);
-        int c = ContextCompat.getColor(ctx, color);
-        r.icon.setImageResource(icon);
-        r.icon.setImageTintList(ColorStateList.valueOf(c));
-        r.label.setText(label);
-        r.label.setTextColor(c);
-        r.getRoot().setContentDescription(label);
-        r.getRoot().setOnClickListener(v -> onClick.run());
-        parent.rows.addView(r.getRoot());
+        if (canDelete) m.row(R.drawable.ic_trash, ctx.getString(R.string.response_delete), true, false, l::onDelete);
+        m.show(anchor, false);
     }
 }

@@ -5,19 +5,11 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Outline;
-import android.graphics.Paint;
-import android.graphics.RadialGradient;
-import android.graphics.Shader;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.view.ViewOutlineProvider;
-import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -31,25 +23,25 @@ import org.maplibre.android.snapshotter.MapSnapshotter;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import in.mohammad.ramiz.confess.R;
-import in.mohammad.ramiz.confess.data.map.MapRepository;
-import in.mohammad.ramiz.confess.data.model.MapModels;
 
 /**
- * The Me page's Confess Map card: a small, tilted (3D) snapshot of my area in the Confess map style,
- * lying behind the card's row. Made with MapLibre's snapshotter — no live map on the Me page — and
- * kept in the cache for a few hours (one file per state: on / off-or-ghost).
+ * The picture behind the Me page's map and graph card: a tilted night view of my area in the Confess map
+ * style, cut so that my place lies under the pin (R.dimen.me_city_pin). Made with MapLibre's snapshotter,
+ * so there is no live map on the Me page, and kept in the cache for a few hours.
  *
- * Where: the phone's last coarse position, only if location is already allowed (never asks), and
- * only on this phone (nothing is sent). No position → India from above. My own pin — my avatar in
- * its paper ring, with my mood — sits in the middle only while I'm on the map and not a ghost.
+ * Where: the phone's last coarse position, only if location is already allowed (never asks), and only on
+ * this phone (nothing is sent). Without it there is no picture and the card shows a drawn city instead.
  */
 public final class MapCardPreview {
+
+    public interface Listener {
+        /** On the main thread. */
+        void onPicture(@NonNull Bitmap picture);
+    }
 
     private static final long FRESH_MS = 6 * 60 * 60 * 1000L;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
@@ -58,48 +50,50 @@ public final class MapCardPreview {
     @Nullable private MapSnapshotter snapshotter;
     private boolean released;
 
-    /** Rounded clip for the card (the snapshot must not poke out of the corners). */
-    public static void roundClip(@NonNull View card, float radiusDp) {
-        float r = radiusDp * card.getResources().getDisplayMetrics().density;
-        card.setOutlineProvider(new ViewOutlineProvider() {
-            @Override public void getOutline(View v, Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r); }
-        });
-        card.setClipToOutline(true);
-    }
-
-    /** Show the cached snapshot right away (if any), and make a fresh one when it's stale. */
-    public void load(@NonNull ImageView into) {
-        Context ctx = into.getContext().getApplicationContext();
-        MapModels.Settings s = MapRepository.cached();
-        boolean live = s.enabled && !s.ghost;
-        // v2: the colour style + my avatar pin (old snapshots are simply not used any more).
-        File file = new File(ctx.getCacheDir(), live ? "map_card_on_v2.png" : "map_card_off_v2.png");
-        boolean fresh = file.exists() && System.currentTimeMillis() - file.lastModified() < FRESH_MS;
-        if (file.exists()) {
+    /**
+     * The kept picture right away (if there is one), and a fresh one when it's old. {@code box} gives the width.
+     * False if there is nothing to show: location isn't allowed, or the phone doesn't know where it is.
+     */
+    public boolean load(@NonNull View box, @NonNull Listener to) {
+        Context ctx = box.getContext().getApplicationContext();
+        if (!allowed(ctx)) return false;
+        File file = new File(ctx.getCacheDir(), "map_card_v3.webp");
+        boolean kept = file.exists();
+        if (kept) {
             IO.execute(() -> {
                 Bitmap bm = BitmapFactory.decodeFile(file.getAbsolutePath());
-                if (bm != null) MAIN.post(() -> show(into, bm, false));
+                if (bm != null) MAIN.post(() -> { if (!released) to.onPicture(bm); });
+            });
+        } else {
+            IO.execute(() -> {                               // the pictures of the old, separate map card
+                for (String old : new String[]{"map_card_on.png", "map_card_off.png", "map_card_on_v2.png", "map_card_off_v2.png"}) {
+                    //noinspection ResultOfMethodCallIgnored
+                    new File(ctx.getCacheDir(), old).delete();
+                }
             });
         }
-        if (fresh) return;
-        into.post(() -> {
-            if (released || into.getWidth() == 0 || into.getHeight() == 0) return;
-            snap(ctx, into, file, live);
+        if (kept && System.currentTimeMillis() - file.lastModified() < FRESH_MS) return true;
+        Location here = lastPlace(ctx);
+        if (here == null) return kept;
+        box.post(() -> {
+            if (!released && box.getWidth() > 0) snap(ctx, box.getWidth(), here, file, to);
         });
+        return true;
     }
 
-    private void snap(@NonNull Context ctx, @NonNull ImageView into, @NonNull File file, boolean live) {
+    private void snap(@NonNull Context ctx, int widthPx, @NonNull Location here, @NonNull File file, @NonNull Listener to) {
         float d = ctx.getResources().getDisplayMetrics().density;
-        int w = Math.round(into.getWidth() / d), h = Math.round(into.getHeight() / d);
-        Location here = lastPlace(ctx);
-        CameraPosition cam = here != null
-                ? new CameraPosition.Builder().target(new LatLng(here.getLatitude(), here.getLongitude()))
-                    .zoom(12.2).tilt(58).bearing(-18).build()
-                : new CameraPosition.Builder().target(new LatLng(22.5, 79.0)).zoom(3.4).tilt(40).build();
+        int cardH = ctx.getResources().getDimensionPixelSize(R.dimen.me_city_map);
+        int pin = ctx.getResources().getDimensionPixelSize(R.dimen.me_city_pin);
+        // The snapshotter puts the place in the middle: take a taller picture and cut its top off.
+        int tall = 2 * Math.max(pin, cardH - pin);
+        CameraPosition cam = new CameraPosition.Builder()
+                .target(new LatLng(here.getLatitude(), here.getLongitude()))
+                .zoom(14.6).tilt(56).bearing(-17).build();
         try {
             MapLibre.getInstance(ctx);
-            MapSnapshotter.Options o = new MapSnapshotter.Options(w, h)
-                    .withStyleBuilder(new Style.Builder().fromJson(styleJson(ctx)))
+            MapSnapshotter.Options o = new MapSnapshotter.Options(Math.round(widthPx / d), Math.round(tall / d))
+                    .withStyleBuilder(new Style.Builder().fromJson(MapPinArt.styleJson(ctx)))
                     .withCameraPosition(cam)
                     .withPixelRatio(d)
                     .withLogo(false);
@@ -107,52 +101,28 @@ public final class MapCardPreview {
             snapshotter = new MapSnapshotter(ctx, o);
             snapshotter.start(snapshot -> {
                 if (released) return;
-                Bitmap bm = decorate(ctx, snapshot.getBitmap(), live && here != null);
-                show(into, bm, true);
+                Bitmap all = snapshot.getBitmap();
+                int top = Math.max(0, all.getHeight() / 2 - pin);
+                int h = Math.min(cardH, all.getHeight() - top);
+                if (h <= 0) return;
+                Bitmap bm = Bitmap.createBitmap(all, 0, top, all.getWidth(), h);
+                to.onPicture(bm);
                 IO.execute(() -> {
                     try (FileOutputStream out = new FileOutputStream(file)) {
-                        bm.compress(Bitmap.CompressFormat.PNG, 100, out);
+                        bm.compress(Bitmap.CompressFormat.WEBP_LOSSY, 88, out);
                     } catch (Exception ignored) { }
                 });
             }, error -> { });
         } catch (Exception ignored) { }
     }
 
-    /** My glow in the middle (when I'm on the map) + the map credit in a corner. */
-    @NonNull
-    private static Bitmap decorate(@NonNull Context ctx, @NonNull Bitmap src, boolean me) {
-        Bitmap bm = src.copy(Bitmap.Config.ARGB_8888, true);
-        Canvas c = new Canvas(bm);
-        float d = ctx.getResources().getDisplayMetrics().density;
-        int amber = ContextCompat.getColor(ctx, R.color.amber);
-        if (me) {
-            // My pin, as on the live map: avatar in a paper ring on an amber glow (+ my mood).
-            float cx = bm.getWidth() / 2f, cy = bm.getHeight() * 0.42f;
-            in.mohammad.ramiz.confess.data.model.Me who =
-                    in.mohammad.ramiz.confess.data.session.SessionManager.get().cachedMe();
-            MapModels.Settings s = MapRepository.cached();
-            Bitmap pin = MapPinArt.bitmap(ctx, who != null ? who.avatar : null, who != null ? who.alias : null,
-                    s.mood, true, 76);
-            c.drawBitmap(pin, cx - pin.getWidth() / 2f, cy - pin.getHeight() / 2f, null);
-        }
-        Paint credit = new Paint(Paint.ANTI_ALIAS_FLAG);
-        credit.setColor(Color.argb(110, 255, 255, 255));
-        credit.setTextSize(8 * d);
-        credit.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("© OpenStreetMap", bm.getWidth() - 10 * d, 14 * d, credit);
-        return bm;
-    }
-
-    private static void show(@NonNull ImageView into, @NonNull Bitmap bm, boolean fade) {
-        into.setImageBitmap(bm);
-        if (into.getAlpha() >= 1f || !fade) { into.setAlpha(1f); return; }
-        into.animate().alpha(1f).setDuration(450).start();
+    private static boolean allowed(@NonNull Context ctx) {
+        return ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     @Nullable
     private static Location lastPlace(@NonNull Context ctx) {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION)
-                != PackageManager.PERMISSION_GRANTED) return null;
         LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
         if (lm == null) return null;
         Location best = null;
@@ -165,14 +135,12 @@ public final class MapCardPreview {
         return best;
     }
 
-    @NonNull
-    private static String styleJson(@NonNull Context ctx) {
-        return MapPinArt.styleJson(ctx);
-    }
-
-    /** Stop any snapshot in flight (the page is going away). */
+    /** Stop any picture in the making (the page is going away). */
     public void release() {
         released = true;
-        if (snapshotter != null) { snapshotter.cancel(); snapshotter = null; }
+        if (snapshotter != null) {
+            snapshotter.cancel();
+            snapshotter = null;
+        }
     }
 }

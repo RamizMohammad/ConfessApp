@@ -20,7 +20,6 @@ import androidx.core.graphics.ColorUtils;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -41,6 +40,7 @@ import in.mohammad.ramiz.confess.letty.Fmt;
 import in.mohammad.ramiz.confess.letty.android.LettyRuntime;
 import in.mohammad.ramiz.confess.letty.android.Screens;
 import androidx.fragment.app.Fragment;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.compose.ComposeActivity;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
@@ -409,7 +409,7 @@ public class LettyFragment extends Fragment {
         String id = Drafts.get(requireContext()).save(me == null ? null : me.id, null, text, true);
         Intent i = new Intent(requireContext(), ComposeActivity.class);
         if (id != null) i.putExtra(ComposeActivity.EXTRA_DRAFT_ID, id);
-        startActivity(i);
+        startActivity(i, in.mohammad.ramiz.confess.ui.nav.Nav.composeAnimation(requireContext()).toBundle());
     }
 
     private void toggleRead(String text) {
@@ -431,7 +431,7 @@ public class LettyFragment extends Fragment {
                     @Override public void onError(String id) { ui(() -> b.draftRead.setText(R.string.letty_draft_read)); }
                 });
                 if (!ttsReady) {
-                    if (b != null) Snackbar.make(b.getRoot(), R.string.letty_tts_missing, Snackbar.LENGTH_SHORT).show();
+                    if (b != null) Note.bad(b.getRoot(), R.string.letty_tts_missing, Snackbar.LENGTH_SHORT).show();
                     return;
                 }
                 speak(text);
@@ -451,20 +451,17 @@ public class LettyFragment extends Fragment {
     private void pickPersona() {
         if (runtime == null) return;
         List<Fmt.Persona> list = new ArrayList<>(runtime.personas.values());
-        String[] names = new String[list.size()];
-        for (int i = 0; i < names.length; i++) {
-            Fmt.Persona p = list.get(i);
-            names[i] = p.relation == null || p.relation.isEmpty() ? p.name : p.name + " · " + p.relation;
+        String now = b.persona.getText() == null ? "" : b.persona.getText().toString();
+        in.mohammad.ramiz.confess.ui.components.ChoiceSheet sheet =
+                in.mohammad.ramiz.confess.ui.components.ChoiceSheet.with(requireContext()).title(R.string.letty_pick_persona);
+        for (Fmt.Persona p : list) {
+            sheet.option(R.drawable.ic_user, p.name, p.relation == null || p.relation.isEmpty() ? null : p.relation,
+                    now.equals(getString(R.string.letty_persona, p.name)), () -> {
+                        worker.execute(() -> runtime.setPersona(p.id));
+                        if (b != null) b.persona.setText(getString(R.string.letty_persona, p.name));
+                    });
         }
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.letty_pick_persona)
-                .setItems(names, (d, which) -> {
-                    Fmt.Persona p = list.get(which);
-                    worker.execute(() -> runtime.setPersona(p.id));
-                    b.persona.setText(getString(R.string.letty_persona, p.name));
-                })
-                .setNeutralButton(R.string.letty_new_chat, (d, w) -> newChat())
-                .show();
+        sheet.command(R.drawable.ic_refresh, R.string.letty_new_chat, this::newChat).show();
     }
 
     private void newChat() {

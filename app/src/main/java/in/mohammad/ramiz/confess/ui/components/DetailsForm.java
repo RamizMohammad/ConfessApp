@@ -17,6 +17,7 @@ import java.time.Period;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
+import java.util.function.Consumer;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.databinding.ViewDetailsFormBinding;
@@ -138,22 +139,28 @@ public final class DetailsForm {
 
     private void pickDob() {
         if (dobLocked || activity.getSupportFragmentManager().isStateSaved()) return;
-        LocalDate start = dob != null ? dob : LocalDate.now(ZoneOffset.UTC).minusYears(21);
+        pickBirthday(activity, dob, day -> {
+            dob = day;
+            b.dobInput.setText(SHOW.format(dob));
+            b.dobLayout.setError(dobValid() ? null : activity.getString(R.string.details_under_18));
+            changed();
+        });
+    }
+
+    /** The date picker for a birthday. Typing one beats scrolling years. */
+    public static void pickBirthday(@NonNull FragmentActivity activity, @Nullable LocalDate now, @NonNull Consumer<LocalDate> picked) {
+        if (activity.getSupportFragmentManager().isStateSaved()) return;
+        LocalDate start = now != null ? now : LocalDate.now(ZoneOffset.UTC).minusYears(21);
         MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
                 .setTitleText(R.string.details_dob_pick)
                 .setSelection(start.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
-                .setInputMode(MaterialDatePicker.INPUT_MODE_TEXT)          // typing a birthday beats scrolling years
+                .setInputMode(MaterialDatePicker.INPUT_MODE_TEXT)
                 .setCalendarConstraints(new CalendarConstraints.Builder()
                         .setOpenAt(start.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli())
                         .setValidator(DateValidatorPointBackward.now())
                         .build())
                 .build();
-        picker.addOnPositiveButtonClickListener(ms -> {
-            dob = Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate();
-            b.dobInput.setText(SHOW.format(dob));
-            b.dobLayout.setError(dobValid() ? null : activity.getString(R.string.details_under_18));
-            changed();
-        });
+        picker.addOnPositiveButtonClickListener(ms -> picked.accept(Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate()));
         picker.show(activity.getSupportFragmentManager(), "dob");
     }
 
@@ -162,12 +169,18 @@ public final class DetailsForm {
                 .icon(R.drawable.ic_help)
                 .title(title)
                 .body(body)
+                .single()
                 .primary(R.string.details_got_it, ConfessDialog::dismiss)
                 .show();
     }
 
     private void changed() {
         if (onChange != null) onChange.run();
+    }
+
+    /** 18 or older. */
+    public static boolean grownUp(@NonNull LocalDate dob) {
+        return age(dob) >= MIN_AGE;
     }
 
     private static int age(@NonNull LocalDate dob) {

@@ -3,11 +3,6 @@
 <resources>
     <string name="detail_title">चिट्ठी</string>
     <string name="cd_share">शेयर करें</string>
-    <string name="detail_felt_count">%1$s ने महसूस किया</string>
-    <plurals name="detail_responses">
-        <item quantity="one">%1$s जवाब</item>
-        <item quantity="other">%1$s जवाब</item>
-    </plurals>
     <string name="detail_responses_header">जवाब (%1$s)</string>
     <string name="detail_responses_order">पुराने पहले</string>
     <string name="detail_gone_title">यह कन्फ़ेशन अब नहीं है।</string>

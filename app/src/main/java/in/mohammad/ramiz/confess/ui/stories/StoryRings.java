@@ -85,8 +85,9 @@ public final class StoryRings {
         listeners.remove(l);
     }
 
-    /** Open just this person's stories. False when they have none live. */
-    public static boolean open(@NonNull Context ctx, @Nullable String alias) {
+    /** Open just this person's stories, out of the avatar that was tapped. False when they have none live. */
+    public static boolean open(@NonNull android.view.View ring, @Nullable String alias) {
+        Context ctx = ring.getContext();
         if (state(alias) == NONE) return false;
         List<StoryGroup> groups = StoryTrayCache.get();
         String k = key(alias);
@@ -94,7 +95,7 @@ public final class StoryRings {
             StoryGroup g = groups.get(i);
             if (g != null && g.author != null && g.author.alias != null && key(g.author.alias).equals(k)
                     && g.stories != null && !g.stories.isEmpty()) {
-                Nav.storiesOf(ctx, i);
+                Nav.storiesOf(ctx, i, StoryOrigin.of(ring));
                 return true;
             }
         }

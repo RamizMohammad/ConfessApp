@@ -10,7 +10,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
+    android:background="@drawable/bg_page_quiet"
     android:orientation="vertical">
 
     <!-- Top bar: back · ✉ LETTER · report/delete (share is off for now) -->
@@ -63,9 +63,9 @@
                 style="@style/Widget.Confess.IconButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="@string/cd_report_menu"
+                android:contentDescription="@string/cd_card_more"
                 android:enabled="false"
-                app:icon="@drawable/ic_flag"
+                app:icon="@drawable/ic_more"
                 app:iconSize="22dp" />
         </LinearLayout>
     </FrameLayout>
@@ -195,7 +195,7 @@
                 android:layout_height="@dimen/icon_size_sm"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_alert"
-                app:tint="@color/brick" />
+                app:tint="@color/brick_text" />
 
             <TextView
                 android:id="@+id/noticeText"

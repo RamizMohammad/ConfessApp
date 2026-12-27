@@ -1,323 +1,499 @@
 package in.mohammad.ramiz.confess.ui.settings;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.InputType;
-import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
-import androidx.annotation.DrawableRes;
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
-import androidx.appcompat.app.AlertDialog;
+import androidx.core.graphics.Insets;
+import androidx.core.view.OneShotPreDrawListener;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.widget.NestedScrollView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 
-import in.mohammad.ramiz.confess.BuildConfig;
 import in.mohammad.ramiz.confess.R;
-import in.mohammad.ramiz.confess.core.Haptics;
-import in.mohammad.ramiz.confess.core.LockPrefs;
 import in.mohammad.ramiz.confess.core.push.Push;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
-import in.mohammad.ramiz.confess.data.drafts.Drafts;
 import in.mohammad.ramiz.confess.data.api.ApiException;
-import in.mohammad.ramiz.confess.data.api.ErrorCode;
+import in.mohammad.ramiz.confess.data.drafts.Drafts;
+import in.mohammad.ramiz.confess.data.locale.AppLanguage;
 import in.mohammad.ramiz.confess.data.model.Me;
-import in.mohammad.ramiz.confess.data.repo.ActivityRepository;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
+import in.mohammad.ramiz.confess.data.theme.ThemeTokens;
 import in.mohammad.ramiz.confess.databinding.ActivitySettingsBinding;
-import in.mohammad.ramiz.confess.databinding.DialogTextInputBinding;
-import in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding;
-import in.mohammad.ramiz.confess.ui.auth.Biometrics;
 import in.mohammad.ramiz.confess.ui.auth.GoogleAuth;
+import in.mohammad.ramiz.confess.ui.avatar.AvatarStudioActivity;
+import in.mohammad.ramiz.confess.ui.avatar.ConmojiActivity;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.base.Router;
-import in.mohammad.ramiz.confess.ui.dev.DesignCheckActivity;
-import in.mohammad.ramiz.confess.ui.entry.GuidelinesActivity;
-import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Say;
+import in.mohammad.ramiz.confess.ui.dm.WhispersPage;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * S12 · Settings. Old: the 8-button grid in ProfileFragment + UpdatePassBio.
+ * Settings: a room at night ({@link RoomView}) with the pages over it ({@link RoomPage}). It's one screen, so that one
+ * can walk up to the lamp, the door or the bell and back again:
  *
- *  (card)          my aura + alias → edit profile
- *  Appearance      → paper / text tone, bursts, Me page            (AppearanceActivity)
- *  Bottom bar      → tab order, floating / docked, glass / solid   (NavBarSettingsActivity)
- *  Notifications   push on/off (server) · which kinds
- *  Lock & privacy  → password, auto-lock, fingerprint, private screen (SecurityActivity)
- *  People          blocked people
- *  Support         request a feature · guidelines · privacy policy
- *  Account         sign out · delete account (type your alias to confirm)
+ *   {@link MainPage}      me, every row with how it's set, sign out, delete my account
+ *   {@link LookPage}      the lamp and the paper      {@link BarPage}        the phone
+ *   {@link LockPage}      the door                    {@link WhispersPage}   the candle
+ *   {@link BellPage}      the bell                    {@link HelpPage}       Letty
+ *   {@link BookPage}      the books on the shelf      {@link LanguagePage}   the window
+ *   {@link PicturePage}   my picture on the wall
  *
- * Rows that open a screen show where things stand ("On · fingerprint", "Dimmed · Slider").
+ * Other screens, pushes and links open one page straight away: AppearanceActivity, SecurityActivity,
+ * NotificationSettingsActivity, NavBarSettingsActivity, MessageSettingsActivity, LanguageActivity and EditProfileActivity are this
+ * screen, starting there ({@link #opensAt}); Back leaves it. SettingsFind looks for a setting by its name.
  */
 public class SettingsActivity extends BaseActivity {
 
+    /** The Confess website: privacy policy, guidelines, child safety, delete account. */
+    public static final String WEBSITE_URL = "https://www.confessapp.in/";
+
+    private static final String STATE_PAGE = "room_page", STATE_SCROLL = "room_scroll";
+    /** The room is gone when the rows are scrolled this far; how high the title's line is. */
+    private static final float GONE = 170, BAR = 48;
+    private static final long LEAVES = 140;
+
     private ActivitySettingsBinding b;
+    private final RoomPage[] pages = new RoomPage[10];
     private final UserRepository users = new UserRepository();
     @Nullable private Me me;
-    private boolean busy;
+    @Nullable private SettingsFind find;
+    private int now, top, foot, keys;
+    private float dp;
+    private boolean ready, resumed;
+
+    /** Asked for by the bell's page; they have to be known before the screen starts. */
+    final ActivityResultLauncher<Intent> phoneSound = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+            r -> ((BellPage) page(RoomView.BELL)).phonePicked(r));
+    final ActivityResultLauncher<String[]> soundFile = registerForActivityResult(new ActivityResultContracts.OpenDocument(),
+            f -> ((BellPage) page(RoomView.BELL)).filePicked(f));
+    /** A face made in the avatar studio, or from a photo. */
+    final ActivityResultLauncher<Intent> studio = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+            r -> made(r, AvatarStudioActivity.EXTRA_SPEC));
+    final ActivityResultLauncher<Intent> conmoji = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+            r -> made(r, ConmojiActivity.EXTRA_SPEC));
+
+    private void made(@NonNull ActivityResult r, @NonNull String key) {
+        String face = r.getResultCode() != RESULT_OK || r.getData() == null ? null : r.getData().getStringExtra(key);
+        if (AvatarSpec.isSpec(face)) ((PicturePage) page(RoomView.PICTURE)).made(face);
+    }
+
+    private final OnBackPressedCallback inside = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() {
+            if (find != null && find.isOpen()) find.close();
+            else if (page(now).holds()) page(now).askToLeave(SettingsActivity.this::leave);
+            else leave();
+        }
+    };
+
+    /** To the page it started with, or away. */
+    void leave() {
+        if (now != opensAt()) go(opensAt());
+        else finish();
+    }
+
+    /** The page it starts with, and leaves from. */
+    protected int opensAt() {
+        return RoomView.MAIN;
+    }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
         b = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        EdgeInsets.padTop(b.topBar);
-        EdgeInsets.padBottom(b.scroll, false);
+        dp = getResources().getDisplayMetrics().density;
+        getOnBackPressedDispatcher().addCallback(this, inside);
+        // Rows of every page have the same names inside; each page fills itself
+        b.pages.setSaveFromParentEnabled(false);
+        b.front.setSaveFromParentEnabled(false);
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        b.find.setOnClickListener(v -> {
+            if (find == null) find = new SettingsFind(this, b.root);
+            find.open();
+        });
+        ViewCompat.setOnApplyWindowInsetsListener(b.root, (v, all) -> {
+            Insets bars = all.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            if (top != bars.top || foot != bars.bottom) {
+                top = bars.top;
+                foot = bars.bottom;
+                place();
+            }
+            int tall = all.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            if (keys != tall) {
+                keys = tall;
+                if (ready) page(now).keyboard(tall);
+            }
+            return all;
+        });
+        b.root.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
+            if (r - l != or - ol) v.post(this::place);
+        });
 
-        SettingRows.setup(b.appearance, R.drawable.ic_eye, R.string.settings_appearance_row);
-        SettingRows.setup(b.language, R.drawable.ic_globe, R.string.settings_language_row);
-        SettingRows.chevron(b.language);
-        b.language.row.setOnClickListener(v -> startActivity(new android.content.Intent(this, LanguageActivity.class)));
-        SettingRows.setup(b.navBar, R.drawable.ic_dock, R.string.settings_navbar);
-        SettingRows.subtitle(b.navBar, R.string.settings_navbar_row_sub);
-        SettingRows.setup(b.reading, R.drawable.ic_book_open, R.string.settings_reading_row);
-        SettingRows.setup(b.push, R.drawable.ic_bell, R.string.settings_push);
-        SettingRows.setup(b.pushSystem, R.drawable.ic_settings, R.string.settings_notif_types);
-        SettingRows.setup(b.security, R.drawable.ic_lock, R.string.settings_security_row);
-        SettingRows.setup(b.devices, R.drawable.ic_smartphone, R.string.devices_row);
-        SettingRows.subtitle(b.devices, R.string.devices_row_sub);
-        SettingRows.setup(b.blocked, R.drawable.ic_ban, R.string.blocked_title);
-        SettingRows.setup(b.messagesRow, R.drawable.ic_chats, R.string.dm_settings_title);
-        SettingRows.subtitle(b.messagesRow, R.string.dm_settings_row_sub);
-        // Check for updates (Google Play) · Rate Confess (its Play Store page)
-        SettingRows.setup(b.updates, R.drawable.ic_refresh, R.string.update_row);
-        SettingRows.chevron(b.updates);
-        SettingRows.value(b.updates, getString(R.string.update_row_value, BuildConfig.VERSION_NAME));
-        b.updates.row.setOnClickListener(v -> in.mohammad.ramiz.confess.core.AppUpdates.checkNow(this, b.getRoot()));
-        SettingRows.setup(b.rate, R.drawable.ic_star, R.string.rate_row);
-        SettingRows.chevron(b.rate);
-        SettingRows.subtitle(b.rate, R.string.rate_row_sub);
-        b.rate.row.setOnClickListener(v -> in.mohammad.ramiz.confess.core.RateApp.openStore(this));
-        SettingRows.setup(b.tour, R.drawable.ic_sliders, R.string.settings_tour);
-        SettingRows.chevron(b.tour);
-        SettingRows.subtitle(b.tour, R.string.settings_tour_sub);
-        b.tour.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.tour.Tour.open(this));
-        SettingRows.setup(b.whatsNew, R.drawable.ic_sparkles, R.string.drawer_whats_new);
-        SettingRows.chevron(b.whatsNew);
-        SettingRows.value(b.whatsNew, getString(R.string.whatsnew_version, BuildConfig.VERSION_NAME));
-        b.whatsNew.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.whatsnew.WhatsNewActivity.open(this, true));
-        // Letty (beta): internal test builds only (LETTY_BETA=true in secrets.properties)
-        // (release builds show "coming soon" on the Letty tab instead: NavBar.lettyReal)
-        boolean letty = in.mohammad.ramiz.confess.ui.home.NavBar.lettyReal();
-        b.lettyGroup.setVisibility(letty ? android.view.View.VISIBLE : android.view.View.GONE);
-        if (letty) {
-            SettingRows.setup(b.letty, R.drawable.ic_chats, R.string.letty_row);
-            SettingRows.chevron(b.letty);
-            SettingRows.subtitle(b.letty, R.string.letty_row_sub);
-            b.letty.row.setOnClickListener(v -> startActivity(
-                    new android.content.Intent(this, in.mohammad.ramiz.confess.ui.letty.LettyActivity.class)));
+        now = state == null ? opensAt() : state.getInt(STATE_PAGE, opensAt());
+        me = SessionManager.get().cachedMe();
+        boolean dark = ThemeTokens.superDark();
+        b.room.setDark(dark, false);
+        b.room.setTone(in.mohammad.ramiz.confess.ui.components.PaperTone.get(this) / 100f);
+        if (me != null) {
+            b.room.setFace(me.avatar);
+            b.room.setLocked(me.hasPassword, false);
+            b.room.setQuiet(!me.pushEnabled, false);
         }
-        SettingRows.setup(b.feature, R.drawable.ic_lightbulb, R.string.settings_feature);
-        SettingRows.setup(b.bugReport, R.drawable.ic_bug, R.string.settings_bug);
-        SettingRows.setup(b.guidelines, R.drawable.ic_shield, R.string.settings_guidelines);
-        SettingRows.setup(b.privacy, R.drawable.ic_lock, R.string.settings_privacy_policy);
-        SettingRows.setup(b.signOut, R.drawable.ic_log_out, R.string.settings_sign_out);
-        SettingRows.setup(b.deleteAccount, R.drawable.ic_trash, R.string.settings_delete_title);
-
-        SettingRows.toggle(b.push);
-        for (in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding r : new in.mohammad.ramiz.confess.databinding.ViewSettingRowBinding[]{
-                b.appearance, b.navBar, b.reading, b.pushSystem, b.security, b.devices, b.messagesRow, b.blocked, b.feature, b.bugReport, b.guidelines, b.privacy}) {
-            SettingRows.chevron(r);
+        RoomPage first = page(now);
+        if (state != null) first.again(state);
+        b.room.go(now, false);
+        first.showFront(true, false);
+        b.title.setText(SettingsFind.title(now));
+        search(now, false);
+        ready = true;
+        backs();
+        // The room is dark when one comes in; then the lamp goes on and the rows come up
+        if (state == null && Motion.enabled()) {
+            boolean lamp = now == RoomView.MAIN && !dark;
+            boolean far = now == RoomView.PICTURE;                 // the last steps to the picture are walked
+            if (lamp) b.room.setLamp(false, false);
+            if (far) b.room.near(now);
+            OneShotPreDrawListener.add(b.root, () -> {
+                if (far) b.room.go(now, true);
+                first.enter(true, LEAVES);
+                if (lamp) b.room.postDelayed(() -> b.room.setLamp(true, true), 380);
+            });
+        } else {
+            first.enter(false, 0);
         }
-        SettingRows.subtitle(b.appearance, R.string.settings_appearance_sub);
-        SettingRows.subtitle(b.reading, R.string.settings_reading_sub);
-        SettingRows.subtitle(b.push, R.string.settings_push_sub);
-        SettingRows.subtitle(b.pushSystem, R.string.settings_notif_types_sub);
-        SettingRows.subtitle(b.security, R.string.settings_security_sub);
-        SettingRows.subtitle(b.feature, R.string.settings_feature_sub);
-        SettingRows.subtitle(b.bugReport, R.string.settings_bug_sub);
-        SettingRows.subtitle(b.deleteAccount, R.string.settings_delete_row_sub);
-        SettingRows.danger(b.signOut, getColor(R.color.brick));
-        SettingRows.danger(b.deleteAccount, getColor(R.color.brick));
+        if (now == RoomView.MAIN) {
+            AppLanguage.lookUp(this);
+            b.root.postDelayed(ahead, 1300);
+        }
+        if (state != null) {
+            int y = state.getInt(STATE_SCROLL, 0);
+            first.scroll.post(() -> first.scroll.scrollTo(0, y));
+        }
+    }
 
-        b.profileCard.setOnClickListener(v -> startActivity(new Intent(this, EditProfileActivity.class)));
-        b.appearance.row.setOnClickListener(v -> startActivity(new Intent(this, AppearanceActivity.class)));
-        b.navBar.row.setOnClickListener(v -> startActivity(new Intent(this, NavBarSettingsActivity.class)));
-        b.reading.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.books.reader.ReaderSettingsSheet.show(this,
-                in.mohammad.ramiz.confess.ui.books.reader.ReaderPrefs.load(this),
-                new in.mohammad.ramiz.confess.ui.books.reader.ReaderSettingsSheet.Listener() {
-                    @Override public void onLayout() { renderReading(); }
-                }));
-        b.security.row.setOnClickListener(v -> startActivity(new Intent(this, SecurityActivity.class)));
-        b.devices.row.setOnClickListener(v -> startActivity(new Intent(this, DevicesActivity.class)));
-        b.push.row.setOnClickListener(v -> onPushTapped());
-        b.pushSystem.row.setOnClickListener(v -> startActivity(new Intent(this, NotificationSettingsActivity.class)));
-        b.messagesRow.row.setOnClickListener(v -> in.mohammad.ramiz.confess.ui.nav.Nav.messageSettings(this));
-        b.blocked.row.setOnClickListener(v -> startActivity(
-                new Intent(this, in.mohammad.ramiz.confess.ui.people.BlockedActivity.class)));
-        b.feature.row.setOnClickListener(v -> startActivity(new Intent(this, FeatureRequestActivity.class)));
-        b.bugReport.row.setOnClickListener(v -> startActivity(FeatureRequestActivity.bug(this)));
-        b.guidelines.row.setOnClickListener(v -> startActivity(new Intent(this, GuidelinesActivity.class)
-                .putExtra(GuidelinesActivity.EXTRA_READ_ONLY, true)));
-        b.privacy.row.setOnClickListener(v -> openWeb("privacy"));
-        b.signOut.row.setOnClickListener(v -> confirmSignOut());
-        b.deleteAccount.row.setOnClickListener(v -> confirmDelete());
-
-        b.version.setText(getString(R.string.settings_version, BuildConfig.VERSION_NAME));
-        render(SessionManager.get().cachedMe());
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt(STATE_PAGE, now);
+        out.putInt(STATE_SCROLL, page(now).scroll.getScrollY());
+        page(now).keep(out);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        render(me != null ? me : SessionManager.get().cachedMe());   // back from a sub-screen: new summaries
-        SettingRows.value(b.language, in.mohammad.ramiz.confess.data.locale.AppLanguage.current(this).nativeName);
-        in.mohammad.ramiz.confess.ui.journey.JourneyPill.bind(b.journeyPill, b.journeyText, b.journeyPoints);
+        resumed = true;
+        for (RoomPage p : pages) if (p != null) p.onResume();
         refresh();
     }
 
-    private void refresh() {
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
+    }
+
+    /** My account again from the server: a password set on the next screen, a switch turned on another phone. */
+    public void refresh() {
         users.me(new ApiCallback<Me>() {
-            @Override public void onSuccess(Me m) { render(m); }
+            @Override public void onSuccess(Me m) {
+                if (!isDestroyed()) show(m);
+            }
+
             @Override public void onError(ApiException e) { }
         });
     }
 
-    /** Reading: "19 · Newsreader". */
-    private void renderReading() {
-        in.mohammad.ramiz.confess.ui.books.reader.ReaderPrefs r = in.mohammad.ramiz.confess.ui.books.reader.ReaderPrefs.load(this);
-        SettingRows.value(b.reading, getString(R.string.settings_reading_value, r.sizeSp,
-                getString(in.mohammad.ramiz.confess.ui.components.ReadingFonts.name(r.font))));
-    }
-
-    private void render(@Nullable Me m) {
-        // Appearance: "Bright · Slider" / "Dimmed · Stack"
-        int burst = in.mohammad.ramiz.confess.ui.feed.Bursts.mode(this);
-        String paper = getString(in.mohammad.ramiz.confess.ui.components.PaperTone.get(this) > 0
-                ? R.string.settings_appearance_dimmed : R.string.settings_appearance_bright);
-        String bursts = getString(burst == in.mohammad.ramiz.confess.ui.feed.Bursts.STACK ? R.string.burst_mode_stack
-                : burst == in.mohammad.ramiz.confess.ui.feed.Bursts.SEPARATE ? R.string.burst_mode_separate
-                : R.string.burst_mode_slider);
-        SettingRows.value(b.appearance, paper + " · " + bursts);
-        // Bottom bar: "Floating · Glass 55%" / "Docked · Solid"
-        String place = getString(in.mohammad.ramiz.confess.ui.home.NavBar.floating(this)
-                ? R.string.navbar_style_floating : R.string.navbar_style_attached);
-        SettingRows.value(b.navBar, in.mohammad.ramiz.confess.ui.home.NavBar.material(this)
-                == in.mohammad.ramiz.confess.ui.home.NavBar.MATERIAL_GLASS
-                ? getString(R.string.settings_navbar_value_glass, place,
-                        in.mohammad.ramiz.confess.ui.home.NavBar.glassOpacity(this))
-                : getString(R.string.settings_navbar_value_solid, place));
-        renderReading();
-        if (m == null) return;
+    /** Every page and the room show this. */
+    void show(@NonNull Me m) {
         me = m;
-        b.avatar.setAvatar(m.avatar);
-        b.avatar.setStoryAlias(m.alias);                 // my story ring (green while one is for Close friends)
-        b.alias.setText("@" + m.alias);
-        b.push.toggle.setChecked(m.pushEnabled);
-        // Lock & privacy: "Off" / "On" / "On · fingerprint"
-        SettingRows.value(b.security, !m.hasPassword ? getString(R.string.settings_security_off)
-                : m.biometricEnabled ? getString(R.string.settings_security_on_bio)
-                : getString(R.string.settings_security_on));
+        b.room.setFace(m.avatar);
+        b.room.setLocked(m.hasPassword, resumed);
+        b.room.setQuiet(!m.pushEnabled, resumed);
+        for (RoomPage p : pages) if (p != null) p.render(m);
     }
 
-    // ── Notifications ────────────────────────────────────────────────────────
+    @NonNull
+    public RoomView room() {
+        return b.room;
+    }
 
-    private void onPushTapped() {
-        if (busy || me == null) return;
-        boolean on = !me.pushEnabled;
-        busy = true;
-        b.push.toggle.setChecked(on);
-        Haptics.tick(this);
-        new ActivityRepository().setPushEnabled(on, new ApiCallback<JsonObject>() {
-            @Override public void onSuccess(JsonObject data) {
-                busy = false;
-                say(on ? R.string.push_on_done : R.string.push_off_done);
-                if (on) Push.sync(SettingsActivity.this);
-                refresh();
-            }
-            @Override public void onError(ApiException e) {
-                busy = false;
-                b.push.toggle.setChecked(!on);
-                sayError(e);
-            }
+    /** Where a word said to the person appears (Note). */
+    @NonNull
+    public View root() {
+        return b.root;
+    }
+
+    void applySecure() {
+        applySecureFlag();
+    }
+
+    // ── From page to page ────────────────────────────────────────────────────
+
+    /** The page that's shown. */
+    public int at() {
+        return now;
+    }
+
+    /** Pages are made when they're first needed. */
+    @NonNull
+    private RoomPage page(int id) {
+        RoomPage p = pages[id];
+        if (p != null) return p;
+        switch (id) {
+            case RoomView.LOOK: p = new LookPage(this); break;
+            case RoomView.LOCK: p = new LockPage(this); break;
+            case RoomView.BELL: p = new BellPage(this); break;
+            case RoomView.BAR: p = new BarPage(this); break;
+            case RoomView.WHISPERS: p = new WhispersPage(this); break;
+            case RoomView.HELP: p = new HelpPage(this); break;
+            case RoomView.BOOK: p = new BookPage(this); break;
+            case RoomView.LANGUAGE: p = new LanguagePage(this); break;
+            case RoomView.PICTURE: p = new PicturePage(this); break;
+            default: p = new MainPage(this);
+        }
+        pages[id] = p;
+        p.scroll.setVisibility(View.INVISIBLE);
+        b.pages.addView(p.scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View front = p.front();
+        if (front != null) {
+            front.setVisibility(View.INVISIBLE);
+            b.front.addView(front);
+        }
+        View over = p.over();
+        if (over != null) b.pages.addView(over);
+        RoomPage made = p;
+        p.scroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, ox, oy) -> {
+            if (now == made.id && made.front() == null) fade(y, false);
         });
+        if (me != null) p.render(me);
+        if (resumed) p.onResume();
+        place();
+        return p;
     }
 
-    // ── Account ──────────────────────────────────────────────────────────────
+    /**
+     * The other pages are made while nothing else happens, one at a time, so that a tap only has to walk. Not the
+     * whispers: opening them makes this phone's keys.
+     */
+    private final Runnable ahead = new Runnable() {
+        @Override public void run() {
+            if (isDestroyed() || !resumed) return;
+            for (int id : new int[]{RoomView.LOOK, RoomView.LOCK, RoomView.BELL, RoomView.BAR, RoomView.HELP, RoomView.BOOK, RoomView.LANGUAGE,
+                    RoomView.PICTURE}) {
+                if (pages[id] != null) continue;
+                page(id);
+                b.root.postDelayed(this, 200);
+                return;
+            }
+        }
+    };
 
-    private void confirmSignOut() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.signout_title)
-                .setMessage(R.string.signout_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.signout_confirm, (d, w) -> {
+    /** Walk to a page: its thing comes close, its rows come up. */
+    public void go(int to) {
+        if (!ready || to == now) return;
+        RoomPage from = page(now), next = page(to);
+        now = to;
+        from.leave(true);
+        from.showFront(false, true);
+        if (to != RoomView.MAIN) next.scroll.scrollTo(0, 0);
+        else next.onResume();                                      // how things are set now
+        b.room.go(to, true);
+        next.enter(true, LEAVES);
+        next.showFront(true, true);
+        fade(next.front() == null ? next.scroll.getScrollY() : 0, true);
+        title(SettingsFind.title(to));
+        search(to, true);
+        backs();
+        ViewCompat.setAccessibilityPaneTitle(next.scroll, getString(SettingsFind.title(to)));
+    }
+
+    /** Found by its name. */
+    void point(int page, @StringRes int name) {
+        RoomPage p = page(page);
+        p.scroll.postDelayed(() -> {
+            if (now == page) p.point(name);
+        }, Motion.enabled() ? 240 : 0);
+    }
+
+    /** A language found by its name (the search on the Language page). */
+    void language(@NonNull String tag) {
+        ((LanguagePage) page(RoomView.LANGUAGE)).found(tag);
+    }
+
+    /** Back closes the search, then goes back to where this screen started, then leaves. */
+    void backs() {
+        inside.setEnabled(find != null && find.isOpen() || now != opensAt() || page(now).holds());
+    }
+
+    private void title(@StringRes int name) {
+        b.title.animate().cancel();
+        b.titleWas.animate().cancel();
+        b.titleWas.setText(b.title.getText());
+        b.title.setText(name);
+        if (!Motion.enabled()) {
+            b.titleWas.setAlpha(0f);
+            b.title.setAlpha(1f);
+            b.title.setTranslationX(0f);
+            return;
+        }
+        b.titleWas.setAlpha(1f);
+        b.titleWas.animate().alpha(0f).setDuration(200).start();
+        b.title.setAlpha(0f);
+        b.title.setTranslationX(14 * dp);
+        b.title.animate().alpha(1f).translationX(0f).setStartDelay(120).setDuration(400).setInterpolator(Motion.ARRIVE).start();
+    }
+
+    /** One can look for a setting on the first page, and for a language on its page. */
+    private static boolean searched(int page) {
+        return page == RoomView.MAIN || page == RoomView.LANGUAGE;
+    }
+
+    private void search(int page, boolean animate) {
+        boolean there = searched(page);
+        if (there) b.find.setContentDescription(getString(page == RoomView.LANGUAGE ? R.string.room_lang_find : R.string.room_find_cd));
+        b.find.animate().cancel();
+        b.find.setEnabled(there);
+        if (!animate || !Motion.enabled()) {
+            b.find.setAlpha(there ? 1f : 0f);
+            b.find.setVisibility(there ? View.VISIBLE : View.INVISIBLE);
+            return;
+        }
+        b.find.setVisibility(View.VISIBLE);
+        b.find.animate().alpha(there ? 1f : 0f).setDuration(200).withEndAction(() -> {
+            if (!searched(now)) b.find.setVisibility(View.INVISIBLE);
+        }).start();
+    }
+
+    /** The room goes as the rows are scrolled over it. */
+    private void fade(int scrolled, boolean animate) {
+        float to = 1f - Math.min(1f, scrolled / (GONE * dp));
+        b.room.animate().cancel();
+        if (animate && Motion.enabled() && b.room.getAlpha() != to) {
+            b.room.setVisibility(View.VISIBLE);
+            b.room.animate().alpha(to).setDuration(300).withEndAction(() -> b.room.setVisibility(b.room.getAlpha() > 0f ? View.VISIBLE : View.INVISIBLE)).start();
+            return;
+        }
+        b.room.setAlpha(to);
+        b.room.setVisibility(to > 0f ? View.VISIBLE : View.INVISIBLE);    // the flame rests while nobody sees it
+    }
+
+    /**
+     * Everything has its place under the title: the rows start where the desk ends; a page that keeps something in
+     * view starts under that. Again when the phone's bars or the width change.
+     */
+    private void place() {
+        int w = b.root.getWidth() > 0 ? b.root.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        float u = Math.min(w / RoomView.WIDE, dp * 1.25f);
+        int bar = top + Math.round(BAR * dp), drop = Math.max(0, bar - Math.round(92 * u));
+        pad(b.topBar, top);
+        b.room.setDrop(drop);
+        for (RoomPage p : pages) {
+            if (p == null) continue;
+            View front = p.front();
+            int start = bar + Math.round((front == null ? -4 : 12 + p.frontTall()) * dp);
+            int first = front == null ? drop + Math.round(p.roomTall() * u) : start + Math.round(26 * dp);
+            margin(p.scroll, start);
+            p.space.getLayoutParams().height = Math.max(Math.round(22 * dp), first - start);
+            p.space.requestLayout();
+            p.column.setPadding(p.column.getPaddingLeft(), 0, p.column.getPaddingRight(), foot + Math.round(34 * dp));
+            p.placeFront(bar, start);
+            p.placeOver(foot);
+        }
+        MainPage main = (MainPage) pages[RoomView.MAIN];
+        if (main == null) return;
+        if (b.room.isLaidOut()) main.place(b.room, bar - Math.round(4 * dp));
+        else b.room.post(() -> main.place(b.room, bar - Math.round(4 * dp)));
+    }
+
+    private static void pad(@NonNull View v, int above) {
+        if (v.getPaddingTop() != above) v.setPaddingRelative(v.getPaddingStart(), above, v.getPaddingEnd(), v.getPaddingBottom());
+    }
+
+    private static void margin(@NonNull View v, int above) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        if (lp.topMargin == above) return;
+        lp.topMargin = above;
+        v.setLayoutParams(lp);
+    }
+
+    // ── My account ───────────────────────────────────────────────────────────
+
+    void confirmSignOut() {
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_log_out)
+                .title(R.string.signout_title)
+                .body(R.string.signout_body)
+                .danger()
+                .primary(R.string.signout_confirm, d -> {
+                    d.dismiss();
                     Push.signOut(this);
                     Router.toWelcome(this);
                 })
+                .secondary(R.string.action_cancel, null)
                 .show();
     }
 
-    /** Old app deleted with one tap. Now: type your alias to confirm. */
-    private void confirmDelete() {
+    /** Type your alias, then hold. */
+    void confirmDelete() {
         if (me == null) return;
-        String alias = me.alias;
-        DialogTextInputBinding d = DialogTextInputBinding.inflate(LayoutInflater.from(this));
-        d.input.setHint(R.string.delete_account_hint);
-        d.input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.delete_account_title)
-                .setMessage(getString(R.string.settings_delete_body) + "\n\n" + getString(R.string.delete_account_body, alias))
-                .setView(d.getRoot())
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.delete_account_confirm, null)
+        String alias = me.alias, userId = me.id;
+        ConfessDialog.with(this)
+                .title(R.string.delete_account_title)
+                .body(getString(R.string.settings_delete_body) + "\n\n" + getString(R.string.delete_account_body, alias))
+                .input(R.string.delete_account_hint, null, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, 0)
+                .needs(t -> {
+                    String typed = t.trim();
+                    if (typed.startsWith("@")) typed = typed.substring(1);
+                    return typed.equalsIgnoreCase(alias);
+                })
+                .hold()
+                .primary(R.string.pop_hold_delete, d -> {
+                    d.busy(true);
+                    users.deleteAccount(new ApiCallback<JsonObject>() {
+                        @Override public void onSuccess(JsonObject data) {
+                            Drafts.get(SettingsActivity.this).clearAll(userId);
+                            in.mohammad.ramiz.confess.data.drafts.KeptLetters.get(SettingsActivity.this).clearAll(userId);
+                            GoogleAuth.signOut(SettingsActivity.this);
+                            d.done(() -> {
+                                Say.ok(SettingsActivity.this, R.string.delete_account_done);
+                                Router.toWelcome(SettingsActivity.this);
+                            });
+                        }
+
+                        @Override public void onError(ApiException e) {
+                            d.error(e.userMessage(SettingsActivity.this));
+                        }
+                    });
+                })
+                .secondary(R.string.pop_keep_account, null)
                 .show();
-        View confirm = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        confirm.setEnabled(false);
-        d.input.addTextChangedListener(new in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher(t -> {
-            String typed = t == null ? "" : t.toString().trim();
-            if (typed.startsWith("@")) typed = typed.substring(1);
-            confirm.setEnabled(typed.equalsIgnoreCase(alias));
-        }));
-        confirm.setOnClickListener(v -> {
-            v.setEnabled(false);
-            dialog.setCancelable(false);
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(R.string.delete_account_working);
-            String userId = me.id;
-            users.deleteAccount(new ApiCallback<JsonObject>() {
-                @Override public void onSuccess(JsonObject data) {
-                    dialog.dismiss();
-                    Drafts.get(SettingsActivity.this).clearAll(userId);
-                    GoogleAuth.signOut(SettingsActivity.this);
-                    android.widget.Toast.makeText(SettingsActivity.this, R.string.delete_account_done,
-                            android.widget.Toast.LENGTH_LONG).show();
-                    Router.toWelcome(SettingsActivity.this);
-                }
-                @Override public void onError(ApiException e) {
-                    dialog.setCancelable(true);
-                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(R.string.delete_account_confirm);
-                    v.setEnabled(true);
-                    d.layout.setError(e.userMessage(SettingsActivity.this));
-                }
-            });
-        });
     }
 
-    // ── Messages ─────────────────────────────────────────────────────────────
-
-    private void say(@StringRes int res) {
-        Snackbar.make(b.getRoot(), res, Snackbar.LENGTH_SHORT).show();
-    }
-
-    private void sayError(ApiException e) {
-        Snackbar.make(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).show();
-    }
-
-    /** The Confess website — privacy policy, guidelines, child safety, delete account. */
-    public static final String WEBSITE_URL = "https://www.confessapp.in/";
-
-    /** A page on the Confess website in the browser. */
-    private void openWeb(@androidx.annotation.NonNull String path) {
-        String base = WEBSITE_URL;
+    /** A page of the Confess website in the browser. */
+    void openWeb(@NonNull String path) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(base + path)));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(WEBSITE_URL + path)));
         } catch (android.content.ActivityNotFoundException e) {
-            android.widget.Toast.makeText(this, base + path, android.widget.Toast.LENGTH_LONG).show();
+            Say.ok(this, WEBSITE_URL + path);
         }
     }
 }

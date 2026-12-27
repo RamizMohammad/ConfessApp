@@ -49,6 +49,7 @@ public class BookSetupActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         b = ActivityBookSetupBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        makes(savedInstanceState, b.getRoot());
         EdgeInsets.padTop(b.topBar);
         EdgeInsets.padBottom(b.actions, true);
 
@@ -148,7 +149,10 @@ public class BookSetupActivity extends BaseActivity {
             public void onSuccess(BookDetail d) {
                 busy = false;
                 if (isFinishing()) return;
-                if (bookId == null) Nav.bookEditor(BookSetupActivity.this, d.book.bookId);
+                if (bookId == null) {
+                    Nav.bookEditor(BookSetupActivity.this, d.book.bookId);
+                    movesOn();
+                }
                 setResult(RESULT_OK);
                 finish();
             }

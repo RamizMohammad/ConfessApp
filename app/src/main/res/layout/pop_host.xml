@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pop: the page darkens and a card rises from the bottom. What it says is added into popCard. -->
+<in.mohammad.ramiz.confess.ui.components.PopFrame xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/popRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipChildren="false">
+
+    <View
+        android:id="@+id/popShade"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/pop_shade"
+        android:importantForAccessibility="no" />
+
+    <FrameLayout
+        android:id="@+id/popHolder"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/popCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:background="@drawable/bg_dialog"
+            android:clickable="true"
+            android:clipChildren="false"
+            android:focusable="false"
+            android:importantForAccessibility="no"
+            android:orientation="vertical">
+
+            <View
+                android:id="@+id/popGrab"
+                android:layout_width="36dp"
+                android:layout_height="4dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_sheet_handle"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+    </FrameLayout>
+</in.mohammad.ramiz.confess.ui.components.PopFrame>

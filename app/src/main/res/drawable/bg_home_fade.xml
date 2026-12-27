@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home: one deep amber light, strongest at the top, gone just below the top of the first card.
+     Fixed: it doesn't move or resize. One colour (light_ember, light_ember_low is the same amber), so
+     themes and Super dark change it as one; with "Use in the whole app" (PageLight) it runs from the
+     banner's sky into its horizon. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <color android:color="@color/ink" />
+    </item>
+    <item
+        android:gravity="top|fill_horizontal"
+        android:height="330dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="#28E28847"
+                android:endColor="#00E28847"
+                android:startColor="#44E28846"
+                android:type="linear" />
+        </shape>
+    </item>
+</layer-list>

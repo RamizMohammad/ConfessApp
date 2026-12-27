@@ -1,0 +1,10 @@
+# Compiled ahead of time when the app is installed (release builds), so the first opening of a page or
+# an animation isn't slower than the next ones.
+HSPLin/mohammad/ramiz/confess/ui/**->**(**)**
+HSPLin/mohammad/ramiz/confess/core/**->**(**)**
+HSPLin/mohammad/ramiz/confess/data/theme/**->**(**)**
+HSPLin/mohammad/ramiz/confess/databinding/**->**(**)**
+Lin/mohammad/ramiz/confess/ui/**;
+Lin/mohammad/ramiz/confess/core/**;
+Lin/mohammad/ramiz/confess/data/theme/**;
+Lin/mohammad/ramiz/confess/databinding/**;

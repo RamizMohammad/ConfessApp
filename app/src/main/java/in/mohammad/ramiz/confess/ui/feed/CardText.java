@@ -13,18 +13,16 @@ import androidx.annotation.NonNull;
  * spacing and font — the parts of the book reader's settings that make sense for a card.
  * Paper and text tone live in {@link in.mohammad.ramiz.confess.ui.components.PaperTone}.
  *
- * The confession screen uses the same choices, a few sizes bigger ({@link #DETAIL_EXTRA}).
+ * The confession screen shows it exactly the same: the card itself moves up into that page, so its
+ * words must not change size on the way.
  * Always upright: no italic on cards.
  */
 public final class CardText {
 
-    public static final int MIN_SIZE = 14, MAX_SIZE = 22, DEFAULT_SIZE = 18;
+    public static final int MIN_SIZE = 14, MAX_SIZE = 26, DEFAULT_SIZE = 20;
     public static final int COMPACT = 0, NORMAL = 1, AIRY = 2;
     /** Font ids are {@link in.mohammad.ramiz.confess.ui.components.ReadingFonts}'s. */
     public static final int FONT_SERIF = in.mohammad.ramiz.confess.ui.components.ReadingFonts.NEWSREADER, FONT_SANS = in.mohammad.ramiz.confess.ui.components.ReadingFonts.MANROPE;
-
-    /** The confession screen: this many sp above the card size (18 → 22). */
-    public static final int DETAIL_EXTRA = 4;
 
     /** Line height as a multiple of the text size: compact · normal (the old 27 / 17) · airy. */
     private static final float[] LINE = {1.42f, 1.59f, 1.8f};
@@ -63,14 +61,19 @@ public final class CardText {
         return size(c) * 100 + spacing(c) * 10 + font(c);
     }
 
-    /** Style a confession's text: card size, or the confession screen's bigger size. */
-    public static void apply(@NonNull TextView t, boolean detail) {
+    /** Style a confession's text the way the reader chose. */
+    public static void apply(@NonNull TextView t) {
+        apply(t, false);
+    }
+
+    /** @param big a short one with nothing else on its card: larger letters, closer lines */
+    public static void apply(@NonNull TextView t, boolean big) {
         Context c = t.getContext();
         int font = font(c);
-        float sp = (size(c) + (detail ? DETAIL_EXTRA : 0)) * in.mohammad.ramiz.confess.ui.components.ReadingFonts.scale(font);   // handwriting reads small
+        float sp = (size(c) + (big ? 7 : 0)) * in.mohammad.ramiz.confess.ui.components.ReadingFonts.scale(font);   // handwriting reads small
         t.setTypeface(in.mohammad.ramiz.confess.ui.components.ReadingFonts.typeface(c, font));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp * LINE[spacing(c)],
+        float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp * (LINE[spacing(c)] - (big ? .22f : 0f)),
                 c.getResources().getDisplayMetrics());
         t.setLineHeight(Math.round(px));
     }

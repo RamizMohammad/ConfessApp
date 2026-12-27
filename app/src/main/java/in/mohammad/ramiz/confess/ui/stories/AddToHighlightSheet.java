@@ -7,7 +7,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -23,6 +22,7 @@ import in.mohammad.ramiz.confess.data.model.Me;
 import in.mohammad.ramiz.confess.data.model.StoryExtras;
 import in.mohammad.ramiz.confess.data.repo.HighlightRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.stories.editor.Sheets;
 
 /** "Add to highlight": pick one of my highlights, or name a new one. */
@@ -58,7 +58,7 @@ public final class AddToHighlightSheet {
             create.setEnabled(false);
             repo.create(t, storyId, new ApiCallback<StoryExtras.Highlight>() {
                 @Override public void onSuccess(StoryExtras.Highlight h) {
-                    Toast.makeText(ctx, ctx.getString(R.string.highlight_added, h.title), Toast.LENGTH_SHORT).show();
+                    Say.ok(ctx, ctx.getString(R.string.highlight_added, h.title));
                     HighlightsRow.changed();
                     d.dismiss();
                 }
@@ -80,14 +80,13 @@ public final class AddToHighlightSheet {
                         v.setEnabled(false);
                         repo.add(h.id, storyId, new ApiCallback<StoryExtras.HighlightAdded>() {
                             @Override public void onSuccess(StoryExtras.HighlightAdded r) {
-                                Toast.makeText(ctx, r.added ? ctx.getString(R.string.highlight_added, h.title)
-                                        : ctx.getString(R.string.highlight_already, h.title), Toast.LENGTH_SHORT).show();
+                                Say.ok(ctx, r.added ? ctx.getString(R.string.highlight_added, h.title) : ctx.getString(R.string.highlight_already, h.title));
                                 HighlightsRow.changed();
                                 d.dismiss();
                             }
                             @Override public void onError(ApiException e) {
                                 v.setEnabled(true);
-                                Toast.makeText(ctx, e.userMessage(ctx), Toast.LENGTH_SHORT).show();
+                                Say.bad(ctx, e.userMessage(ctx));
                             }
                         });
                     }));

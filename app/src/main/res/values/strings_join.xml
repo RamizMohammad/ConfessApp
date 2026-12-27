@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Getting in: welcome, the five steps of joining (JoinFlow) and the paper card (IdCardView). -->
+<resources>
+    <string name="welcome_sub">No names. No photos. Just you.</string>
+    <string name="join_next">Next</string>
+    <string name="join_step">Step %1$d of 5</string>
+    <string name="join_promises_title">Five promises</string>
+    <string name="join_promises_sub">They keep this place kind, and everyone hidden.</string>
+    <string name="promise_1">Keep everyone anonymous</string>
+    <string name="promise_1_sub">No names, numbers or workplaces</string>
+    <string name="promise_2">Be kind to people who open up</string>
+    <string name="promise_2_sub">No insults, threats or hate</string>
+    <string name="promise_3">Protect young people</string>
+    <string name="promise_3_sub">Nothing sexual involving minors, ever</string>
+    <string name="promise_4">Never push someone to self-harm</string>
+    <string name="promise_4_sub">Say how you feel, never push anyone</string>
+    <string name="promise_5">The same goes for books and stories</string>
+    <string name="promise_5_sub">Longer writing, same promises</string>
+    <string name="join_promise">I\'m 18 or older, and I promise</string>
+    <string name="join_read">Read the full guidelines</string>
+    <string name="join_name_title">Pick your new name</string>
+    <string name="join_name_rules">3 to 15 letters, numbers or _</string>
+    <string name="join_name_yours">It\'s yours. You can\'t change it later.</string>
+    <string name="join_name_taken">Someone has this name. These are free:</string>
+    <string name="join_name_taken_only">Someone has this name. Try another one.</string>
+    <string name="join_name_offline">We can\'t check it right now. Is your internet on?</string>
+    <string name="join_name_more">More names</string>
+    <string name="join_birthday_title">When were you born?</string>
+    <string name="join_birthday_sub">Confess is for people 18 and over. Nobody else sees your date.</string>
+    <string name="join_young">Confess is only for people 18 and over. Come back then. We haven\'t saved anything about you.</string>
+    <string name="join_why">Why we ask</string>
+    <string name="join_phone_title">Add a phone number</string>
+    <string name="join_phone_sub">Optional, only to help you with your account</string>
+    <string name="join_phone_wrong">Enter 10 digits, or start with your country code, like +44</string>
+    <string name="wheel_day">Day</string>
+    <string name="wheel_month">Month</string>
+    <string name="wheel_year">Year</string>
+    <string name="join_face_title">Pick a face that isn\'t yours</string>
+    <string name="join_face_note">Optional. It suggests faces, and only you can see it.</string>
+    <string name="join_face_own">Make my own</string>
+    <string name="join_lock_title">Put a lock on it?</string>
+    <string name="join_lock_sub">Someone else may hold your phone one day. Confess can ask for a password first.</string>
+    <string name="join_lock_hint">A password for Confess</string>
+    <string name="join_lock_min">8 or more</string>
+    <string name="join_finger_title">Open with my fingerprint</string>
+    <string name="join_finger_sub">The password stays as a backup</string>
+    <string name="join_lock_seal">Seal it</string>
+    <string name="join_lock_skip">Not now</string>
+    <string name="join_making">Making your place…</string>
+    <string name="card_joined">Joined</string>
+    <string name="card_name">Your new name</string>
+    <string name="card_private">Only you see this side</string>
+    <string name="card_born">Born</string>
+    <string name="card_birthday">Your birthday</string>
+</resources>

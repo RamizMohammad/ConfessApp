@@ -54,27 +54,31 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <View
-            android:layout_width="24dp"
-            android:layout_height="1dp"
-            android:layout_marginBottom="@dimen/space_md"
-            android:background="@color/hairline" />
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="58dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/letty_pose_sleepy" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/newsreader"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
             android:text="@string/feed_caught_up"
-            android:textColor="@color/text_secondary"
-            android:textSize="18sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_primary"
+            android:textFontWeight="700"
+            android:textSize="17sp" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
             android:text="@string/feed_caught_up_sub"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted" />
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
     </LinearLayout>
 </FrameLayout>

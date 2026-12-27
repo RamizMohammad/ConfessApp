@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How far Home's page moves aside; anim/panel_open has the same number. -->
+<resources>
+    <item name="panel_shift" format="fraction" type="fraction">73.8%</item>
+</resources>

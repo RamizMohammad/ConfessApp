@@ -33,13 +33,6 @@
     <string name="people_following_empty_body">Open someone\'s profile and tap Follow.</string>
 
     <!-- Notifications -->
-    <string name="notif_followed_you">" started following you"</string>
-    <string name="notif_new_letter">" wrote a new letter"</string>
-    <string name="notif_cd_followed">%1$s started following you, %2$s</string>
-    <string name="notif_cd_new_letter">%1$s wrote a new letter, %2$s</string>
-    <string name="notif_filter_follows">Follows</string>
-    <string name="notif_following_empty_title">Quiet from the people you follow</string>
-    <string name="notif_following_empty_body">Felt, responses and follows from people you follow will show here.</string>
     <string name="cd_notification_settings">Notification settings</string>
 
     <!-- Notification settings -->
@@ -66,5 +59,4 @@
     <string name="nprefs_note">These control pushes. Everything still appears in Activity.</string>
     <string name="settings_notif_types">Choose notifications</string>
     <string name="settings_notif_types_sub">Felt, responses, followers, new letters, nudges</string>
-    <string name="profile_follow_counts">%1$s %2$s · %3$s %4$s</string>
 </resources>

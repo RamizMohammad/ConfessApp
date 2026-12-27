@@ -27,6 +27,7 @@ import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityPeopleBinding;
 import in.mohammad.ramiz.confess.databinding.ItemFollowPersonBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import retrofit2.Call;
 
@@ -93,7 +94,7 @@ public class BlockedActivity extends BaseActivity {
                 call = null;
                 b.refresh.setRefreshing(false);
                 b.loading.setVisibility(View.GONE);
-                Snackbar.make(b.root, e.userMessage(BlockedActivity.this), Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, e.userMessage(BlockedActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -127,12 +128,12 @@ public class BlockedActivity extends BaseActivity {
         publish();
         users.setBlocked(p.alias, false, new ApiCallback<JsonObject>() {
             @Override public void onSuccess(JsonObject r) {
-                Snackbar.make(b.root, R.string.unblocked_toast, Snackbar.LENGTH_SHORT).show();
+                Note.ok(b.root, R.string.unblocked_toast, Snackbar.LENGTH_SHORT).show();
             }
             @Override public void onError(ApiException e) {
                 if (indexOf(p.alias) < 0) people.add(Math.min(i, people.size()), p);
                 publish();
-                Snackbar.make(b.root, e.userMessage(BlockedActivity.this), Snackbar.LENGTH_SHORT).show();
+                Note.bad(b.root, e.userMessage(BlockedActivity.this), Snackbar.LENGTH_SHORT).show();
             }
         });
     }

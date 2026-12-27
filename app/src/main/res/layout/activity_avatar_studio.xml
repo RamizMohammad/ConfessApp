@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Avatar studio, laid out like a character creator:
-    top bar  · close · "Your avatar" · Save
-    stage    · the avatar big under a spotlight (moving backdrops play here), its look's name,
-               undo / redo bottom-left, shuffle bottom-right
-    panel    · categories (Looks · Face · Hair · Eyes · Style · Scene) with icons
-               · the parts of that category as pills (Haircut · Brows · Beard …)
-               · a colour strip when the part has a colour (hair colour, eye colour, skin, outfit)
-               · the choices, zoomed in on what they change
-               · "Use this avatar"
+  Avatar studio, in the look of the banner editor:
+    stage    the person big, standing in a moving scene of the avatar's backdrop colour (my own banner's
+             scene). Drag to make them look around. The small round one is the avatar as others see it;
+             tapping it, or the Scene tab, shows that one big instead
+    panel    in the scene's colour: categories as tabs, the parts of a category as chips, a colour row
+             when the part has a colour, the choices as pictures, "Use this avatar"
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -19,152 +17,182 @@
     android:orientation="vertical">
 
     <FrameLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/toolbar_height"
-        android:paddingHorizontal="@dimen/space_sm">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/close"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
-            android:contentDescription="@string/action_back"
-            app:icon="@drawable/ic_close" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/avs_title"
-            android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-            android:textColor="@color/text_primary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/done"
-            style="@style/Widget.Confess.Button.Ghost"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:text="@string/action_save"
-            android:textColor="@color/amber" />
-    </FrameLayout>
-
-    <!-- Stage -->
-    <FrameLayout
         android:id="@+id/stage"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.42"
-        android:background="@drawable/bg_studio_stage"
-        android:minHeight="236dp">
+        android:layout_weight="0.48">
+
+        <in.mohammad.ramiz.confess.ui.components.SceneStage
+            android:id="@+id/scenery"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- Sized in code: as big as the stage allows -->
+        <in.mohammad.ramiz.confess.ui.avatar.AvatarFigureView
+            android:id="@+id/figure"
+            android:layout_width="300dp"
+            android:layout_height="300dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="14dp"
+            android:contentDescription="@string/avs_title" />
+
+        <!-- The avatar as others see it, big (Scene, or after tapping the small one) -->
+        <FrameLayout
+            android:id="@+id/framed"
+            android:layout_width="220dp"
+            android:layout_height="220dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_banner_ring"
+            android:elevation="10dp"
+            android:visibility="invisible">
+
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/preview"
+                android:layout_width="212dp"
+                android:layout_height="212dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_12"
+            android:paddingVertical="@dimen/space_sm">
 
-            <FrameLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
+            <ImageButton
+                android:id="@+id/close"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_banner_glass"
+                android:contentDescription="@string/action_back"
+                android:src="@drawable/ic_close"
+                app:tint="@android:color/white" />
 
-                <View
-                    android:layout_width="168dp"
-                    android:layout_height="26dp"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="-10dp"
-                    android:background="@drawable/bg_studio_floor"
-                    android:importantForAccessibility="no" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
-                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                    android:id="@+id/preview"
-                    android:layout_width="184dp"
-                    android:layout_height="184dp" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/lookName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
-                android:minHeight="20dp"
-                android:textAppearance="@style/TextAppearance.Confess.Quote"
-                android:textColor="@color/text_secondary"
-                android:textSize="15sp" />
+            <ImageButton
+                android:id="@+id/shuffle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_banner_glass"
+                android:contentDescription="@string/avs_shuffle"
+                android:src="@drawable/ic_shuffle"
+                android:tooltipText="@string/avs_shuffle"
+                app:tint="@android:color/white" />
         </LinearLayout>
 
+        <!-- Right above the panel: the round avatar and its look's name, undo and redo -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom|start"
-            android:layout_margin="@dimen/space_md"
-            android:orientation="horizontal">
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="40dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="@dimen/space_12">
+
+            <FrameLayout
+                android:id="@+id/small"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_banner_ring"
+                android:contentDescription="@string/avs_as_others"
+                android:tooltipText="@string/avs_as_others">
+
+                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                    android:id="@+id/mini"
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_sm"
+                android:layout_weight="1">
+
+                <TextView
+                    android:id="@+id/lookName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_banner_glass"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="16dp"
+                    android:textAppearance="@style/TextAppearance.Confess.Section"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    android:visibility="gone"
+                    tools:text="Night owl"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
             <ImageButton
                 android:id="@+id/undo"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_studio_icon_btn"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_banner_glass"
                 android:contentDescription="@string/avs_undo"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
                 android:src="@drawable/ic_undo"
-                app:tint="@color/text_primary" />
+                android:tooltipText="@string/avs_undo"
+                app:tint="@android:color/white" />
 
             <ImageButton
                 android:id="@+id/redo"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginStart="@dimen/space_sm"
-                android:background="@drawable/bg_studio_icon_btn"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="@dimen/space_xs"
+                android:background="@drawable/bg_banner_glass"
                 android:contentDescription="@string/avs_redo"
-                android:padding="10dp"
-                android:scaleType="fitCenter"
                 android:src="@drawable/ic_redo"
-                app:tint="@color/text_primary" />
+                android:tooltipText="@string/avs_redo"
+                app:tint="@android:color/white" />
         </LinearLayout>
-
-        <ImageButton
-            android:id="@+id/shuffle"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="@dimen/space_md"
-            android:background="@drawable/bg_studio_icon_btn"
-            android:contentDescription="@string/avs_shuffle"
-            android:padding="11dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_shuffle"
-            app:tint="@color/amber" />
     </FrameLayout>
 
-    <!-- Panel -->
+    <!-- Its round corners lie over the scene -->
     <LinearLayout
         android:id="@+id/panel"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="0.58"
-        android:background="@drawable/bg_studio_panel"
+        android:layout_marginTop="-28dp"
+        android:layout_weight="0.52"
+        android:elevation="12dp"
         android:orientation="vertical"
-        android:paddingTop="@dimen/space_12">
+        android:paddingTop="@dimen/space_xs">
 
-        <!-- Categories: built in code, one per AvatarStudioActivity.Cat -->
-        <LinearLayout
-            android:id="@+id/categories"
+        <HorizontalScrollView
+            android:id="@+id/categoryScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/space_sm" />
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:overScrollMode="never"
+            android:paddingHorizontal="@dimen/space_sm"
+            android:scrollbars="none">
+
+            <!-- Built in code, one per AvatarStudioActivity.Cat -->
+            <LinearLayout
+                android:id="@+id/categories"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:layout_marginTop="@dimen/space_sm"
-            android:background="@color/hairline" />
+            android:background="#12FFFFFF" />
 
         <!-- Parts of the category -->
         <HorizontalScrollView
@@ -172,8 +200,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/margin_screen"
+            android:overScrollMode="never"
+            android:paddingStart="@dimen/margin_screen"
             android:paddingTop="@dimen/space_12"
+            android:paddingEnd="12dp"
             android:scrollbars="none">
 
             <LinearLayout
@@ -183,12 +213,12 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
-        <!-- Colour strip (hair colour, eye colour, skin, outfit, scarf) -->
+        <!-- Hair colour, eye colour, skin, outfit, scarf -->
         <LinearLayout
             android:id="@+id/stripRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
+            android:layout_marginTop="@dimen/space_sm"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="@dimen/margin_screen"
@@ -198,11 +228,11 @@
                 android:id="@+id/stripLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/space_12"
-                android:maxWidth="72dp"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_muted" />
+                android:layout_marginEnd="@dimen/space_sm"
+                android:maxWidth="84dp"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/text_secondary"
+                tools:text="Hair colour" />
 
             <HorizontalScrollView
                 android:id="@+id/stripScroll"
@@ -210,7 +240,8 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clipToPadding="false"
-                android:paddingEnd="@dimen/margin_screen"
+                android:overScrollMode="never"
+                android:paddingEnd="16dp"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -226,29 +257,29 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/margin_screen"
-            android:layout_marginTop="@dimen/space_sm"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_muted"
+            android:layout_marginTop="@dimen/space_12"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_secondary"
             android:visibility="gone" />
 
-        <!-- Choices -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/options"
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_marginTop="@dimen/space_xs"
             android:layout_weight="1"
             android:clipToPadding="false"
-            android:paddingHorizontal="12dp"
-            android:paddingTop="@dimen/space_sm"
-            android:paddingBottom="@dimen/space_md" />
+            android:paddingHorizontal="14dp"
+            android:paddingTop="@dimen/space_xs"
+            android:paddingBottom="@dimen/space_sm" />
 
         <FrameLayout
             android:id="@+id/bottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/surface_raised"
             android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingVertical="@dimen/space_12">
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="@dimen/space_md">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/save"

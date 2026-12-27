@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: the round box behind − 18 +, and the search field. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#14FFFFFF" />
+    <stroke android:width="@dimen/hairline" android:color="#14FFFFFF" />
+    <corners android:radius="24dp" />
+</shape>

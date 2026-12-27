@@ -32,6 +32,8 @@
     <string name="navbar_glass_sub">How much of the page shows through the bar.</string>
     <string name="navbar_glass_clear">Clear</string>
     <string name="navbar_glass_dense">Frosted</string>
+    <!-- Read out with the Whispers tab: how many messages and requests -->
+    <string name="dock_waiting">%1$d waiting</string>
     <string name="tab_letty">Letty</string>
     <!-- Which tabs are in the bar -->
     <string name="navbar_tabs">Tabs in the bar</string>

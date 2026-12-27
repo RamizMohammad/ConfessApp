@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The arrow on the send button: quiet until there's something to send. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/text_muted" android:state_enabled="false" />
+    <item android:color="@color/paper_ink" />
+</selector>

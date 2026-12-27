@@ -1,72 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings → Appearance → Me page: one section (icon tile · name / shown-hidden · switch · grip). -->
+<!-- Arranging Me: one part (icon, name, the eye that takes it off the page, the grip). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/row"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/space_xs"
-    android:background="@drawable/bg_choice_option"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_me_row"
     android:gravity="center_vertical"
-    android:minHeight="56dp"
+    android:minHeight="64dp"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/space_md"
-    android:paddingEnd="@dimen/space_xs">
+    android:paddingStart="16dp"
+    android:paddingEnd="8dp">
 
-    <FrameLayout
-        android:id="@+id/tile"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:background="@drawable/bg_icon_tile">
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:importantForAccessibility="no"
+        app:tint="#C9A27A"
+        tools:src="@drawable/ic_letters" />
 
-        <ImageView
-            android:id="@+id/icon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            app:tint="@color/text_secondary"
-            tools:src="@drawable/ic_letters" />
-    </FrameLayout>
-
-    <LinearLayout
-        android:id="@+id/texts"
+    <TextView
+        android:id="@+id/name"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginStart="14dp"
         android:layout_weight="1"
-        android:orientation="vertical">
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/text_primary"
+        android:textFontWeight="700"
+        android:textSize="16sp"
+        tools:text="Your letters" />
 
-        <TextView
-            android:id="@+id/name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textAppearance="@style/TextAppearance.Confess.Body"
-            android:textColor="@color/text_primary"
-            tools:text="Letters" />
-
-        <TextView
-            android:id="@+id/state"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted"
-            tools:text="Shown" />
-    </LinearLayout>
-
-    <com.google.android.material.materialswitch.MaterialSwitch
+    <ImageView
         android:id="@+id/shown"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content" />
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:focusable="true"
+        android:padding="13dp"
+        android:src="@drawable/ic_eye"
+        app:tint="@color/text_secondary"
+        tools:ignore="ContentDescription" />
 
     <ImageView
         android:id="@+id/grip"
         android:layout_width="44dp"
         android:layout_height="48dp"
-        android:paddingVertical="12dp"
-        android:paddingHorizontal="10dp"
+        android:paddingHorizontal="11dp"
+        android:paddingVertical="13dp"
         android:src="@drawable/ic_grip"
         app:tint="@color/text_muted"
         tools:ignore="ContentDescription" />

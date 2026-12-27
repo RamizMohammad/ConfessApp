@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings, Language: a language by its own name. Paper once it's noted. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_room_name"
+    android:gravity="center"
+    android:minHeight="46dp"
+    android:paddingStart="16dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="6dp"
+    android:textAppearance="@style/TextAppearance.Confess.Section"
+    android:textColor="@color/room_name"
+    android:textFontWeight="500"
+    android:textSize="16sp"
+    app:lineHeight="22sp"
+    tools:text="தமிழ்" />

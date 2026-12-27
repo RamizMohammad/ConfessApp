@@ -1,100 +1,174 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Whispers: an amber glow behind a slim top bar (back · settings; the title fades in once the big
-    header has scrolled away) over one list whose first item is the header (item_dm_header).
+    Whispers: candlelight behind a slim top bar (back, search, settings; the title comes in once the big
+    one has scrolled away) over one list whose first row is the header (item_dm_header).
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink">
+    android:background="@color/ink"
+    android:clipChildren="false">
 
-    <!-- The same soft amber lamp as Letty's page -->
+    <!-- The candle's light: the page's only one. It moves with the header. -->
     <View
         android:id="@+id/glow"
-        android:layout_width="match_parent"
+        android:layout_width="420dp"
         android:layout_height="420dp"
-        android:background="@drawable/bg_letty_glow"
+        android:layout_gravity="top|right"
+        android:layout_marginTop="-60dp"
+        android:layout_marginRight="-160dp"
+        android:background="@drawable/bg_candle_light"
         android:importantForAccessibility="no" />
 
     <LinearLayout
+        android:id="@+id/page"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-    <FrameLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/toolbar_height"
-        android:paddingHorizontal="@dimen/space_sm">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/back"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
-            android:contentDescription="@string/action_back"
-            app:icon="@drawable/ic_arrow_left" />
-
-        <TextView
-            android:id="@+id/title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:alpha="0"
-            android:fontFamily="@font/newsreader"
-            android:text="@string/dm_title"
-            android:textColor="@color/text_primary"
-            android:textSize="20sp"
-            android:textStyle="italic" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/settings"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:contentDescription="@string/dm_settings_title"
-            app:icon="@drawable/ic_settings" />
-    </FrameLayout>
-
-    <View
-        android:id="@+id/topLine"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/hairline"
-        android:alpha="0"
-        android:background="@color/hairline" />
-
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
-            android:id="@+id/refresh"
+        <FrameLayout
+            android:id="@+id/topBar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/toolbar_height"
+            android:paddingHorizontal="@dimen/space_sm">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/list"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/back"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start|center_vertical"
+                android:contentDescription="@string/action_back"
+                app:icon="@drawable/ic_arrow_left" />
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:alpha="0"
+                android:text="@string/dm_title"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
+                android:textColor="@color/text_primary"
+                android:textSize="17sp" />
+
+            <LinearLayout
+                android:id="@+id/tools"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/search"
+                    style="@style/Widget.Confess.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/dm_search_hint"
+                    app:icon="@drawable/ic_search" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/settings"
+                    style="@style/Widget.Confess.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/dm_settings_title"
+                    app:icon="@drawable/ic_settings" />
+            </LinearLayout>
+
+            <!-- The search icon opens into this -->
+            <LinearLayout
+                android:id="@+id/searchRow"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:overScrollMode="never"
-                android:paddingBottom="@dimen/space_lg" />
-        </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:background="@color/ink"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingEnd="@dimen/space_sm"
+                android:visibility="gone">
 
-        <ProgressBar
-            android:id="@+id/loading"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="300dp"
-            android:indeterminateTint="@color/amber"
-            android:visibility="gone" />
-    </FrameLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/searchClose"
+                    style="@style/Widget.Confess.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/action_back"
+                    app:icon="@drawable/ic_arrow_left" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="@dimen/space_xs"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_whisper_search"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="@dimen/space_xs">
+
+                    <EditText
+                        android:id="@+id/searchInput"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:hint="@string/dm_search_hint"
+                        android:imeOptions="actionSearch|flagNoExtractUi"
+                        android:importantForAutofill="no"
+                        android:inputType="textNoSuggestions|textVisiblePassword"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Body"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted"
+                        android:textCursorDrawable="@drawable/cursor_amber" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/searchClear"
+                        style="@style/Widget.Confess.IconButton"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:contentDescription="@string/cd_clear"
+                        android:minWidth="40dp"
+                        android:minHeight="40dp"
+                        android:padding="10dp"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_close"
+                        app:iconSize="20dp"
+                        app:iconTint="@color/text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
+                android:id="@+id/refresh"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:paddingBottom="@dimen/space_lg" />
+            </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
+
+            <View
+                android:id="@+id/topFade"
+                android:layout_width="match_parent"
+                android:layout_height="32dp"
+                android:alpha="0"
+                android:background="@drawable/bg_ink_fade"
+                android:importantForAccessibility="no" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>

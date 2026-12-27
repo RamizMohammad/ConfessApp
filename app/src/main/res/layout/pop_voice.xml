@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceSheet, inside a Pop: say it, hear it, use it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/margin_screen"
+    android:paddingTop="18dp"
+    android:paddingBottom="@dimen/margin_screen">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:text="@string/voice_title"
+        android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+        android:textColor="@color/text_primary" />
+
+    <TextView
+        android:id="@+id/says"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:accessibilityLiveRegion="polite"
+        android:minLines="2"
+        android:text="@string/voice_press"
+        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+        android:textColor="@color/text_soft"
+        android:textSize="15sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:layout_marginTop="12dp">
+
+        <in.mohammad.ramiz.confess.ui.voice.VoiceLive
+            android:id="@+id/live"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:layout_gravity="center" />
+
+        <FrameLayout
+            android:id="@+id/heardBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_slip"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <in.mohammad.ramiz.confess.ui.voice.VoiceStrip
+                android:id="@+id/heard"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/clock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFeatureSettings="tnum"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/text_primary"
+        android:textFontWeight="600"
+        android:textSize="17sp"
+        tools:text="0:42 of 2:00" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="88dp"
+        android:layout_marginTop="12dp">
+
+        <ImageButton
+            android:id="@+id/record"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_voice_record"
+            android:contentDescription="@string/voice_record"
+            android:padding="22dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_mic"
+            android:stateListAnimator="@animator/press_scale"
+            app:tint="@color/paper_ink" />
+
+        <LinearLayout
+            android:id="@+id/after"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/again"
+                style="@style/Widget.Confess.Button.Quiet"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:text="@string/voice_again" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/use"
+                style="@style/Widget.Confess.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:text="@string/voice_use" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

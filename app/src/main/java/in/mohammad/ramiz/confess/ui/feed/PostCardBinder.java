@@ -15,6 +15,7 @@ import in.mohammad.ramiz.confess.data.model.Poll;
 import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.databinding.ItemPollOptionBinding;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * Fills the paper card (item_confession_card) from a {@link Post}.
@@ -24,6 +25,11 @@ public final class PostCardBinder {
 
     public interface Listener {
         void onOpen(@NonNull Post post, boolean toResponses);
+
+        /** The same, with the card it was tapped on: a screen that can lets it move up into its page. */
+        default void onOpenFrom(@NonNull Post post, boolean toResponses, @NonNull ItemConfessionCardBinding card) {
+            onOpen(post, toResponses);
+        }
 
         void onFelt(@NonNull Post post);
 
@@ -37,17 +43,14 @@ public final class PostCardBinder {
 
         /** Tapped the writer's aura or alias. Screens that can't open profiles ignore it. */
         default void onAuthor(@NonNull Post post) { }
-
-        /** "Add to story": the story editor opens with this confession on it as a card. */
-        default void onAddToStory(@NonNull Post post, @NonNull View from) {
-            in.mohammad.ramiz.confess.ui.nav.Nav.addToStory(from.getContext(), post.postId);
-        }
     }
 
     private PostCardBinder() { }
 
     public static void bind(@NonNull ItemConfessionCardBinding b, @NonNull Post post, @NonNull Listener l) {
         Context ctx = b.getRoot().getContext();
+        // The same name in the list and on its page: this is how the move finds its way back
+        b.card.setTransitionName(post.postId == null ? null : "confession:" + post.postId);
         b.card.setCardBackgroundColor(in.mohammad.ramiz.confess.ui.components.PaperTone.paper(ctx));
         // Super dark: shadows don't show on black, so a faint hairline lifts the card off the page
         boolean sd = in.mohammad.ramiz.confess.data.theme.ThemeTokens.superDark();
@@ -57,31 +60,31 @@ public final class PostCardBinder {
 
         b.avatar.setAvatar(post.author != null ? post.author.avatar : null);
         b.avatar.setStoryAlias(alias);
-        b.alias.setText("@" + alias);
-        String when = Formats.relative(post.createdAt);
-        b.time.setText(post.isMine ? when + " · " + ctx.getString(R.string.feed_you) : when);
+        b.alias.setText(alias);
+        CharSequence when = Formats.ago(ctx, post.createdAt);
+        b.time.setText(post.isMine ? ctx.getString(R.string.feed_time_mine, when) : when);
         // @alias → a link to that profile (taps elsewhere on the text still reach the card).
         b.text.setText(in.mohammad.ramiz.confess.ui.components.Mentions.linkify(ctx, post.text == null ? "" : post.text.trim()));
         in.mohammad.ramiz.confess.ui.components.Mentions.clickable(b.text);
-        CardText.apply(b.text, false);                  // the reader's size, spacing and font
+        CardText.apply(b.text, big(post));              // the reader's size, spacing and font
         b.text.setMaxLines(post.gif != null ? 2 : 6);   // a GIF card: two lines, the GIF does the rest
         b.text.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bindMood(b, post);
         bindLetter(b, post);
         bindPoll(b, post, l);
         bindGif(b, post);
+        bindVoice(b, post);
         bindResponses(b, post);
         b.responses.setText(post.commentCount > 0 ? Formats.count(post.commentCount) : "");
         bindFelt(b, post, false);
 
-        b.card.setContentDescription(ctx.getString(R.string.cd_card, alias, when));
+        b.card.setContentDescription(ctx.getString(R.string.cd_card, alias, when.toString()));
         in.mohammad.ramiz.confess.ui.components.PaperTone.apply(b.card);                     // text + icons follow the paper / text tone
         in.mohammad.ramiz.confess.ui.theme.ThemeUi.ornament(b.card);                         // live theme's ornament (or none)
         bindSensitive(b, post);
         ConfessionTranslator.bind(b, post);              // "Translate" when it's in another language
-        bindScore(b, post);
         bindTaps(b, post, l, true);
-        b.responses.setOnClickListener(v -> l.onOpen(post, true));
+        b.responses.setOnClickListener(v -> l.onOpenFrom(post, true, b));
         b.felt.setOnClickListener(v -> {
             if (Reactions.mine(post) == null) burst(b, Reactions.FELT);
             l.onFelt(post);
@@ -90,17 +93,7 @@ public final class PostCardBinder {
             l.onReact(post, r);
             if (!r.equals(Reactions.mine(post))) burst(b, r);
         });
-        // Mine: the menu only deletes → bin icon. Theirs: report → flag icon.
-        b.more.setIconResource(post.isMine ? R.drawable.ic_trash : R.drawable.ic_flag);
-        b.more.setContentDescription(ctx.getString(post.isMine ? R.string.cd_delete_menu : R.string.cd_report_menu));
-        b.more.setOnClickListener(v -> l.onMore(post, v));
-        // Add to story: not for a burst stack (it stands for several) or a sensitive one that isn't mine
-        boolean shareable = post.postId != null && post.burst == null && (!post.sensitive || post.isMine);
-        b.storyAdd.setVisibility(shareable ? View.VISIBLE : View.GONE);
-        b.storyAdd.setOnClickListener(v -> {
-            in.mohammad.ramiz.confess.core.Haptics.tick(ctx);
-            l.onAddToStory(post, v);
-        });
+        b.more.setOnClickListener(v -> l.onMore(post, v));    // story, copy, report, delete (PostMenu)
         View.OnClickListener author = v -> l.onAuthor(post);
         b.avatar.setOnClickListener(author);
         b.alias.setOnClickListener(author);
@@ -108,32 +101,22 @@ public final class PostCardBinder {
     }
 
     /**
-     * The big version on the confession screen: full text, larger upright type (CardText + 4sp), "1.4k felt" /
-     * "86 responses" labels, no overflow (the top bar has it), card itself not clickable.
+     * On its own page: the same card with all of its words, nothing else different, because it is the
+     * tapped card that moves up into the page (Nav.post, PostDetailActivity). It no longer opens anything.
      */
     public static void bindDetail(@NonNull ItemConfessionCardBinding b, @NonNull Post post, @NonNull Listener l) {
         bind(b, post, l);
-        Context ctx = b.getRoot().getContext();
         b.text.setMaxLines(Integer.MAX_VALUE);
         b.text.setEllipsize(null);
-        CardText.apply(b.text, true);                   // the reader's choices, a few sizes up; upright
-        // "To: …" on an unsent letter: upright here (the feed card keeps it italic), one size down.
-        android.graphics.Typeface serif = androidx.core.content.res.ResourcesCompat.getFont(ctx, R.font.newsreader);
-        b.letterTo.setTypeface(android.graphics.Typeface.create(serif, android.graphics.Typeface.NORMAL));
-        b.letterTo.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
-        b.text.setTextIsSelectable(false);           // double-tap = feel it, not "select text"; long-press copies
-        b.more.setVisibility(View.GONE);
+        b.text.setTextIsSelectable(false);           // double-tap = feel it, not "select text"; the menu copies
         bindTaps(b, post, l, false);
-        b.responses.setText(ctx.getResources().getQuantityString(R.plurals.detail_responses,
-                post.commentCount, Formats.count(post.commentCount)));
-        detailFelt(b, post);
     }
 
     // ── Taps on the card ─────────────────────────────────────────────────────
 
     /**
      * One tap opens the confession (feed) or does nothing (detail); two quick taps feel it
-     * with a heart burst; a long press copies the text. Done on the click listener (not a
+     * with a heart burst; holding it opens the menu behind the small arrow. Done on the click listener (not a
      * touch listener) so the card keeps its press animation and TalkBack still works.
      */
     private static void bindTaps(@NonNull ItemConfessionCardBinding b, @NonNull Post post,
@@ -155,13 +138,13 @@ public final class PostCardBinder {
                     reveal(b, post);
                     return;
                 }
-                if (opens) l.onOpen(post, false);
+                if (opens) l.onOpenFrom(post, false, b);
             };
             v.setTag(R.id.tag_single_tap, single);
             v.postDelayed(single, window);
         });
         b.card.setOnLongClickListener(v -> {
-            copy(v.getContext(), post.text);
+            l.onMore(post, b.more);
             return true;
         });
     }
@@ -174,7 +157,7 @@ public final class PostCardBinder {
         burst(b, mine != null ? mine : Reactions.FELT);
     }
 
-    private static void copy(@NonNull Context ctx, @androidx.annotation.Nullable String text) {
+    static void copy(@NonNull Context ctx, @androidx.annotation.Nullable String text) {
         if (text == null || text.trim().isEmpty()) return;
         android.content.ClipboardManager cm =
                 (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
@@ -183,7 +166,7 @@ public final class PostCardBinder {
         Haptics.tick(ctx);
         // Android 13+ shows its own "copied" chip; earlier versions get a toast.
         if (android.os.Build.VERSION.SDK_INT < 33) {
-            android.widget.Toast.makeText(ctx, R.string.copied, android.widget.Toast.LENGTH_SHORT).show();
+            Say.ok(ctx, R.string.copied);
         }
     }
 
@@ -273,31 +256,44 @@ public final class PostCardBinder {
 
     // ── Mood, unsent letter, poll ────────────────────────────────────────────
 
+    /** The mood in its own colour; an unsent letter without one says what it is. The time takes the free side. */
     private static void bindMood(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
-        if (!Moods.known(post.mood)) {
-            b.mood.setVisibility(View.GONE);
-            return;
-        }
         Context ctx = b.getRoot().getContext();
-        b.mood.setText(Moods.emoji(post.mood) + "  " + ctx.getString(Moods.label(post.mood)));
-        b.mood.setVisibility(View.VISIBLE);
+        boolean mood = Moods.known(post.mood), letter = letter(post);
+        b.mood.setVisibility(mood || letter ? View.VISIBLE : View.GONE);
+        b.time.setGravity(mood || letter ? android.view.Gravity.END : android.view.Gravity.START);
+        if (mood) {
+            b.mood.setText(Moods.label(post.mood));
+            b.mood.setTextColor(in.mohammad.ramiz.confess.ui.components.MoodColors.moodInk(ctx, post.mood));
+        } else if (letter) {
+            b.mood.setText(R.string.letter_unsent);
+            b.mood.setTextColor(in.mohammad.ramiz.confess.ui.components.PaperTone.meta(ctx));
+        }
+    }
+
+    private static boolean letter(@NonNull Post post) {
+        return post.letterTo != null && !post.letterTo.trim().isEmpty();
+    }
+
+    /** A few words with nothing else on the card are set larger. */
+    private static boolean big(@NonNull Post post) {
+        return post.text != null && !post.text.trim().isEmpty() && few(post.text) && post.gif == null && post.voice == null && !letter(post)
+                && (post.poll == null || post.poll.options == null || post.poll.options.isEmpty());
+    }
+
+    /** So few words that they are set larger (the writing page does the same). */
+    public static boolean few(@NonNull String words) {
+        String w = words.trim();
+        return w.length() <= 90 && w.indexOf('\n') < 0;
     }
 
     private static void bindLetter(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
-        boolean letter = post.letterTo != null && !post.letterTo.trim().isEmpty();
+        boolean letter = letter(post);
         b.letterTo.setVisibility(letter ? View.VISIBLE : View.GONE);
         b.airmail.setVisibility(letter ? View.VISIBLE : View.GONE);
         if (!letter) return;
         Context ctx = b.getRoot().getContext();
         b.letterTo.setText(ctx.getString(R.string.letter_to, post.letterTo.trim()));
-        android.graphics.drawable.Drawable env = ContextCompat.getDrawable(ctx, R.drawable.ic_mail_open);
-        if (env != null) {
-            env = env.mutate();
-            int px = Math.round(16 * ctx.getResources().getDisplayMetrics().density);
-            env.setBounds(0, 0, px, px);
-            env.setTint(in.mohammad.ramiz.confess.ui.components.PaperTone.meta(ctx));
-        }
-        b.letterTo.setCompoundDrawablesRelative(env, null, null, null);
         if (b.airmail.getBackground() == null) b.airmail.setBackground(airmail(ctx));
     }
 
@@ -305,7 +301,7 @@ public final class PostCardBinder {
     private static int airmailTone = -1;
 
     /** Classic airmail edge: brick / paper / navy diagonal stripes, tiled across the card. */
-    private static android.graphics.drawable.Drawable airmail(@NonNull Context ctx) {
+    public static android.graphics.drawable.Drawable airmail(@NonNull Context ctx) {
         float d = ctx.getResources().getDisplayMetrics().density;
         int tone = in.mohammad.ramiz.confess.ui.components.PaperTone.get(ctx);
         if (airmailTile == null || airmailTone != tone) {
@@ -370,8 +366,14 @@ public final class PostCardBinder {
                 r.pct.setText(pct + "%");
                 r.fill.setVisibility(View.VISIBLE);
                 r.fill.setPivotX(0f);
-                if (i == best && votes > 0) r.fill.getBackground().mutate().setAlpha(255);
-                else r.fill.getBackground().mutate().setAlpha(150);
+                // Mine in amber (the most chosen one when I haven't voted), the others as a shade of the paper
+                boolean lead = poll.myVote != null ? poll.myVote == i : i == best && votes > 0;
+                android.graphics.drawable.Drawable bar = r.fill.getBackground().mutate();
+                if (bar instanceof android.graphics.drawable.GradientDrawable) {
+                    ((android.graphics.drawable.GradientDrawable) bar).setColor(lead
+                            ? androidx.core.graphics.ColorUtils.setAlphaComponent(ContextCompat.getColor(ctx, R.color.amber), 0x9E)
+                            : in.mohammad.ramiz.confess.ui.components.PaperTone.rule(ctx));
+                }
                 if (animate) {
                     r.fill.setScaleX(0f);
                     r.fill.animate().scaleX(share).setStartDelay(60L * i).setDuration(420)
@@ -387,7 +389,7 @@ public final class PostCardBinder {
                         tick = tick.mutate();
                         int px = Math.round(16 * ctx.getResources().getDisplayMetrics().density);
                         tick.setBounds(0, 0, px, px);
-                        tick.setTint(ContextCompat.getColor(ctx, R.color.amber));
+                        tick.setTint(in.mohammad.ramiz.confess.ui.components.MoodColors.accent(ctx));
                     }
                     r.label.setCompoundDrawablesRelative(tick, null, null, null);
                 }
@@ -410,11 +412,11 @@ public final class PostCardBinder {
 
         String votes = ctx.getResources().getQuantityString(R.plurals.poll_votes, total, Formats.count(total));
         if (poll.closed) {
-            b.pollMeta.setText(ctx.getString(R.string.poll_final) + " · " + votes);
+            b.pollMeta.setText(ctx.getString(R.string.poll_final) + ", " + votes);
         } else {
             String left = timeLeft(ctx, poll.closesAt);
             b.pollMeta.setText((results ? votes : ctx.getString(R.string.poll_vote_to_see))
-                    + (left.isEmpty() ? "" : " · " + left));
+                    + (left.isEmpty() ? "" : ", " + left));
         }
     }
 
@@ -436,44 +438,7 @@ public final class PostCardBinder {
 
     /** For DiffUtil: anything about mood / letter / poll that the card shows. */
     public static String extrasSignature(@NonNull Post p) {
-        return p.mood + "|" + p.letterTo + "|" + (p.poll == null ? "" : p.poll.signature()) + "|" + p.sensitive;
-    }
-
-    // ── Score ────────────────────────────────────────────────────────────────
-
-    /** Blur threshold the server uses (SENSITIVE_THRESHOLD) — for the colour and the explanation. */
-    private static final int SCORE_BLUR = 85;
-
-    /** The sensitivity score beside the ⋯: green under 60, amber to 84, red from 85 (blurred). */
-    private static void bindScore(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
-        Integer s = post.riskScore;
-        if (s == null) {
-            b.score.setVisibility(View.GONE);
-            return;
-        }
-        Context ctx = b.getRoot().getContext();
-        int color = androidx.core.content.ContextCompat.getColor(ctx,
-                s >= SCORE_BLUR ? R.color.brick : s >= 60 ? R.color.amber : R.color.sage);
-        float d = ctx.getResources().getDisplayMetrics().density;
-        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
-        pill.setCornerRadius(999f);
-        pill.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(color, 28));
-        pill.setStroke(Math.max(1, Math.round(d)), androidx.core.graphics.ColorUtils.setAlphaComponent(color, 140));
-        b.score.setBackground(pill);
-        b.score.setText(String.valueOf(s));
-        b.score.setTextColor(color);
-        b.score.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
-        android.graphics.drawable.Drawable[] ds = b.score.getCompoundDrawablesRelative();
-        if (ds[0] != null) {
-            int px = Math.round(12 * d);
-            ds[0].setBounds(0, 0, px, px);
-            b.score.setCompoundDrawablesRelative(ds[0], null, null, null);
-        }
-        String what = ctx.getString(s >= SCORE_BLUR ? R.string.score_explain_blurred : R.string.score_explain, s, SCORE_BLUR);
-        b.score.setContentDescription(ctx.getString(R.string.cd_score, s));
-        b.score.setTooltipText(what);
-        b.score.setOnClickListener(v -> android.widget.Toast.makeText(ctx, what, android.widget.Toast.LENGTH_LONG).show());
-        b.score.setVisibility(View.VISIBLE);
+        return p.mood + "|" + p.letterTo + "|" + (p.poll == null ? "" : p.poll.signature()) + "|" + p.sensitive + "|" + (p.voice == null ? 0 : p.voice.ms);
     }
 
     // ── GIF ──────────────────────────────────────────────────────────────────
@@ -483,6 +448,23 @@ public final class PostCardBinder {
         boolean has = post.gif != null && post.gif.id != null;
         b.gif.setVisibility(has ? View.VISIBLE : View.GONE);
         in.mohammad.ramiz.confess.ui.gif.GifViews.show(b.gif, has ? post.gif : null, false);
+    }
+
+    // ── Voice ────────────────────────────────────────────────────────────────
+
+    /** Its words, wherever a confession is shown as text only: a voice without words says what it is. */
+    @NonNull
+    public static String words(@NonNull android.content.Context c, @NonNull Post p) {
+        String t = p.text == null ? "" : p.text.trim();
+        return t.isEmpty() && p.voice != null ? c.getString(R.string.voice_a) : t;
+    }
+
+    /** Spoken: the strip, with the writer's few words above it if there are any. */
+    private static void bindVoice(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
+        boolean has = post.voice != null;
+        b.voice.setVisibility(has ? View.VISIBLE : View.GONE);
+        b.textFrame.setVisibility(has && (post.text == null || post.text.trim().isEmpty()) ? View.GONE : View.VISIBLE);
+        if (has) b.voice.show(post);
     }
 
     // ── Sensitive ────────────────────────────────────────────────────────────
@@ -530,16 +512,6 @@ public final class PostCardBinder {
                 : R.string.cd_responses_closed));
     }
 
-    /** Felt label on the detail card: "1.4k felt" (or just "Felt"). */
-    public static void detailFelt(@NonNull ItemConfessionCardBinding b, @NonNull Post post) {
-        Context ctx = b.getRoot().getContext();
-        String label = post.likeCount > 0
-                ? ctx.getString(R.string.detail_felt_count, Formats.count(post.likeCount))
-                : ctx.getString(R.string.cd_felt);
-        String emoji = Reactions.summary(post, 3);
-        b.felt.setText(emoji.isEmpty() ? label : emoji + "  " + label);
-    }
-
     /**
      * Only the felt button — used for the quick in-place update after a tap.
      *   none  → outline heart · "12"
@@ -550,7 +522,7 @@ public final class PostCardBinder {
     public static void bindFelt(@NonNull ItemConfessionCardBinding b, @NonNull Post post, boolean animate) {
         Context ctx = b.getRoot().getContext();
         String mine = Reactions.mine(post);
-        int color = mine != null ? ContextCompat.getColor(ctx, R.color.amber) : in.mohammad.ramiz.confess.ui.components.PaperTone.meta(ctx);
+        int color = mine != null ? in.mohammad.ramiz.confess.ui.components.MoodColors.accent(ctx) : in.mohammad.ramiz.confess.ui.components.PaperTone.meta(ctx);
         if (mine == null || Reactions.FELT.equals(mine)) {
             b.felt.setIconResource(mine != null ? R.drawable.ic_heart_filled : R.drawable.ic_heart);
             b.felt.setIconTint(ColorStateList.valueOf(color));

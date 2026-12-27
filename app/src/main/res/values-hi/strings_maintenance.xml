@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. When Confess is away for a while. -->
+<resources>
+    <string name="maintenance_title">Confess थोड़ी देर के ब्रेक पर है</string>
+    <string name="maintenance_body">आपके कन्फ़ेशन, ड्राफ़्ट और किताबें सुरक्षित हैं। लौटते ही हम दरवाज़ा खोल देंगे।</string>
+    <string name="maintenance_retry">फिर से कोशिश करें</string>
+    <string name="maintenance_checking">जाँच रहे हैं…</string>
+    <string name="maintenance_still_down">अभी नहीं। हम देखते रहेंगे।</string>
+</resources>

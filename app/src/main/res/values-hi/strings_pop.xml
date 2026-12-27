@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pop_your_confession">आपका कन्फ़ेशन</string>
+    <string name="pop_your_response">आपका जवाब</string>
+    <string name="pop_keep_it">रहने दें</string>
+    <string name="pop_keep_account">मेरा अकाउंट रहने दें</string>
+    <string name="pop_hold_delete">हमेशा के लिए हटाने को दबाए रखें</string>
+    <string name="pop_keep_editing">बदलाव जारी रखें</string>
+</resources>

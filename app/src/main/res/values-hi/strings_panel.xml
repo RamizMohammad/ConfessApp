@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. Behind Home's page (swipe right on the feed) -->
+<resources>
+    <string name="panel_cd">साइड पैनल</string>
+    <string name="panel_open_cd">साइड पैनल खोलें</string>
+    <string name="panel_back_cd">पेज पर वापस</string>
+    <string name="panel_your_page">अपना पेज देखें</string>
+    <string name="panel_draft_today">अधूरा, आज का</string>
+    <string name="panel_draft_night">अधूरा, कल रात का</string>
+    <string name="panel_draft_yesterday">अधूरा, कल का</string>
+    <string name="panel_draft_day">अधूरा, %1$s का</string>
+    <string name="panel_draft_go">लिखना जारी रखें</string>
+    <string name="panel_task">आज, दिन %1$d</string>
+    <string name="panel_task_worth">%1$d पॉइंट का</string>
+    <string name="panel_task_post">लिखें</string>
+    <string name="panel_task_story">स्टोरी बनाएँ</string>
+    <string name="panel_task_people">लोग खोजें</string>
+    <string name="panel_task_friend">किसी को चुनें</string>
+    <string name="panel_task_books">Books खोलें</string>
+    <string name="panel_task_me">अपना पेज खोलें</string>
+    <string name="panel_task_feed">फ़ीड पर जाएँ</string>
+    <string name="panel_book_here">आप यहाँ रुके थे</string>
+    <string name="panel_book_chapter">अध्याय %1$d / %2$d</string>
+    <string name="panel_book_by">%1$s</string>
+    <string name="panel_book_go">पढ़ना जारी रखें</string>
+    <string name="panel_nothing">आपके लिए कुछ बाकी नहीं है</string>
+    <string name="panel_nothing_body">जितनी देर चाहें, रुकें।</string>
+    <string name="panel_books">Books</string>
+    <string name="panel_whispers">Whispers</string>
+    <string name="panel_letty">Letty</string>
+    <string name="panel_journey">आपकी Journey</string>
+    <string name="panel_day">दिन %1$d</string>
+    <string name="panel_map">कन्फ़ेशन मैप</string>
+    <string name="panel_super_dark">सुपर डार्क</string>
+    <string name="panel_settings">सेटिंग</string>
+</resources>

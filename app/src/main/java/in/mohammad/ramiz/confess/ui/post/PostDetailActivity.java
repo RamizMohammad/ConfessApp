@@ -2,11 +2,22 @@ package in.mohammad.ramiz.confess.ui.post;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.transition.ChangeBounds;
+import android.transition.Fade;
+import android.transition.Transition;
+import android.transition.TransitionListenerAdapter;
 import android.view.View;
-import android.widget.Toast;
+import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
+import android.view.Window;
+import android.view.animation.Interpolator;
+import android.view.animation.PathInterpolator;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.SharedElementCallback;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -14,8 +25,10 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
+import java.util.Map;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
@@ -26,24 +39,40 @@ import in.mohammad.ramiz.confess.data.model.Me;
 import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityPostDetailBinding;
+import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Note;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.compose.Moderation;
 import in.mohammad.ramiz.confess.ui.feed.PostMenu;
 import in.mohammad.ramiz.confess.ui.feed.ReportSheet;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 
 /**
  * S9 · A confession and its responses. Old: PostDetails (+ comment bottom sheet).
- * Opened with Nav.post(ctx, postId, toResponses) — from the feed, and later from
- * notifications and profiles.
+ * Opened with Nav.post(…). From a list, the tapped card itself moves up into this page and back down
+ * into its place when the page closes (one shared element, the same card in both); the rest of the page
+ * fades in around it in the mood's light, and the responses rise in one after another. If the card
+ * can't go back (scrolled away, deleted), the page simply fades.
  */
 public class PostDetailActivity extends BaseActivity implements DetailAdapter.Listener {
 
     public static final int MAX_RESPONSE = 500;           // server COMMENT_MAX
     private static final int COUNTER_FROM = 400;
     private static final int PREFETCH = 3;
+
+    /** Nav: the card moves in from the list. */
+    public static final String EXTRA_MOVES = "moves";
+    /** The confession as the list showed it, for the page about to open. */
+    @Nullable private static Post seed;
+
+    public static void seed(@Nullable Post post) {
+        seed = post;
+    }
 
     private ActivityPostDetailBinding b;
     private PostDetailViewModel vm;
@@ -55,7 +84,13 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        boolean moves = getIntent().getBooleanExtra(EXTRA_MOVES, false);
+        Post seen = seed;
+        seed = null;
+        if (seen != null && !seen.postId.equals(getIntent().getStringExtra(Nav.EXTRA_POST_ID))) seen = null;
+        if (moves) setUpMove();
         super.onCreate(savedInstanceState);
+        if (moves && savedInstanceState == null && seen != null) holdMove();
         b = ActivityPostDetailBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         EdgeInsets.padTop(b.topBar);
@@ -71,6 +106,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         layout = new LinearLayoutManager(this);
         b.list.setLayoutManager(layout);
         b.list.setAdapter(adapter);
+        if (savedInstanceState == null && Motion.enabled()) riseResponses();
         b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
@@ -127,12 +163,12 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
             PostDetailViewModel.Message m = e == null ? null : e.consume();
             if (m == null) return;
             String text = m.error != null ? m.error.userMessage(this) : getString(m.res);
-            Snackbar.make(b.getRoot(), text, Snackbar.LENGTH_SHORT).setAnchorView(b.bottom).show();
+            (m.error != null ? Note.bad(b.getRoot(), text, Snackbar.LENGTH_LONG) : Note.ok(b.getRoot(), text, Snackbar.LENGTH_SHORT)).setAnchorView(b.bottom).show();
         });
         vm.closed().observe(this, e -> {
             Integer res = e == null ? null : e.consume();
             if (res != null) {
-                Toast.makeText(this, res, Toast.LENGTH_SHORT).show();
+                Say.ok(this, res);
                 finish();
             }
         });
@@ -142,11 +178,182 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
                     @Override public void commentReported(@NonNull String commentId) { vm.hideComment(commentId); }
                     @Override public void say(@NonNull String text) {
                         if (isFinishing() || isDestroyed()) return;
-                        Snackbar.make(b.getRoot(), text, Snackbar.LENGTH_SHORT).setAnchorView(b.bottom).show();
+                        Note.tell(b.getRoot(), text, Snackbar.LENGTH_SHORT).setAnchorView(b.bottom).show();
                     }
                 }));
 
-        vm.start(postId);
+        if (moves) {
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override public void handleOnBackPressed() {
+                    keepWords();                     // the card closes over them on its way down
+                    supportFinishAfterTransition();
+                }
+            });
+        }
+        vm.start(postId, seen);
+    }
+
+    // ── The move ─────────────────────────────────────────────────────────────
+
+    private static final long MOVE_MS = 420, BACK_MS = 320;
+    private static final Interpolator ARRIVE = new PathInterpolator(0.2f, 0f, 0f, 1f);
+    private boolean held = false;
+
+    /** The card travels; the rest of the page fades in around it. */
+    private void setUpMove() {
+        Window w = getWindow();
+        w.setSharedElementEnterTransition(travel(MOVE_MS));
+        w.setSharedElementReturnTransition(travel(BACK_MS));
+        w.setEnterTransition(fade(320, 80));
+        w.setReturnTransition(fade(140, 0));
+        w.setTransitionBackgroundFadeDuration(220);
+        ActivityCompat.setEnterSharedElementCallback(this, new SharedElementCallback() {
+            @Override
+            public void onMapSharedElements(List<String> names, Map<String, View> views) {
+                // Going back with the confession scrolled off the top: nothing to move, just fade.
+                ItemConfessionCardBinding card = card();
+                if (card == null || card.card.getTop() < -card.card.getHeight() / 3) {
+                    names.clear();
+                    views.clear();
+                }
+            }
+        });
+    }
+
+    @NonNull
+    private static Transition fade(long ms, long delay) {
+        Fade f = new Fade();
+        f.setDuration(ms);
+        f.setStartDelay(delay);
+        f.excludeTarget(android.R.id.statusBarBackground, true);
+        f.excludeTarget(android.R.id.navigationBarBackground, true);
+        return f;
+    }
+
+    @NonNull
+    private Transition travel(long ms) {
+        ChangeBounds move = new ChangeBounds();
+        move.setDuration(ms);
+        move.setInterpolator(ARRIVE);
+        move.addListener(new TransitionListenerAdapter() {
+            @Nullable private ItemConfessionCardBinding card;
+            private final ViewTreeObserver.OnPreDrawListener ride = () -> {
+                footerRides(card);
+                return true;
+            };
+
+            @Override public void onTransitionStart(Transition t) {
+                card = card();
+                if (card == null) return;
+                footerRides(card);
+                b.list.getViewTreeObserver().addOnPreDrawListener(ride);
+            }
+
+            @Override public void onTransitionEnd(Transition t) {
+                if (card == null) return;
+                b.list.getViewTreeObserver().removeOnPreDrawListener(ride);
+                if (isFinishing()) return;           // stays folded until the list's own card is back
+                freeWords(card);
+            }
+        });
+        return move;
+    }
+
+    /** The confession's card on this page, while it's on screen. */
+    @Nullable
+    private ItemConfessionCardBinding card() {
+        RecyclerView.ViewHolder h = b == null ? null : b.list.findViewHolderForAdapterPosition(0);
+        if (!(h instanceof DetailAdapter.Holder)) return null;
+        Object v = ((DetailAdapter.Holder<?>) h).b;
+        return v instanceof ItemConfessionCardBinding ? (ItemConfessionCardBinding) v : null;
+    }
+
+    /**
+     * While the card is on its way it can be shorter than its words (a long one shows six lines in the
+     * list). They keep their full height and the card opens over them, so no line ever moves or wraps
+     * differently.
+     */
+    private void keepWords() {
+        ItemConfessionCardBinding card = card();
+        if (card == null) return;
+        View words = (View) card.cardFooter.getParent();
+        words.getLayoutParams().height = words.getHeight();      // read when the card is measured for the move
+    }
+
+    /** Arrived: the card is as tall as what's on it again. */
+    private static void freeWords(@NonNull ItemConfessionCardBinding card) {
+        View words = (View) card.cardFooter.getParent();
+        words.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        words.requestLayout();
+        card.cardFooter.setTranslationY(0f);
+        card.cardFooter.setBackground(null);
+    }
+
+    /** The heart and the counts stay on the card's bottom edge as it opens and closes. */
+    private void footerRides(@Nullable ItemConfessionCardBinding card) {
+        if (card == null) return;
+        float up = Math.min(0, card.card.getHeight() - ((View) card.cardFooter.getParent()).getHeight());
+        if (up < 0 && card.cardFooter.getBackground() == null) {
+            card.cardFooter.setBackgroundColor(in.mohammad.ramiz.confess.ui.components.PaperTone.paper(this));
+        }
+        card.cardFooter.setTranslationY(up);
+    }
+
+    /** The move starts once the confession is laid out here, and never waits long. */
+    private void holdMove() {
+        held = true;
+        supportPostponeEnterTransition();
+        getWindow().getDecorView().postDelayed(this::letMove, 350);
+    }
+
+    private void letMove() {
+        if (!held) return;
+        held = false;
+        keepWords();
+        supportStartPostponedEnterTransition();
+        ItemConfessionCardBinding card = card();
+        if (card == null) return;
+        b.list.postDelayed(() -> {                   // in case the system skipped the move
+            if (!isFinishing()) freeWords(card);
+        }, MOVE_MS + 500);
+    }
+
+    // ── Responses rising in ──────────────────────────────────────────────────
+
+    private boolean rising = false;
+
+    /** The first responses come up one after another; after that the list moves as it always does. */
+    private void riseResponses() {
+        RecyclerView.ItemAnimator usual = b.list.getItemAnimator();
+        b.list.setItemAnimator(null);                // also: the fresh copy of the confession replaces it without a flash
+        rising = true;
+        float from = 22 * getResources().getDisplayMetrics().density;
+        b.list.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+            private int n = 0;
+
+            @Override public void onChildViewAttachedToWindow(@NonNull View v) {
+                if (!rising || b.list.getChildViewHolder(v).getItemViewType() != DetailAdapter.T_RESPONSE) return;
+                if (n == 0) {
+                    b.list.postDelayed(() -> {
+                        rising = false;
+                        b.list.setItemAnimator(usual);
+                    }, 900);
+                }
+                Motion.rowUp(v, from, 50L * Math.min(n++, 8), 320);
+            }
+
+            @Override public void onChildViewDetachedFromWindow(@NonNull View v) { }      // rowUp puts it right
+        });
+    }
+
+    /** The mood the page is lit in now ("" = none), so it is only drawn again when it changes. */
+    @Nullable private String lit;
+
+    private void light(@Nullable String mood) {
+        String key = mood == null ? "" : mood;
+        if (key.equals(lit)) return;
+        lit = key;
+        b.getRoot().setBackground(in.mohammad.ramiz.confess.ui.components.MoodColors.page(this, in.mohammad.ramiz.confess.ui.components.MoodColors.mood(this, mood)));
     }
 
     // ── Render ───────────────────────────────────────────────────────────────
@@ -162,8 +369,9 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         b.list.setVisibility(content ? View.VISIBLE : View.INVISIBLE);
         b.more.setEnabled(content);
         if (content) {                                   // mine → bin (delete) · theirs → flag (report)
-            b.more.setIconResource(s.post.isMine ? R.drawable.ic_trash : R.drawable.ic_flag);
-            b.more.setContentDescription(getString(s.post.isMine ? R.string.cd_delete_menu : R.string.cd_report_menu));
+            b.more.setIconResource(R.drawable.ic_more);
+            b.more.setContentDescription(getString(R.string.cd_card_more));
+            light(s.post.mood);
         }
 
         if (s.screen == PostDetailViewModel.Screen.GONE) {
@@ -191,12 +399,23 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         }
 
         adapter.submit(s, vm, () -> {
+            if (content && held) {
+                b.list.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                    @Override public boolean onPreDraw() {
+                        b.list.getViewTreeObserver().removeOnPreDrawListener(this);
+                        letMove();
+                        return true;
+                    }
+                });
+            }
             if (content && firstContent) {
                 firstContent = false;
-                if (toResponses) {
-                    toResponses = false;
-                    jumpToResponses(s.post.commentsEnabled);
-                }
+                if (toResponses && s.post.commentsEnabled) focusInput();
+            }
+            // "Respond" in the list: down to the responses, once they're here to go to
+            if (content && toResponses && (!s.comments.isEmpty() || s.footer != PostDetailViewModel.Footer.LOADING)) {
+                toResponses = false;
+                jumpToResponses(false);
             }
             maybeLoadMore();
         });
@@ -220,10 +439,12 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
     private void jumpToResponses(boolean focusInput) {
         int header = adapter.headerPosition();
         if (header >= 0) layout.scrollToPositionWithOffset(header, 0);
-        if (focusInput) {
-            b.input.requestFocus();
-            WindowCompat.getInsetsController(getWindow(), b.input).show(WindowInsetsCompat.Type.ime());
-        }
+        if (focusInput) focusInput();
+    }
+
+    private void focusInput() {
+        b.input.requestFocus();
+        WindowCompat.getInsetsController(getWindow(), b.input).show(WindowInsetsCompat.Type.ime());
     }
 
     // ── Response input ───────────────────────────────────────────────────────
@@ -249,7 +470,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         b.send.setEnabled(!busy && (n > 0 || gif != null) && n <= MAX_RESPONSE);
         b.counter.setVisibility(n >= COUNTER_FROM ? View.VISIBLE : View.GONE);
         b.counter.setText(getString(R.string.response_counter, n, MAX_RESPONSE));
-        b.counter.setTextColor(ContextCompat.getColor(this, n > MAX_RESPONSE ? R.color.brick : R.color.text_muted));
+        b.counter.setTextColor(ContextCompat.getColor(this, n > MAX_RESPONSE ? R.color.brick_text : R.color.text_muted));
     }
 
     private void send() {
@@ -269,17 +490,17 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         } else if (e.is(ErrorCode.MODERATION_UNAVAILABLE)) {
             message = getString(R.string.response_unavailable);
         } else if (e.is(ErrorCode.COMMENTS_DISABLED)) {
-            Snackbar.make(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).setAnchorView(b.bottom).show();
+            Note.bad(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).setAnchorView(b.bottom).show();
             return;
         } else {
-            Snackbar.make(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).setAnchorView(b.bottom).show();
+            Note.bad(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).setAnchorView(b.bottom).show();
             return;
         }
         boolean soft = e.is(ErrorCode.MODERATION_UNAVAILABLE);
         b.notice.setBackgroundResource(soft ? R.drawable.bg_plate_amber : R.drawable.bg_plate_error);
         b.noticeIcon.setImageResource(soft ? R.drawable.ic_shield : R.drawable.ic_alert);
         b.noticeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
-                ContextCompat.getColor(this, soft ? R.color.amber : R.color.brick)));
+                ContextCompat.getColor(this, soft ? R.color.amber : R.color.brick_text)));
         b.noticeText.setText(message);
         b.notice.setVisibility(View.VISIBLE);
     }
@@ -291,18 +512,13 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         if (post == null) return;
         PostMenu.show(anchor, post, new PostMenu.Listener() {
             @Override public void onDelete(@NonNull Post p) {
-                new MaterialAlertDialogBuilder(PostDetailActivity.this)
-                        .setTitle(R.string.delete_title)
-                        .setMessage(R.string.delete_body)
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .setPositiveButton(R.string.action_delete, (d, w) -> vm.deletePost())
-                        .show();
+                DeleteFlow.confession(PostDetailActivity.this, p, () -> vm.gone());
             }
             @Override public void onReportPost(@NonNull Post p) {
-                ReportSheet.showIn(getSupportFragmentManager(), p.postId);
+                ReportSheet.show(getSupportFragmentManager(), p);
             }
             @Override public void onReportUser(@NonNull Post p, @NonNull String alias) {
-                ReportSheet.showUser(getSupportFragmentManager(), alias);
+                ReportSheet.showUser(getSupportFragmentManager(), alias, p.author.avatar);
             }
             @Override public void onBlocked(@NonNull String alias) {
                 if (!isFinishing()) finish();
@@ -314,7 +530,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         Post post = vm.post();
         if (post == null) return;
         String alias = post.author != null ? "@" + post.author.alias : "";
-        String text = "“" + post.text.trim() + "”\n" + alias + " " + getString(R.string.detail_share_footer);
+        String text = "“" + in.mohammad.ramiz.confess.ui.feed.PostCardBinder.words(this, post) + "”\n" + alias + " " + getString(R.string.detail_share_footer);
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
         startActivity(Intent.createChooser(send, getString(R.string.cd_share)));
     }
@@ -362,20 +578,92 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         String alias = c.author != null && c.author.alias != null ? c.author.alias : "";
         PostMenu.showResponse(anchor, alias, c.isMine, vm.canDelete(c), new PostMenu.ResponseListener() {
             @Override public void onDelete() {
-                new MaterialAlertDialogBuilder(PostDetailActivity.this)
-                        .setTitle(R.string.response_delete_title)
-                        .setMessage(R.string.response_delete_body)
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .setPositiveButton(R.string.action_delete, (d, w) -> vm.deleteComment(c))
+                ConfessDialog.with(PostDetailActivity.this)
+                        .quote(c.isMine ? getString(R.string.pop_your_response) : alias, c.text)
+                        .icon(R.drawable.ic_trash)
+                        .title(R.string.response_delete_title)
+                        .body(R.string.response_delete_body)
+                        .danger()
+                        .primary(R.string.action_delete, d -> d.letGo(() -> vm.deleteComment(c)))
+                        .secondary(R.string.pop_keep_it, null)
                         .show();
             }
             @Override public void onReport() {
-                ReportSheet.showComment(getSupportFragmentManager(), c.commentId);
+                ReportSheet.showComment(getSupportFragmentManager(), c);
             }
             @Override public void onBlock(@NonNull String a) {
-                in.mohammad.ramiz.confess.ui.people.BlockFlow.confirm(PostDetailActivity.this, a, null);
+                in.mohammad.ramiz.confess.ui.people.BlockFlow.confirm(PostDetailActivity.this, a,
+                        c.author == null ? null : c.author.avatar, null);
             }
         });
+    }
+
+    // ── What happened next, and me too ───────────────────────────────────────
+
+    private interface Send {
+        void go(@NonNull String words, @NonNull ConfessDialog d);
+    }
+
+    /** A few words of mine under this confession, on a card of their own. */
+    private void ask(@NonNull Post p, int title, int body, int hint, int max, int send, @NonNull Send go) {
+        ConfessDialog.with(this)
+                .quote(p.isMine ? getString(R.string.pop_your_confession) : p.author == null ? null : p.author.alias, in.mohammad.ramiz.confess.ui.feed.PostCardBinder.words(this, p))
+                .title(title)
+                .body(body)
+                .input(hint, null, android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, max)
+                .needs(t -> !t.trim().isEmpty())
+                .primary(send, d -> {
+                    d.busy(true);
+                    go.go(d.text().trim(), d);
+                })
+                .secondary(R.string.action_cancel, null)
+                .show();
+    }
+
+    /** They're out; when they were heavy, a number comes after them. */
+    private void out(@NonNull ConfessDialog d, @NonNull String words) {
+        d.done(() -> {
+            if (!isFinishing() && in.mohammad.ramiz.confess.core.Care.heavy(words)) in.mohammad.ramiz.confess.core.Care.tell(this);
+        });
+    }
+
+    @Override
+    public void onReport(@NonNull Post post) {
+        ReportSheet.show(getSupportFragmentManager(), post);
+    }
+
+    @Override
+    public void onAddNext(@NonNull Post post) {
+        ask(post, R.string.next_title, R.string.next_body, R.string.next_hint, 1000, R.string.next_send, (words, d) ->
+                vm.addNext(words, new in.mohammad.ramiz.confess.data.api.ApiCallback<in.mohammad.ramiz.confess.data.model.Letters.Update>() {
+                    @Override public void onSuccess(in.mohammad.ramiz.confess.data.model.Letters.Update u) { out(d, words); }
+                    @Override public void onError(ApiException e) { d.error(Moderation.explain(PostDetailActivity.this, e)); }
+                }));
+    }
+
+    @Override
+    public void onNextMore(@NonNull in.mohammad.ramiz.confess.data.model.Letters.Update u, @NonNull View anchor) {
+        new in.mohammad.ramiz.confess.ui.components.MenuCard(this).row(R.drawable.ic_trash, getString(R.string.action_delete), true, false, () ->
+                ConfessDialog.with(this).quote(null, u.text).title(R.string.next_delete).body(R.string.next_delete_body).danger()
+                        .primary(R.string.action_delete, d -> {
+                            d.busy(true);
+                            vm.removeNext(u, new in.mohammad.ramiz.confess.data.api.ApiCallback<com.google.gson.JsonObject>() {
+                                @Override public void onSuccess(com.google.gson.JsonObject x) { d.done(null); }
+                                @Override public void onError(ApiException e) { d.error(e.userMessage(PostDetailActivity.this)); }
+                            });
+                        })
+                        .secondary(R.string.pop_keep_it, null)
+                        .show()).show(anchor, false);
+    }
+
+    @Override
+    public void onEcho(@NonNull Post post) {
+        ask(post, R.string.echo_title, R.string.echo_body, R.string.echo_hint, MAX_RESPONSE, R.string.echo_send, (words, d) ->
+                vm.addEcho(words, new in.mohammad.ramiz.confess.data.api.ApiCallback<Comment>() {
+                    @Override public void onSuccess(Comment c) { out(d, words); }
+                    @Override public void onError(ApiException e) { d.error(Moderation.explain(PostDetailActivity.this, e)); }
+                }));
     }
 
     @Override

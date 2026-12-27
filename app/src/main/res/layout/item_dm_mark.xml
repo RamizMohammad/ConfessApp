@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under a message: "Sent", when it was said, or the small face of whoever has read this far. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="end"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/space_md"
+    android:paddingTop="5dp">
+
+    <TextView
+        android:id="@+id/text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="6dp"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="#8E8996"
+        android:textSize="12sp"
+        tools:text="Sent" />
+
+    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+        android:id="@+id/face"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:visibility="gone" />
+</LinearLayout>

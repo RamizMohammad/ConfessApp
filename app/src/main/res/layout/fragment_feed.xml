@@ -1,104 +1,244 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    S7 · Feed. Old: HomeFragment (+ PostAdapter, sort spinner).
-    Top bar (C mark + handwritten "Confess" ▾ centred → Everyone / Following dropdown · search · bell+dot, fixed)
-    → stories (scroll away) → paper cards.
+    S7 · Home: outside, over the valley. From back to front:
+    the scene (HomeScene, the hour it really is) → the page, pulled down as one (stories as lamps on a
+    wire, Everyone / Following, the confessions) → the bar (Letty, wordmark, search, bell) → "2 new".
+    Everyone / Following stand at the end of the header, so once the lamps have scrolled away they are
+    in the bar by themselves; FeedFragment only makes them smaller and moves them beside Letty.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_feed_glow"
-    android:orientation="vertical">
+    android:background="@color/ink">
 
-    <!-- Top bar: search · [C mark + "Confess" in handwriting ▾] centred · bell.
-         Tapping the wordmark opens the Everyone / Following dropdown. A touch taller than other
-         screens' bars (62dp) so the handwriting has room. -->
+    <in.mohammad.ramiz.confess.ui.components.HomeScene
+        android:id="@+id/scene"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
+        android:id="@+id/refresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/coordinator"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false">
+
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/appBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                android:clipChildren="false"
+                android:outlineProvider="none"
+                android:stateListAnimator="@null"
+                android:translationZ="1dp"
+                app:elevation="0dp"
+                app:liftOnScroll="false">
+
+                <!-- Its smallest height is the bar's, its top padding too (FeedFragment, once the status bar is known) -->
+                <FrameLayout
+                    android:id="@+id/header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    app:layout_scrollFlags="scroll|exitUntilCollapsed">
+
+                    <LinearLayout
+                        android:id="@+id/above"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="42dp"
+                        android:clipChildren="false"
+                        android:orientation="vertical">
+
+                        <in.mohammad.ramiz.confess.ui.stories.LampRow
+                            android:id="@+id/stories"
+                            android:layout_width="match_parent"
+                            android:layout_height="138dp"
+                            android:clipChildren="false"
+                            android:clipToPadding="false"
+                            android:nestedScrollingEnabled="false"
+                            android:overScrollMode="never"
+                            android:paddingHorizontal="8dp" />
+                    </LinearLayout>
+
+                    <!-- The page's colour behind the bar; only there once the page has scrolled -->
+                    <View
+                        android:id="@+id/shade"
+                        android:layout_width="match_parent"
+                        android:layout_height="120dp"
+                        android:layout_gravity="bottom"
+                        android:layout_marginBottom="-24dp"
+                        android:alpha="0"
+                        android:background="@drawable/bg_home_shade" />
+
+                    <LinearLayout
+                        android:id="@+id/tabs"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_gravity="bottom|start"
+                        android:layout_marginStart="12dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/everyone"
+                            style="@style/HomeTab"
+                            android:text="@string/scope_everyone" />
+
+                        <TextView
+                            android:id="@+id/following"
+                            style="@style/HomeTab"
+                            android:text="@string/scope_following" />
+                    </LinearLayout>
+                </FrameLayout>
+            </com.google.android.material.appbar.AppBarLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    tools:listitem="@layout/item_confession_card" />
+
+                <!-- First load -->
+                <com.facebook.shimmer.ShimmerFrameLayout
+                    android:id="@+id/skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:shimmer_auto_start="false"
+                    app:shimmer_base_alpha="0.6"
+                    app:shimmer_duration="1400"
+                    app:shimmer_highlight_alpha="1.0">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <include layout="@layout/item_feed_skeleton" />
+
+                        <include layout="@layout/item_feed_skeleton" />
+
+                        <include layout="@layout/item_feed_skeleton" />
+                    </LinearLayout>
+                </com.facebook.shimmer.ShimmerFrameLayout>
+
+                <!-- Empty / error -->
+                <LinearLayout
+                    android:id="@+id/state"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_xl"
+                    android:paddingTop="@dimen/space_lg"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:id="@+id/stateIcon"
+                        android:layout_width="84dp"
+                        android:layout_height="76dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/letty_pose_wave" />
+
+                    <TextView
+                        android:id="@+id/stateTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
+                        android:textColor="@color/text_primary"
+                        tools:text="@string/feed_empty_title" />
+
+                    <TextView
+                        android:id="@+id/stateBody"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:gravity="center"
+                        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                        android:textColor="@color/text_secondary"
+                        tools:text="@string/feed_empty_body" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/stateAction"
+                        style="@style/Widget.Confess.Button.Outlined"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:paddingHorizontal="@dimen/space_lg"
+                        tools:text="@string/feed_empty_action" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
+
+    <!-- The bar stays. Nothing in it but its buttons takes a finger, so the page scrolls from here too. -->
     <FrameLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="62dp"
-        android:paddingTop="10dp"
-        android:paddingStart="@dimen/space_sm"
-        android:paddingEnd="@dimen/space_sm">
+        android:layout_height="wrap_content">
 
         <LinearLayout
             android:id="@+id/brand"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_row_ripple"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="2dp">
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+            <!-- Letty: moves the page aside (SidePanel) -->
+            <ImageView
+                android:id="@+id/wordmark"
+                android:layout_width="54dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/panel_open_cd"
+                android:padding="12dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo_letty"
+                android:stateListAnimator="@animator/press_scale" />
 
-                <ImageView
-                    android:id="@+id/wordmark"
-                    android:layout_width="wrap_content"
-                    android:layout_height="28dp"
-                    android:adjustViewBounds="true"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/logo_letty" />
-
-                <in.mohammad.ramiz.confess.ui.components.ScribbleWordmark
-                    android:id="@+id/title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp" />
-
-                <ImageView
-                    android:id="@+id/scopeChevron"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginStart="2dp"
-                    android:layout_marginTop="4dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/text_secondary" />
-            </LinearLayout>
-
-            <!-- Only while it's Following (Everyone is the default) -->
-            <TextView
-                android:id="@+id/scopeLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="-4dp"
-                android:text="@string/scope_following"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/amber"
-                android:visibility="gone"
-                tools:visibility="visible" />
+            <ImageView
+                android:id="@+id/title"
+                android:layout_width="98dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="-2dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo_wordmark" />
         </LinearLayout>
 
-        <!-- Search people (left) -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/search"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
-            android:contentDescription="@string/cd_search"
-            app:icon="@drawable/ic_search" />
-
-        <!-- Notifications (right) -->
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:layout_marginEnd="6dp"
             android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/search"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/cd_search"
+                app:icon="@drawable/ic_search" />
 
             <FrameLayout
                 android:layout_width="wrap_content"
@@ -112,208 +252,71 @@
                     android:contentDescription="@string/cd_notifications"
                     app:icon="@drawable/ic_bell_echo" />
 
-                <View
-                    android:id="@+id/unreadDot"
-                    android:layout_width="10dp"
-                    android:layout_height="10dp"
+                <TextView
+                    android:id="@+id/unread"
+                    android:layout_width="wrap_content"
+                    android:layout_height="18dp"
                     android:layout_gravity="top|end"
-                    android:layout_marginTop="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:background="@drawable/dot_unread"
+                    android:layout_marginTop="5dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@drawable/bg_notif_count"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:includeFontPadding="false"
+                    android:minWidth="18dp"
+                    android:paddingHorizontal="5dp"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/paper_ink"
+                    android:textFontWeight="700"
+                    android:textSize="11dp"
                     android:visibility="gone"
+                    tools:text="3"
                     tools:visibility="visible" />
             </FrameLayout>
         </LinearLayout>
     </FrameLayout>
 
-    <!--
-        Stories scroll away with the feed; the Everyone / Following bar then pins
-        right under the top bar. Stories come back when the list is at the top.
-    -->
-    <androidx.coordinatorlayout.widget.CoordinatorLayout
-        android:id="@+id/coordinator"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+    <!-- A letter on its way from a lit window, and the note it becomes -->
+    <ImageView
+        android:id="@+id/envelope"
+        android:layout_width="30dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/logo_letty"
+        android:visibility="gone" />
 
-        <com.google.android.material.appbar.AppBarLayout
-            android:id="@+id/appBar"
-            android:layout_width="match_parent"
+    <LinearLayout
+        android:id="@+id/news"
+        android:layout_width="wrap_content"
+        android:layout_height="44dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_home_new"
+        android:elevation="8dp"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="18dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="21dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/logo_letty" />
+
+        <TextView
+            android:id="@+id/newsText"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@android:color/transparent"
-            android:stateListAnimator="@null"
-            app:elevation="0dp"
-            app:liftOnScroll="false">
-
-            <!-- Stories tray -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/stories"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clipToPadding="false"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never"
-                android:paddingHorizontal="12dp"
-                android:paddingTop="10dp"
-                android:paddingBottom="@dimen/space_sm"
-                app:layout_scrollFlags="scroll" />
-
-            <!-- The Journey: today's task (tap → the Journey). Hidden until it loads, and once it's over. -->
-            <LinearLayout
-                android:id="@+id/journeyPill"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginHorizontal="12dp"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:background="@drawable/bg_journey_pill"
-                android:foreground="@drawable/bg_row_ripple"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
-                android:visibility="gone"
-                app:layout_scrollFlags="scroll">
-
-                <ImageView
-                    android:id="@+id/journeyIcon"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_sparkles"
-                    app:tint="@color/amber" />
-
-                <TextView
-                    android:id="@+id/journeyText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:id="@+id/journeyPoints"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:textColor="@color/amber"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginStart="6dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
-                    app:tint="@color/text_muted" />
-            </LinearLayout>
-
-            <!-- Everyone / Following (and Books, when it isn't in the bottom bar) live in the wordmark's dropdown -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/hairline"
-                android:background="@color/hairline" />
-        </com.google.android.material.appbar.AppBarLayout>
-
-        <!-- Content: scrolls under the pinned scope bar -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior">
-
-            <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
-                android:id="@+id/refresh"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/list"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:clipToPadding="false"
-                    android:overScrollMode="never"
-                    android:paddingTop="@dimen/space_sm"
-                    tools:listitem="@layout/item_confession_card" />
-            </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
-
-            <!-- First load -->
-            <com.facebook.shimmer.ShimmerFrameLayout
-                android:id="@+id/skeleton"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"
-                app:shimmer_auto_start="false"
-                app:shimmer_base_alpha="0.6"
-                app:shimmer_duration="1400"
-                app:shimmer_highlight_alpha="1.0">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingTop="@dimen/space_sm">
-
-                    <include layout="@layout/item_feed_skeleton" />
-
-                    <include layout="@layout/item_feed_skeleton" />
-
-                    <include layout="@layout/item_feed_skeleton" />
-                </LinearLayout>
-            </com.facebook.shimmer.ShimmerFrameLayout>
-
-            <!-- Empty / error -->
-            <LinearLayout
-                android:id="@+id/state"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingHorizontal="@dimen/space_xl"
-                android:paddingBottom="@dimen/space_xl"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <ImageView
-                    android:id="@+id/stateIcon"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_icon_tile"
-                    android:importantForAccessibility="no"
-                    android:padding="16dp"
-                    android:src="@drawable/ic_mail_open"
-                    app:tint="@color/amber" />
-
-                <TextView
-                    android:id="@+id/stateTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-                    android:textColor="@color/text_primary"
-                    tools:text="@string/feed_empty_title" />
-
-                <TextView
-                    android:id="@+id/stateBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:gravity="center"
-                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-                    android:textColor="@color/text_secondary"
-                    tools:text="@string/feed_empty_body" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/stateAction"
-                    style="@style/Widget.Confess.Button.Outlined"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:paddingHorizontal="@dimen/space_lg"
-                    tools:text="@string/feed_empty_action" />
-            </LinearLayout>
-        </FrameLayout>
-    </androidx.coordinatorlayout.widget.CoordinatorLayout>
-</LinearLayout>
+            android:layout_marginStart="10dp"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="#1B1A20"
+            android:textFontWeight="700"
+            android:textSize="14sp"
+            tools:text="2 new" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,58 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared by the Me tab and someone's profile: top bar · list (header + letters) · states. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Someone's profile and My letters: the list (header, letters), its states, and the top bar over it.
+     On a profile the bar is clear over the banner; on My letters the list starts under it (ProfileScreen). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/toolbar_height"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/space_xs"
-        android:paddingEnd="@dimen/space_xs">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/back"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/action_back"
-            android:visibility="gone"
-            app:icon="@drawable/ic_arrow_left"
-            tools:visibility="visible" />
-
-        <TextView
-            android:id="@+id/tag"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_md"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_secondary"
-            tools:text="YOUR PROFILE" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/action"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:contentDescription="@string/cd_settings"
-            android:visibility="gone"
-            app:icon="@drawable/ic_settings"
-            tools:visibility="visible" />
-    </LinearLayout>
+    android:layout_height="match_parent">
 
     <FrameLayout
+        android:id="@+id/body"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent">
 
         <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
             android:id="@+id/refresh"
@@ -80,33 +38,48 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:paddingTop="@dimen/space_md">
+                android:orientation="vertical">
 
-                <View
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
-                    android:background="@drawable/bg_skeleton_circle" />
-
-                <View
-                    android:layout_width="160dp"
-                    android:layout_height="18dp"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:background="@drawable/bg_skeleton_block" />
-
-                <View
-                    android:layout_width="220dp"
-                    android:layout_height="12dp"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:background="@drawable/bg_skeleton_block" />
-
-                <View
+                <LinearLayout
+                    android:id="@+id/skeletonHead"
                     android:layout_width="match_parent"
-                    android:layout_height="96dp"
-                    android:layout_marginHorizontal="@dimen/margin_screen"
-                    android:layout_marginTop="@dimen/space_lg"
-                    android:background="@drawable/bg_skeleton_card" />
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="148dp"
+                        android:background="@color/surface_raised" />
+
+                    <View
+                        android:layout_width="88dp"
+                        android:layout_height="88dp"
+                        android:layout_marginStart="@dimen/margin_screen"
+                        android:layout_marginTop="-44dp"
+                        android:background="@drawable/bg_skeleton_circle" />
+
+                    <View
+                        android:layout_width="150dp"
+                        android:layout_height="22dp"
+                        android:layout_marginStart="@dimen/margin_screen"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:background="@drawable/bg_skeleton_block" />
+
+                    <View
+                        android:layout_width="220dp"
+                        android:layout_height="14dp"
+                        android:layout_marginStart="@dimen/margin_screen"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:background="@drawable/bg_skeleton_block" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:layout_marginHorizontal="@dimen/margin_screen"
+                        android:layout_marginTop="@dimen/space_lg"
+                        android:layout_marginBottom="@dimen/space_sm"
+                        android:background="@drawable/bg_plate" />
+                </LinearLayout>
 
                 <include layout="@layout/item_feed_skeleton" />
             </LinearLayout>
@@ -160,4 +133,50 @@
                 android:paddingHorizontal="@dimen/space_lg" />
         </LinearLayout>
     </FrameLayout>
-</LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/toolbar_height"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_xs"
+        android:paddingEnd="@dimen/space_xs">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/action_back"
+            android:visibility="gone"
+            app:icon="@drawable/ic_arrow_left"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tag"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_xs"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            tools:text="My letters" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/action"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cd_settings"
+            android:visibility="gone"
+            app:icon="@drawable/ic_settings"
+            tools:visibility="visible" />
+    </LinearLayout>
+</FrameLayout>

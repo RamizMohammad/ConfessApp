@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hand-translated. Coming back, a forgotten password, signing out. -->
+<resources>
+    <string name="unlock_welcome">फिर से स्वागत है</string>
+    <string name="unlock_subtitle">आपका पासवर्ड आपकी चिट्ठियाँ खोलता है।</string>
+    <string name="unlock_hint">आपका पासवर्ड</string>
+    <string name="unlock_button">खोलें</string>
+    <string name="unlock_checking">जाँच रहे हैं…</string>
+    <string name="unlock_wrong">यह सही नहीं है। फिर से कोशिश करें।</string>
+    <string name="unlock_wrong_left">यह सही नहीं है। %1$d कोशिश और, फिर थोड़ा रुकना होगा।</string>
+    <string name="unlock_cooldown">बहुत बार कोशिश हो गई। %1$d सेकंड बाद फिर से करें।</string>
+    <string name="unlock_biometric">फ़िंगरप्रिंट से खोलें</string>
+    <string name="unlock_bio_title">Confess खोलें</string>
+    <string name="unlock_bio_subtitle">आपकी चिट्ठियाँ इंतज़ार कर रही हैं</string>
+    <string name="unlock_bio_use_password">पासवर्ड से खोलें</string>
+    <string name="unlock_forgot">पासवर्ड भूल गए</string>
+    <string name="unlock_sign_out">साइन आउट</string>
+    <string name="forgot_title">पासवर्ड रीसेट करें?</string>
+    <string name="forgot_body">जिस Google अकाउंट से आपने साइन इन किया है, उस पर हम रीसेट का लिंक ईमेल करेंगे। लिंक एक घंटे तक चलता है।</string>
+    <string name="forgot_send">लिंक भेजें</string>
+    <string name="forgot_verify_title">पक्का करें कि यह आप हैं</string>
+    <string name="forgot_verify_sub">रीसेट का लिंक भेजने से पहले अपना फ़िंगरप्रिंट लगाएँ</string>
+    <string name="forgot_verify_failed">हम पक्का नहीं कर पाए कि यह आप हैं, इसलिए लिंक नहीं भेजा गया।</string>
+    <string name="forgot_sent">अपना ईमेल देखें। लिंक एक घंटे तक चलता है।</string>
+    <string name="reset_notice_title">आपका पासवर्ड अभी रीसेट हुआ है।</string>
+    <string name="reset_notice_plain">अपने नए पासवर्ड से खोलें।</string>
+    <string name="reset_notice_bio">पासवर्ड बदलने की वजह से फ़िंगरप्रिंट से खोलना बंद कर दिया गया है। नए पासवर्ड से खोलें, फिर इसे दोबारा चालू कर सकते हैं।</string>
+    <string name="bio_again_title">फ़िंगरप्रिंट से खोलना फिर चालू करें?</string>
+    <string name="bio_again_body">आप पहले फ़िंगरप्रिंट से खोलते थे। पासवर्ड रीसेट होने पर इसे बंद कर दिया गया था, ताकि आपकी चिट्ठियाँ सुरक्षित रहें।</string>
+    <string name="bio_again_yes">चालू करें</string>
+    <string name="bio_again_no">अभी नहीं</string>
+    <string name="forgot_signed_out">अपना ईमेल देखें। आपको साइन आउट कर दिया गया है। पासवर्ड रीसेट करने के बाद फिर से साइन इन करें।</string>
+    <string name="forgot_logout_body">हम आपके Google अकाउंट पर रीसेट का लिंक ईमेल करेंगे और इस फ़ोन से आपको साइन आउट कर देंगे। रीसेट के बाद साइन इन करें और नए पासवर्ड से खोलें।</string>
+    <string name="forgot_logout_confirm">भेजें और साइन आउट करें</string>
+    <string name="signout_title">Confess से साइन आउट करें?</string>
+    <string name="signout_body">आपका अकाउंट और कन्फ़ेशन सुरक्षित रहेंगे। अगली बार Google से साइन इन करें।</string>
+    <string name="signout_confirm">साइन आउट</string>
+</resources>

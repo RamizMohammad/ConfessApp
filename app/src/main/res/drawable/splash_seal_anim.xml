@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Splash animation (1000 ms, = windowSplashScreenAnimationDuration):
+      60–400   a drop of hot wax spreads, and the light behind it
+      400–510  the stamp comes down: it gives, and the seal shows through
+      510–800  it comes back up, the wax has cooled, the C stays
+      620–1000 a light runs over it
+      640–980  the name
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:drawable="@drawable/splash_seal">
+
+    <target android:name="glow">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="60" android:duration="500" android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="wax">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.04" android:valueTo="1.06"
+                    android:startOffset="60" android:duration="340" android:interpolator="@android:interpolator/decelerate_cubic" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.04" android:valueTo="1.06"
+                    android:startOffset="60" android:duration="340" android:interpolator="@android:interpolator/decelerate_cubic" />
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="1.06" android:valueTo="0.93"
+                    android:startOffset="400" android:duration="110" android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="1.06" android:valueTo="0.93"
+                    android:startOffset="400" android:duration="110" android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator android:propertyName="scaleX" android:valueFrom="0.93" android:valueTo="1"
+                    android:startOffset="510" android:duration="290" android:interpolator="@android:anim/overshoot_interpolator" />
+                <objectAnimator android:propertyName="scaleY" android:valueFrom="0.93" android:valueTo="1"
+                    android:startOffset="510" android:duration="290" android:interpolator="@android:anim/overshoot_interpolator" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="hot">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="1" android:valueTo="0.75"
+                    android:startOffset="400" android:duration="110" android:interpolator="@android:interpolator/accelerate_quad" />
+                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.75" android:valueTo="0"
+                    android:startOffset="510" android:duration="290" android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="shine">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="translateX" android:valueFrom="-110" android:valueTo="110"
+                    android:startOffset="620" android:duration="380" android:interpolator="@android:interpolator/accelerate_decelerate" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="word">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="640" android:duration="340" android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="nameUp">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="translateY" android:valueFrom="6" android:valueTo="0"
+                    android:startOffset="640" android:duration="340" android:interpolator="@android:interpolator/decelerate_cubic" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Round buttons over the scene (48dp to tap, 44dp to see). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+    <item android:bottom="2dp" android:left="2dp" android:right="2dp" android:top="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#80100F14" />
+            <stroke android:width="1dp" android:color="#24FFFFFF" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+</ripple>

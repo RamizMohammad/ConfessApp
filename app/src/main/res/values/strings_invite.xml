@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Me page row -->
-    <string name="invite_row">Share with friends</string>
     <string name="invite_row_sub">Invite them with your own card</string>
     <plurals name="invite_row_joined">
         <item quantity="one">%d friend joined with your card</item>

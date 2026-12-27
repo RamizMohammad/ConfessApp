@@ -12,7 +12,6 @@ import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -23,7 +22,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 
@@ -42,7 +40,9 @@ import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityStoryComposeBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.ChoiceSheet;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import in.mohammad.ramiz.confess.ui.components.ReadingFonts;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.compose.Moderation;
 import in.mohammad.ramiz.confess.ui.gif.GifPicker;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView;
@@ -157,6 +157,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
         super.onCreate(savedInstanceState);
         b = ActivityStoryComposeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        makes(savedInstanceState, b.getRoot());
         EdgeInsets.padTop(b.topBar);
         EdgeInsets.padTop(b.drawBar);
         EdgeInsets.padTop(b.textTop);
@@ -345,11 +346,11 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
         if (StoryCanvas.isInteractive(kind)) {
             // Up to five per story, each a different kind (the server checks the same).
             if (canvas.interactive(kind) != null) {
-                Toast.makeText(this, R.string.story_interactive_dup, Toast.LENGTH_LONG).show();
+                Say.bad(this, R.string.story_interactive_dup);
                 return;
             }
             if (canvas.interactiveCount() >= StoryCanvas.MAX_INTERACTIVE) {
-                Toast.makeText(this, R.string.story_interactive_full, Toast.LENGTH_LONG).show();
+                Say.bad(this, R.string.story_interactive_full);
                 return;
             }
         }
@@ -424,7 +425,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
                 : l.isInteractive() ? 1 : Integer.MAX_VALUE;
         boolean ok = canvas.layers.size() < 24 && count(l.type) < limit
                 && !(l.isInteractive() && canvas.interactiveCount() >= StoryCanvas.MAX_INTERACTIVE);
-        if (!ok && tell) Toast.makeText(this, R.string.story_too_much, Toast.LENGTH_SHORT).show();
+        if (!ok && tell) Say.bad(this, R.string.story_too_much);
         return ok;
     }
 
@@ -435,11 +436,11 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
                     : StoryCanvas.MENTION.equals(l.type) ? 5 : StoryCanvas.LOCATION.equals(l.type) ? 2
                     : l.isInteractive() ? 1 : Integer.MAX_VALUE;
             if (l.isInteractive() && canvas.interactiveCount() >= StoryCanvas.MAX_INTERACTIVE) {
-                Toast.makeText(this, R.string.story_interactive_full, Toast.LENGTH_SHORT).show();
+                Say.bad(this, R.string.story_interactive_full);
                 return;
             }
             if (canvas.layers.size() >= 24 || count(l.type) >= limit) {
-                Toast.makeText(this, R.string.story_too_much, Toast.LENGTH_SHORT).show();
+                Say.bad(this, R.string.story_too_much);
                 return;
             }
             canvas.layers.add(l);
@@ -514,7 +515,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
         }
         l.t = t.toString();
         if (editingIsNew && count(StoryCanvas.TEXT) >= 10) {
-            Toast.makeText(this, R.string.story_too_much, Toast.LENGTH_SHORT).show();
+            Say.bad(this, R.string.story_too_much);
             return;
         }
         addLayer(l);
@@ -819,8 +820,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
         StoryCanvas send = canvas.copy();
         ApiCallback<Story> cb = new ApiCallback<Story>() {
             @Override public void onSuccess(Story s) {
-                Toast.makeText(StoryComposeActivity.this, editId != null ? R.string.story_edited : R.string.story_shared,
-                        Toast.LENGTH_SHORT).show();
+                Say.ok(StoryComposeActivity.this, editId != null ? R.string.story_edited : R.string.story_shared);
                 setResult(RESULT_OK, new Intent().putExtra(RESULT_STORY, ApiClient.gson().toJson(s)));
                 changed = false;
                 finish();
@@ -853,17 +853,16 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
             finish();
             return;
         }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(editId != null ? R.string.story_discard_edit_title : R.string.story_discard_title)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.compose_leave_discard, (d, w) -> finish())
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_trash)
+                .title(editId != null ? R.string.story_discard_edit_title : R.string.story_discard_title)
+                .danger()
+                .primary(R.string.compose_leave_discard, d -> {
+                    d.dismiss();
+                    finish();
+                })
+                .secondary(R.string.pop_keep_editing, null)
                 .show();
-    }
-
-    @Override
-    public void finish() {
-        super.finish();
-        overridePendingTransition(R.anim.stay, R.anim.slide_down_out);
     }
 
     @Override

@@ -1,24 +1,23 @@
 package in.mohammad.ramiz.confess.ui.people;
 
 import android.content.Context;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.JsonObject;
 
 import java.util.Iterator;
 import java.util.List;
 
 import in.mohammad.ramiz.confess.R;
-import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.core.PostEvents;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiException;
 import in.mohammad.ramiz.confess.data.model.StoryGroup;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.stories.StoryTrayCache;
 
 /**
@@ -30,26 +29,36 @@ public final class BlockFlow {
     private BlockFlow() { }
 
     public static void confirm(@NonNull Context ctx, @NonNull String alias, @Nullable Runnable onBlocked) {
-        new MaterialAlertDialogBuilder(ctx)
-                .setTitle(ctx.getString(R.string.block_title, alias))
-                .setMessage(R.string.block_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.block_confirm, (d, w) -> block(ctx, alias, onBlocked))
+        confirm(ctx, alias, null, onBlocked);
+    }
+
+    /** @param avatar their face, so it's clear who this is about (null = a plain icon) */
+    public static void confirm(@NonNull Context ctx, @NonNull String alias, @Nullable String avatar, @Nullable Runnable onBlocked) {
+        ConfessDialog.with(ctx)
+                .avatar(avatar)
+                .icon(R.drawable.ic_ban)
+                .title(ctx.getString(R.string.block_title, alias))
+                .body(R.string.block_body)
+                .danger()
+                .primary(R.string.block_confirm, d -> block(d, ctx, alias, onBlocked))
+                .secondary(R.string.action_cancel, null)
                 .show();
     }
 
-    private static void block(@NonNull Context ctx, @NonNull String alias, @Nullable Runnable onBlocked) {
+    private static void block(@NonNull ConfessDialog d, @NonNull Context ctx, @NonNull String alias, @Nullable Runnable onBlocked) {
         Context app = ctx.getApplicationContext();
-        Haptics.click(ctx);
+        d.busy(true);
         new UserRepository().setBlocked(alias, true, new ApiCallback<JsonObject>() {
             @Override public void onSuccess(JsonObject r) {
-                dropStories(alias);
-                PostEvents.blocked(alias);
-                Toast.makeText(app, app.getString(R.string.blocked_toast, alias), Toast.LENGTH_SHORT).show();
-                if (onBlocked != null) onBlocked.run();
+                d.done(() -> {
+                    dropStories(alias);
+                    PostEvents.blocked(alias);
+                    Say.ok(app, app.getString(R.string.blocked_toast, alias));
+                    if (onBlocked != null) onBlocked.run();
+                });
             }
             @Override public void onError(ApiException e) {
-                Toast.makeText(app, e.userMessage(app), Toast.LENGTH_LONG).show();
+                d.error(e.userMessage(app));
             }
         });
     }

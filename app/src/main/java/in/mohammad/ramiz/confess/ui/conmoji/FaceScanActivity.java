@@ -13,7 +13,6 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.util.Size;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -49,6 +48,7 @@ import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.ActivityFaceScanBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -286,7 +286,7 @@ public class FaceScanActivity extends BaseActivity {
         say(why);
         Haptics.reject(this);
         if (getIntent().getBooleanExtra(EXTRA_PHOTO, false)) {
-            Toast.makeText(this, why, Toast.LENGTH_LONG).show();
+            Say.bad(this, why);
             finish();
         }
     }

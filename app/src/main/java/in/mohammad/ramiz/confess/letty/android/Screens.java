@@ -17,6 +17,7 @@ import in.mohammad.ramiz.confess.ui.settings.AppearanceActivity;
 import in.mohammad.ramiz.confess.ui.settings.DevicesActivity;
 import in.mohammad.ramiz.confess.ui.settings.EditProfileActivity;
 import in.mohammad.ramiz.confess.ui.settings.FeatureRequestActivity;
+import in.mohammad.ramiz.confess.ui.settings.MeArrangeActivity;
 import in.mohammad.ramiz.confess.ui.settings.NotificationSettingsActivity;
 import in.mohammad.ramiz.confess.ui.settings.PasswordActivity;
 import in.mohammad.ramiz.confess.ui.settings.SecurityActivity;
@@ -34,7 +35,8 @@ public final class Screens {
         // the Letty model) still says AppearanceActivity for nav_* settings.
         if (s.id != null && s.id.startsWith("nav_")) screen = "NavBarSettingsActivity";
         switch (screen) {
-            case "AppearanceActivity": case "MePage": go(a, AppearanceActivity.class); break;
+            case "AppearanceActivity": go(a, AppearanceActivity.class); break;
+            case "MePage": go(a, MeArrangeActivity.class); break;
             case "NavBarSettingsActivity": go(a, in.mohammad.ramiz.confess.ui.settings.NavBarSettingsActivity.class); break;
             case "SecurityActivity": go(a, SecurityActivity.class); break;
             case "PasswordActivity": go(a, PasswordActivity.class); break;

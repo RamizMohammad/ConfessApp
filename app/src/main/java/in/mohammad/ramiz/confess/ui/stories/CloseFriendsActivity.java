@@ -9,7 +9,6 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -39,6 +38,7 @@ import in.mohammad.ramiz.confess.data.repo.StoryRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityCloseFriendsBinding;
 import in.mohammad.ramiz.confess.databinding.ItemCloseFriendBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -93,7 +93,7 @@ public class CloseFriendsActivity extends BaseActivity {
                 render();
             }
             @Override public void onError(ApiException e) {
-                Toast.makeText(CloseFriendsActivity.this, e.userMessage(CloseFriendsActivity.this), Toast.LENGTH_SHORT).show();
+                Say.bad(CloseFriendsActivity.this, e.userMessage(CloseFriendsActivity.this));
             }
         });
         Calls.enqueue(ApiClient.api().following(null), new ApiCallback<PersonPage>() {
@@ -208,7 +208,7 @@ public class CloseFriendsActivity extends BaseActivity {
                 if (want) close.remove(key(a));
                 else close.put(key(a), a);
                 render();
-                Toast.makeText(CloseFriendsActivity.this, e.userMessage(CloseFriendsActivity.this), Toast.LENGTH_SHORT).show();
+                Say.bad(CloseFriendsActivity.this, e.userMessage(CloseFriendsActivity.this));
             }
         });
     }

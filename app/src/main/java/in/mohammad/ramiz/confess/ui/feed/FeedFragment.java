@@ -15,7 +15,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.HashMap;
@@ -29,6 +28,7 @@ import in.mohammad.ramiz.confess.data.model.Me;
 import in.mohammad.ramiz.confess.data.repo.PostRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.FragmentFeedBinding;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.home.HomeActivity;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
@@ -37,16 +37,23 @@ import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiException;
 import in.mohammad.ramiz.confess.data.model.StoryTray;
 import in.mohammad.ramiz.confess.data.repo.StoryRepository;
+import in.mohammad.ramiz.confess.ui.stories.StoryLook;
+import in.mohammad.ramiz.confess.ui.stories.StoryOrigin;
 import in.mohammad.ramiz.confess.ui.stories.StoryTrayAdapter;
 import in.mohammad.ramiz.confess.ui.stories.StoryTrayCache;
 
 /**
  * S7 · Feed tab. Old: HomeFragment.
  *
- *  - wordmark · bell (amber dot when there are unread notifications); search is in the bottom bar
- *  - Latest / Most felt (last 7 days) — each keeps its own list and scroll position
- *  - paper cards: tap → confession, heart → felt (optimistic), ⋯ → delete (mine) / report
- *  - pull to refresh, shimmer on first load, "You're all caught up." at the end
+ *  - outside, over the valley, at the hour it really is (HomeScene); stories are lamps on a wire
+ *    (LampRow, StoryTrayAdapter): lit when there's something new; or simply in a row (StoryLook)
+ *  - Everyone / Following are two tabs under them; while the page scrolls they get small and end up
+ *    in the bar, beside Letty. Each keeps its own list and scroll position
+ *  - paper cards, words first: tap → confession, heart → felt (optimistic), the small arrow or holding
+ *    the card → everything else (PostMenu)
+ *  - newer ones wait behind "2 new": an envelope brings the note from a lit window
+ *  - pull down: the wire gives, and the lamps swing while it loads; shimmer on first load; "That's
+ *    everything new" where last time began
  *  - bursts (one writer's confessions close together) come from the server as one card — a
  *    slider, or a stack card for more than 3 — as the reader chose ({@link Bursts}); their
  *    confessions load a set at a time as you swipe ({@link BurstStore}); the chooser with its
@@ -86,7 +93,18 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
                 : requireContext().getSharedPreferences("feed", android.content.Context.MODE_PRIVATE)
                         .getString(PREF_SCOPE, PostRepository.SCOPE_ALL);
         vm = new ViewModelProvider(this).get(FeedViewModel.class);
+        android.content.Intent how = requireActivity().getIntent();
+        if (how.getBooleanExtra(in.mohammad.ramiz.confess.ui.home.HomeActivity.EXTRA_ARRIVED, false)) {
+            how.removeExtra(in.mohammad.ramiz.confess.ui.home.HomeActivity.EXTRA_ARRIVED);
+            arriving = Motion.enabled();
+        }
+        if (state == null && Motion.enabled()) lightUp();
         EdgeInsets.padTop(b.topBar);
+        android.view.WindowInsets known = requireActivity().getWindow().getDecorView().getRootWindowInsets();
+        if (known != null) {                                     // from the first frame on, when it's known already
+            int status = known.getInsets(android.view.WindowInsets.Type.systemBars()).top;
+            fold(status, status + Math.round(48 * getResources().getDisplayMetrics().density));
+        }
         in.mohammad.ramiz.confess.ui.home.NavBar.reserveSpace(b.list);   // clears the floating bar
 
         // List
@@ -109,7 +127,17 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
                 if (dy > 0) maybeLoadMore();
+                read(dy);
             }
+        });
+        int[] was = {0};
+        b.appBar.addOnOffsetChangedListener((bar, offset) -> {
+            onMove();
+            read(was[0] - offset);
+            was[0] = offset;
+        });
+        b.topBar.addOnLayoutChangeListener((v, l, t, right, bt, ol, ot, or, ob) -> {
+            if (b != null && bt != barBottom) onBar(bt);
         });
 
         b.refresh.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.amber));
@@ -118,16 +146,33 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             vm.refresh(key());
             loadStories();
         });
+        b.refresh.setOnChildScrollUpCallback((parent, child) ->
+                b != null && (b.appBar.getTop() < 0 || b.list.canScrollVertically(-1)));
 
         // Top bar
-        b.brand.setOnClickListener(this::showScopeMenu);   // the wordmark is the Everyone / Following dropdown
+        // Letty and the wordmark move the page aside (SidePanel)
+        View.OnClickListener aside = v -> {
+            if (requireActivity() instanceof HomeActivity) ((HomeActivity) requireActivity()).openPanel();
+        };
+        b.wordmark.setOnClickListener(aside);
+        b.title.setOnClickListener(aside);
+        b.everyone.setOnClickListener(v -> selectScope(PostRepository.SCOPE_ALL));
+        b.following.setOnClickListener(v -> selectScope(PostRepository.SCOPE_FOLLOWING));
+        // Large letters, but both names always fit beside each other
+        float letters = Math.min(b.everyone.getTextSize(), 29 * getResources().getDisplayMetrics().density);
+        b.everyone.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, letters);
+        b.following.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, letters);
+        b.news.setOnClickListener(v -> takeNews());
         b.bell.setOnClickListener(v -> Nav.notifications(requireContext()));
         b.search.setOnClickListener(v -> Nav.search(requireContext()));
         ActivityEvents.pings().observe(getViewLifecycleOwner(), t -> vm.refreshUnread());
-        vm.unread().observe(getViewLifecycleOwner(), n ->
-                b.unreadDot.setVisibility(n != null && n > 0 ? View.VISIBLE : View.GONE));
+        vm.unread().observe(getViewLifecycleOwner(), n -> {
+            int count = n == null ? 0 : n;
+            b.unread.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+            b.unread.setText(count > 9 ? "9+" : String.valueOf(count));
+            b.bell.setContentDescription(count > 0 ? getString(R.string.cd_notifications_new, count) : getString(R.string.cd_notifications));
+        });
 
-        // Everyone / Following (pins under the top bar once the stories scroll away)
         setupStories();
 
         // Live theme (data/theme): greeting + banners above the stories, the ambient effect,
@@ -147,18 +192,19 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             FeedViewModel.Message m = e == null ? null : e.consume();
             if (m == null) return;
             String text = m.error != null ? m.error.userMessage(requireContext()) : getString(m.res);
-            Snackbar.make(b.getRoot(), text, Snackbar.LENGTH_SHORT).show();
+            (m.error != null ? Note.bad(b.getRoot(), text, Snackbar.LENGTH_LONG) : Note.ok(b.getRoot(), text, Snackbar.LENGTH_SHORT)).show();
         });
         getChildFragmentManager().setFragmentResultListener(ReportSheet.RESULT, getViewLifecycleOwner(), (key, result) ->
                 ReportSheet.deliver(requireContext(), result, new ReportSheet.Outcome() {
                     @Override public void reportPost(@NonNull String postId, @NonNull String reason) { vm.report(postId, reason); }
                     @Override public void say(@NonNull String text) {
-                        if (b != null) Snackbar.make(b.getRoot(), text, Snackbar.LENGTH_SHORT).show();
+                        if (b != null) Note.tell(b.getRoot(), text, Snackbar.LENGTH_SHORT).show();
                     }
                 }));
 
         showSortTabs();
         adapter.setScope(scope);
+        adapter.setSeen(seenLastTime(key()));
         vm.setBursts(Bursts.mode(requireContext()) != Bursts.SEPARATE);
         vm.state(key()).observe(getViewLifecycleOwner(), stateObserver);
         vm.start(key());
@@ -177,60 +223,288 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         vm.setBursts(burstMode != Bursts.SEPARATE);
         vm.refreshUnread();
         loadStories();
-        loadJourney();
         showHints();
+        b.stories.setRope(StoryLook.rope(requireContext()));     // chosen in Settings
+        b.getRoot().post(this::onMove);
+        b.scene.refresh();                                       // another part of the day, or other colours?
+        if (storyAdapter != null) storyAdapter.setLight(b.scene.lampLight());
+        b.getRoot().removeCallbacks(looking);
+        b.getRoot().postDelayed(looking, 1200);
     }
+
+    @Override
+    public void onPause() {
+        if (b != null) b.getRoot().removeCallbacks(looking);
+        rememberNewest();
+        super.onPause();
+    }
+
+    /** While Home is on screen: is there anything newer? The answer waits behind "2 new". */
+    private final Runnable looking = new Runnable() {
+        @Override public void run() {
+            if (b == null || !isResumed()) return;
+            vm.look(key());
+            b.getRoot().postDelayed(this, 180_000);
+        }
+    };
 
     /** What's new on the feed, drawn on it (once, for people who updated). */
     private void showHints() {
         if (b == null) return;
         in.mohammad.ramiz.confess.ui.hints.DoodleHints.show(requireActivity(),
-                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_drawer", 30, null, R.string.hint_drawer),
-                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_journey", 30, () -> b != null ? b.journeyPill : null, R.string.hint_journey_pill),
-                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_scope", 30, () -> b != null ? b.brand : null, R.string.hint_scope),
-                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_story_add", 30,
-                        () -> b != null ? b.list.findViewById(R.id.storyAdd) : null, R.string.hint_story_add).round());
+                new in.mohammad.ramiz.confess.ui.hints.DoodleHints.Hint("feed_drawer", 30, null, R.string.hint_drawer));
     }
 
-    /** The pill under the stories: today's Journey task, or "done" with the points; gone once it's over. */
-    private void loadJourney() {
-        in.mohammad.ramiz.confess.ui.journey.JourneyPill.bind(b.journeyPill, b.journeyText, b.journeyPoints);
+    // ── The page moves ───────────────────────────────────────────────────────
+
+    /** The bottom of the bar: the status bar and 48 under it. */
+    private int barBottom;
+    /** How far the page is pulled down. */
+    private float pulled, peak;
+    /** The evening getting light, 0 to 1 (once, when Home opens). */
+    private float light = 1f;
+
+    /** The status bar is known: the header folds up to exactly the bar, and the page's colour stands behind it. */
+    private void onBar(int bottom) {
+        barBottom = bottom;
+        b.getRoot().post(() -> {
+            if (b != null) fold(b.topBar.getPaddingTop(), bottom);
+        });
     }
 
-    /**
-     * The wordmark's dropdown: Everyone · Following (the current one ticked), and Books while it isn't
-     * one of the bottom bar's tabs (Settings → Bottom bar) — it used to sit beside the old toggle.
-     */
-    private void showScopeMenu(@NonNull View anchor) {
-        if (b == null) return;
-        boolean everyone = PostRepository.SCOPE_ALL.equals(scope);
-        b.scopeChevron.animate().rotation(180f).setDuration(160).start();
-        in.mohammad.ramiz.confess.ui.components.PopMenu menu = in.mohammad.ramiz.confess.ui.components.PopMenu.at(anchor)
-                .centered()
-                .choice(R.drawable.ic_globe, R.string.scope_everyone, everyone, () -> selectScope(PostRepository.SCOPE_ALL))
-                .choice(R.drawable.ic_users, R.string.scope_following, !everyone, () -> selectScope(PostRepository.SCOPE_FOLLOWING));
-        boolean booksInBar = in.mohammad.ramiz.confess.ui.home.NavBar.inBar(requireContext(),
-                in.mohammad.ramiz.confess.ui.home.NavBar.BOOKS);
-        if (!booksInBar) menu.item(R.drawable.ic_book, R.string.tab_books, this::openBooks);
-        menu.show();
-        // The chevron turns back once the dropdown is gone (it closes on any tap)
-        anchor.postDelayed(new Runnable() {
-            @Override public void run() {
-                if (b == null) return;
-                if (anchor.hasWindowFocus()) b.scopeChevron.animate().rotation(0f).setDuration(160).start();
-                else anchor.postDelayed(this, 120);
+    private void fold(int statusBar, int bottom) {
+        float dp = getResources().getDisplayMetrics().density;
+        int soft = Math.round(24 * dp);
+        b.scene.setBar(statusBar);
+        b.header.setMinimumHeight(bottom);
+        b.header.setPadding(0, bottom - Math.round(4 * dp), 0, 0);
+        android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) b.shade.getLayoutParams();
+        lp.height = bottom + soft;
+        lp.bottomMargin = -soft;
+        lp.topMargin = -bottom;                                  // it must never make the header taller
+        b.shade.setLayoutParams(lp);
+        b.refresh.setBelow(bottom, px -> {
+            if (b == null) return;
+            if (px > pulled) {
+                peak = Math.max(peak, px);
+            } else if (peak > 24 * dp && px < peak * .6f) {      // let go: the lamps swing
+                b.stories.push(4f);
+                peak = 0f;
             }
-        }, 200);
+            pulled = px;
+            b.stories.setPull(px);
+            onMove();
+        });
+        b.getRoot().post(this::onMove);
     }
 
-    /** Books: its Home page, or the shelf's own screen when Books isn't in the bar. */
-    private void openBooks() {
-        in.mohammad.ramiz.confess.core.Haptics.tick(requireContext());
-        if (requireActivity() instanceof in.mohammad.ramiz.confess.ui.home.HomeActivity) {
-            ((in.mohammad.ramiz.confess.ui.home.HomeActivity) requireActivity()).openBooks();
-        } else {
-            startActivity(new android.content.Intent(requireContext(), in.mohammad.ramiz.confess.ui.books.ShelfActivity.class));
+    /** Everything that follows the scroll. Only moves and fades: nothing is laid out or drawn again. */
+    /** Down through the confessions the dock closes, a little way up it's back. */
+    private void read(int by) {
+        if (b == null || by == 0) return;
+        in.mohammad.ramiz.confess.ui.home.HomeActivity.reading(getActivity(), in.mohammad.ramiz.confess.ui.home.NavBar.FEED, by,
+                b.list.canScrollVertically(-1) ? Integer.MAX_VALUE : -b.appBar.getTop());
+    }
+
+    private void onMove() {
+        if (b == null || barBottom == 0) return;
+        float dp = getResources().getDisplayMetrics().density;
+        float range = Math.max(1, b.appBar.getTotalScrollRange()), y = -b.appBar.getTop(), left = range - y;
+
+        b.stories.setAlpha(1f - part(y - 18 * dp, Math.min(52 * dp, range * .3f)));
+        float word = 1f - part(y - range * .34f, range * .28f);
+        b.title.setAlpha(word);
+        b.title.setVisibility(word > 0f ? View.VISIBLE : View.INVISIBLE);     // under it are the tabs, and they need the finger
+        b.shade.setAlpha(part(y - range * .62f, range * .28f));
+
+        // The two tabs end in the bar by themselves; on the last third they get small and make room for Letty
+        float in = 1f - part(left, range * .33f), size = 1f - .3f * in;
+        b.tabs.setPivotX(8 * dp);
+        b.tabs.setPivotY(b.tabs.getHeight() / 2f);
+        b.tabs.setScaleX(size);
+        b.tabs.setScaleY(size);
+        b.tabs.setTranslationX(40 * dp * in);
+
+        b.scene.setTranslationY(-y * .45f);
+        b.scene.setPivotX(b.scene.getWidth() / 2f);
+        b.scene.setPivotY(0f);
+        b.scene.setScaleX(1f + .3f * pulled / Math.max(1, b.scene.getHeight()));
+        b.scene.setScaleY(b.scene.getScaleX());
+        b.scene.setAlpha((1f - part(y - range * .28f, range * .72f)) * light);
+
+        // The note stands beside the tabs, and stays under the bar once they are in it
+        float home = b.appBar.getBottom() + pulled - 46 * dp;
+        b.news.setTranslationY(Math.max(home, barBottom + 6 * dp));
+    }
+
+    private static float part(float of, float all) {
+        return all <= 0f ? (of > 0f ? 1f : 0f) : Math.max(0f, Math.min(1f, of / all));
+    }
+
+    /** The light comes on: first the evening, then the lamps one after another. Without the rope they rise out of the valley. */
+    private void lightUp() {
+        light = .22f;
+        b.scene.setAlpha(light);
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(light, 1f);
+        a.setDuration(900);
+        a.setInterpolator(Motion.ARRIVE);
+        a.addUpdateListener(x -> {
+            light = (float) x.getAnimatedValue();
+            onMove();
+        });
+        a.start();
+        androidx.core.view.OneShotPreDrawListener.add(b.stories, () -> {
+            if (b == null) return;
+            for (int i = 0; i < b.stories.getChildCount(); i++) {
+                View row = b.stories.getChildAt(i), glow = row.findViewById(R.id.glow), ring = row.findViewById(R.id.ring);
+                if (!StoryLook.rope(requireContext())) {
+                    rise(row, ring, glow, i);
+                    continue;
+                }
+                on(glow, 0f, i);
+                on(ring, .3f, i);
+            }
+        });
+    }
+
+    /** One story comes up out of the valley like a small light; then it shines, and its name appears. */
+    private static void rise(@NonNull View row, @Nullable View ring, @Nullable View glow, int place) {
+        View name = row.findViewById(R.id.label), plus = row.findViewById(R.id.add);
+        if (ring == null || glow == null || name == null || plus == null) return;
+        long after = 120 + 80L * place;
+        ring.setAlpha(0f);
+        ring.setScaleX(.6f);
+        ring.setScaleY(.6f);
+        ring.setTranslationY(96 * row.getResources().getDisplayMetrics().density);
+        ring.animate().alpha(1f).scaleX(1f).scaleY(1f).translationY(0f).setStartDelay(after).setDuration(950).setInterpolator(Motion.ARRIVE).start();
+        float says = name.getAlpha();                            // a name whose stories are all seen is softer
+        for (View v : new View[]{glow, name, plus}) {
+            v.setAlpha(0f);
+            v.animate().alpha(v == name ? says : 1f).setStartDelay(after + 520).setDuration(420).start();
         }
+    }
+
+    private static void on(@Nullable View v, float from, int place) {
+        if (v == null) return;
+        v.setAlpha(from);
+        v.animate().alpha(1f).setStartDelay(200 + 80L * place).setDuration(420).start();
+    }
+
+    // ── "2 new" ──────────────────────────────────────────────────────────────
+
+    /** What the note says now; 0 = no note. */
+    private int newsShown;
+    @Nullable private android.animation.ValueAnimator flight;
+
+    private void showNews(int n) {
+        if (n == newsShown) return;
+        boolean first = newsShown == 0;
+        newsShown = n;
+        if (n == 0) {
+            if (flight != null) flight.cancel();
+            flight = null;
+            b.envelope.setVisibility(View.GONE);
+            if (b.news.getVisibility() == View.VISIBLE) {
+                b.news.animate().alpha(0f).setDuration(160).withEndAction(() -> {
+                    if (b != null && newsShown == 0) b.news.setVisibility(View.GONE);
+                }).start();
+            }
+            return;
+        }
+        String count = n >= 20 ? "20+" : String.valueOf(n);
+        b.newsText.setText(getString(R.string.feed_new, count));
+        b.news.setContentDescription(getString(R.string.cd_feed_new, count));
+        if (!first) return;
+        onMove();
+        if (Motion.enabled() && b.appBar.getTop() == 0 && pulled == 0f && isResumed()) fly();
+        else noteIn();
+    }
+
+    private void noteIn() {
+        b.news.animate().cancel();
+        b.news.setAlpha(0f);
+        b.news.setVisibility(View.VISIBLE);
+        b.news.animate().alpha(1f).setDuration(200).start();
+        b.news.announceForAccessibility(b.news.getContentDescription());
+    }
+
+    /** A letter leaves a lit window, flies over the lamps and becomes the note. */
+    private void fly() {
+        float dp = getResources().getDisplayMetrics().density;
+        float[] from = b.scene.window();
+        b.news.setVisibility(View.INVISIBLE);
+        b.news.post(() -> {
+            if (b == null || newsShown == 0) return;
+            View e = b.envelope;
+            float toX = b.news.getLeft() + 12 * dp - 2 * dp, toY = b.news.getTranslationY() + 10 * dp;
+            float fromX = from[0] - e.getLayoutParams().width / 2f, fromY = from[1] - e.getLayoutParams().height / 2f;
+            e.setAlpha(0f);
+            e.setVisibility(View.VISIBLE);
+            flight = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            flight.setDuration(1000);
+            flight.setInterpolator(new android.view.animation.DecelerateInterpolator(1.2f));
+            flight.addUpdateListener(x -> {
+                float p = (float) x.getAnimatedValue(), arc = (float) Math.sin(Math.PI * p);
+                e.setTranslationX(fromX + (toX - fromX) * p);
+                e.setTranslationY(fromY + (toY - fromY) * p - 104 * dp * arc);
+                e.setRotation(-26 * arc);
+                e.setScaleX(.35f + .52f * p);
+                e.setScaleY(.35f + .52f * p);
+                e.setAlpha(Math.min(1f, p * 12));
+            });
+            flight.addListener(new android.animation.AnimatorListenerAdapter() {
+                private boolean stopped;
+                @Override public void onAnimationCancel(@NonNull android.animation.Animator x) { stopped = true; }
+                @Override public void onAnimationEnd(@NonNull android.animation.Animator x) {
+                    if (b == null) return;
+                    b.envelope.setVisibility(View.GONE);
+                    if (!stopped && newsShown > 0) noteIn();
+                }
+            });
+            flight.start();
+        });
+    }
+
+    /** Tapped: up to the top, and the newest comes down into its place. */
+    private void takeNews() {
+        Haptics.tick(requireContext());
+        b.appBar.setExpanded(true, true);
+        b.list.stopScroll();
+        b.list.scrollToPosition(0);
+        // Three or more: "That's everything new" goes where the list began until now
+        if (shown != null && !shown.posts.isEmpty()) {
+            adapter.setSeen(in.mohammad.ramiz.confess.core.Formats.millis(shown.posts.get(0).createdAt));
+        }
+        if (!vm.takeNew(key())) return;
+        String id = shown == null || shown.posts.isEmpty() ? null : shown.posts.get(0).postId;
+        if (id != null && Motion.enabled()) land(id, 60);
+    }
+
+    // ── What was already there last time ─────────────────────────────────────
+
+    private static final String PREF_SEEN = "feed_seen:";
+
+    private long seenLastTime(@NonNull String key) {
+        return requireContext().getSharedPreferences("feed", android.content.Context.MODE_PRIVATE).getLong(PREF_SEEN + key, 0);
+    }
+
+    /** Leaving Home: the newest one on the list is where "That's everything new" goes next time. */
+    private void rememberNewest() {
+        if (shown == null || shown.screen != FeedState.Screen.CONTENT || shown.posts.isEmpty() || shown.savedAt > 0) return;
+        long at = in.mohammad.ramiz.confess.core.Formats.millis(shown.posts.get(0).createdAt);
+        if (at > seenLastTime(key())) {
+            requireContext().getSharedPreferences("feed", android.content.Context.MODE_PRIVATE).edit()
+                    .putLong(PREF_SEEN + key(), at).apply();
+        }
+    }
+
+    /** From when what's shown is: "8:40", or the day when it isn't from today. */
+    @NonNull
+    private String from(long at) {
+        return android.text.format.DateUtils.formatDateTime(requireContext(), at, android.text.format.DateUtils.isToday(at)
+                ? android.text.format.DateUtils.FORMAT_SHOW_TIME
+                : android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_ABBREV_MONTH
+                        | android.text.format.DateUtils.FORMAT_SHOW_TIME);
     }
 
     @Override
@@ -279,13 +553,17 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         Haptics.tick(requireContext());
         Parcelable pos = layout.onSaveInstanceState();
         if (pos != null) scrollBySort.put(key(), pos);
+        rememberNewest();
         vm.state(key()).removeObserver(stateObserver);
 
         sort = nextSort;
         scope = nextScope;
         adapter.setScope(nextScope);
+        adapter.setSeen(seenLastTime(key()));
         shown = null;
         listEntered = false;
+        side = PostRepository.SCOPE_FOLLOWING.equals(nextScope) ? 1 : -1;
+        showNews(0);
         showSortTabs();
         vm.state(key()).observe(getViewLifecycleOwner(), stateObserver);
         vm.start(key());
@@ -299,8 +577,16 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     private void setupStories() {
         storyAdapter = new StoryTrayAdapter(new StoryTrayAdapter.Listener() {
-            @Override public void onOpenStories(int groupIndex) {
-                Nav.stories(requireContext(), groupIndex);
+            @Override public void onOpenStories(int groupIndex, @NonNull View ring) {
+                Nav.stories(requireContext(), groupIndex, StoryOrigin.of(ring, new StoryOrigin.Rings() {
+                    @Nullable @Override public View of(@Nullable String alias) {
+                        return b == null || storyAdapter == null ? null : storyAdapter.ringOf(b.stories, alias);
+                    }
+                    @Override public void follow(@Nullable String alias) {
+                        int at = b == null || storyAdapter == null ? -1 : storyAdapter.positionOf(alias);
+                        if (at >= 0) b.stories.scrollToPosition(at);
+                    }
+                }));
             }
             @Override public void onAddStory() {
                 Nav.composeStory(requireContext());
@@ -308,7 +594,12 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         });
         b.stories.setLayoutManager(new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         b.stories.setAdapter(storyAdapter);
-        b.stories.setItemAnimator(null);
+        androidx.recyclerview.widget.DefaultItemAnimator slide = new androidx.recyclerview.widget.DefaultItemAnimator();
+        slide.setSupportsChangeAnimations(false);
+        slide.setMoveDuration(320);
+        b.stories.setItemAnimator(slide);
+        b.stories.setRope(StoryLook.rope(requireContext()));
+        storyAdapter.setLight(b.scene.lampLight());
         // Show what we had (e.g. after the viewer marked some seen) while the fresh tray loads.
         storyAdapter.submit(SessionManager.get().cachedMe(), StoryTrayCache.get());
     }
@@ -342,9 +633,22 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     private void showSortTabs() {
         boolean everyone = PostRepository.SCOPE_ALL.equals(scope);
-        b.scopeLabel.setVisibility(everyone ? View.GONE : View.VISIBLE);
-        b.brand.setContentDescription(getString(R.string.cd_feed_scope,
-                getString(everyone ? R.string.scope_everyone : R.string.scope_following)));
+        b.everyone.setSelected(everyone);
+        b.following.setSelected(!everyone);
+    }
+
+    /** Everyone ↔ Following: which side the other list comes from (1 = right, -1 = left, 0 = not switching). */
+    private int side;
+
+    /** The other list slides in from its side. */
+    private void slideIn() {
+        int from = side;
+        side = 0;
+        if (from == 0 || !Motion.enabled()) return;
+        b.list.animate().cancel();
+        b.list.setTranslationX(70 * from * getResources().getDisplayMetrics().density);
+        b.list.setAlpha(0f);
+        b.list.animate().translationX(0f).alpha(1f).setDuration(420).setInterpolator(Motion.ARRIVE).withLayer().start();
     }
 
     // ── Render ───────────────────────────────────────────────────────────────
@@ -352,8 +656,28 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     /** Performance: from the feed opening to its first page on screen. */
     @Nullable private com.google.firebase.perf.metrics.Trace feedTrace;
 
+    /** Waiting for fresh ones after a pull: the lamps keep swinging. */
+    private boolean asking;
     /** The first page eases in once; later updates don't animate. */
     private boolean listEntered = false;
+    /** Just unlocked, signed in or joined: the light comes on and the confessions come up from below. */
+    private boolean arriving;
+
+    /** The confessions on screen come up one after another. */
+    private void cardsUp() {
+        RecyclerView list = b.list;
+        androidx.core.view.OneShotPreDrawListener.add(list, () -> {
+            float from = 48 * list.getResources().getDisplayMetrics().density;
+            int n = list.getChildCount();
+            for (int i = 0; i < n; i++) Motion.rowUp(list.getChildAt(i), from, 180 + 70L * i, 500);
+            // Fresh confessions often come in right now: they take their place without moving the others too
+            RecyclerView.ItemAnimator usual = list.getItemAnimator();
+            list.setItemAnimator(null);
+            list.postDelayed(() -> {
+                if (list.getItemAnimator() == null) list.setItemAnimator(usual);
+            }, 700 + 70L * n);
+        });
+    }
 
     private void render(@Nullable FeedState s) {
         if (s == null || b == null) return;
@@ -369,7 +693,13 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         b.skeleton.setVisibility(loading ? View.VISIBLE : View.GONE);
         if (loading) b.skeleton.startShimmer(); else b.skeleton.stopShimmer();
 
+        if (s.refreshing != asking) {
+            asking = s.refreshing;
+            b.stories.sway(asking);
+        }
         b.refresh.setRefreshing(s.refreshing);
+        showNews(s.screen == FeedState.Screen.CONTENT ? s.fresh : 0);
+        adapter.setNote(s.savedAt > 0 ? getString(R.string.feed_offline, from(s.savedAt)) : null);
         b.refresh.setEnabled(s.screen != FeedState.Screen.LOADING);
         b.list.setVisibility(s.screen == FeedState.Screen.CONTENT ? View.VISIBLE : View.INVISIBLE);
 
@@ -379,8 +709,13 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             default: b.state.setVisibility(View.GONE);
         }
 
+        boolean atTop = !b.list.canScrollVertically(-1);
         adapter.submit(s.posts, s.footer, () -> {
             if (b == null) return;
+            // New ones came in above while they were at the top: stay at the top, under the stories
+            if (atTop && !firstForSort && b.list.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) {
+                layout.scrollToPositionWithOffset(0, 0);
+            }
             if (firstForSort) {
                 Parcelable saved = scrollBySort.remove(key());
                 if (saved != null) layout.onRestoreInstanceState(saved);
@@ -388,7 +723,14 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             }
             if (!listEntered && s.screen == FeedState.Screen.CONTENT && !s.posts.isEmpty()) {
                 listEntered = true;
-                Motion.enterList(b.list);
+                if (arriving) {
+                    cardsUp();
+                } else if (side != 0) {
+                    slideIn();
+                } else {
+                    Motion.enterList(b.list);
+                }
+                arriving = false;
             }
             maybeLoadMore();              // short page that doesn't fill the screen
         });
@@ -400,7 +742,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         if (PostRepository.SCOPE_FOLLOWING.equals(scope)) {
             Me me = SessionManager.get().cachedMe();
             boolean followsNobody = me == null || me.following == 0;
-            b.stateIcon.setImageResource(R.drawable.ic_user);
+            b.stateIcon.setImageResource(followsNobody ? R.drawable.letty_pose_wave : R.drawable.letty_pose_sleepy);
             b.stateTitle.setText(followsNobody ? R.string.feed_following_none_title : R.string.feed_following_empty_title);
             b.stateBody.setText(followsNobody ? R.string.feed_following_none_body : R.string.feed_following_empty_body);
             b.stateAction.setText(R.string.feed_following_find);
@@ -408,7 +750,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
             b.stateAction.setOnClickListener(v -> Nav.search(requireContext()));
             return;
         }
-        b.stateIcon.setImageResource(R.drawable.ic_mail_open);
+        b.stateIcon.setImageResource(R.drawable.letty_pose_peek);
         b.stateTitle.setText(latest ? R.string.feed_empty_title : R.string.feed_empty_top);
         b.stateBody.setText(R.string.feed_empty_body);
         b.stateAction.setText(R.string.feed_empty_action);
@@ -422,7 +764,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     private void showError(FeedState s) {
         b.state.setVisibility(View.VISIBLE);
         boolean offline = s.error != null && s.error.isOffline();
-        b.stateIcon.setImageResource(offline ? R.drawable.ic_wifi_off : R.drawable.ic_alert);
+        b.stateIcon.setImageResource(offline ? R.drawable.letty_pose_sleepy : R.drawable.letty_pose_shush);
         b.stateTitle.setText(R.string.feed_error_title);
         b.stateBody.setText(s.error != null ? s.error.userMessage(requireContext()) : getString(R.string.error_generic));
         b.stateAction.setText(R.string.action_retry);
@@ -437,7 +779,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     }
 
     /** Just released from the composer: show Latest from the top (the new one is first). */
-    public void showNewConfession() {
+    public void showNewConfession(@Nullable String postId) {
         if (b == null) return;
         if (!PostRepository.SORT_LATEST.equals(sort) || !PostRepository.SCOPE_ALL.equals(scope)) {
             scrollBySort.remove(PostRepository.SORT_LATEST);
@@ -447,6 +789,28 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         b.list.scrollToPosition(0);
         // The new card is inserted by an async diff; follow it up once it lands.
         b.list.postDelayed(() -> { if (b != null) b.list.smoothScrollToPosition(0); }, 350);
+        if (postId != null && in.mohammad.ramiz.confess.ui.util.Motion.enabled()) land(postId, 60);
+    }
+
+    /** The end of letting go: the new card comes down into its place, once the list has made it. */
+    private void land(@NonNull String postId, int tries) {
+        if (b == null || tries == 0) return;
+        int at = adapter.firstPost();
+        RecyclerView.ViewHolder h = b.list.findViewHolderForAdapterPosition(at);
+        if (h == null || !postId.equals(adapter.postIdAt(at))) {
+            b.list.postOnAnimation(() -> land(postId, tries - 1));
+            return;
+        }
+        View card = h.itemView;                       // the list itself fades it in (its item animator)
+        float dp = getResources().getDisplayMetrics().density;
+        android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofPropertyValuesHolder(card,
+                android.animation.PropertyValuesHolder.ofFloat(View.TRANSLATION_Y, -34 * dp, 0f),
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 0.93f, 1f),
+                android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.93f, 1f));
+        a.setStartDelay(180);
+        a.setDuration(520);
+        a.setInterpolator(new android.view.animation.OvershootInterpolator(0.9f));
+        a.start();
     }
 
     /** Wordmark tap / re-selecting the Feed tab: back to the newest. */
@@ -462,6 +826,12 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     @Override
     public void onOpen(@NonNull Post post, boolean toResponses) {
         Nav.post(requireContext(), post.postId, toResponses);
+    }
+
+    @Override
+    public void onOpenFrom(@NonNull Post post, boolean toResponses,
+                           @NonNull in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding card) {
+        Nav.post(requireContext(), post, toResponses, card);
     }
 
     @Override
@@ -489,21 +859,18 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     public void onMore(@NonNull Post post, @NonNull View anchor) {
         PostMenu.show(anchor, post, new PostMenu.Listener() {
             @Override public void onDelete(@NonNull Post p) { confirmDelete(p); }
-            @Override public void onReportPost(@NonNull Post p) { ReportSheet.show(FeedFragment.this, p.postId); }
+            @Override public void onReportPost(@NonNull Post p) { ReportSheet.show(getChildFragmentManager(), p); }
             @Override public void onReportUser(@NonNull Post p, @NonNull String alias) {
-                ReportSheet.showUser(getChildFragmentManager(), alias);
+                ReportSheet.showUser(getChildFragmentManager(), alias, p.author.avatar);
             }
             @Override public void onBlocked(@NonNull String alias) { loadStories(); }
         });
     }
 
     private void confirmDelete(Post post) {
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.delete_title)
-                .setMessage(R.string.delete_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (d, w) -> vm.delete(post))
-                .show();
+        in.mohammad.ramiz.confess.ui.post.DeleteFlow.confession(requireContext(), post, () -> {
+            if (b != null) Note.ok(b.getRoot(), R.string.deleted, Snackbar.LENGTH_SHORT).show();
+        });
     }
 
     // ── Lifecycle ────────────────────────────────────────────────────────────
@@ -519,6 +886,12 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         if (storyCall != null) storyCall.cancel();
         storyCall = null;
         storyAdapter = null;
+        if (flight != null) flight.cancel();
+        flight = null;
+        newsShown = 0;
+        asking = false;
+        barBottom = 0;
+        pulled = 0f;
         super.onDestroyView();
         b = null;
         shown = null;

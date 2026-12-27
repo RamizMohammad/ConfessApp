@@ -1,148 +1,132 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    S8 · Write a confession. Old: CreatePost (activity_create_post).
-    Page 1 (write): prompt → paper note with ruled lines → letter · poll → mood → counter →
-    moderation notice; Instant publish | Publish → (hidden while the keyboard is up; the mood
-    chips then move up under the top bar so they stay in reach while typing).
-    Page 2 (before it goes out): allow responses → Edit | Release into the dark.
+    S8 · Write a confession.
+    Outside is the valley of Home, seen from further down (HomeScene, the hour it really is); it gets quieter with
+    every line. In front of it lies the paper, and it looks like the card will look on Home: the mood and the time, the
+    words, who wrote it. Under it is the dock one came from, with the tools in place of the pages and the seal where it
+    was: cold as long as there are no words.
+    Page 1 (write): close, Publish now, the question, the paper, moods (when open), the dock.
+    Page 2 (before it goes out): the card as it will look, where it goes, how people should respond, allow responses. The dock has
+    closed into its seal: pressing it lets go (LettingGoView, over both).
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/ink"
-    android:orientation="vertical">
+    android:background="@color/ink">
 
-    <!-- Top bar: Discard · UNSENT NOTE · help -->
-    <FrameLayout
-        android:id="@+id/topBar"
+    <in.mohammad.ramiz.confess.ui.components.HomeScene
+        android:id="@+id/scene"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/toolbar_height"
-        android:paddingHorizontal="@dimen/space_sm">
+        android:layout_height="wrap_content" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/discard"
-            style="@style/Widget.Confess.Button.Ghost"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
-            android:text="@string/compose_discard"
-            android:textColor="@color/text_primary"
-            app:icon="@drawable/ic_close"
-            app:iconGravity="start"
-            app:iconSize="@dimen/icon_size_sm"
-            app:iconTint="@color/text_primary" />
-
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_status_pill"
-            android:gravity="center_vertical"
-            android:paddingHorizontal="@dimen/space_12"
-            android:paddingVertical="6dp"
-            android:text="@string/compose_status"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_secondary" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/help"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:contentDescription="@string/cd_compose_help"
-            app:icon="@drawable/ic_help"
-            app:iconTint="@color/text_secondary" />
-    </FrameLayout>
-
-    <!-- While the keyboard is up the mood chips move here, under the top bar. -->
-    <FrameLayout
-        android:id="@+id/moodTop"
+    <!-- Warms up with every line written, in the mood's colour once there is one -->
+    <View
+        android:id="@+id/light"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/margin_screen"
-        android:paddingBottom="@dimen/space_sm"
-        android:visibility="gone" />
+        android:layout_height="460dp"
+        android:alpha="0"
+        android:importantForAccessibility="no" />
 
-    <FrameLayout
-        android:id="@+id/pages"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
+    <LinearLayout
+        android:id="@+id/content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
-        android:fillViewport="true">
+        android:clipChildren="false"
+        android:orientation="vertical">
 
         <LinearLayout
+            android:id="@+id/topBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingBottom="@dimen/space_md">
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp">
 
-            <!-- Prompt (old copy, kept) -->
-            <TextView
-                android:id="@+id/prompt"
-                android:layout_width="match_parent"
+            <!-- Close while writing, back to the words on page 2 -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/discard"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:gravity="center"
-                android:text="@string/compose_prompt"
-                android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-                android:textColor="@color/text_primary" />
+                android:contentDescription="@string/cd_compose_close"
+                app:icon="@drawable/ic_close" />
 
-            <TextView
-                android:id="@+id/promptSub"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:fontFamily="@font/newsreader"
-                android:gravity="center"
-                android:text="@string/compose_prompt_sub"
-                android:textColor="@color/amber"
-                android:textSize="15sp"
-                android:textStyle="italic" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
-            <!-- The paper note -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/paper"
-                android:layout_width="match_parent"
+            <!-- Out as it is, without page 2: there once there are words -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/instant"
+                style="@style/Widget.Confess.Button.Ghost"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:outlineAmbientShadowColor="#000000"
-                android:outlineSpotShadowColor="#000000"
-                app:cardBackgroundColor="@color/paper"
-                app:cardCornerRadius="@dimen/radius_card"
-                app:cardElevation="@dimen/paper_elevation"
-                app:strokeWidth="0dp">
+                android:enabled="false"
+                android:maxLines="1"
+                android:text="@string/compose_now"
+                android:textColor="@color/dock_on"
+                android:textFontWeight="600"
+                android:visibility="invisible" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/help"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/cd_compose_help"
+                android:visibility="gone"
+                app:icon="@drawable/ic_help" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/pages"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <!-- ── Page 1 ── -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/scroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:fillViewport="true"
+                android:overScrollMode="never"
+                android:scrollbars="none">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
                     android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/paper_padding"
-                    android:paddingTop="@dimen/space_md"
-                    android:paddingBottom="@dimen/space_md">
+                    android:paddingBottom="14dp">
 
+                    <!-- Why it couldn't go out -->
                     <LinearLayout
+                        android:id="@+id/moderation"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_marginTop="@dimen/space_xs"
+                        android:layout_marginBottom="@dimen/space_12"
+                        android:background="@drawable/bg_plate_error"
+                        android:orientation="horizontal"
+                        android:padding="@dimen/space_md"
+                        android:visibility="gone">
 
-                        <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                            android:id="@+id/avatar"
-                            android:layout_width="@dimen/avatar_md"
-                            android:layout_height="@dimen/avatar_md" />
+                        <ImageView
+                            android:id="@+id/modIcon"
+                            android:layout_width="@dimen/icon_size"
+                            android:layout_height="@dimen/icon_size"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_alert"
+                            app:tint="@color/brick_text" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -152,610 +136,808 @@
                             android:orientation="vertical">
 
                             <TextView
-                                android:id="@+id/alias"
+                                android:id="@+id/modTitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:textAppearance="@style/TextAppearance.Confess.Alias"
-                                android:textColor="@color/paper_ink"
-                                tools:text="\@quiet_wanderer" />
+                                android:textAppearance="@style/TextAppearance.Confess.Section"
+                                android:textColor="@color/text_primary"
+                                tools:text="@string/mod_flagged_title" />
 
                             <TextView
-                                android:id="@+id/time"
+                                android:id="@+id/modBody"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                android:textColor="@color/paper_meta"
-                                tools:text="Tonight · 02:48" />
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                                android:textColor="@color/text_secondary"
+                                tools:text="@string/mod_personal_info" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/modAction"
+                                style="@style/Widget.Confess.Button.Link"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="-12dp"
+                                android:text="@string/mod_review"
+                                app:icon="@drawable/ic_arrow_right"
+                                app:iconSize="@dimen/icon_size_sm" />
                         </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/draftStamp"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/bg_stamp_paper"
-                            android:drawableStart="@drawable/ic_save"
-                            android:drawablePadding="6dp"
-                            android:drawableTint="@color/paper_meta"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="@string/compose_draft_kept"
-                            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                            android:textColor="@color/paper_meta"
-                            android:visibility="invisible"
-                            tools:visibility="visible" />
                     </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="@dimen/space_md"
-                        android:background="@drawable/divider_paper" />
-
-                    <!-- Unsent letter: "To: …" -->
-                    <LinearLayout
-                        android:id="@+id/letterRow"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingTop="@dimen/space_12"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/newsreader"
-                            android:text="@string/compose_to"
-                            android:textColor="@color/paper_meta"
-                            android:textSize="19sp" />
-
-                        <EditText
-                            android:id="@+id/letterInput"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/space_sm"
-                            android:layout_weight="1"
-                            android:background="@null"
-                            android:fontFamily="@font/newsreader"
-                            android:hint="@string/compose_to_hint"
-                            android:importantForAutofill="no"
-                            android:inputType="textCapSentences"
-                            android:maxLength="40"
-                            android:maxLines="1"
-                            android:singleLine="true"
-                            android:textColor="@color/paper_ink"
-                            android:textColorHint="@color/paper_meta"
-                            android:textCursorDrawable="@drawable/cursor_amber"
-                            android:textSize="19sp" />
-                    </LinearLayout>
-
-                    <in.mohammad.ramiz.confess.ui.components.LinedEditText
-                        android:id="@+id/input"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@null"
-                        android:contentDescription="@string/compose_cd_editor"
-                        android:fontFamily="@font/newsreader"
-                        android:gravity="top|start"
-                        android:hint="@string/compose_hint"
-                        android:importantForAutofill="no"
-                        android:inputType="textMultiLine|textCapSentences"
-                        android:lineSpacingExtra="10sp"
-                        android:minLines="6"
-                        android:paddingTop="@dimen/space_md"
-                        android:paddingBottom="@dimen/space_sm"
-                        android:scrollbars="none"
-                        android:textColor="@color/paper_ink"
-                        android:textColorHint="@color/paper_meta"
-                        android:textCursorDrawable="@drawable/cursor_amber"
-                        android:textSize="19sp"
-                        tools:text="I bought two train tickets to the coast this morning." />
-
-                    <!-- GIF confession: the chosen GIF (tap to change, × to remove). -->
-                    <FrameLayout
-                        android:id="@+id/gifAttach"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginBottom="@dimen/space_md"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <in.mohammad.ramiz.confess.ui.components.AspectImageView
-                            android:id="@+id/gifPreview"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="@color/surface_high"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:scaleType="centerCrop"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Confess.Gif" />
-
-                        <ImageButton
-                            android:id="@+id/gifRemove"
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            android:layout_gravity="top|end"
-                            android:layout_margin="8dp"
-                            android:background="@drawable/bg_gif_remove"
-                            android:contentDescription="@string/cd_remove_gif"
-                            android:src="@drawable/ic_close"
-                            app:tint="@color/text_primary" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_gravity="bottom|start"
-                            android:layout_margin="8dp"
-                            android:background="@drawable/bg_gif_remove"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="2dp"
-                            android:text="@string/giphy"
-                            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                            android:textColor="@color/text_primary" />
-                    </FrameLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="@drawable/divider_paper" />
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:id="@+id/prompt"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:drawableStart="@drawable/ic_lock_small"
-                        android:drawablePadding="8dp"
-                        android:drawableTint="@color/paper_meta"
-                        android:gravity="center_vertical"
-                        android:text="@string/compose_stamp"
-                        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                        android:textColor="@color/paper_meta" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="12dp"
+                        android:paddingHorizontal="20dp"
+                        android:shadowColor="#73000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="8"
+                        android:text="@string/compose_prompt"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/text_primary"
+                        android:textFontWeight="600"
+                        android:textSize="22sp"
+                        app:lineHeight="29sp" />
 
-            <!-- Add to it, one at a time: unsent letter · poll · GIF. Tap the chosen one again to drop it. -->
-            <in.mohammad.ramiz.confess.ui.components.GlideToggleGroup
-                android:id="@+id/extras"
+                    <!-- The paper: it fills whatever the page has left -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/paper"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginHorizontal="@dimen/card_margin_h"
+                        android:layout_weight="1"
+                        android:minHeight="176dp"
+                        android:outlineAmbientShadowColor="#000000"
+                        android:outlineSpotShadowColor="#000000"
+                        app:cardBackgroundColor="@color/paper"
+                        app:cardCornerRadius="@dimen/radius_card"
+                        app:cardElevation="@dimen/paper_elevation"
+                        app:strokeWidth="0dp">
+
+                        <!-- Unsent letter: the same airmail edge it has on Home -->
+                        <View
+                            android:id="@+id/airmail"
+                            android:layout_width="match_parent"
+                            android:layout_height="6dp"
+                            android:layout_gravity="top"
+                            android:importantForAccessibility="no"
+                            android:visibility="gone" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="20dp"
+                            android:paddingTop="@dimen/space_sm">
+
+                            <!-- One quiet line: the mood, and the time -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:minHeight="40dp"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:id="@+id/paperMood"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:maxLines="1"
+                                    android:minHeight="40dp"
+                                    android:gravity="center_vertical"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="@color/paper_meta"
+                                    android:textFontWeight="700"
+                                    android:visibility="gone"
+                                    tools:text="Just listen"
+                                    tools:visibility="visible" />
+
+                                <TextView
+                                    android:id="@+id/time"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="@color/paper_meta"
+                                    android:textFontWeight="500"
+                                    tools:text="Tonight, 02:48" />
+                            </LinearLayout>
+
+                            <!-- Unsent letter: "To …" -->
+                            <LinearLayout
+                                android:id="@+id/letterRow"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:fontFamily="@font/newsreader"
+                                    android:text="@string/compose_to"
+                                    android:textColor="@color/paper_meta"
+                                    android:textSize="18sp"
+                                    android:textStyle="italic"
+                                    app:fontFamily="@font/newsreader" />
+
+                                <EditText
+                                    android:id="@+id/letterInput"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/space_sm"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:fontFamily="@font/newsreader"
+                                    android:hint="@string/compose_to_hint"
+                                    android:importantForAutofill="no"
+                                    android:inputType="textCapSentences"
+                                    android:maxLength="40"
+                                    android:maxLines="1"
+                                    android:minHeight="44dp"
+                                    android:singleLine="true"
+                                    android:textColor="@color/paper_ink"
+                                    android:textColorHint="@color/paper_meta"
+                                    android:textCursorDrawable="@drawable/cursor_amber"
+                                    android:textSize="18sp"
+                                    android:textStyle="italic"
+                                    app:fontFamily="@font/newsreader" />
+                            </LinearLayout>
+
+                            <!-- Size, lines and font are the reader's own, like on the card (CardText) -->
+                            <androidx.appcompat.widget.AppCompatEditText
+                                android:id="@+id/input"
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1"
+                                android:background="@null"
+                                android:contentDescription="@string/compose_cd_editor"
+                                android:gravity="top|start"
+                                android:hint="@string/compose_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="textMultiLine|textCapSentences"
+                                android:minLines="2"
+                                android:paddingTop="@dimen/space_xs"
+                                android:paddingBottom="@dimen/space_sm"
+                                android:scrollbars="none"
+                                android:textAppearance="@style/TextAppearance.Confess.Confession.Card"
+                                android:textColor="@color/paper_ink"
+                                android:textColorHint="@color/paper_meta"
+                                android:textCursorDrawable="@drawable/cursor_amber"
+                                tools:text="I bought two train tickets to the coast this morning." />
+
+                            <!-- GIF confession: the chosen GIF (tap to change, × to remove). -->
+                            <FrameLayout
+                                android:id="@+id/gifAttach"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="@dimen/space_sm"
+                                android:visibility="gone">
+
+                                <in.mohammad.ramiz.confess.ui.components.AspectImageView
+                                    android:id="@+id/gifPreview"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:background="@color/surface_high"
+                                    android:clickable="true"
+                                    android:focusable="true"
+                                    android:scaleType="centerCrop"
+                                    app:shapeAppearanceOverlay="@style/ShapeAppearance.Confess.Gif" />
+
+                                <ImageButton
+                                    android:id="@+id/gifRemove"
+                                    android:layout_width="32dp"
+                                    android:layout_height="32dp"
+                                    android:layout_gravity="top|end"
+                                    android:layout_margin="8dp"
+                                    android:background="@drawable/bg_gif_remove"
+                                    android:contentDescription="@string/cd_remove_gif"
+                                    android:src="@drawable/ic_close"
+                                    app:tint="@color/text_primary" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="bottom|start"
+                                    android:layout_margin="8dp"
+                                    android:background="@drawable/bg_gif_remove"
+                                    android:paddingHorizontal="8dp"
+                                    android:paddingVertical="2dp"
+                                    android:text="@string/giphy"
+                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
+                                    android:textColor="@color/text_primary" />
+                            </FrameLayout>
+
+                            <!-- Said, not written: the recording (× throws it away) -->
+                            <LinearLayout
+                                android:id="@+id/voiceAttach"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="@dimen/space_sm"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:visibility="gone">
+
+                                <in.mohammad.ramiz.confess.ui.voice.VoiceStrip
+                                    android:id="@+id/voiceHeard"
+                                    android:layout_width="0dp"
+                                    android:layout_height="56dp"
+                                    android:layout_weight="1" />
+
+                                <ImageButton
+                                    android:id="@+id/voiceRemove"
+                                    android:layout_width="44dp"
+                                    android:layout_height="48dp"
+                                    android:layout_marginEnd="-10dp"
+                                    android:background="?attr/selectableItemBackgroundBorderless"
+                                    android:contentDescription="@string/voice_remove"
+                                    android:src="@drawable/ic_close"
+                                    app:tint="@color/paper_meta" />
+                            </LinearLayout>
+
+                            <!-- Poll, on the paper too -->
+                            <LinearLayout
+                                android:id="@+id/pollEditor"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="@dimen/space_xs"
+                                android:animateLayoutChanges="true"
+                                android:orientation="vertical"
+                                android:visibility="gone">
+
+                                <LinearLayout
+                                    android:id="@+id/pollOptions"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:orientation="vertical" />
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/addOption"
+                                    style="@style/Widget.Confess.Button.Link"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="-10dp"
+                                    android:text="@string/compose_poll_add"
+                                    android:textColor="@color/amber_ink"
+                                    android:textFontWeight="600"
+                                    app:icon="@drawable/ic_plus"
+                                    app:iconGravity="textStart"
+                                    app:iconSize="@dimen/icon_size_sm"
+                                    app:iconTint="@color/amber_ink" />
+
+                                <LinearLayout
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center_vertical"
+                                    android:orientation="horizontal">
+
+                                    <TextView
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_weight="1"
+                                        android:text="@string/compose_poll_for"
+                                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                                        android:textColor="@color/paper_meta"
+                                        android:textFontWeight="600" />
+
+                                    <LinearLayout
+                                        android:id="@+id/pollDuration"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginEnd="-6dp"
+                                        android:orientation="horizontal" />
+                                </LinearLayout>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="@dimen/space_xs"
+                                    android:text="@string/compose_poll_sub"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="@color/paper_meta" />
+                            </LinearLayout>
+
+                            <!-- With a GIF or a poll the words only take the room they need: this keeps the name at the foot -->
+                            <Space
+                                android:id="@+id/rest"
+                                android:layout_width="match_parent"
+                                android:layout_height="0dp"
+                                android:layout_weight="1"
+                                android:visibility="gone" />
+
+                            <!-- As long as nothing is written -->
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/sayIt"
+                                style="@style/Widget.Confess.Button.Link"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="-10dp"
+                                android:text="@string/voice_say_it"
+                                android:textColor="@color/amber_ink"
+                                android:textFontWeight="600"
+                                android:visibility="gone"
+                                app:icon="@drawable/ic_mic"
+                                app:iconGravity="textStart"
+                                app:iconSize="@dimen/icon_size_sm"
+                                app:iconTint="@color/amber_ink" />
+
+                            <!-- Who wrote it; at the end: the draft is kept, or how much room is left -->
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="52dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                                    android:id="@+id/avatar"
+                                    android:layout_width="28dp"
+                                    android:layout_height="28dp"
+                                    android:importantForAccessibility="no" />
+
+                                <TextView
+                                    android:id="@+id/alias"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="9dp"
+                                    android:layout_weight="1"
+                                    android:ellipsize="end"
+                                    android:maxLines="1"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="@color/paper_ink"
+                                    android:textFontWeight="600"
+                                    android:textSize="14sp"
+                                    tools:text="quiet_wanderer" />
+
+                                <TextView
+                                    android:id="@+id/draftStamp"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/space_sm"
+                                    android:text="@string/compose_draft_kept"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="@color/paper_meta"
+                                    android:textFontWeight="500"
+                                    android:visibility="invisible" />
+
+                                <TextView
+                                    android:id="@+id/count"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/space_sm"
+                                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                                    android:textColor="@color/paper_meta"
+                                    android:textFontWeight="600"
+                                    android:visibility="gone"
+                                    tools:text="1820 of 2000" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tooLong"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:gravity="end"
+                        android:paddingHorizontal="20dp"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/brick_text"
+                        android:visibility="gone"
+                        tools:text="12 characters over the limit" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+
+            <!-- ── Page 2 ── -->
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/options"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                app:selectionRequired="false"
-                app:singleSelection="true">
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:orientation="vertical"
+                    android:paddingBottom="@dimen/space_lg">
+
+                    <TextView
+                        android:id="@+id/before"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginBottom="12dp"
+                        android:paddingHorizontal="20dp"
+                        android:shadowColor="#73000000"
+                        android:shadowDy="1"
+                        android:shadowRadius="8"
+                        android:text="@string/compose_before"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/text_primary"
+                        android:textFontWeight="600"
+                        android:textSize="22sp"
+                        app:lineHeight="29sp" />
+
+                    <!-- The real card, as it will stand on Home (ComposeActivity puts it here); a tap goes back to the words -->
+                    <FrameLayout
+                        android:id="@+id/optionsPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="-7dp"
+                        android:clipChildren="false"
+                        android:clipToPadding="false" />
+
+                    <!-- Where it goes. Not with a poll or a GIF: those are for everyone -->
+                    <LinearLayout
+                        android:id="@+id/whereBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="17dp"
+                            android:layout_marginBottom="12dp"
+                            android:accessibilityHeading="true"
+                            android:paddingHorizontal="20dp"
+                            android:text="@string/where_title"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textColor="@color/text_primary"
+                            android:textFontWeight="600" />
+
+                        <in.mohammad.ramiz.confess.ui.compose.WhereRow
+                            android:id="@+id/where"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <!-- What the picked one means -->
+                        <TextView
+                            android:id="@+id/whereSays"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:gravity="center"
+                            android:minLines="2"
+                            android:paddingHorizontal="32dp"
+                            android:text="@string/where_everyone_says"
+                            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                            android:textColor="@color/text_secondary" />
+
+                        <!-- Later: when, and who reads it then -->
+                        <LinearLayout
+                            android:id="@+id/laterBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="12dp"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/bg_plate"
+                            android:orientation="vertical"
+                            android:paddingHorizontal="@dimen/space_md"
+                            android:paddingTop="10dp"
+                            android:paddingBottom="14dp"
+                            android:visibility="gone">
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:text="@string/later_in"
+                                    android:textAppearance="@style/TextAppearance.Confess.Label"
+                                    android:textColor="@color/text_primary" />
+
+                                <LinearLayout
+                                    android:id="@+id/laterFor"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="-6dp"
+                                    android:orientation="horizontal" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:id="@+id/laterAllText"
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="@dimen/space_12"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/later_all"
+                                        android:textAppearance="@style/TextAppearance.Confess.Label"
+                                        android:textColor="@color/text_primary" />
+
+                                    <TextView
+                                        android:id="@+id/laterAllSub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/later_all_off"
+                                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                                        android:textColor="@color/text_secondary" />
+                                </LinearLayout>
+
+                                <com.google.android.material.materialswitch.MaterialSwitch
+                                    android:id="@+id/laterAll"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:contentDescription="@string/later_all" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/moodLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="17dp"
+                        android:layout_marginBottom="12dp"
+                        android:paddingHorizontal="20dp"
+                        android:text="@string/compose_respond"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/text_primary"
+                        android:textFontWeight="600" />
+
+                    <!-- The moods are here on this page, above the dock on the other one -->
+                    <FrameLayout
+                        android:id="@+id/moodHome"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false" />
+
+                    <!-- What the picked one tells people -->
+                    <TextView
+                        android:id="@+id/moodSays"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:minLines="2"
+                        android:paddingHorizontal="32dp"
+                        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                        android:textColor="@color/text_secondary"
+                        tools:text="@string/compose_mood_vent" />
+
+                    <LinearLayout
+                        android:id="@+id/allowBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/bg_plate"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/space_md"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_message"
+                            app:tint="@color/text_secondary" />
+
+                        <LinearLayout
+                            android:id="@+id/allowText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_marginEnd="@dimen/space_12"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/compose_allow"
+                                android:textAppearance="@style/TextAppearance.Confess.Label"
+                                android:textColor="@color/text_primary" />
+
+                            <TextView
+                                android:id="@+id/allowSub"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/compose_allow_on"
+                                android:textAppearance="@style/TextAppearance.Confess.Support"
+                                android:textColor="@color/text_secondary" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/allow"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:contentDescription="@string/compose_allow" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/footnote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:paddingHorizontal="32dp"
+                        android:text="@string/compose_options_note"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </FrameLayout>
+
+        <!-- Page 1: the moods, when Mood is open -->
+        <FrameLayout
+            android:id="@+id/moodStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:paddingBottom="@dimen/space_xs"
+            android:visibility="gone">
+
+            <in.mohammad.ramiz.confess.ui.compose.MoodRow
+                android:id="@+id/moods"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </FrameLayout>
+
+        <!-- Page 2: what the seal does -->
+        <TextView
+            android:id="@+id/sealSays"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/margin_screen"
+            android:text="@string/compose_seal_go"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/dock_on"
+            android:textFontWeight="600"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- The dock: the tools around the seal -->
+        <FrameLayout
+            android:id="@+id/dock"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/floating_bar_height"
+            android:layout_marginHorizontal="@dimen/floating_bar_margin_h"
+            android:layout_marginBottom="@dimen/floating_bar_margin_bottom"
+            android:clipChildren="false">
+
+            <in.mohammad.ramiz.confess.ui.components.GlassView
+                android:id="@+id/plate"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:glassCornerRadius="@dimen/floating_bar_radius"
+                app:glassDock="true"
+                app:glassTint="@color/surface_raised"
+                app:glassTintAlpha="1" />
+
+            <View
+                android:id="@+id/glow"
+                android:layout_width="108dp"
+                android:layout_height="108dp"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="-13dp"
+                android:alpha="0"
+                android:background="@drawable/bg_dock_glow"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:id="@+id/toolRow"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/letterToggle"
-                    style="@style/Widget.Confess.Button.Segment"
+                    style="@style/Widget.Confess.Button.DockTool"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1.3"
-                    android:text="@string/compose_letter" />
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/compose_letter"
+                    android:text="@string/compose_tool_letter"
+                    android:textFontWeight="600"
+                    app:icon="@drawable/ic_mail_open" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/pollToggle"
-                    style="@style/Widget.Confess.Button.Segment"
+                    style="@style/Widget.Confess.Button.DockTool"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:text="@string/compose_poll" />
+                    android:text="@string/compose_poll"
+                    android:textFontWeight="600"
+                    app:icon="@drawable/ic_chart" />
+
+                <Space
+                    android:id="@+id/sealSlot"
+                    android:layout_width="74dp"
+                    android:layout_height="match_parent" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/gifToggle"
-                    style="@style/Widget.Confess.Button.Segment"
+                    style="@style/Widget.Confess.Button.DockTool"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:contentDescription="@string/cd_pick_gif"
-                    android:text="@string/compose_gif" />
-            </in.mohammad.ramiz.confess.ui.components.GlideToggleGroup>
-
-            <!-- Poll editor -->
-            <LinearLayout
-                android:id="@+id/pollEditor"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:animateLayoutChanges="true"
-                android:background="@drawable/bg_plate"
-                android:orientation="vertical"
-                android:padding="@dimen/space_md"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/compose_poll_title"
-                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/compose_poll_sub"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    android:textColor="@color/text_secondary" />
-
-                <LinearLayout
-                    android:id="@+id/pollOptions"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_sm"
-                    android:orientation="vertical" />
+                    android:text="@string/compose_gif"
+                    android:textFontWeight="600"
+                    app:icon="@drawable/ic_gif" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/addOption"
-                    style="@style/Widget.Confess.Button.Link"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/compose_poll_add"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    app:icon="@drawable/ic_plus"
-                    app:iconGravity="textStart"
-                    app:iconSize="@dimen/icon_size_sm" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/pollDuration"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/dur1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:checked="true"
-                        android:text="@string/compose_poll_1d" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/dur3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/compose_poll_3d" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/dur7"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/compose_poll_7d" />
-                </com.google.android.material.chip.ChipGroup>
-            </LinearLayout>
-
-            <!-- How should people respond? (mood) -->
-            <TextView
-                android:id="@+id/moodLabel"
-                style="@style/Confess.SectionLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/compose_mood_label" />
-
-            <HorizontalScrollView
-                android:id="@+id/moodScroll"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none">
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/moods"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:singleLine="true"
-                    app:singleSelection="true" />
-            </HorizontalScrollView>
-
-            <!-- Counter -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:gravity="end|center_vertical"
-                android:orientation="horizontal">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="end"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/count"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/jetbrainsmono"
-                        android:textColor="@color/amber"
-                        android:textSize="15sp"
-                        tools:text="138" />
-
-                    <TextView
-                        android:id="@+id/countMax"
-                        android:layout_marginStart="4dp"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                        android:textColor="@color/text_muted"
-                        tools:text="/ 2000" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/tooLong"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginTop="@dimen/space_xs"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/brick"
-                android:visibility="gone"
-                tools:text="12 characters over the limit"
-                tools:visibility="visible" />
-
-            <!-- Moderation notice -->
-            <LinearLayout
-                android:id="@+id/moderation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:background="@drawable/bg_plate_error"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_md"
-                android:visibility="gone"
-                tools:visibility="visible">
-
-                <ImageView
-                    android:id="@+id/modIcon"
-                    android:layout_width="@dimen/icon_size"
-                    android:layout_height="@dimen/icon_size"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_alert"
-                    app:tint="@color/brick" />
-
-                <LinearLayout
+                    android:id="@+id/moodToggle"
+                    style="@style/Widget.Confess.Button.DockTool"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_12"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/modTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Confess.Body"
-                        android:textColor="@color/text_primary"
-                        tools:text="@string/mod_flagged_title" />
-
-                    <TextView
-                        android:id="@+id/modBody"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-                        android:textColor="@color/text_secondary"
-                        tools:text="@string/mod_personal_info" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/modAction"
-                        style="@style/Widget.Confess.Button.Link"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="-12dp"
-                        android:text="@string/mod_review"
-                        app:icon="@drawable/ic_arrow_right"
-                        app:iconSize="@dimen/icon_size_sm" />
-                </LinearLayout>
+                    android:contentDescription="@string/compose_respond"
+                    android:text="@string/compose_tool_mood"
+                    android:textFontWeight="600"
+                    app:icon="@drawable/ic_smile" />
             </LinearLayout>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
 
-    <!-- Page 2: before it goes out -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/options"
+            <!-- Next; on page 2: let it go -->
+            <ImageButton
+                android:id="@+id/seal"
+                android:layout_width="@dimen/floating_bar_compose"
+                android:layout_height="@dimen/floating_bar_compose"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="13dp"
+                android:background="@drawable/bg_dock_seal"
+                android:contentDescription="@string/compose_next"
+                android:elevation="6dp"
+                android:padding="0dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/seal"
+                android:stateListAnimator="@animator/seal_press" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- ── Letting go ── -->
+    <in.mohammad.ramiz.confess.ui.components.LettingGoView
+        android:id="@+id/letting"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/ink"
-        android:clipToPadding="false"
-        android:visibility="gone"
-        tools:visibility="gone">
+        android:contentDescription="@string/compose_checking"
+        android:visibility="invisible" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingTop="@dimen/space_md"
-            android:paddingBottom="@dimen/space_lg">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/compose_options_label"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/amber" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/compose_options_title"
-                android:textAppearance="@style/TextAppearance.Confess.Headline"
-                android:textColor="@color/text_primary" />
-
-            <TextView
-                android:id="@+id/optionsPreview"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:background="@drawable/bg_paper"
-                android:ellipsize="end"
-                android:fontFamily="@font/newsreader"
-                android:maxLines="4"
-                android:padding="@dimen/space_md"
-                android:textColor="@color/paper_ink"
-                android:textSize="16sp"
-                android:textStyle="italic"
-                tools:text="I bought two train tickets to the coast this morning." />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_lg"
-                android:background="@drawable/bg_plate"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingVertical="@dimen/space_md"
-                android:paddingStart="@dimen/space_md"
-                android:paddingEnd="@dimen/space_md">
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/allow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:contentDescription="@string/compose_allow" />
-
-                <LinearLayout
-                    android:id="@+id/allowText"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_12"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/compose_allow"
-                        android:textAppearance="@style/TextAppearance.Confess.Body"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:id="@+id/allowSub"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/compose_allow_on"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/text_secondary" />
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:drawableStart="@drawable/ic_lock_small"
-                android:drawablePadding="8dp"
-                android:drawableTint="@color/text_muted"
-                android:text="@string/compose_options_note"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/text_muted" />
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-    </FrameLayout>
-
-    <!-- Sticky release -->
-    <LinearLayout
-        android:id="@+id/bottom"
+    <TextView
+        android:id="@+id/lettingWait"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/ink"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/margin_screen"
-        android:paddingTop="@dimen/space_12"
-        android:paddingBottom="@dimen/space_md">
-
-        <!-- Page 1 -->
-        <LinearLayout
-            android:id="@+id/writeActions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/instant"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                style="@style/Widget.Confess.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/button_height"
-                android:layout_weight="1"
-                android:enabled="false"
-                android:text="@string/compose_instant" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/next"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                style="@style/Widget.Confess.Button"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/button_height"
-                android:layout_marginStart="@dimen/space_sm"
-                android:layout_weight="1"
-                android:enabled="false"
-                android:text="@string/compose_publish_next"
-                app:icon="@drawable/ic_arrow_right"
-                app:iconGravity="textEnd" />
-        </LinearLayout>
-
-        <!-- Page 2 -->
-        <LinearLayout
-            android:id="@+id/optionsActions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:visibility="gone">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/edit"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                style="@style/Widget.Confess.Button.Outlined"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/button_height"
-                android:layout_weight="1"
-                android:text="@string/compose_options_back"
-                app:icon="@drawable/ic_arrow_left"
-                app:iconGravity="textStart" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/release"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                style="@style/Widget.Confess.Button"
-                android:layout_width="0dp"
-                android:layout_height="@dimen/button_height"
-                android:layout_marginStart="@dimen/space_sm"
-                android:layout_weight="1"
-                android:enabled="false"
-                android:text="@string/compose_release_short"
-                app:icon="@drawable/ic_send"
-                app:iconGravity="textStart" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/footnote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:gravity="center"
-            android:text="@string/compose_footnote"
-            android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-            android:textColor="@color/text_muted" />
-    </LinearLayout>
-</LinearLayout>
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="150dp"
+        android:accessibilityLiveRegion="polite"
+        android:alpha="0"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/space_xl"
+        android:text="@string/compose_checking"
+        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone" />
+</FrameLayout>

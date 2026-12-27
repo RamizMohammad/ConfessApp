@@ -8,30 +8,48 @@
     android:background="@color/ink"
     android:clipChildren="false">
 
-    <in.mohammad.ramiz.confess.ui.home.SwipeGate
-        android:id="@+id/gate"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <androidx.viewpager2.widget.ViewPager2
-            android:id="@+id/pager"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-    </in.mohammad.ramiz.confess.ui.home.SwipeGate>
-
-    <!-- Drawn after the pages: GlassView blurs them. Bottom margin grows by the navigation bar (HomeActivity). -->
-    <include
-        android:id="@+id/bottomBar"
-        layout="@layout/view_bottom_bar"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/floating_bar_height"
-        android:layout_gravity="bottom"
-        android:layout_marginHorizontal="@dimen/floating_bar_margin_h"
-        android:layout_marginBottom="@dimen/floating_bar_margin_bottom" />
-
-    <!-- Side drawer, over everything (the bar too). No button: swipe right on the feed. -->
-    <in.mohammad.ramiz.confess.ui.home.SideDrawer
-        android:id="@+id/drawer"
+    <!-- Behind the page: a swipe right on the feed (or a tap on Letty in its top bar) moves the page aside. -->
+    <in.mohammad.ramiz.confess.ui.home.SidePanel
+        android:id="@+id/panel"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- The page: everything of Home that moves aside together -->
+    <FrameLayout
+        android:id="@+id/page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ink"
+        android:clipChildren="false">
+
+        <in.mohammad.ramiz.confess.ui.home.SwipeGate
+            android:id="@+id/gate"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/pager"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </in.mohammad.ramiz.confess.ui.home.SwipeGate>
+
+        <!-- The page gets dark towards the dock -->
+        <View
+            android:id="@+id/foot"
+            android:layout_width="match_parent"
+            android:layout_height="130dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_dock_foot"
+            android:importantForAccessibility="no" />
+
+        <!-- Drawn after the pages: GlassView blurs them. Bottom margin grows by the navigation bar (HomeActivity). -->
+        <include
+            android:id="@+id/bottomBar"
+            layout="@layout/view_bottom_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/floating_bar_height"
+            android:layout_gravity="bottom"
+            android:layout_marginHorizontal="@dimen/floating_bar_margin_h"
+            android:layout_marginBottom="@dimen/floating_bar_margin_bottom" />
+    </FrameLayout>
 </FrameLayout>

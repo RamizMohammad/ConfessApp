@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Behind Home's page (SidePanel): a quiet night with my face, the one thing I left open, three places and two
+    buttons. Widths, the space around the system bars and all movement are set in code.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:background="#121019"
+    tools:parentTag="android.widget.FrameLayout">
+
+    <in.mohammad.ramiz.confess.ui.home.NightView
+        android:id="@+id/night"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/letty"
+        android:layout_width="50dp"
+        android:layout_height="45dp"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:id="@+id/asleep"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@drawable/letty_pose_sleepy" />
+
+        <ImageView
+            android:id="@+id/awake"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:alpha="0"
+            android:importantForAccessibility="no"
+            android:src="@drawable/letty_pose_wave" />
+    </FrameLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/column"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_md">
+
+            <LinearLayout
+                android:id="@+id/you"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:stateListAnimator="@animator/press_scale">
+
+                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                    android:id="@+id/face"
+                    android:layout_width="68dp"
+                    android:layout_height="68dp"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Name"
+                    android:textColor="#ECE8E1"
+                    tools:text="quiet_reader" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/panel_your_page"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="#B9B1BD"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/open"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="22dp"
+                android:clipChildren="false">
+
+                <!-- The one thing I left open -->
+                <LinearLayout
+                    android:id="@+id/card"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_panel_card"
+                    android:elevation="10dp"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="16dp">
+
+                    <TextView
+                        android:id="@+id/kind"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="#5E5A57"
+                        tools:text="Unfinished, from last night" />
+
+                    <TextView
+                        android:id="@+id/words"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/newsreader"
+                        android:maxLines="4"
+                        android:textColor="#1B1A20"
+                        android:textSize="18sp"
+                        app:lineHeight="26sp"
+                        tools:text="I kept the ticket from the day we missed the film." />
+
+                    <TextView
+                        android:id="@+id/worth"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="#5E5A57"
+                        android:visibility="gone"
+                        tools:text="Worth 25 points" />
+
+                    <LinearLayout
+                        android:id="@+id/book"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
+
+                        <in.mohammad.ramiz.confess.ui.books.BookCoverView
+                            android:id="@+id/cover"
+                            android:layout_width="58dp"
+                            android:layout_height="wrap_content" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/stopped"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/panel_book_here"
+                                android:textAppearance="@style/TextAppearance.Confess.Support"
+                                android:textColor="#5E5A57" />
+
+                            <TextView
+                                android:id="@+id/chapter"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textAppearance="@style/TextAppearance.Confess.Section"
+                                android:textColor="#1B1A20"
+                                android:textFontWeight="700"
+                                android:textSize="16sp"
+                                tools:text="Chapter 3 of 8" />
+
+                            <TextView
+                                android:id="@+id/writer"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.Confess.Support"
+                                android:textColor="#5E5A57"
+                                tools:text="by mira" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/go"
+                        style="@style/Widget.Confess.Button"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="14dp"
+                        android:minHeight="46dp"
+                        tools:text="Keep writing" />
+                </LinearLayout>
+
+                <!-- Nothing left open -->
+                <LinearLayout
+                    android:id="@+id/nothing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingBottom="12dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/panel_nothing"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="#ECE8E1"
+                        android:textFontWeight="700"
+                        android:textSize="19sp"
+                        app:lineHeight="27sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/panel_nothing_body"
+                        android:textAppearance="@style/TextAppearance.Confess.Label"
+                        android:textColor="#B9B1BD"
+                        android:textFontWeight="400" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <include
+                android:id="@+id/leftOut"
+                layout="@layout/view_panel_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-12dp"
+                android:layout_marginEnd="-8dp" />
+
+            <include
+                android:id="@+id/journey"
+                layout="@layout/view_panel_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-12dp"
+                android:layout_marginEnd="-8dp" />
+
+            <include
+                android:id="@+id/map"
+                layout="@layout/view_panel_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-12dp"
+                android:layout_marginEnd="-8dp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/buttons"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginStart="@dimen/space_lg"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/superDark"
+            style="@style/Widget.Confess.Button.Quiet"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="15dp"
+            android:text="@string/panel_super_dark"
+            android:textSize="14sp"
+            app:icon="@drawable/ic_moon"
+            app:iconPadding="8dp"
+            app:iconSize="20dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings"
+            style="@style/Widget.Confess.Button.Quiet"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:minWidth="0dp"
+            android:minHeight="44dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="15dp"
+            android:text="@string/panel_settings"
+            android:textSize="14sp"
+            app:icon="@drawable/ic_settings"
+            app:iconPadding="8dp"
+            app:iconSize="20dp" />
+    </LinearLayout>
+</merge>

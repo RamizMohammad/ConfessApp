@@ -30,6 +30,7 @@ import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.data.model.PostTranslation;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.ui.components.Mentions;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * "Translate" under a confession written in another language than the app's.
@@ -192,8 +193,7 @@ public final class ConfessionTranslator {
                              @NonNull String src) {
         working.remove(post.postId);
         if (!post.postId.equals(b.translate.getTag())) return;
-        android.widget.Toast.makeText(b.getRoot().getContext(), R.string.translate_failed,
-                android.widget.Toast.LENGTH_SHORT).show();
+        Say.bad(b.getRoot().getContext(), R.string.translate_failed);
         offer(b, post, target, src);
     }
 

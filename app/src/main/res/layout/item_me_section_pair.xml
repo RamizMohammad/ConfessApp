@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arranging Me: the map and the graph. One card on the page, so they move together; each has its own eye. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_me_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingEnd="8dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <include
+            android:id="@+id/first"
+            layout="@layout/item_me_section" />
+
+        <include
+            android:id="@+id/second"
+            layout="@layout/item_me_section" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/dragBoth"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:paddingHorizontal="11dp"
+        android:paddingVertical="13dp"
+        android:src="@drawable/ic_grip"
+        app:tint="@color/text_muted"
+        tools:ignore="ContentDescription" />
+</LinearLayout>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Welcome: the note stack and the "glimpse inside" sample feed (made-up confessions, shown before sign-in). -->
 <resources>
-    <string name="welcome_peek_hint">Tap a note to look inside</string>
-    <string name="welcome_peek_title">A glimpse inside</string>
-    <string name="welcome_peek_sub">This is how the feed reads. Every name is an alias — join to feel, respond and write your own.</string>
+    <string name="welcome_peek_hint">Look inside: sample confessions</string>
+    <string name="welcome_peek_title">A look inside</string>
+    <string name="welcome_peek_sub">Made-up confessions, so you know how it feels here.</string>
     <string name="welcome_peek_nudge">Join to feel and respond</string>
     <string name="welcome_peek_sample">Sample confessions</string>
     <string name="welcome_sample_letter_to">my grandfather</string>

@@ -34,6 +34,7 @@ import in.mohammad.ramiz.confess.databinding.ItemDeviceBinding;
 import in.mohammad.ramiz.confess.ui.auth.Biometrics;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 
 /**
@@ -306,7 +307,7 @@ public class DevicesActivity extends BaseActivity {
                     say(R.string.devices_done_signed_out);
                 } else {
                     int count = data.has("revoked") ? data.get("revoked").getAsInt() : 0;
-                    Snackbar.make(b.getRoot(), getResources().getQuantityString(
+                    Note.ok(b.getRoot(), getResources().getQuantityString(
                             R.plurals.devices_done_signed_out_n, count, count), Snackbar.LENGTH_SHORT).show();
                 }
                 load();
@@ -446,7 +447,7 @@ public class DevicesActivity extends BaseActivity {
                     use.use(proof, newKey, new Finish() {
                         @Override public void ok() {
                             busy = false;
-                            d.dismiss();
+                            d.done(null);
                             if (!claiming && !"release".equals(action)) rekeyIfNeeded(pw);
                         }
 
@@ -494,10 +495,10 @@ public class DevicesActivity extends BaseActivity {
     // ── Bits ──────────────────────────────────────────────────────────────
 
     private void say(@StringRes int res) {
-        Snackbar.make(b.getRoot(), res, Snackbar.LENGTH_SHORT).show();
+        Note.ok(b.getRoot(), res, Snackbar.LENGTH_SHORT).show();
     }
 
     private void sayError(@NonNull ApiException e) {
-        Snackbar.make(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).show();
+        Note.bad(b.getRoot(), e.userMessage(this), Snackbar.LENGTH_LONG).show();
     }
 }

@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,6 +15,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
+import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.OvershootInterpolator;
@@ -21,7 +23,6 @@ import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -32,7 +33,6 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
@@ -59,6 +59,8 @@ import in.mohammad.ramiz.confess.data.repo.StoryRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityStoryViewerBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.ChoiceSheet;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.compose.Moderation;
 import in.mohammad.ramiz.confess.ui.feed.Reactions;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
@@ -79,6 +81,9 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
  *  - mine: "Seen by N", sticker results, ⋯ → edit · who can see · add to highlight · delete;
  *    others: Report (hides it for me)
  *
+ * It grows out of the ring it was opened from, over the page that ring is on, and goes back into the ring
+ * of the person being watched ({@link StoryOrigin}). Opened any other way it zooms in softly.
+ *
  * Besides the tray it plays one person ({@link #EXTRA_ALIAS}, from a push), an Add yours chain
  * ({@link #EXTRA_CHAIN}) or a highlight ({@link #EXTRA_HIGHLIGHT}, read-only copies).
  */
@@ -90,6 +95,9 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     public static final String EXTRA_ALIAS = "alias";
     public static final String EXTRA_CHAIN = "chain";
     public static final String EXTRA_HIGHLIGHT = "highlight";
+    /** A {@link StoryOrigin} is waiting: grow out of it. */
+    public static final String EXTRA_GROWS = "grows";
+    private static final long GROW_MS = 420, BACK_MS = 300;
     private static final String STATE_GROUP = "g";
     private static final String STATE_STORY = "s";
 
@@ -111,6 +119,11 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     private final List<View> fills = new ArrayList<>();
     @Nullable private ValueAnimator timer;
     @Nullable private String chainId, chainPrompt, highlightId, highlightTitle;
+
+    /** Where it came from (null: opened without a ring). */
+    @Nullable private StoryOrigin origin;
+    private StoryReveal reveal;
+    private boolean opening, closing;
 
     // Pause reasons — playback runs only when none is set.
     private boolean held, overlay, backgrounded, interacting;
@@ -134,6 +147,10 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         super.onCreate(savedInstanceState);
         b = ActivityStoryViewerBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        reveal = new StoryReveal(b.page);
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_GROWS, false)) origin = StoryOrigin.take();
+        opening = origin != null;
+        if (opening) grow();
         EdgeInsets.padTop(b.top);
         EdgeInsets.padBottom(b.bottom, true);              // the reply bar rides above the keyboard
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
@@ -221,6 +238,45 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         }
     }
 
+    /** Out of the ring: the picture first, then the words rise and the bars and buttons come in. */
+    private void grow() {
+        b.page.setVisibility(View.INVISIBLE);
+        b.root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                b.root.getViewTreeObserver().removeOnPreDrawListener(this);
+                if (isFinishing() || origin == null) return true;
+                b.page.setVisibility(View.VISIBLE);
+                float[] ring = origin.centre(b.root, watching());
+                if (ring == null) {
+                    opened();
+                    return true;
+                }
+                reveal.open(ring, GROW_MS, StoryViewerActivity.this::opened);
+                origin.step(0.96f, GROW_MS);
+                b.canvas.riseIn(18 * getResources().getDisplayMetrics().density, 180, GROW_MS);
+                for (View v : new View[]{b.top, b.bottom}) {
+                    v.setAlpha(0f);
+                    v.animate().alpha(1f).setStartDelay(200).setDuration(240)
+                            .withEndAction(() -> v.animate().setStartDelay(0)).start();
+                }
+                return true;
+            }
+        });
+    }
+
+    private void opened() {
+        opening = false;
+        updatePlayback();
+    }
+
+    /** The person on screen, when they have a ring in the tray. */
+    @Nullable
+    private String watching() {
+        if (!fromTray || groups.isEmpty() || groupIndex >= groups.size()) return null;
+        StoryGroup g = groups.get(groupIndex);
+        return g.author != null ? g.author.alias : null;
+    }
+
     private void loaded(@Nullable List<StoryGroup> people, @Nullable Bundle state) {
         if (isFinishing() || isDestroyed()) return;
         b.loading.setVisibility(View.GONE);
@@ -230,15 +286,14 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void failed(@NonNull ApiException e) {
         if (isFinishing() || isDestroyed()) return;
-        Toast.makeText(this, e.is(ErrorCode.NOT_FOUND) ? getString(R.string.story_ended) : e.userMessage(this),
-                Toast.LENGTH_SHORT).show();
+        Say.bad(this, e.is(ErrorCode.NOT_FOUND) ? getString(R.string.story_ended) : e.userMessage(this));
         finish();
     }
 
     private void begin(@Nullable Bundle state, int requested) {
         dropEmptyGroups();
         if (groups.isEmpty()) {
-            if (!fromTray) Toast.makeText(this, R.string.story_ended, Toast.LENGTH_SHORT).show();
+            if (!fromTray) Say.bad(this, R.string.story_ended);
             finish();
             return;
         }
@@ -300,8 +355,10 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         StoryCanvas c = s.isCanvas() ? s.canvas
                 : StoryCanvas.fromText(s.text, s.style, StoryPalette.hex(StoryStyles.text(this, s.style)));
         b.canvas.setStory(c, g.author != null ? g.author.avatar : null, s.stickers, g.isMe);
-        b.canvas.setAlpha(0f);
-        b.canvas.animate().alpha(1f).setDuration(160).start();
+        if (!opening) {                                  // growing out of the ring: it's there from the start
+            b.canvas.setAlpha(0f);
+            b.canvas.animate().alpha(1f).setDuration(160).start();
+        }
         String when = Formats.relative(s.createdAt);
         b.time.setText(s.editedAt != null ? getString(R.string.story_time_edited, when) : when);
         b.card.setContentDescription(s.text);
@@ -386,6 +443,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         b.page.setAlpha(0.4f);
         b.page.animate().translationX(0f).alpha(1f).setDuration(220).start();
         openGroup(index, forward ? -1 : 0);
+        if (origin != null) origin.follow(watching());
     }
 
     private void bindHeader(@NonNull StoryGroup g) {
@@ -404,10 +462,29 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     }
 
     private void close() {
+        if (closing) return;
+        closing = true;
         stopTimer();
+        handler.removeCallbacks(holdStart);
+        float[] ring = origin == null ? null : origin.centre(b.root, watching());
         if (fromTray) StoryTrayCache.seenLast();            // before the feed resumes and redraws the tray
-        finish();
-        overridePendingTransition(R.anim.stay, R.anim.story_close);
+        if (origin != null) origin.step(1f, BACK_MS);
+        if (ring == null) {
+            finish();
+            overridePendingTransition(R.anim.stay, R.anim.story_close);
+            return;
+        }
+        for (View v : new View[]{b.top, b.bottom}) v.animate().alpha(0f).setStartDelay(0).setDuration(140).start();
+        shade(0f);
+        reveal.close(ring, BACK_MS, () -> {
+            finish();
+            overridePendingTransition(0, 0);
+        });
+    }
+
+    /** The dark over the page behind while a story is pulled down off it: 0 none, 1 full. */
+    private void shade(float f) {
+        b.root.setBackgroundColor(Color.argb(Math.round(150 * f), 0, 0, 0));
     }
 
     // ── Progress ─────────────────────────────────────────────────────────────
@@ -466,7 +543,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void updatePlayback() {
         if (timer == null) return;
-        if (held || overlay || backgrounded || interacting || replying || picking || hinting) timer.pause();
+        if (opening || closing || held || overlay || backgrounded || interacting || replying || picking || hinting) timer.pause();
         else timer.resume();
     }
 
@@ -503,7 +580,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                         b.page.setTranslationY(t);
                         b.page.setScaleX(1f - f * 0.12f);
                         b.page.setScaleY(1f - f * 0.12f);
-                        b.page.setAlpha(1f - f * 0.5f);
+                        reveal.round(28 * getResources().getDisplayMetrics().density * Math.min(1f, f * 8f));
+                        shade(1f - f);
                     }
                     return true;
                 }
@@ -546,7 +624,10 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     }
 
     private void springBack() {
-        b.page.animate().translationY(0f).scaleX(1f).scaleY(1f).alpha(1f).setDuration(180).start();
+        b.page.animate().translationY(0f).scaleX(1f).scaleY(1f).setDuration(180).withEndAction(() -> {
+            reveal.round(0f);
+            shade(0f);
+        }).start();
     }
 
     // ── Seen ─────────────────────────────────────────────────────────────────
@@ -582,8 +663,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
             @Override public void onError(ApiException e) {
                 if (isFinishing() || isDestroyed()) return;
                 if (s == current()) b.canvas.setSticker(kind, s.sticker(kind));   // undo the optimistic look
-                Toast.makeText(StoryViewerActivity.this, e.is(ErrorCode.CONTENT_FLAGGED)
-                        ? getString(Moderation.reason(e)) : e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                Say.bad(StoryViewerActivity.this, e.is(ErrorCode.CONTENT_FLAGGED) ? getString(Moderation.reason(e)) : e.userMessage(StoryViewerActivity.this));
             }
         };
     }
@@ -620,7 +700,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         Story s = current();
         if (s == null || readOnly()) return;
         Haptics.click(this);
-        if (on) Toast.makeText(this, R.string.sticker_countdown_will_remind, Toast.LENGTH_SHORT).show();
+        if (on) Say.ok(this, R.string.sticker_countdown_will_remind);
         repo.toggle(s.id, StoryCanvas.COUNTDOWN, on, answered(s, StoryCanvas.COUNTDOWN, false));
     }
 
@@ -674,7 +754,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
             repo.answer(s.id, text, new ApiCallback<StoryExtras.Answered>() {
                 @Override public void onSuccess(StoryExtras.Answered a) {
                     applySticker(s, StoryCanvas.QUESTION, a);
-                    Toast.makeText(StoryViewerActivity.this, R.string.sticker_question_sent_toast, Toast.LENGTH_SHORT).show();
+                    Say.ok(StoryViewerActivity.this, R.string.sticker_question_sent_toast);
                     d.dismiss();
                 }
                 @Override public void onError(ApiException e) {
@@ -699,7 +779,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         setOverlay(true);
         editLauncher.launch(new Intent(this, StoryComposeActivity.class)
                 .putExtra(StoryComposeActivity.EXTRA_CHAIN_ID, chain)
-                .putExtra(StoryComposeActivity.EXTRA_CHAIN_PROMPT, l.prompt));
+                .putExtra(StoryComposeActivity.EXTRA_CHAIN_PROMPT, l.prompt),
+                        in.mohammad.ramiz.confess.ui.nav.Nav.composeAnimation(this));
     }
 
     @Override
@@ -730,7 +811,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 setOverlay(true);
                 editLauncher.launch(new Intent(StoryViewerActivity.this, StoryComposeActivity.class)
                         .putExtra(StoryComposeActivity.EXTRA_QA_Q, q)
-                        .putExtra(StoryComposeActivity.EXTRA_QA_A, a));
+                        .putExtra(StoryComposeActivity.EXTRA_QA_A, a),
+                        in.mohammad.ramiz.confess.ui.nav.Nav.composeAnimation(StoryViewerActivity.this));
             }
             @Override public void onOpenChain() {
                 StoryViewerActivity.this.onOpenChain();
@@ -761,7 +843,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 .option(R.drawable.ic_pencil, R.string.story_menu_edit, 0, false, () -> {
                     setOverlay(true);
                     editLauncher.launch(StoryComposeActivity.editIntent(this, s,
-                            StoryPalette.hex(StoryStyles.text(this, s.style))));
+                            StoryPalette.hex(StoryStyles.text(this, s.style))),
+                        in.mohammad.ramiz.confess.ui.nav.Nav.composeAnimation(this));
                 })
                 .option(R.drawable.ic_users, R.string.story_menu_audience, 0, false, () -> changeAudience(s))
                 .option(R.drawable.ic_highlight_add, R.string.story_menu_highlight, 0, false, () -> {
@@ -796,10 +879,10 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 s.editedAt = st.editedAt;
                 if (fromTray) StoryTrayCache.changed();
                 if (s == current()) bindContext(s);
-                Toast.makeText(StoryViewerActivity.this, R.string.story_audience_saved, Toast.LENGTH_SHORT).show();
+                Say.ok(StoryViewerActivity.this, R.string.story_audience_saved);
             }
             @Override public void onError(ApiException e) {
-                Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                Say.bad(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this));
             }
         });
     }
@@ -816,12 +899,12 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                     if (s.highlightItem == null || highlightId == null) return;
                     highlights.remove(highlightId, s.highlightItem, new ApiCallback<StoryExtras.HighlightRemoved>() {
                         @Override public void onSuccess(StoryExtras.HighlightRemoved r) {
-                            Toast.makeText(StoryViewerActivity.this, R.string.highlight_removed, Toast.LENGTH_SHORT).show();
+                            Say.ok(StoryViewerActivity.this, R.string.highlight_removed);
                             HighlightsRow.changed();
                             removeStory(s);
                         }
                         @Override public void onError(ApiException e) {
-                            Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                            Say.bad(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this));
                         }
                     });
                 })
@@ -833,23 +916,27 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         Story s = current();
         if (s == null) return;
         setOverlay(true);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.story_delete_title)
-                .setMessage(R.string.story_delete_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.story_delete, (d, w) -> {
-                    Haptics.click(this);
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_trash)
+                .title(R.string.story_delete_title)
+                .body(R.string.story_delete_body)
+                .danger()
+                .primary(R.string.action_delete, d -> {
+                    d.busy(true);
                     repo.delete(s.id, new ApiCallback<JsonObject>() {
                         @Override public void onSuccess(JsonObject data) {
-                            Toast.makeText(StoryViewerActivity.this, R.string.story_deleted, Toast.LENGTH_SHORT).show();
-                            removeStory(s);
+                            d.done(() -> {
+                                Say.ok(StoryViewerActivity.this, R.string.story_deleted);
+                                removeStory(s);
+                            });
                         }
                         @Override public void onError(ApiException e) {
-                            Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                            d.error(e.userMessage(StoryViewerActivity.this));
                         }
                     });
                 })
-                .setOnDismissListener(d -> setOverlay(false))
+                .secondary(R.string.pop_keep_it, null)
+                .onDismiss(() -> setOverlay(false))
                 .show();
     }
 
@@ -868,11 +955,11 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         sheet.confirm(R.string.story_report_send, true, which -> {
                     ApiCallback<JsonObject> cb = new ApiCallback<JsonObject>() {
                         @Override public void onSuccess(JsonObject data) {
-                            Toast.makeText(StoryViewerActivity.this, R.string.story_reported, Toast.LENGTH_SHORT).show();
+                            Say.ok(StoryViewerActivity.this, R.string.story_reported);
                             removeStory(s);
                         }
                         @Override public void onError(ApiException e) {
-                            Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                            Say.bad(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this));
                         }
                     };
                     if (s.highlightItem != null) highlights.report(s.highlightItem, codes[which], cb);
@@ -1105,7 +1192,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 if (isFinishing() || isDestroyed()) return;
                 s.myReaction = before;                          // undo
                 if (group().stories.indexOf(s) == storyIndex) renderLike(s);
-                Toast.makeText(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this), Toast.LENGTH_SHORT).show();
+                Say.bad(StoryViewerActivity.this, e.userMessage(StoryViewerActivity.this));
             }
         });
     }
@@ -1155,19 +1242,18 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
             }
             @Override public void fail(@NonNull ApiException e) {
                 if (isFinishing() || isDestroyed()) return;
-                String msg = e.is("DM_NOT_ALLOWED") ? getString(R.string.dm_cant_send, alias)
+                String wait = in.mohammad.ramiz.confess.ui.dm.NewHere.why(StoryViewerActivity.this, e);
+                String msg = wait != null ? wait : e.is("DM_NOT_ALLOWED") ? getString(R.string.dm_cant_send, alias)
                         : e.is("DM_REQUEST_LIMIT") && !e.serverMessage.isEmpty() ? e.serverMessage
                         : getString(R.string.story_reply_failed);
-                Toast.makeText(StoryViewerActivity.this, msg, Toast.LENGTH_LONG).show();
+                Say.bad(StoryViewerActivity.this, msg);
             }
         };
         // Messages need this phone's keys; the first time, they're made on the spot.
         dm.ensureOn(new DmEngine.Done<DmEvents.Setup>() {
             @Override public void ok(DmEvents.Setup st) {
                 if (st == DmEvents.Setup.ACTIVE) dm.start(alias, opened);
-                else if (!isFinishing()) Toast.makeText(StoryViewerActivity.this,
-                        st == DmEvents.Setup.PENDING ? R.string.story_reply_pending : R.string.story_reply_failed,
-                        Toast.LENGTH_LONG).show();
+                else if (!isFinishing()) Say.bad(StoryViewerActivity.this, st == DmEvents.Setup.PENDING ? R.string.story_reply_pending : R.string.story_reply_failed);
             }
             @Override public void fail(@NonNull ApiException e) { opened.fail(e); }
         });
@@ -1175,7 +1261,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void replyFailed(@NonNull String alias, @NonNull String text) {
         if (isFinishing() || isDestroyed()) return;
-        Toast.makeText(this, R.string.story_reply_failed, Toast.LENGTH_LONG).show();
+        Say.bad(this, R.string.story_reply_failed);
         if (b.reply.getText() == null || b.reply.getText().length() == 0) b.reply.setText(text);   // nothing lost
     }
 
@@ -1314,6 +1400,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        reveal.stop();
+        if (origin != null) origin.step(1f, 160);           // any way out: the page behind is full size again
         stopTimer();
         // Any other way out (e.g. opening a profile, then back): same re-order, once nothing uses the list.
         if (isFinishing() && fromTray) StoryTrayCache.seenLast();

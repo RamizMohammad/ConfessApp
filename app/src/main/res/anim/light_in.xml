@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coming in (unlocked, signed in, joined): the app behind the lock. FeedFragment turns its light on. -->
+<alpha xmlns:android="http://schemas.android.com/apk/res/android" android:duration="300" android:fromAlpha="0"
+    android:interpolator="@interpolator/arrive" android:startOffset="80" android:toAlpha="1" />

@@ -3,7 +3,6 @@ package in.mohammad.ramiz.confess.ui.home;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
-import android.view.VelocityTracker;
 import android.view.ViewConfiguration;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,8 +19,8 @@ import androidx.viewpager2.widget.ViewPager2;
  *
  * Decided once per touch (on the finger going down), so no list ever has to know about the pager.
  *
- * On the first page (the feed) a swipe to the right has nowhere to go, so it pulls out the side
- * drawer instead — unless it began on something that can still scroll that way itself.
+ * On the first page (the feed) a swipe to the right has nowhere to go, so it moves the whole page
+ * aside instead (SidePanel) — unless it began on something that can still scroll that way itself.
  */
 public class SwipeGate extends FrameLayout {
 
@@ -41,73 +40,54 @@ public class SwipeGate extends FrameLayout {
         this.pager = pager;
     }
 
-    @Nullable private SideDrawer drawer;
-    private boolean drawerWatch, drawerDrag;
-    private float downX, downY, dragFrom;
-    @Nullable private VelocityTracker velocity;
+    @Nullable private SidePanel panel;
+    private boolean panelWatch, panelDrag;
+    private float downX, downY;
 
-    /** A rightward swipe on the first page pulls this out. */
-    public void attachDrawer(@Nullable SideDrawer drawer) {
-        this.drawer = drawer;
+    /** A rightward swipe on the first page moves it aside. */
+    public void attachPanel(@Nullable SidePanel panel) {
+        this.panel = panel;
     }
 
-    /** Pass an event on to the drawer while it follows the finger; true = we took it. */
-    private boolean drawerTouch(@NonNull MotionEvent ev) {
-        SideDrawer d = drawer;
+    /** Pass an event on to the panel while the page follows the finger; true = we took it. */
+    private boolean panelTouch(@NonNull MotionEvent ev) {
+        SidePanel d = panel;
         ViewPager2 p = pager;
         int action = ev.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
-            drawerDrag = false;
-            downX = ev.getX();
-            downY = ev.getY();
+            panelDrag = false;
+            downX = ev.getRawX();
+            downY = ev.getRawY();
             View under = sideScroller(this, ev.getRawX(), ev.getRawY());
-            drawerWatch = d != null && p != null && !d.isOpen() && p.getCurrentItem() == 0
+            panelWatch = d != null && p != null && !d.isOpen() && p.getCurrentItem() == 0
                     && (under == null || !under.canScrollHorizontally(-1));
-            if (velocity != null) velocity.recycle();
-            velocity = drawerWatch ? VelocityTracker.obtain() : null;
         }
-        if (!drawerWatch || d == null) return false;
-        if (velocity != null) velocity.addMovement(ev);
-        float dx = ev.getX() - downX, dy = ev.getY() - downY;
+        if (!panelWatch || d == null) return false;
+        float dx = ev.getRawX() - downX, dy = ev.getRawY() - downY;
         int slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
-        if (!drawerDrag) {
+        if (!panelDrag) {
             if (action == MotionEvent.ACTION_MOVE) {
                 if (dx > slop && dx > Math.abs(dy) * 1.5f) {
-                    drawerDrag = true;
-                    dragFrom = ev.getX();
+                    panelDrag = true;
                     MotionEvent cancel = MotionEvent.obtain(ev);      // the page lets go of this finger
                     cancel.setAction(MotionEvent.ACTION_CANCEL);
                     super.dispatchTouchEvent(cancel);
                     cancel.recycle();
                     getParent().requestDisallowInterceptTouchEvent(true);
-                    d.beginDrag();
-                    d.dragTo(0f);
+                    d.grab(ev);
                     return true;
                 }
-                if (dx < -slop || Math.abs(dy) > slop) drawerWatch = false;   // a scroll or a page swipe
+                if (dx < -slop || Math.abs(dy) > slop) panelWatch = false;   // a scroll or a page swipe
             }
-            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) drawerWatch = false;
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) panelWatch = false;
             return false;
         }
-        switch (action) {
-            case MotionEvent.ACTION_MOVE:
-                d.dragTo(ev.getX() - dragFrom);
-                break;
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                float vx = 0f;
-                if (velocity != null) {
-                    velocity.computeCurrentVelocity(1000);
-                    vx = velocity.getXVelocity();
-                    velocity.recycle();
-                    velocity = null;
-                }
-                d.release(action == MotionEvent.ACTION_CANCEL ? 0f : vx);
-                drawerDrag = false;
-                drawerWatch = false;
-                break;
-            default:
-                break;
+        if (action == MotionEvent.ACTION_MOVE) {
+            d.follow(ev);
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            d.letGo(ev);
+            panelDrag = false;
+            panelWatch = false;
         }
         return true;
     }
@@ -125,7 +105,7 @@ public class SwipeGate extends FrameLayout {
         if (p != null && action == MotionEvent.ACTION_DOWN) {
             p.setUserInputEnabled(swipeOn && sideScroller(this, ev.getRawX(), ev.getRawY()) == null);
         }
-        if (drawerTouch(ev)) {
+        if (panelTouch(ev)) {
             if (p != null && (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL)) {
                 p.setUserInputEnabled(swipeOn);
             }

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings, Bottom bar: my own bar over a bit of the feed. Hold a tab and move it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen"
+    android:layout_width="match_parent"
+    android:layout_height="154dp"
+    android:layout_marginStart="24dp"
+    android:layout_marginEnd="24dp"
+    android:background="@drawable/bg_room_screen"
+    android:clipToOutline="true"
+    android:elevation="14dp">
+
+    <View
+        android:id="@+id/feed"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_room_feed"
+        android:importantForAccessibility="no" />
+
+    <include
+        android:id="@+id/bar"
+        layout="@layout/view_bottom_bar"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/floating_bar_height"
+        android:layout_gravity="bottom" />
+
+    <View
+        android:id="@+id/hand"
+        android:layout_width="match_parent"
+        android:layout_height="76dp"
+        android:layout_gravity="bottom"
+        android:elevation="8dp"
+        android:importantForAccessibility="no" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_room_frame"
+        android:importantForAccessibility="no" />
+</FrameLayout>

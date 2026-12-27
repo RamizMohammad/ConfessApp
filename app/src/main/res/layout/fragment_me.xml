@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    S11 · Me tab (premium). Profile header (halo + amber ring), glass edit pills, then plates:
-    people strip (following · letters · followers) · map · graph · letters · drafts ·
-    felt (given | received) · responses (made | received) · settings.
+    Me: you and your letters. From back to front: my scene (moves slower than the page and fades) → the
+    page (name and about, the pile of letters, the Journey, what still waits, what came back, the map and
+    graph, sharing) → my picture and my name, which move up into the bar while it scrolls → the bar.
+    MePage orders and hides the parts, MeFragment moves everything.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -11,6 +12,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/ink">
+
+    <FrameLayout
+        android:id="@+id/sceneBox"
+        android:layout_width="match_parent"
+        android:layout_height="460dp">
+
+        <in.mohammad.ramiz.confess.ui.components.BannerView
+            android:id="@+id/banner"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- A dark shade from the left: my words stay readable on every scene (SideShade) -->
+        <View
+            android:id="@+id/sceneShade"
+            android:layout_width="match_parent"
+            android:layout_height="330dp" />
+    </FrameLayout>
 
     <in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout
         android:id="@+id/refresh"
@@ -21,1042 +39,499 @@
             android:id="@+id/scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:fillViewport="true">
-
-            <!-- The banner sits behind the header AND the stats tiles under it: MeFragment stretches
-                 it down to the tiles (or just the header, if the tiles are hidden / moved). -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-            <in.mohammad.ramiz.confess.ui.components.BannerView
-                android:id="@+id/banner"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_gravity="top" />
+            android:fillViewport="true"
+            android:overScrollMode="never">
 
             <LinearLayout
+                android:id="@+id/page"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:clipChildren="false"
                 android:orientation="vertical">
 
-                <!-- Header over the banner, edge to edge and under the status bar / top bar: avatar ·
-                     @alias · about · since. The top padding (top bar + a little) is set in MeFragment.
-                     Tap it to change the banner. -->
+                <!-- Under the bar, behind my picture: tapping the scene changes it -->
                 <FrameLayout
-                    android:id="@+id/bannerBox"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:contentDescription="@string/cd_banner_edit">
+                    android:layout_height="112dp">
 
-                    <!-- Left to right: the aura (halo + amber ring), then @alias · about · since. -->
-                    <LinearLayout
-                        android:id="@+id/headerContent"
+                    <View
+                        android:id="@+id/sceneTap"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="@dimen/margin_screen"
-                        android:paddingTop="96dp"
-                        android:paddingBottom="@dimen/space_lg">
+                        android:layout_height="match_parent"
+                        android:importantForAccessibility="no" />
 
-                        <FrameLayout
-                            android:layout_width="132dp"
-                            android:layout_height="132dp"
-                            android:layout_marginStart="-14dp"
-                            android:background="@drawable/bg_me_halo">
+                    <View
+                        android:id="@+id/seeMe"
+                        android:layout_width="88dp"
+                        android:layout_height="88dp"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="16dp"
+                        android:contentDescription="@string/cd_me_picture"
+                        android:focusable="true" />
 
-                            <FrameLayout
-                                android:layout_width="104dp"
-                                android:layout_height="104dp"
-                                android:layout_gravity="center"
-                                android:background="@drawable/bg_me_ring"
-                                android:elevation="6dp">
-
-                                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                                    android:id="@+id/avatar"
-                                    android:layout_width="88dp"
-                                    android:layout_height="88dp"
-                                    android:layout_gravity="center" />
-                            </FrameLayout>
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:layout_marginEnd="92dp"
-                            android:layout_weight="1"
-                            android:gravity="start"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/alias"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:letterSpacing="-0.01"
-                                android:maxLines="1"
-                                android:textAppearance="@style/TextAppearance.Confess.Headline"
-                                android:textColor="@color/text_primary"
-                                android:textSize="26sp"
-                                tools:text="\@quiet_wanderer" />
-
-                            <TextView
-                                android:id="@+id/about"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:ellipsize="end"
-                                android:fontFamily="@font/newsreader"
-                                android:gravity="start"
-                                android:maxLines="3"
-                                android:textColor="@color/text_secondary"
-                                android:textSize="16sp"
-                                android:textStyle="italic"
-                                tools:text="“Writing what I can only say when the city sleeps.”" />
-
-                            <TextView
-                                android:id="@+id/since"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="@dimen/space_sm"
-                                android:background="@drawable/bg_status_pill"
-                                android:drawableStart="@drawable/ic_calendar"
-                                android:drawablePadding="6dp"
-                                android:drawableTint="@color/amber"
-                                android:gravity="center_vertical"
-                                android:paddingHorizontal="10dp"
-                                android:paddingVertical="5dp"
-                                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                android:textColor="@color/text_secondary"
-                                tools:text="Oct 2026" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- Edit profile (aura + about): one round icon, left of the banner button. -->
-                    <ImageButton
+                    <View
                         android:id="@+id/editProfile"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_gravity="bottom|end"
-                        android:layout_marginEnd="68dp"
-                        android:layout_marginBottom="@dimen/space_lg"
-                        android:background="@drawable/bg_banner_edit"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="74dp"
+                        android:layout_marginTop="66dp"
                         android:contentDescription="@string/cd_edit_profile"
-                        android:padding="10dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_pencil"
-                        android:tooltipText="@string/cd_edit_profile"
-                        app:tint="@color/amber" />
-
-                    <ImageButton
-                        android:id="@+id/bannerEdit"
-                        android:layout_width="38dp"
-                        android:layout_height="38dp"
-                        android:layout_gravity="bottom|end"
-                        android:layout_marginEnd="@dimen/margin_screen"
-                        android:layout_marginBottom="@dimen/space_lg"
-                        android:background="@drawable/bg_banner_edit"
-                        android:contentDescription="@string/cd_banner_edit"
-                        android:padding="9dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_image"
-                        android:tooltipText="@string/cd_banner_edit"
-                        app:tint="@color/text_primary" />
+                        android:focusable="true"
+                        android:tooltipText="@string/cd_edit_profile" />
                 </FrameLayout>
 
-                <!-- My highlights (with "New") -->
-                <in.mohammad.ramiz.confess.ui.stories.HighlightsRow
-                    android:id="@+id/highlights"
+                <!-- Keeps the place of my name, which is drawn above the page -->
+                <TextView
+                    android:id="@+id/aliasSpace"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_md"
-                    android:paddingHorizontal="@dimen/margin_screen"
-                    android:visibility="gone" />
+                    android:maxLines="1"
+                    android:text="A"
+                    android:textAppearance="@style/TextAppearance.Confess.Name"
+                    android:textFontWeight="700"
+                    android:textSize="25sp"
+                    android:visibility="invisible"
+                    tools:ignore="HardcodedText" />
+
+                <TextView
+                    android:id="@+id/about"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginTop="3dp"
+                    android:layout_marginEnd="40dp"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/newsreader"
+                    app:fontFamily="@font/newsreader"
+                    android:maxLines="2"
+                    android:shadowColor="#8C000000"
+                    android:shadowRadius="10"
+                    android:textColor="#F5EFE6"
+                    android:textSize="18sp"
+                    tools:text="I write when the city sleeps." />
+
+                <LinearLayout
+                    android:id="@+id/people"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
+                    android:layout_marginBottom="24dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/followers"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="18dp"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="44dp"
+                        android:shadowColor="#99000000"
+                        android:shadowRadius="8"
+                        android:textAppearance="@style/TextAppearance.Confess.Label"
+                        android:textFontWeight="500"
+                        android:textColor="#EFE8E6"
+                        android:textSize="14sp"
+                        tools:text="128 followers" />
+
+                    <TextView
+                        android:id="@+id/following"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="44dp"
+                        android:shadowColor="#99000000"
+                        android:shadowRadius="8"
+                        android:textAppearance="@style/TextAppearance.Confess.Label"
+                        android:textFontWeight="500"
+                        android:textColor="#EFE8E6"
+                        android:textSize="14sp"
+                        tools:text="46 following" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:orientation="vertical"
-                    android:paddingHorizontal="@dimen/margin_screen"
+                    android:paddingHorizontal="20dp"
                     android:paddingBottom="@dimen/space_lg">
 
-                    <!-- Following · Letters · Followers: three glassy tiles (icon + label, then the number);
-                         Letters is the warm one. This and the cards below can be reordered / hidden (MePage). -->
+                    <!-- My letters -->
                     <LinearLayout
-                        android:id="@+id/sectionPeople"
+                        android:id="@+id/sectionLetters"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_lg"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
+                        android:clipChildren="false"
+                        android:orientation="vertical">
 
-                        <LinearLayout
-                            android:id="@+id/cardFollowing"
-                            android:stateListAnimator="@animator/press_scale"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_me_stat_tile"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="12dp">
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    android:layout_width="14dp"
-                                    android:layout_height="14dp"
-                                    android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_users"
-                                    app:tint="@color/text_muted" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_following"
-                                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                    android:textColor="@color/text_secondary" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/followingCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFamily="@font/newsreader"
-                                android:includeFontPadding="false"
-                                android:textColor="@color/text_primary"
-                                android:textSize="32sp"
-                                tools:text="12" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/statLetters"
-                            android:stateListAnimator="@animator/press_scale"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_me_stat_tile_hero"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="12dp">
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    android:layout_width="14dp"
-                                    android:layout_height="14dp"
-                                    android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_letters"
-                                    app:tint="@color/amber" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_stat_letters"
-                                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                    android:textColor="@color/amber" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/statLettersCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFamily="@font/newsreader"
-                                android:includeFontPadding="false"
-                                android:textColor="@color/amber"
-                                android:textSize="32sp"
-                                tools:text="12" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:id="@+id/cardFollowers"
-                            android:stateListAnimator="@animator/press_scale"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="10dp"
-                            android:background="@drawable/bg_me_stat_tile"
-                            android:orientation="vertical"
-                            android:paddingHorizontal="14dp"
-                            android:paddingVertical="12dp">
-
-                            <LinearLayout
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <ImageView
-                                    android:layout_width="14dp"
-                                    android:layout_height="14dp"
-                                    android:importantForAccessibility="no"
-                                    android:src="@drawable/ic_heart"
-                                    app:tint="@color/text_muted" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_followers"
-                                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                    android:textColor="@color/text_secondary" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/followersCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFamily="@font/newsreader"
-                                android:includeFontPadding="false"
-                                android:textColor="@color/text_primary"
-                                android:textSize="32sp"
-                                tools:text="12" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- The Journey's progress card (not a movable section: MeFragment keeps it right under
-                         Following · Letters · Followers) -->
-                    <include
-                        android:id="@+id/journeyCard"
-                        layout="@layout/view_journey_card" />
-
-                    <!-- Confess Map (a Me-page section: sits above the graph by default).
-                         Behind the row: a tilted mini map of my area (MapCardPreview), shaded so the
-                         row stays readable. -->
-                    <FrameLayout
-                        android:id="@+id/cardMap"
-                        android:stateListAnimator="@animator/press_scale"
-                        android:layout_width="match_parent"
-                        android:layout_height="136dp"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:background="@drawable/bg_me_plate_map"
-                        android:clipToOutline="true"
-                        android:foreground="?attr/selectableItemBackground">
-
-                        <ImageView
-                            android:id="@+id/mapPreview"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:alpha="0"
-                            android:importantForAccessibility="no"
-                            android:scaleType="centerCrop" />
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@drawable/bg_me_map_scrim" />
-
-                        <LinearLayout
+                        <in.mohammad.ramiz.confess.ui.me.LettersPile
+                            android:id="@+id/pile"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_gravity="bottom"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="18dp"
-                            android:paddingVertical="16dp">
+                            android:layout_marginHorizontal="-4dp" />
 
-                            <ImageView
-                                android:layout_width="46dp"
-                                android:layout_height="46dp"
-                                android:background="@drawable/bg_me_tile"
-                                android:importantForAccessibility="no"
-                                android:padding="12dp"
-                                android:src="@drawable/ic_map_pin"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="14dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/map_title"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/mapSub"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:drawablePadding="6dp"
-                                    android:gravity="center_vertical"
-                                    android:text="@string/map_me_sub_off"
-                                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                    android:textColor="@color/text_muted" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
-                                android:alpha="0.7"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-                    </FrameLayout>
-
-                    <!-- Confession graph + streak -->
-                    <LinearLayout
-                        android:id="@+id/cardGraph"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:background="@drawable/bg_me_plate"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="18dp"
-                        android:paddingVertical="16dp">
-
-                        <!-- Tap the header (or the chevron) to open / close the months. -->
                         <LinearLayout
-                            android:id="@+id/graphHeader"
+                            android:id="@+id/allLetters"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
                             android:background="?attr/selectableItemBackground"
+                            android:focusable="true"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
-
-                            <ImageView
-                                android:layout_width="46dp"
-                                android:layout_height="46dp"
-                                android:background="@drawable/bg_me_tile"
-                                android:importantForAccessibility="no"
-                                android:padding="12dp"
-                                android:src="@drawable/ic_flame"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="14dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_card_graph"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:id="@+id/graphSub"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                    android:textColor="@color/text_muted"
-                                    tools:text="23 confessions · 6 months" />
-                            </LinearLayout>
+                            android:minHeight="48dp"
+                            android:orientation="horizontal"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="14dp">
 
                             <TextView
-                                android:id="@+id/graphStreak"
-                                android:layout_width="wrap_content"
+                                android:id="@+id/allLettersText"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_sm"
-                                android:background="@drawable/bg_graph_chip"
-                                android:paddingStart="10dp"
-                                android:paddingTop="5dp"
-                                android:paddingEnd="10dp"
-                                android:paddingBottom="5dp"
-                                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                                android:textColor="@color/amber"
-                                tools:text="🔥 7 days" />
-
-                            <ImageButton
-                                android:id="@+id/graphCustomize"
-                                android:layout_width="36dp"
-                                android:layout_height="36dp"
-                                android:layout_marginStart="4dp"
-                                android:background="@drawable/bg_row_ripple"
-                                android:contentDescription="@string/graph_customize"
-                                android:padding="8dp"
-                                android:scaleType="fitCenter"
-                                android:src="@drawable/ic_sliders"
-                                app:tint="@color/text_secondary" />
+                                android:layout_weight="1"
+                                android:textAppearance="@style/TextAppearance.Confess.Section"
+                                android:textFontWeight="600"
+                                android:textColor="@color/text_primary"
+                                android:textSize="16sp"
+                                tools:text="All 96 letters" />
 
                             <ImageView
-                                android:id="@+id/graphExpand"
                                 android:layout_width="20dp"
                                 android:layout_height="20dp"
-                                android:layout_marginStart="2dp"
-                                android:contentDescription="@string/graph_expand"
-                                android:src="@drawable/ic_chevron_down"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right"
                                 app:tint="@color/text_muted" />
                         </LinearLayout>
 
-                        <in.mohammad.ramiz.confess.ui.me.ConfessionGraphView
-                            android:id="@+id/graph"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_md" />
-
+                        <!-- Letter box: sealed, from strangers, only mine -->
                         <LinearLayout
+                            android:id="@+id/letterBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/space_12"
+                            android:background="?attr/selectableItemBackground"
+                            android:focusable="true"
                             android:gravity="center_vertical"
-                            android:orientation="horizontal">
+                            android:minHeight="48dp"
+                            android:orientation="horizontal"
+                            android:paddingStart="4dp"
+                            android:paddingEnd="14dp">
 
                             <TextView
-                                android:id="@+id/graphDay"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="@string/graph_hint"
-                                android:textAppearance="@style/TextAppearance.Confess.Meta"
+                                android:text="@string/letterbox_title"
+                                android:textAppearance="@style/TextAppearance.Confess.Section"
+                                android:textColor="@color/text_primary"
+                                android:textFontWeight="600"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/letterBoxNew"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="8dp"
+                                android:textAppearance="@style/TextAppearance.Confess.Support"
+                                android:textColor="@color/dock_on"
+                                android:textFontWeight="700"
+                                android:visibility="gone"
+                                tools:text="1 new" />
+
+                            <ImageView
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right"
+                                app:tint="@color/text_muted" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- My highlights, when there are any -->
+                    <in.mohammad.ramiz.confess.ui.stories.HighlightsRow
+                        android:id="@+id/highlights"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="-20dp"
+                        android:layout_marginTop="6dp"
+                        android:paddingHorizontal="20dp"
+                        android:visibility="gone" />
+
+                    <FrameLayout
+                        android:id="@+id/sectionJourney"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <include
+                            android:id="@+id/journeyCard"
+                            layout="@layout/view_journey_card" />
+                    </FrameLayout>
+
+                    <!-- Still with you: drafts and my books, on one ledge -->
+                    <LinearLayout
+                        android:id="@+id/sectionShelf"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:clipChildren="false"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/shelfTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:paddingHorizontal="4dp"
+                            android:paddingTop="22dp"
+                            android:paddingBottom="8dp"
+                            android:text="@string/me_still"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textFontWeight="600"
+                            android:textColor="@color/text_secondary" />
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="-20dp"
+                            android:clipChildren="false">
+
+                            <View
+                                android:id="@+id/ledge"
+                                android:layout_width="match_parent"
+                                android:layout_height="9dp"
+                                android:background="@drawable/bg_me_ledge"
+                                android:elevation="1dp" />
+
+                            <HorizontalScrollView
+                                android:id="@+id/shelfScroll"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:clipToPadding="false"
+                                android:elevation="2dp"
+                                android:overScrollMode="never"
+                                android:paddingStart="20dp"
+                                android:paddingEnd="4dp"
+                                android:scrollbars="none">
+
+                                <LinearLayout
+                                    android:id="@+id/shelf"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:clipChildren="false"
+                                    android:orientation="horizontal"
+                                    android:paddingTop="8dp" />
+                            </HorizontalScrollView>
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- What came back: felt and answers -->
+                    <LinearLayout
+                        android:id="@+id/sectionBack"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/backTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityHeading="true"
+                            android:paddingHorizontal="4dp"
+                            android:paddingTop="22dp"
+                            android:paddingBottom="8dp"
+                            android:text="@string/me_back"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textFontWeight="600"
+                            android:textColor="@color/text_secondary" />
+
+                        <include
+                            android:id="@+id/back"
+                            layout="@layout/view_me_back" />
+                    </LinearLayout>
+
+                    <!-- The Confess Map and my graph, one card -->
+                    <include
+                        android:id="@+id/cityCard"
+                        layout="@layout/view_city_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/me_gap" />
+
+                    <LinearLayout
+                        android:id="@+id/share"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/me_gap"
+                        android:background="@drawable/bg_plate"
+                        android:clipToOutline="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="14dp"
+                        android:stateListAnimator="@animator/press_scale">
+
+                        <ImageView
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/letty_pose_hug" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/me_share"
+                                android:textAppearance="@style/TextAppearance.Confess.Section"
+                                android:textColor="@color/text_primary"
+                                android:textFontWeight="700"
+                                android:textSize="16sp" />
+
+                            <TextView
+                                android:id="@+id/shareSub"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/invite_row_sub"
+                                android:textAppearance="@style/TextAppearance.Confess.Support"
                                 android:textColor="@color/text_secondary" />
-
-                            <LinearLayout
-                                android:id="@+id/graphLegend"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:gravity="center_vertical"
-                                android:orientation="horizontal">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginEnd="6dp"
-                                    android:text="@string/graph_less"
-                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                    android:textColor="@color/text_muted" />
-
-                                <View android:tag="swatch" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:background="@drawable/graph_level_0" />
-                                <View android:tag="swatch" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:background="@drawable/graph_level_1" />
-                                <View android:tag="swatch" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:background="@drawable/graph_level_2" />
-                                <View android:tag="swatch" android:layout_width="10dp" android:layout_height="10dp" android:layout_marginEnd="3dp" android:background="@drawable/graph_level_3" />
-                                <View android:tag="swatch" android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/graph_level_4" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginStart="6dp"
-                                    android:text="@string/graph_more"
-                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                    android:textColor="@color/text_muted" />
-                            </LinearLayout>
                         </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="@dimen/space_12"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/text_muted" />
                     </LinearLayout>
 
-
-
-                    <!-- Your writing: Letters · Drafts (rows; MePage orders / hides them, adds the hairlines) -->
+                    <!-- Always last -->
                     <LinearLayout
-                        android:id="@+id/groupWriting"
+                        android:id="@+id/ending"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:background="@drawable/bg_me_plate"
-                        android:clipToOutline="true"
-                        android:orientation="vertical"
-                        android:paddingVertical="4dp">
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
 
-                        <!-- Letters -->
-                        <LinearLayout
-                            android:id="@+id/cardLetters"
-                            android:layout_width="match_parent"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/arrange"
+                            style="@style/Widget.Confess.Button.Link"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="64dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp">
+                            android:text="@string/mepage_arrange" />
 
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile"
-                                android:importantForAccessibility="no"
-                                android:padding="9dp"
-                                android:src="@drawable/ic_letters"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/me_card_letters"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_card_letters_sub"
-                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                    android:textColor="@color/text_muted" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/letterCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_sm"
-                                android:fontFamily="@font/newsreader"
-                                android:textColor="@color/text_primary"
-                                android:textSize="24sp"
-                                tools:text="14" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:alpha="0.6"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-
-                        <!-- Drafts (unsent, on this phone) -->
-                        <LinearLayout
-                            android:id="@+id/cardDrafts"
-                            android:layout_width="match_parent"
+                        <TextView
+                            android:id="@+id/since"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="64dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile"
-                                android:importantForAccessibility="no"
-                                android:padding="9dp"
-                                android:src="@drawable/ic_pencil"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/me_card_drafts"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_card_drafts_sub"
-                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                    android:textColor="@color/text_muted" />
-                            </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/draftCount"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="@dimen/space_sm"
-                                android:fontFamily="@font/newsreader"
-                                android:textColor="@color/text_primary"
-                                android:textSize="24sp"
-                                tools:text="14" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:alpha="0.6"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- Felt · Responses: two compact rows with their numbers -->
-                    <LinearLayout
-                        android:id="@+id/groupActivity"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:background="@drawable/bg_me_plate"
-                        android:clipToOutline="true"
-                        android:orientation="vertical"
-                        android:paddingVertical="4dp">
-
-                        <!-- Felt -->
-                        <LinearLayout
-                            android:id="@+id/cardFelt"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="64dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile"
-                                android:importantForAccessibility="no"
-                                android:padding="9dp"
-                                android:src="@drawable/ic_heart_filled"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/me_card_felt"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-
-                            <include
-                                android:id="@+id/feltGiven"
-                                layout="@layout/view_me_stat_mini" />
-
-                            <View
-                                android:layout_width="1dp"
-                                android:layout_height="26dp"
-                                android:layout_marginHorizontal="6dp"
-                                android:background="#14FFFFFF" />
-
-                            <include
-                                android:id="@+id/feltReceived"
-                                layout="@layout/view_me_stat_mini" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:alpha="0.6"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-
-                        <!-- Responses -->
-                        <LinearLayout
-                            android:id="@+id/cardResponses"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="64dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile"
-                                android:importantForAccessibility="no"
-                                android:padding="9dp"
-                                android:src="@drawable/ic_message"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/me_card_responses"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-                            </LinearLayout>
-
-                            <include
-                                android:id="@+id/responsesMade"
-                                layout="@layout/view_me_stat_mini" />
-
-                            <View
-                                android:layout_width="1dp"
-                                android:layout_height="26dp"
-                                android:layout_marginHorizontal="6dp"
-                                android:background="#14FFFFFF" />
-
-                            <include
-                                android:id="@+id/responsesReceived"
-                                layout="@layout/view_me_stat_mini" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:alpha="0.6"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- Settings · arrange this page (always last) -->
-                    <LinearLayout
-                        android:id="@+id/groupEnd"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_12"
-                        android:background="@drawable/bg_me_plate"
-                        android:clipToOutline="true"
-                        android:orientation="vertical"
-                        android:paddingVertical="4dp">
-
-                        <!-- Settings -->
-                        <LinearLayout
-                            android:id="@+id/cardSettings"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="64dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile_muted"
-                                android:importantForAccessibility="no"
-                                android:padding="9dp"
-                                android:src="@drawable/ic_settings"
-                                app:tint="@color/text_secondary" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/me_card_settings"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/me_card_settings_sub"
-                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                    android:textColor="@color/text_muted" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:alpha="0.6"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="66dp"
-                            android:background="#12FFFFFF" />
-
-                        <!-- Share with friends: my own invite card (ShareInviteActivity) -->
-                        <LinearLayout
-                            android:id="@+id/meShare"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="64dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp"
-                            android:paddingVertical="10dp">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile_muted"
-                                android:importantForAccessibility="no"
-                                android:padding="10dp"
-                                android:src="@drawable/ic_share"
-                                app:tint="@color/amber" />
-
-                            <LinearLayout
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="@string/invite_row"
-                                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                                    android:textColor="@color/text_primary"
-                                    android:textStyle="bold" />
-                                <TextView
-                                    android:id="@+id/meShareSub"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="1dp"
-                                    android:ellipsize="end"
-                                    android:maxLines="1"
-                                    android:text="@string/invite_row_sub"
-                                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                                    android:textColor="@color/text_muted" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:alpha="0.6"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_chevron_right"
-                                app:tint="@color/text_muted" />
-                        </LinearLayout>
-
-                        <View
-                            android:layout_width="match_parent"
-                            android:layout_height="1dp"
-                            android:layout_marginStart="66dp"
-                            android:background="#12FFFFFF" />
-
-                        <!-- Opens Settings → Appearance at "Me page". -->
-                        <LinearLayout
-                            android:id="@+id/meArrange"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:background="?attr/selectableItemBackground"
-                            android:gravity="center_vertical"
-                            android:minHeight="52dp"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="16dp">
-
-                            <ImageView
-                                android:layout_width="38dp"
-                                android:layout_height="38dp"
-                                android:background="@drawable/bg_me_tile_muted"
-                                android:importantForAccessibility="no"
-                                android:padding="10dp"
-                                android:src="@drawable/ic_sliders"
-                                app:tint="@color/text_secondary" />
-
-                            <TextView
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_weight="1"
-                                android:text="@string/mepage_arrange"
-                                android:textAppearance="@style/TextAppearance.Confess.Body"
-                                android:textColor="@color/amber" />
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginStart="6dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/ic_arrow_right"
-                                app:tint="@color/amber" />
-                        </LinearLayout>
+                            android:textAppearance="@style/TextAppearance.Confess.Support"
+                            android:textColor="@color/text_muted"
+                            tools:text="Here since August 2026" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
-            </FrameLayout>
         </androidx.core.widget.NestedScrollView>
     </in.mohammad.ramiz.confess.ui.components.ConfessRefreshLayout>
 
-    <!-- Frosted glass behind the top bar: clear over the banner, fades in as the page scrolls (MeFragment). -->
-    <in.mohammad.ramiz.confess.ui.components.GlassView
-        android:id="@+id/topGlass"
+    <!-- The page's own colour behind the bar, once letters scroll up under it -->
+    <View
+        android:id="@+id/topShade"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_gravity="top"
-        app:glassBottomLine="true"
-        app:glassStrokeColor="#14FFFFFF"
-        app:glassTint="@color/ink"
-        app:glassTintAlpha="0.62" />
+        android:layout_height="116dp"
+        android:alpha="0"
+        android:background="@drawable/bg_home_shade" />
 
-    <!-- Over the banner (empty now: no "Your profile" label); it still sets the glass height and the
-         header's top gap, and the glass frosts in behind it as the page scrolls (MeFragment). -->
+    <!-- My picture and my name: only moved and scaled. Fingers go through to the page (ThroughFrame) -->
+    <in.mohammad.ramiz.confess.ui.components.ThroughFrame
+        android:id="@+id/over"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false">
+
+        <TextView
+            android:id="@+id/alias"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:accessibilityHeading="true"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="#80000000"
+            android:shadowRadius="12"
+            android:textAppearance="@style/TextAppearance.Confess.Name"
+            android:textFontWeight="700"
+            android:textColor="#FFF8EE"
+            android:textSize="25sp"
+            tools:text="quiet_reader" />
+
+        <FrameLayout
+            android:id="@+id/me"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:layout_marginStart="16dp"
+            android:background="@drawable/bg_avatar_edge">
+
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/avatar"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no" />
+
+            <ImageView
+                android:id="@+id/pencil"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="-5dp"
+                android:layout_marginBottom="-3dp"
+                android:background="@drawable/bg_me_pencil"
+                android:importantForAccessibility="no"
+                android:padding="11dp"
+                android:src="@drawable/ic_pencil"
+                app:tint="#F5EFE6" />
+        </FrameLayout>
+    </in.mohammad.ramiz.confess.ui.components.ThroughFrame>
+
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top"
-        android:gravity="center_vertical"
-        android:minHeight="@dimen/toolbar_height"
+        android:gravity="center_vertical|end"
+        android:minHeight="48dp"
         android:orientation="horizontal"
-        android:paddingStart="@dimen/margin_screen"
-        android:paddingEnd="@dimen/space_xs">
+        android:paddingHorizontal="6dp">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bannerEdit"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cd_banner_edit"
+            android:tooltipText="@string/cd_banner_edit"
+            app:icon="@drawable/ic_image"
+            app:iconTint="@android:color/white" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/settings"
+            style="@style/Widget.Confess.IconButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:contentDescription="@string/cd_settings"
+            android:tooltipText="@string/cd_settings"
+            app:icon="@drawable/ic_settings"
+            app:iconTint="@android:color/white" />
     </LinearLayout>
 </FrameLayout>

@@ -297,6 +297,19 @@ public class StoryCanvasView extends FrameLayout {
         for (int i = 0; i < getChildCount(); i++) place(getChildAt(i));
     }
 
+    /** Opening: the words and stickers come up into their places over the background. */
+    public void riseIn(float from, long delay, long ms) {
+        for (int i = 0; i < getChildCount(); i++) {
+            View v = getChildAt(i);
+            float alpha = v.getAlpha();
+            v.setAlpha(0f);
+            v.setTranslationY(from);
+            v.animate().alpha(alpha).translationY(0f).setStartDelay(delay).setDuration(ms)
+                    .setInterpolator(new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f))
+                    .withEndAction(() -> v.animate().setStartDelay(0)).start();
+        }
+    }
+
     /** Put a layer's view where its layer says: centre at (x, y) of the frame, scaled and turned. */
     private void place(@NonNull View v) {
         Object tag = v.getTag();

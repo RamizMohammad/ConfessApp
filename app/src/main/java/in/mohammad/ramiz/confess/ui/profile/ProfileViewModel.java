@@ -87,6 +87,9 @@ public class ProfileViewModel extends ViewModel {
             this.blocked = blocked;
         }
 
+        /** Only the face and the name are known: carried over from where they were tapped, the rest is loading. */
+        public boolean partial;
+
         Header withPostCount(int n) {
             return new Header(isMe, alias, about, avatar, createdAt, Math.max(0, n), feltCount,
                     followers, following, isFollowing, blocked).banner(banner).graph(graph).messaging(canMessage, conversationId);
@@ -188,6 +191,13 @@ public class ProfileViewModel extends ViewModel {
     public LiveData<Event<Message>> messages() { return messages; }
     public boolean isMe() { return isMe; }
 
+    /** Before {@link #start}: the face that was tapped, to show while their page is still loading. */
+    public void carry(@Nullable String avatar) {
+        carried = avatar;
+    }
+
+    @Nullable private String carried;
+
     /** alias == null (or my own alias) → my profile. */
     public void start(@Nullable String forAlias) {
         if (started) return;
@@ -200,8 +210,13 @@ public class ProfileViewModel extends ViewModel {
             screen = Screen.CONTENT;            // show the cached header at once
         }
         restoreSaved();                         // their header + letters as saved on this phone
+        if (header == null && carried != null && alias != null) {
+            header = new Header(false, alias, null, carried, null, 0, null, 0, 0, false);
+            header.partial = true;
+            screen = Screen.CONTENT;
+        }
         publish();
-        if (header != null && postsLoaded && local != null && local.ageMs(postsKey()) < FRESH_MS) return;
+        if (header != null && !header.partial && postsLoaded && local != null && local.ageMs(postsKey()) < FRESH_MS) return;
         loadHeader();
         loadPosts(null);
     }
@@ -306,6 +321,7 @@ public class ProfileViewModel extends ViewModel {
 
     private void headerFailed(ApiException e) {
         refreshing = false;
+        if (header != null && header.partial) header = null;      // a face and a name aren't a page
         if (header != null) {                       // keep what we have
             say(0, e);
         } else if (e.is(ErrorCode.NOT_FOUND)) {
@@ -351,6 +367,12 @@ public class ProfileViewModel extends ViewModel {
     }
 
     // ── Blocking ─────────────────────────────────────────────────────────────
+
+    /** The face on this profile (null until it's loaded). */
+    @Nullable
+    public String avatar() {
+        return header == null ? null : header.avatar;
+    }
 
     public boolean blocked() {
         return header != null && header.blocked;
@@ -436,19 +458,6 @@ public class ProfileViewModel extends ViewModel {
     public void vote(@NonNull Post post, int option) {
         Post current = find(post.postId);
         polls.vote(current != null ? current : post, option);
-    }
-
-    public void delete(@NonNull Post post) {
-        postsRepo.delete(post.postId, new ApiCallback<JsonObject>() {
-            @Override public void onSuccess(JsonObject data) {
-                PostEvents.removed(post.postId);
-                say(R.string.deleted, null);
-            }
-            @Override public void onError(ApiException e) {
-                if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(post.postId);
-                say(0, e);
-            }
-        });
     }
 
     public void report(@NonNull String postId, @NonNull String reason) {

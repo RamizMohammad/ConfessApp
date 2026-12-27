@@ -50,7 +50,7 @@ public final class DetailsPrompt {
             return;
         }
         shownThisRun = true;
-        BottomSheetDialog d = new BottomSheetDialog(a);
+        BottomSheetDialog d = new ConfessSheet(a);
         SheetDetailsBinding s = SheetDetailsBinding.inflate(LayoutInflater.from(a));
         // Save once there's a date of birth (18+) and the phone is empty or valid.
         DetailsForm[] holder = new DetailsForm[1];
@@ -67,12 +67,12 @@ public final class DetailsPrompt {
                             Haptics.click(a);
                             d.dismiss();
                             android.view.View root = a.findViewById(android.R.id.content);
-                            if (root != null) Snackbar.make(root, R.string.details_saved, Snackbar.LENGTH_SHORT).show();
+                            if (root != null) Note.ok(root, R.string.details_saved, Snackbar.LENGTH_SHORT).show();
                         }
 
                         @Override public void onError(ApiException e) {
                             if (e.is(ErrorCode.AGE_RESTRICTED)) live.showUnder18();
-                            else Snackbar.make(s.getRoot(), e.userMessage(a), Snackbar.LENGTH_LONG).show();
+                            else Note.bad(s.getRoot(), e.userMessage(a), Snackbar.LENGTH_LONG).show();
                             check.run();
                         }
                     });

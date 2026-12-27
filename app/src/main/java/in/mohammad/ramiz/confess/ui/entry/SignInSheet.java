@@ -1,5 +1,7 @@
 package in.mohammad.ramiz.confess.ui.entry;
 
+import android.app.Dialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -27,13 +29,23 @@ import in.mohammad.ramiz.confess.databinding.SheetSignInBinding;
 import in.mohammad.ramiz.confess.ui.auth.GoogleAuth;
 import in.mohammad.ramiz.confess.ui.auth.OnboardingDraft;
 import in.mohammad.ramiz.confess.ui.base.Router;
+import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
- * S2 · Sign-in sheet ("Enter the room"). Google → server login:
- *   200            → returning user → unlock / home
- *   NOT_REGISTERED → new user → guidelines (S3) with the Google token kept in memory
+ * "Leave your name at the door": one button. It turns into a ring while Google and our server answer,
+ * then into a tick.
+ *   200            → someone we know → unlock / home
+ *   NOT_REGISTERED → someone new → joining, on the page behind it ({@link Host}); the Google token stays in memory
  */
 public class SignInSheet extends BottomSheetDialogFragment {
+
+    /** The page behind it (WelcomeActivity). */
+    public interface Host {
+        /** This Google account is new: its token waits in the draft. */
+        void startJoining();
+
+        void signInClosed();
+    }
 
     private static final String TAG = "sign_in_sheet";
 
@@ -52,13 +64,17 @@ public class SignInSheet extends BottomSheetDialogFragment {
         return b.getRoot();
     }
 
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle state) {
+        return new in.mohammad.ramiz.confess.ui.components.ConfessSheet(requireContext(), getTheme());
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        b.close.setOnClickListener(v -> dismiss());
         b.google.setOnClickListener(v -> startGoogle());
         b.terms.setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), GuidelinesActivity.class)
-                        .putExtra(GuidelinesActivity.EXTRA_READ_ONLY, true)));
+                startActivity(new Intent(requireContext(), GuidelinesActivity.class)));
     }
 
     @Override
@@ -101,7 +117,7 @@ public class SignInSheet extends BottomSheetDialogFragment {
             public void onSuccess(Me me) {
                 if (!isAdded()) return;
                 Haptics.click(requireContext());
-                Router.toApp(requireActivity());
+                tick(() -> Router.toApp(requireActivity()));
             }
 
             @Override
@@ -109,9 +125,12 @@ public class SignInSheet extends BottomSheetDialogFragment {
                 if (!isAdded()) return;
                 if (error.is(ErrorCode.NOT_REGISTERED)) {
                     OnboardingDraft.start(idToken);
-                    setWorking(false);
-                    dismiss();
-                    startActivity(new Intent(requireContext(), GuidelinesActivity.class));
+                    Haptics.click(requireContext());
+                    tick(() -> {
+                        Host host = host();
+                        dismissAllowingStateLoss();
+                        if (host != null) host.startJoining();
+                    });
                     return;
                 }
                 setWorking(false);
@@ -125,10 +144,39 @@ public class SignInSheet extends BottomSheetDialogFragment {
     private void setWorking(boolean on) {
         working = on;
         if (b == null) return;
-        b.google.setEnabled(!on);
-        b.google.setText(on ? R.string.signin_working : R.string.signin_google);
-        b.progress.setVisibility(on ? View.VISIBLE : View.INVISIBLE);
+        b.google.setClickable(!on);
+        b.google.setText(on ? "" : getString(R.string.signin_google));
+        b.google.setContentDescription(on ? getString(R.string.signin_working) : null);
+        if (on) b.google.setIcon(null); else b.google.setIconResource(R.drawable.ic_google);
+        b.checking.setAlpha(1f);
+        b.checking.setVisibility(on ? View.VISIBLE : View.GONE);
         setCancelable(!on);
+    }
+
+    /** They're through: the ring becomes a tick for a moment. */
+    private void tick(@NonNull Runnable then) {
+        if (b == null) return;
+        b.checking.animate().alpha(0f).setDuration(120).start();
+        b.opened.setAlpha(0f);
+        b.opened.setScaleX(.4f);
+        b.opened.setScaleY(.4f);
+        b.opened.setVisibility(View.VISIBLE);
+        b.opened.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).setInterpolator(Motion.SPRING).start();
+        b.getRoot().postDelayed(() -> {
+            if (isAdded()) then.run();
+        }, 380);
+    }
+
+    @Nullable
+    private Host host() {
+        return getActivity() instanceof Host ? (Host) getActivity() : null;
+    }
+
+    @Override
+    public void onDismiss(@NonNull DialogInterface d) {
+        super.onDismiss(d);
+        Host host = host();
+        if (host != null && !requireActivity().isChangingConfigurations()) host.signInClosed();
     }
 
     private void showError(String message) {

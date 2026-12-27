@@ -13,7 +13,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -40,6 +39,8 @@ import in.mohammad.ramiz.confess.data.api.ApiException;
 import in.mohammad.ramiz.confess.data.api.Calls;
 import in.mohammad.ramiz.confess.databinding.ActivityFeatureRequestBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Note;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
 import okhttp3.MediaType;
@@ -170,7 +171,7 @@ public class FeatureRequestActivity extends BaseActivity {
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     if (data == null) {
-                        Snackbar.make(b.getRoot(), R.string.feedback_shot_failed, Snackbar.LENGTH_SHORT)
+                        Note.bad(b.getRoot(), R.string.feedback_shot_failed, Snackbar.LENGTH_SHORT)
                                 .setAnchorView(b.bottom).show();
                         return;
                     }
@@ -325,9 +326,7 @@ public class FeatureRequestActivity extends BaseActivity {
             @Override public void onSuccess(JsonObject data) {
                 Haptics.click(FeatureRequestActivity.this);
                 String ref = data != null && data.has("ref") ? data.get("ref").getAsString() : "";
-                Toast.makeText(FeatureRequestActivity.this,
-                        ref.isEmpty() ? getString(R.string.feature_sent) : getString(R.string.feedback_sent_ref, ref),
-                        Toast.LENGTH_LONG).show();
+                Say.ok(FeatureRequestActivity.this, ref.isEmpty() ? getString(R.string.feature_sent) : getString(R.string.feedback_sent_ref, ref));
                 finish();
             }
 
@@ -335,7 +334,7 @@ public class FeatureRequestActivity extends BaseActivity {
                 sending = false;
                 showKind();
                 update();
-                Snackbar.make(b.getRoot(), e.userMessage(FeatureRequestActivity.this), Snackbar.LENGTH_LONG)
+                Note.bad(b.getRoot(), e.userMessage(FeatureRequestActivity.this), Snackbar.LENGTH_LONG)
                         .setAnchorView(b.bottom).show();
             }
         });

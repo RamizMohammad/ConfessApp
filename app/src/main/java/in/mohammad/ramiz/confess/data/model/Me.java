@@ -12,6 +12,8 @@ public class Me {
     @androidx.annotation.Nullable public String conmoji;
     public boolean hasPassword;
     public boolean biometricEnabled;
+    /** Voice confessions: the version of the rules I agreed to, and the one that counts now (0 = switched off). */
+    public int voiceOk, voiceRules;
     /** A password reset switched biometrics off; offer to turn it back on. */
     public boolean biometricResetPending;
     public boolean pushEnabled;

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Why the screen isn't at its fastest right now (ScreenRate). -->
+<resources>
+    <string name="rate_battery">बैटरी सेवर चालू है। बैटरी बचाने के लिए Confess ने स्क्रीन की स्पीड कम कर दी है।</string>
+    <string name="rate_heat">आपका फ़ोन गर्म हो रहा है। ठंडा होने तक Confess ने स्क्रीन की स्पीड कम कर दी है।</string>
+</resources>

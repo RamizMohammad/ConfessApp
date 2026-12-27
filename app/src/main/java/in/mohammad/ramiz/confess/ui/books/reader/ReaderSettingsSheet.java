@@ -14,12 +14,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.databinding.SheetReaderSettingsBinding;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
 
 /**
  * The reading settings sheet (text size, spacing, font, page turn, theme, paper / text tone,
- * brightness, ruled lines, justify, volume keys). Opened from the reader's "Aa" button and from
- * Settings → Reading; both change the same {@link ReaderPrefs}. Each change is saved here; the
- * {@link Listener} lets the reader re-typeset / recolour live (Settings doesn't need to).
+ * brightness, ruled lines, justify, volume keys). Opened from the reader's "Aa" button. Settings →
+ * Book pages has the same ones as a page of its own (BookPage); both change the same {@link ReaderPrefs}.
+ * Each change is saved here; the {@link Listener} lets the reader re-typeset / recolour live.
  */
 public final class ReaderSettingsSheet {
 
@@ -41,7 +42,7 @@ public final class ReaderSettingsSheet {
 
     @NonNull
     public static BottomSheetDialog show(@NonNull Activity a, @NonNull ReaderPrefs prefs, @NonNull Listener l) {
-        BottomSheetDialog d = new BottomSheetDialog(a);
+        BottomSheetDialog d = new ConfessSheet(a);
         SheetReaderSettingsBinding s = SheetReaderSettingsBinding.inflate(LayoutInflater.from(a));
         s.preview.update(prefs);
         Runnable changed = () -> {
@@ -169,7 +170,7 @@ public final class ReaderSettingsSheet {
     }
 
     /** The phone's brightness, 0–100 (where the slider starts when "use phone brightness" is turned off). */
-    static int systemBrightness(@NonNull Context c) {
+    public static int systemBrightness(@NonNull Context c) {
         try {
             return Math.round(android.provider.Settings.System.getInt(c.getContentResolver(),
                     android.provider.Settings.System.SCREEN_BRIGHTNESS) * 100f / 255f);

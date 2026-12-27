@@ -7,9 +7,16 @@ import androidx.annotation.Nullable;
 public class CommentRequest {
     public final String text;
     @Nullable public final Gif.In gif;
+    /** The response this one answers: its writer hears about it. */
+    @Nullable public final String answerTo;
 
     public CommentRequest(@NonNull String text, @Nullable Gif gif) {
+        this(text, gif, null);
+    }
+
+    public CommentRequest(@NonNull String text, @Nullable Gif gif, @Nullable String answerTo) {
         this.text = text;
         this.gif = gif == null ? null : new Gif.In(gif);
+        this.answerTo = answerTo;
     }
 }

@@ -1,262 +1,172 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S6 · Unlock — password lock + biometric. -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Coming back: their card, closed with the wax seal. The right password, or their finger, breaks it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_welcome"
-    android:fillViewport="true">
+    android:background="@color/ink"
+    android:clipChildren="false">
 
-    <LinearLayout
+    <in.mohammad.ramiz.confess.ui.components.DuskView
+        android:id="@+id/dusk"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/margin_screen"
-        android:paddingBottom="@dimen/space_lg">
+        android:layout_height="match_parent" />
 
-        <!-- Top row: LOCKED · clock -->
+    <FrameLayout
+        android:id="@+id/panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_join_panel"
+        android:clickable="true"
+        android:visibility="invisible">
+
         <LinearLayout
+            android:id="@+id/steps"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="match_parent"
+            android:orientation="vertical">
 
-            <TextView
-                style="@style/Confess.Tag"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:drawableStart="@drawable/ic_lock_small"
-                android:text="@string/unlock_tag" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <TextClock
-                style="@style/Confess.Tag"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:format12Hour="hh:mm a"
-                android:format24Hour="HH:mm"
-                android:textAllCaps="true"
-                android:textColor="@color/text_primary" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="@dimen/space_xl" />
-
-        <!-- Who -->
-        <!-- Avatar + amber pulse while the fingerprint sheet is open + check when unlocked -->
-        <FrameLayout
-            android:layout_width="136dp"
-            android:layout_height="136dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginVertical="-20dp"
-            android:clipChildren="false">
-
-            <View
-                android:id="@+id/bioPulse"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center"
-                android:alpha="0"
-                android:background="@drawable/bg_unlock_pulse"
-                android:importantForAccessibility="no" />
-
-            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                android:id="@+id/avatar"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_gravity="center"
-                app:auraSelected="true" />
-
-            <ImageView
-                android:id="@+id/unlockedBadge"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_gravity="center"
-                android:layout_marginStart="34dp"
-                android:layout_marginTop="34dp"
-                android:background="@drawable/bg_check_badge"
-                android:contentDescription="@string/unlock_cd_unlocked"
-                android:padding="7dp"
-                android:src="@drawable/ic_check"
-                android:visibility="invisible"
-                app:tint="@color/paper_ink" />
-        </FrameLayout>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:gravity="center"
-            android:text="@string/unlock_welcome"
-            android:textAppearance="@style/TextAppearance.Confess.Headline" />
-
-        <TextView
-            android:id="@+id/alias"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:gravity="center"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Confess.Headline"
-            android:textColor="@color/amber"
-            android:textStyle="italic" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:gravity="center"
-            android:text="@string/unlock_subtitle"
-            android:textAppearance="@style/TextAppearance.Confess.Body"
-            android:textColor="@color/text_secondary" />
-
-        <!-- After an emailed password reset -->
-        <LinearLayout
-            android:id="@+id/resetNotice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_md"
-            android:background="@drawable/bg_plate_amber"
-            android:orientation="horizontal"
-            android:padding="@dimen/space_md"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="@dimen/icon_size"
-                android:layout_height="@dimen/icon_size"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_fingerprint"
-                app:tint="@color/amber" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_12"
+            <androidx.core.widget.NestedScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
                 android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/resetNoticeTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/reset_notice_title"
-                    android:textAppearance="@style/TextAppearance.Confess.Body"
-                    android:textColor="@color/text_primary" />
-
-                <TextView
-                    android:id="@+id/resetNoticeBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/reset_notice_bio"
-                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-                    android:textColor="@color/text_secondary" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Password plate -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:background="@drawable/bg_plate"
-            android:orientation="vertical"
-            android:padding="@dimen/space_md">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/unlock_label"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_muted" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/passwordLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                app:endIconDrawable="@drawable/sel_password_toggle"
-                app:endIconMode="password_toggle"
-                app:errorEnabled="true">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/passwordInput"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/unlock_hint"
-                    android:imeOptions="actionGo"
-                    android:importantForAutofill="no"
-                    android:inputType="textPassword"
-                    android:maxLength="64"
-                    android:singleLine="true" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/unlock"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:enabled="false"
-                android:text="@string/unlock_button"
-                app:icon="@drawable/ic_arrow_right" />
-
-            <LinearLayout
-                android:id="@+id/bioGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
+                android:overScrollMode="ifContentScrolls"
+                android:scrollbars="none">
 
                 <LinearLayout
+                    android:id="@+id/column"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginVertical="@dimen/space_md"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1"
-                        android:background="@color/hairline" />
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_lg"
+                    android:paddingTop="@dimen/space_lg">
 
                     <TextView
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="@dimen/space_md"
-                        android:text="@string/unlock_or"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/text_muted" />
+                        android:text="@string/unlock_welcome"
+                        android:textAppearance="@style/TextAppearance.Confess.Ask"
+                        android:textColor="@color/text_primary" />
 
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1"
-                        android:background="@color/hairline" />
+                    <TextView
+                        android:id="@+id/subtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/unlock_subtitle"
+                        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                        android:textColor="@color/text_soft" />
+
+                    <!-- After an emailed password reset -->
+                    <LinearLayout
+                        android:id="@+id/resetNotice"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        android:background="@drawable/bg_plate_amber"
+                        android:orientation="vertical"
+                        android:padding="@dimen/space_md"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/reset_notice_title"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textColor="@color/text_primary" />
+
+                        <TextView
+                            android:id="@+id/resetNoticeBody"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/reset_notice_bio"
+                            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                            android:textColor="@color/text_secondary" />
+                    </LinearLayout>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/passwordLayout"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md"
+                        app:endIconDrawable="@drawable/sel_password_toggle"
+                        app:endIconMode="password_toggle"
+                        app:startIconDrawable="@drawable/ic_lock"
+                        app:errorTextAppearance="@style/TextAppearance.Confess.Support">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/passwordInput"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:hint="@string/unlock_hint"
+                            android:imeOptions="actionGo"
+                            android:importantForAutofill="no"
+                            android:inputType="textPassword"
+                            android:maxLength="64"
+                            android:singleLine="true" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_md">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/unlock"
+                            style="@style/Widget.Confess.Button"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/unlock_button"
+                            android:enabled="false" />
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/checking"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:elevation="8dp"
+                            android:importantForAccessibility="no"
+                            android:indeterminate="true"
+                            android:visibility="gone"
+                            app:indicatorColor="@color/paper_ink"
+                            app:indicatorSize="24dp"
+                            app:trackColor="@color/transparent"
+                            app:trackThickness="2.5dp" />
+
+                        <ImageView
+                            android:id="@+id/opened"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:elevation="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_check"
+                            android:visibility="gone"
+                            app:tint="@color/paper_ink" />
+                    </FrameLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/biometric"
+                        style="@style/Widget.Confess.Button.Quiet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/unlock_biometric"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_fingerprint" />
                 </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/biometric"
-                    style="@style/Widget.Confess.Button.Outlined"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/unlock_biometric"
-                    app:icon="@drawable/ic_fingerprint" />
-            </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
 
             <LinearLayout
+                android:id="@+id/bottom"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:orientation="horizontal">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/space_12"
+                android:paddingBottom="@dimen/space_sm">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/forgot"
@@ -265,7 +175,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/unlock_forgot" />
 
-                <View
+                <Space
                     android:layout_width="0dp"
                     android:layout_height="1dp"
                     android:layout_weight="1" />
@@ -275,26 +185,21 @@
                     style="@style/Widget.Confess.Button.Ghost"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/unlock_sign_out"
-                    android:textColor="@color/text_muted" />
+                    android:text="@string/unlock_sign_out" />
             </LinearLayout>
         </LinearLayout>
+    </FrameLayout>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:drawableStart="@drawable/ic_lock_small"
-            android:drawablePadding="6dp"
-            android:gravity="center"
-            android:text="@string/unlock_relock_note"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_muted" />
+    <in.mohammad.ramiz.confess.ui.components.IdCardView
+        android:id="@+id/card"
+        android:layout_width="262dp"
+        android:layout_height="146dp"
+        android:importantForAccessibility="noHideDescendants"
+        android:visibility="invisible" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:minHeight="@dimen/space_md" />
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    <in.mohammad.ramiz.confess.ui.components.LightView
+        android:id="@+id/light"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="invisible" />
+</FrameLayout>

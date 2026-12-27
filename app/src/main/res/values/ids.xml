@@ -3,7 +3,11 @@
     <!-- PostCardBinder: the waiting single tap (cancelled by a second tap = double-tap like). -->
     <item name="tag_single_tap" type="id" />
     <item name="tag_mention_down" type="id" />
+    <!-- Fold: the movement a part of a notification row is in -->
+    <item name="fold" type="id" />
     <!-- PaperTone.apply: which role (ink / meta) a view's colour had before toning. -->
+    <item name="book_opening" type="id" />
+    <item name="paper_toast" type="id" />
     <item name="tone_text" type="id" />
     <item name="tone_hint" type="id" />
     <item name="tone_drawable" type="id" />

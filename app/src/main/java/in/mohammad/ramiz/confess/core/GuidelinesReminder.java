@@ -7,9 +7,9 @@ import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import in.mohammad.ramiz.confess.ui.entry.GuidelinesActivity;
 
 /**
@@ -44,12 +44,15 @@ public final class GuidelinesReminder {
         if (!changed && !due) return;
         shownThisRun = true;
         markSeen(a);
-        new MaterialAlertDialogBuilder(a)
-                .setTitle(changed ? R.string.guidelines_updated_title : R.string.guidelines_reminder_title)
-                .setMessage(R.string.guidelines_reminder_body)
-                .setNegativeButton(R.string.guidelines_reminder_ok, null)
-                .setPositiveButton(R.string.guidelines_reminder_read, (d, w) -> a.startActivity(
-                        new Intent(a, GuidelinesActivity.class).putExtra(GuidelinesActivity.EXTRA_READ_ONLY, true)))
+        ConfessDialog.with(a)
+                .letty(R.drawable.letty_pose_peek)
+                .title(changed ? R.string.guidelines_updated_title : R.string.guidelines_reminder_title)
+                .body(R.string.guidelines_reminder_body)
+                .primary(R.string.guidelines_reminder_read, d -> {
+                    d.dismiss();
+                    a.startActivity(new Intent(a, GuidelinesActivity.class));
+                })
+                .secondary(R.string.guidelines_reminder_ok, null)
                 .show();
     }
 

@@ -1,82 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ConfessDialog: icon disc · serif title · a line · (password) · amber button · quiet cancel. -->
+<!-- ConfessDialog, inside a Pop: (their words on paper) or (a face, Letty, an icon), the question, a line about it, (a field), two buttons. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_dialog"
-    android:gravity="center_horizontal"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical"
-    android:paddingHorizontal="@dimen/space_lg"
-    android:paddingTop="@dimen/space_lg"
-    android:paddingBottom="@dimen/space_md">
+    android:paddingHorizontal="@dimen/margin_screen"
+    android:paddingTop="18dp"
+    android:paddingBottom="@dimen/margin_screen">
 
-    <FrameLayout
-        android:id="@+id/iconDisc"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
-        android:background="@drawable/bg_dialog_icon">
-
-        <ImageView
-            android:id="@+id/icon"
-            android:layout_width="26dp"
-            android:layout_height="26dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            app:tint="@color/amber" />
-    </FrameLayout>
-
-    <TextView
-        android:id="@+id/title"
+    <LinearLayout
+        android:id="@+id/slip"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_md"
-        android:gravity="center"
-        android:textAppearance="@style/TextAppearance.Confess.HeadlineSmall"
-        android:textColor="@color/text_primary" />
+        android:layout_marginBottom="@dimen/margin_screen"
+        android:background="@drawable/bg_slip"
+        android:elevation="6dp"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingTop="13dp"
+        android:paddingBottom="14dp"
+        android:visibility="gone">
 
-    <TextView
-        android:id="@+id/body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm"
-        android:gravity="center"
-        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-        android:textColor="@color/text_secondary"
-        android:visibility="gone" />
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/fieldLayout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg"
-        android:visibility="gone"
-        app:endIconMode="password_toggle">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/field"
+        <TextView
+            android:id="@+id/slipName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="textPassword"
-            android:maxLength="64"
-            android:singleLine="true" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/paper_ink"
+            android:textFontWeight="700"
+            tools:text="Your confession" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/primary"
-        style="@style/Widget.Confess.Button"
+        <TextView
+            android:id="@+id/slipText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xxs"
+            android:ellipsize="end"
+            android:fontFamily="@font/newsreader"
+            android:lineHeight="23sp"
+            android:maxLines="2"
+            android:textColor="@color/paper_ink"
+            android:textSize="16sp"
+            tools:text="I still look for your car at every red light." />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_lg" />
+        android:layout_weight="1"
+        android:overScrollMode="never">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/secondary"
-        style="@style/Widget.Confess.Button.Ghost"
+        <LinearLayout
+            android:id="@+id/words"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/iconDisc"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginBottom="@dimen/space_md"
+                android:background="@drawable/bg_dialog_icon">
+
+                <ImageView
+                    android:id="@+id/icon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/amber" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+                android:textColor="@color/text_primary"
+                tools:text="Delete this confession?" />
+
+            <TextView
+                android:id="@+id/body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                android:textColor="@color/text_soft"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/fieldLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:visibility="gone">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:singleLine="true" />
+            </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <in.mohammad.ramiz.confess.ui.components.PopButtons
+        android:id="@+id/buttons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:text="@string/action_cancel" />
+        android:layout_marginTop="22dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/secondary"
+            style="@style/Widget.Confess.Button.Quiet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/action_cancel" />
+
+        <FrameLayout
+            android:id="@+id/primaryBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/primary"
+                style="@style/Widget.Confess.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <in.mohammad.ramiz.confess.ui.components.HoldButton
+                android:id="@+id/hold"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/button_height"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/space_md"
+                android:textAppearance="@style/TextAppearance.Confess.Button"
+                android:textColor="@color/on_brick"
+                android:visibility="gone" />
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/working"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:elevation="4dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:indicatorColor="@color/paper_ink"
+                app:indicatorSize="22dp"
+                app:trackColor="@color/transparent"
+                app:trackThickness="2.5dp" />
+
+            <ImageView
+                android:id="@+id/tick"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:elevation="4dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_check"
+                android:visibility="gone"
+                app:tint="@color/paper_ink" />
+        </FrameLayout>
+    </in.mohammad.ramiz.confess.ui.components.PopButtons>
 </LinearLayout>

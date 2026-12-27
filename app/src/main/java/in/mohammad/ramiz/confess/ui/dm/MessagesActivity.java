@@ -8,9 +8,9 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 
 /**
- * Whispers on its own screen: the requests box ({@link #EXTRA_REQUESTS}), and Messages opened from
- * a notification, a profile or Settings. The screen itself is {@link MessagesFragment} — the same
- * one Home shows as its swipeable Whispers page.
+ * Whispers on its own screen, opened from a notification, a profile or Settings ({@link MessagesFragment},
+ * the same one Home shows as its swipeable page), or the people asking to get in ({@link #EXTRA_REQUESTS},
+ * {@link RequestsFragment}).
  */
 public class MessagesActivity extends BaseActivity {
 
@@ -28,7 +28,7 @@ public class MessagesActivity extends BaseActivity {
             getSupportFragmentManager().beginTransaction()
                     .setReorderingAllowed(true)
                     .add(R.id.messages_container,
-                            MessagesFragment.standalone(getIntent().getBooleanExtra(EXTRA_REQUESTS, false)), TAG)
+                            getIntent().getBooleanExtra(EXTRA_REQUESTS, false) ? new RequestsFragment() : MessagesFragment.standalone(), TAG)
                     .commit();
         }
     }

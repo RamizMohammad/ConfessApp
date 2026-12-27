@@ -19,5 +19,7 @@
         <attr name="glassHighlightColor" format="color" />
         <!-- Only a bottom hairline instead of an outline (top bars). -->
         <attr name="glassBottomLine" format="boolean" />
+        <!-- The dock on Home: its top edge rises over the seal in the middle. -->
+        <attr name="glassDock" format="boolean" />
     </declare-styleable>
 </resources>

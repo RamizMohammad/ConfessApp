@@ -25,6 +25,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
 import in.mohammad.ramiz.confess.ui.components.ReadingFonts;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryPalette;
 
@@ -51,7 +52,7 @@ public final class Sheets {
     /** A bottom sheet holding a vertical column (returned) inside a scroll view. */
     @NonNull
     public static BottomSheetDialog sheet(@NonNull Context ctx, @NonNull LinearLayout column) {
-        BottomSheetDialog d = new BottomSheetDialog(ctx);
+        BottomSheetDialog d = new ConfessSheet(ctx);
         ScrollView scroll = new ScrollView(ctx);
         scroll.addView(column, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         d.setContentView(scroll);

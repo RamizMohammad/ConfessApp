@@ -1,154 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Whispers · the top of the list (scrolls away with it): the big title with Letty shushing on a soft
-    glow and an "end-to-end encrypted" chip; a search pill that filters the chats on this phone; the
-    setup card (only while keys are made / waiting for approval); the requests card; the empty state.
+    Whispers, the top of the list (scrolls away with it): the title and the lit candle; the setup plate
+    (only while keys are made, or a new phone waits for approval); the newest unread whisper as a sealed
+    letter; who's asking to get in; or that nobody has whispered yet.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <FrameLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"
-        android:layout_height="196dp"
-        android:clipChildren="false"
-        android:clipToPadding="false">
-
-
-        <ImageView
-            android:id="@+id/letty"
-            android:layout_width="128dp"
-            android:layout_height="115dp"
-            android:layout_gravity="top|end"
-            android:layout_marginEnd="@dimen/margin_screen"
-            android:importantForAccessibility="no"
-            android:rotation="6"
-            android:src="@drawable/letty_pose_shush" />
+        android:layout_height="wrap_content"
+        android:minHeight="128dp"
+        android:paddingBottom="@dimen/space_12">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingBottom="@dimen/space_md">
+            android:layout_marginStart="@dimen/space_lg"
+            android:layout_marginEnd="104dp"
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/bigTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/newsreader"
-                android:includeFontPadding="false"
+                android:layout_marginTop="@dimen/space_xs"
+                android:accessibilityHeading="true"
+                android:maxLines="1"
                 android:text="@string/dm_title"
-                android:textColor="@color/text_primary"
-                android:textSize="42sp"
-                android:textStyle="italic" />
+                android:textAppearance="@style/TextAppearance.Confess.Opening"
+                android:textColor="@color/text_primary" />
 
             <TextView
                 android:id="@+id/subtitle"
                 android:layout_width="wrap_content"
-                android:layout_height="28dp"
-                android:layout_marginTop="@dimen/space_sm"
-                android:background="@drawable/bg_letty_chip"
-                android:drawablePadding="6dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:drawableStart="@drawable/ic_lock_small"
+                android:drawablePadding="8dp"
+                android:drawableTint="#D9C9BE"
                 android:gravity="center_vertical"
-                android:paddingHorizontal="12dp"
                 android:text="@string/dm_e2e_chip"
-                android:textColor="@color/amber"
-                android:textSize="12sp"
-                app:drawableStartCompat="@drawable/ic_lock_small"
-                app:drawableTint="@color/amber" />
+                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                android:textColor="#D9C9BE"
+                android:textSize="15sp" />
         </LinearLayout>
+
+        <in.mohammad.ramiz.confess.ui.components.CandleView
+            android:id="@+id/candle"
+            android:layout_width="48dp"
+            android:layout_height="100dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="12dp"
+            android:layout_marginEnd="32dp" />
     </FrameLayout>
 
-    <!-- Search my chats (by alias, on this phone) -->
-    <LinearLayout
-        android:id="@+id/searchBox"
-        android:layout_width="match_parent"
-        android:layout_height="44dp"
-        android:layout_marginHorizontal="@dimen/margin_screen"
-        android:layout_marginBottom="@dimen/space_md"
-        android:background="@drawable/bg_search_field"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="6dp">
-
-        <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_search"
-            app:tint="@color/text_muted" />
-
-        <EditText
-            android:id="@+id/chatSearch"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/dm_search_hint"
-            android:imeOptions="actionSearch"
-            android:importantForAutofill="no"
-            android:inputType="textNoSuggestions|textVisiblePassword"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_muted"
-            android:textCursorDrawable="@drawable/cursor_amber"
-            android:textSize="15sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/chatSearchClear"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:contentDescription="@string/cd_clear"
-            android:minWidth="36dp"
-            android:minHeight="36dp"
-            android:visibility="gone"
-            app:icon="@drawable/ic_close"
-            app:iconSize="16dp"
-            app:iconTint="@color/text_secondary" />
-    </LinearLayout>
-
-    <!-- Keys being made / waiting for approval / switched off -->
+    <!-- Keys being made, a new phone waiting, switched off, or it didn't work -->
     <LinearLayout
         android:id="@+id/setup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_screen"
-        android:layout_marginBottom="@dimen/space_md"
-        android:background="@drawable/bg_dm_card"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginBottom="@dimen/space_lg"
+        android:background="@drawable/bg_plate"
         android:orientation="vertical"
-        android:padding="@dimen/space_md"
+        android:padding="20dp"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <TextView
-            android:id="@+id/setupTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_lock"
-            android:drawablePadding="10dp"
-            android:drawableTint="@color/amber"
-            android:gravity="center_vertical"
-            android:text="@string/dm_securing_title"
-            android:textAppearance="@style/TextAppearance.Confess.Label"
-            android:textColor="@color/text_primary" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/setupBody"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:text="@string/dm_securing_body"
-            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-            android:textColor="@color/text_secondary" />
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/setupRing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/space_md"
+                android:indeterminate="true"
+                app:indicatorColor="@color/amber"
+                app:indicatorSize="24dp"
+                app:trackColor="@color/transparent"
+                app:trackThickness="2.5dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/setupTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dm_securing_title"
+                    android:textAppearance="@style/TextAppearance.Confess.Section"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp" />
+
+                <TextView
+                    android:id="@+id/setupBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:text="@string/dm_securing_body"
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="@color/text_soft"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- The code, on paper: filled in code -->
+        <LinearLayout
+            android:id="@+id/setupCode"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="18dp"
+            android:orientation="horizontal"
+            android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/setupAction"
@@ -157,44 +134,143 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
             android:text="@string/dm_try_again"
-            android:visibility="gone"
-            app:cornerRadius="999dp" />
+            android:visibility="gone" />
     </LinearLayout>
 
-    <!-- Requests waiting (chats view only) -->
+    <!-- The newest whisper I haven't read: a sealed letter -->
+    <FrameLayout
+        android:id="@+id/letter"
+        android:layout_width="match_parent"
+        android:layout_height="118dp"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginBottom="36dp"
+        android:clipChildren="false"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <View
+            android:id="@+id/letterUnder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_letter_under"
+            android:rotation="2.6"
+            android:translationX="3dp"
+            android:translationY="7dp" />
+
+        <LinearLayout
+            android:id="@+id/letterFront"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_letter"
+            android:elevation="10dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="18dp"
+            android:rotation="-1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                    android:id="@+id/letterFace"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/letterName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Section"
+                        android:textColor="@color/paper_ink"
+                        android:textFontWeight="700"
+                        android:textSize="18sp"
+                        tools:text="night_owl" />
+
+                    <TextView
+                        android:id="@+id/letterCount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                        android:textColor="#5E5A57"
+                        tools:text="3 whispers, 12 minutes ago" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <View
+                android:layout_width="180dp"
+                android:layout_height="5dp"
+                android:layout_marginTop="@dimen/space_12"
+                android:background="@drawable/bg_letter_line" />
+        </LinearLayout>
+
+        <in.mohammad.ramiz.confess.ui.components.WaxSeal
+            android:id="@+id/letterSeal"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="17dp"
+            android:layout_marginBottom="-17dp"
+            android:elevation="14dp" />
+    </FrameLayout>
+
+    <!-- People asking to get in -->
     <LinearLayout
         android:id="@+id/requestsRow"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/margin_screen"
-        android:layout_marginBottom="@dimen/space_sm"
-        android:background="@drawable/bg_dm_card"
+        android:layout_marginHorizontal="@dimen/space_lg"
+        android:layout_marginBottom="@dimen/space_md"
+        android:background="@drawable/bg_plate"
         android:foreground="@drawable/bg_row_ripple"
         android:gravity="center_vertical"
-        android:minHeight="64dp"
+        android:minHeight="68dp"
         android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_md"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="14dp"
+        android:paddingVertical="10dp"
         android:visibility="gone"
         tools:visibility="visible">
 
         <FrameLayout
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_letty_avatar">
+            android:id="@+id/requestFaces"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
 
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/requestFace2"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginStart="22dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_mail_open"
-                app:tint="@color/amber" />
+                android:visibility="gone" />
+
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/requestFace1"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:importantForAccessibility="no" />
         </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_md"
+            android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -202,90 +278,78 @@
                 android:id="@+id/requestsText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
                 android:textColor="@color/text_primary"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                tools:text="2 message requests" />
+                android:textSize="16sp"
+                tools:text="2 people want to whisper" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:text="@string/dm_requests_sub"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/text_secondary" />
         </LinearLayout>
 
         <ImageView
-            android:layout_width="@dimen/icon_size_sm"
-            android:layout_height="@dimen/icon_size_sm"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_chevron_right"
-            app:tint="@color/amber" />
+            app:tint="@color/text_muted" />
     </LinearLayout>
 
-    <!-- Nothing here yet -->
+    <!-- Nobody has whispered yet (or nobody by that name) -->
     <LinearLayout
         android:id="@+id/state"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/space_xl"
-        android:paddingTop="@dimen/space_lg"
+        android:paddingTop="@dimen/space_xl"
         android:paddingBottom="@dimen/space_xl"
         android:visibility="gone"
         tools:visibility="visible">
 
-        <FrameLayout
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:background="@drawable/bg_letty_avatar">
-
-            <ImageView
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_chats"
-                app:tint="@color/amber" />
-        </FrameLayout>
+        <ImageView
+            android:id="@+id/stateLetty"
+            android:layout_width="150dp"
+            android:layout_height="135dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/letty_pose_shush" />
 
         <TextView
             android:id="@+id/stateTitle"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_md"
-            android:fontFamily="@font/newsreader"
             android:gravity="center"
             android:text="@string/dm_empty_title"
-            android:textColor="@color/text_primary"
-            android:textSize="24sp"
-            android:textStyle="italic" />
+            android:textAppearance="@style/TextAppearance.Confess.PopTitle"
+            android:textColor="@color/text_primary" />
 
         <TextView
             android:id="@+id/stateBody"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
+            android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="@string/dm_empty_body"
             android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-            android:textColor="@color/text_secondary" />
+            android:textColor="@color/text_soft"
+            android:textSize="15sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/stateAction"
+            style="@style/Widget.Confess.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="@string/dm_find_someone" />
     </LinearLayout>
 
-    <!-- "Chats" label over the list -->
-    <TextView
-        android:id="@+id/listLabel"
-        style="@style/Confess.SectionLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/margin_screen"
-        android:text="@string/dm_chats_label"
-        android:visibility="gone" />
-
-    <!-- While the first list loads (nothing saved on the phone yet): shimmering chat rows where the
-         chats will be, instead of a spinner. -->
+    <!-- While the first list loads (nothing saved on the phone yet) -->
     <com.facebook.shimmer.ShimmerFrameLayout
         android:id="@+id/skeleton"
         android:layout_width="match_parent"

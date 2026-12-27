@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your picture: two other ways to a face. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/make"
+        style="@style/Widget.Confess.Button.Quiet"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/button_height"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:text="@string/room_pic_make"
+        android:textSize="15sp"
+        app:icon="@drawable/ic_pencil"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="20dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/conmoji"
+        style="@style/Widget.Confess.Button.Quiet"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/button_height"
+        android:layout_marginStart="10dp"
+        android:layout_weight="1"
+        android:maxLines="1"
+        android:text="@string/cm_make"
+        android:textSize="15sp"
+        app:icon="@drawable/ic_smile"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="20dp" />
+</LinearLayout>

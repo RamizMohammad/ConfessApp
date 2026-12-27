@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Whispers: plum and blue light from the top. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.92"
+                android:centerY="0"
+                android:endColor="#006A4A86"
+                android:gradientRadius="74%p"
+                android:startColor="#666A4A86"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0"
+                android:centerY="0"
+                android:endColor="#003E5E9B"
+                android:gradientRadius="74%p"
+                android:startColor="#453E5E9B"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

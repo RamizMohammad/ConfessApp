@@ -1,134 +1,312 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    One echo: aura with a coloured badge for the kind (felt · response · follow · mention · letter) ·
-    "@alias felt your confession" · time · the words, quoted in serif. Unread = a soft amber plate,
-    an amber hairline and a dot; read = flat on the page.
+    One notification. New: on a raised plate; seen: flat on the page. Felt opens to everybody's faces, an answer
+    is written right here, a new follower can be followed back.
 -->
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="3dp"
-    android:stateListAnimator="@animator/press_scale"
-    app:cardBackgroundColor="@android:color/transparent"
-    app:cardCornerRadius="20dp"
-    app:cardElevation="0dp"
-    app:rippleColor="@color/sl_ripple_dark"
-    app:strokeWidth="0dp">
+    android:paddingHorizontal="@dimen/space_12"
+    android:paddingBottom="@dimen/space_sm">
 
     <LinearLayout
+        android:id="@+id/card"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="12dp">
-
-        <FrameLayout
-            android:layout_width="50dp"
-            android:layout_height="50dp">
-
-            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                android:id="@+id/avatar"
-                android:layout_width="46dp"
-                android:layout_height="46dp" />
-
-            <ImageView
-                android:id="@+id/badge"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_gravity="bottom|end"
-                android:background="@drawable/bg_notif_badge"
-                android:importantForAccessibility="no"
-                android:padding="5dp"
-                android:src="@drawable/ic_heart_filled"
-                app:tint="@color/ink" />
-        </FrameLayout>
+        android:foreground="@drawable/bg_card_ripple"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="@dimen/space_12"
+        android:paddingBottom="14dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:id="@+id/main"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_12"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:id="@+id/faces"
+                android:layout_width="56dp"
+                android:layout_height="54dp">
+
+                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                    android:id="@+id/face2"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="9dp"
+                    android:importantForAccessibility="no" />
+
+                <!-- Keeps the front face apart from the one behind it -->
+                <View
+                    android:id="@+id/faceRing"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_round" />
+
+                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                    android:id="@+id/face"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginTop="2dp"
+                    android:importantForAccessibility="no" />
+
+                <!-- From Confess: no face, a sign -->
+                <ImageView
+                    android:id="@+id/sign"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_round"
+                    android:backgroundTint="#2B2934"
+                    android:importantForAccessibility="no"
+                    android:scaleType="center"
+                    android:visibility="gone"
+                    app:tint="#CFC9D4" />
+
+                <View
+                    android:id="@+id/badgeRing"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/bg_round" />
+
+                <ImageView
+                    android:id="@+id/badge"
+                    android:layout_width="23dp"
+                    android:layout_height="23dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_marginEnd="2.5dp"
+                    android:layout_marginBottom="2.5dp"
+                    android:background="@drawable/bg_round"
+                    android:importantForAccessibility="no"
+                    android:padding="5.5dp"
+                    app:tint="#17131B"
+                    tools:src="@drawable/ic_heart_filled" />
+            </FrameLayout>
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:id="@+id/words"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/line"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:lineSpacingMultiplier="1.1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    tools:text="\@nightowl_17 responded to your confession" />
+                android:layout_marginStart="@dimen/space_12"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:layout_marginTop="2dp"
-                    android:gravity="center_vertical|end"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/time"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                        android:textColor="@color/text_muted"
-                        tools:text="24m" />
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                    <!-- Unread: the amber dot -->
-                    <View
-                        android:id="@+id/unreadEdge"
-                        android:layout_width="8dp"
-                        android:layout_height="8dp"
-                        android:layout_marginStart="6dp"
-                        android:background="@drawable/dot_amber" />
+                        <TextView
+                            android:id="@+id/line"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15.5sp"
+                            app:lineHeight="21sp"
+                            tools:text="late_code, monsoon and 10 others felt this" />
+
+                        <TextView
+                            android:id="@+id/time"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="1dp"
+                            android:textAppearance="@style/TextAppearance.Confess.Support"
+                            android:textColor="@color/text_secondary"
+                            tools:text="8 minutes ago" />
+                    </LinearLayout>
+
+                    <!-- Everybody who felt it -->
+                    <ImageButton
+                        android:id="@+id/more"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="-8dp"
+                        android:layout_marginEnd="-8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/notif_show_everyone"
+                        android:src="@drawable/ic_chevron_down"
+                        android:visibility="gone"
+                        app:tint="@color/text_secondary" />
+                </LinearLayout>
+
+                <!-- A confession -->
+                <TextView
+                    android:id="@+id/slip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_notif_slip"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/newsreader"
+                    android:maxLines="3"
+                    android:paddingHorizontal="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="11dp"
+                    android:textColor="@color/paper_ink"
+                    android:textSize="16sp"
+                    app:lineHeight="22sp"
+                    tools:text="I still look for your car at every red light." />
+
+                <!-- What they said to me -->
+                <TextView
+                    android:id="@+id/said"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/newsreader"
+                    android:maxLines="4"
+                    android:textColor="#F2EDE4"
+                    android:textSize="17sp"
+                    app:lineHeight="24sp"
+                    tools:text="Mine was a blue scooter. I still turn my head." />
+
+                <TextView
+                    android:id="@+id/context"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:ellipsize="end"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    tools:text="On “I still look for your car”" />
+
+                <FrameLayout
+                    android:id="@+id/actionBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/action"
+                        style="@style/Widget.Confess.Button.Quiet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:minHeight="40dp"
+                        android:paddingHorizontal="16dp"
+                        android:text="@string/notif_answer"
+                        android:textSize="14sp"
+                        app:iconPadding="8dp"
+                        app:iconSize="18dp" />
+                </FrameLayout>
+
+                <!-- The button opens into this -->
+                <FrameLayout
+                    android:id="@+id/writing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_12"
+                        android:background="@drawable/bg_notif_answer"
+                        android:gravity="bottom"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal"
+                        android:paddingEnd="5dp">
+
+                        <EditText
+                            android:id="@+id/input"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@null"
+                            android:hint="@string/notif_answer_hint"
+                            android:importantForAutofill="no"
+                            android:inputType="textCapSentences|textMultiLine"
+                            android:maxLength="500"
+                            android:maxLines="4"
+                            android:minHeight="48dp"
+                            android:paddingStart="18dp"
+                            android:paddingTop="12dp"
+                            android:paddingEnd="@dimen/space_sm"
+                            android:paddingBottom="12dp"
+                            android:textAppearance="@style/TextAppearance.Confess.Body"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textCursorDrawable="@drawable/cursor_amber" />
+
+                        <ImageButton
+                            android:id="@+id/send"
+                            android:layout_width="38dp"
+                            android:layout_height="38dp"
+                            android:layout_marginBottom="5dp"
+                            android:background="@drawable/bg_send_button"
+                            android:contentDescription="@string/notif_send"
+                            android:enabled="false"
+                            android:src="@drawable/ic_arrow_up"
+                            android:stateListAnimator="@animator/press_scale"
+                            app:tint="@color/whisper_send" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <!-- What I answered -->
+                <LinearLayout
+                    android:id="@+id/answered"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="10dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/notif_you_answered"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/sage" />
+
+                    <TextView
+                        android:id="@+id/mine"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/newsreader"
+                        android:textColor="#F2EDE4"
+                        android:textSize="17sp"
+                        app:lineHeight="24sp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/quote"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_notif_quote"
-                android:ellipsize="end"
-                android:fontFamily="@font/newsreader"
-                android:lineSpacingMultiplier="1.05"
-                android:maxLines="3"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="12dp"
-                android:paddingBottom="9dp"
-                android:textColor="@color/text_secondary"
-                android:textSize="16sp"
-                android:textStyle="italic"
-                tools:text="“The curtain line gave me chills…”" />
-
-            <TextView
-                android:id="@+id/context"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:drawablePadding="6dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_muted"
-                android:visibility="gone"
-                app:drawableStartCompat="@drawable/ic_letters"
-                app:drawableTint="@color/text_muted"
-                tools:text="On “Night letters left in empty stations”"
-                tools:visibility="visible" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/follow"
+                style="@style/Widget.Confess.Button.Quiet"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="@dimen/space_sm"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="40dp"
+                android:paddingHorizontal="16dp"
+                android:text="@string/notif_follow_back"
+                android:textSize="14sp"
+                android:visibility="gone" />
         </LinearLayout>
+
+        <!-- Everybody's face, six in a line: filled in code -->
+        <LinearLayout
+            android:id="@+id/crowd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_xs"
+            android:visibility="gone" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+</FrameLayout>

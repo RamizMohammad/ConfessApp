@@ -91,12 +91,23 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     // Moving backdrop (AvatarSpec.Part.MOTION): big avatars draw the backdrop and the person as two
     // layers with the motion live between them; small ones (lists) show one still frame.
     private static final float LIVE_MIN_DP = 56f;
-    private static final long FRAME_MS = 33L;                  // ~30 fps is plenty for drifting stars
+    /** Small avatars: ~30 a second is plenty for drifting stars, and all of them on the same beat. */
+    private static final long FRAME_MS = 33L;
+    /** From this size on (Me, a profile, the studio) the motion follows the screen's own rate. */
+    private static final int BIG_DP = 72;
     private boolean live;
     private long liveStart;
     private final Paint liveBackPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint liveFigurePaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Runnable liveTick = this::invalidate;
+
+    // Travelling to another page (ui.nav.Travel): drawn bigger or smaller as it is, not made again
+    private boolean held, stale;
+    private int heldWidth;
+    /** The value it shows. */
+    @Nullable private String value;
+    /** Another view's picture of the same person, shown until this one's own is ready. */
+    @Nullable private Bitmap lent;
 
     // Blinking (big avatars with open eyes)
     private static final float BLINK_MIN_DP = 84f;
@@ -166,6 +177,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
      * designed avatar), an old uploaded photo (https://…), or a retired aura ("aura_01"…"aura_12").
      */
     public void setAvatar(@Nullable String value) {
+        this.value = value;
         String v = Conmoji.isSpec(value) ? Conmoji.parse(value).toAvatar().encode() : value;
         setAura(Aura.resolve(v));
         if (AvatarSpec.isSpec(v)) {                           // a designed avatar ("av1:…")
@@ -175,7 +187,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
             cancelPhoto();
             photoUrl = null;
             customSpec = spec;
-            if (!hadOne) { photo = null; shownKey = null; }
+            if (!hadOne) { photo = lent; shownKey = null; }
             renderCustom();
             invalidate();
             return;
@@ -183,6 +195,53 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         if (customSpec != null) dropCustom();
         String url = v != null && v.startsWith("https://") ? v.trim() : null;
         setPhoto(url);
+    }
+
+    @Nullable
+    public String value() {
+        return value;
+    }
+
+    /** Its own picture is there (not only the colour behind it), or it doesn't have one. */
+    public boolean ready() {
+        return customSpec != null ? shownKey != null && shownKey.equals(wantedKey) : photoUrl == null || photo != null;
+    }
+
+    /** The picture on screen, for {@link #borrow}. Null while there is none. */
+    @Nullable
+    public Bitmap still() {
+        if (photo == null || r <= 0) return null;
+        if (!live) {
+            if (photoUrl == null) return photo;
+            return photo.isRecycled() ? null : photo.copy(Bitmap.Config.ARGB_8888, false);   // Glide may use its own again
+        }
+        int px = Math.round(r * 2);                       // a moving one is two pictures: put them together
+        Bitmap one = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(one);
+        c.translate(r - cx, r - cy);
+        c.drawCircle(cx, cy, r, liveBackPaint);
+        c.drawCircle(cx, cy, r, liveFigurePaint);
+        return one;
+    }
+
+    /** Before {@link #setAvatar}: show this picture of the same person until the view's own is ready. */
+    public void borrow(@Nullable Bitmap picture) {
+        lent = picture;
+    }
+
+    /** While it travels between two pages its size changes every frame; the picture is only stretched. */
+    public void hold(boolean on) {
+        if (held == on) return;
+        held = on;
+        if (on) {
+            heldWidth = getWidth();
+            return;
+        }
+        if (stale || getWidth() != heldWidth) {
+            stale = false;
+            rebuild();
+        }
+        invalidate();
     }
 
     /** Show a photo picked on this phone (Edit profile preview, before upload). */
@@ -222,7 +281,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         if (url != null && url.equals(photoUrl)) return;     // recycled row, same image
         cancelPhoto();
         photoUrl = url;
-        photo = null;
+        photo = url == null ? null : lent;
         updatePhotoShader();
         invalidate();
         if (url == null) return;
@@ -235,6 +294,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
             public void onResourceReady(@NonNull Bitmap resource, @Nullable Transition<? super Bitmap> t) {
                 if (!url.equals(photoUrl)) return;
                 photo = resource;
+                lent = null;
                 updatePhotoShader();
                 invalidate();
             }
@@ -265,12 +325,14 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
             show(spec, px, moving, key);
             return;
         }
-        if (!keepWhileLoading || photo == null) {
+        if ((!keepWhileLoading && (lent == null || photo != lent)) || photo == null) {
             live = false;
             shownKey = null;
             photo = AvatarRenderer.backdropBitmap(spec, px);
             stopBlinking();
             updatePhotoShader();
+        } else if (photo == lent) {
+            updatePhotoShader();                              // their picture from the last page, at this size
         }
         AvatarRenderer.load(spec, px, () -> {
             if (!key.equals(wantedKey) || key.equals(shownKey)) return;   // the row was reused, or it's there
@@ -281,6 +343,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
 
     private void show(@NonNull AvatarSpec spec, int px, boolean moving, @NonNull String key) {
         shownKey = key;
+        lent = null;
         live = moving;
         stopBlinking();
         if (moving) {
@@ -569,7 +632,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
 
     @Override
     public boolean performClick() {
-        if (storyState != StoryRings.NONE && storyAlias != null && StoryRings.open(getContext(), storyAlias)) {
+        if (storyState != StoryRings.NONE && storyAlias != null && StoryRings.open(this, storyAlias)) {
             sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_CLICKED);
             playSoundEffect(SoundEffectConstants.CLICK);
             return true;
@@ -596,6 +659,12 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
         }
         if (live) invalidate();                          // picks the motion up again
         nextBlink();
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && live) invalidate();              // moving again
     }
 
     @Override
@@ -657,7 +726,7 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        rebuild();
+        if (!held) rebuild();
     }
 
     @Override
@@ -670,6 +739,10 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     private void rebuild() {
         // View's constructor can trigger padding/size callbacks before our fields exist.
         if (fill == null || aura == null) return;
+        if (held) {
+            stale = true;
+            return;
+        }
         int w = getWidth() - getPaddingLeft() - getPaddingRight();
         int h = getHeight() - getPaddingTop() - getPaddingBottom();
         if (w <= 0 || h <= 0) return;
@@ -713,6 +786,10 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
     protected void onDraw(@NonNull Canvas canvas) {
         super.onDraw(canvas);
         if (r <= 0) return;
+        if (held && heldWidth > 0 && getWidth() != heldWidth) {
+            float s = getWidth() / (float) heldWidth;
+            canvas.scale(s, s);
+        }
 
         boolean showStory = drawnState != StoryRings.NONE && storyProgress > 0f;
         int scaled = canvas.save();
@@ -763,7 +840,11 @@ public class AuraAvatarView extends View implements StoryRings.Listener {
                 canvas.drawCircle(cx, cy, ringR, ring);
             }
             removeCallbacks(liveTick);
-            if (isAttachedToWindow() && isShown()) postOnAnimationDelayed(liveTick, FRAME_MS);
+            // Still while something is open over this window (a story, a sheet): that needs the frames
+            if (isAttachedToWindow() && isShown() && hasWindowFocus()) {
+                if (r * 2 >= BIG_DP * density) postOnAnimation(liveTick);
+                else postOnAnimationDelayed(liveTick, FRAME_MS - SystemClock.uptimeMillis() % FRAME_MS);
+            }
             return;
         }
         if (photo != null && photoPaint.getShader() != null) {

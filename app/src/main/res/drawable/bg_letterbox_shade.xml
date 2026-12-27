@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The letter box: the valley goes over into the page before the letters begin. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="#CC0F0E13"
+        android:centerY="0.55"
+        android:endColor="@color/ink"
+        android:startColor="#000F0E13" />
+</shape>

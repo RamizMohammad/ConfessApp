@@ -22,7 +22,9 @@ import in.mohammad.ramiz.confess.data.api.ApiException;
 import in.mohammad.ramiz.confess.data.api.ErrorCode;
 import in.mohammad.ramiz.confess.data.model.Comment;
 import in.mohammad.ramiz.confess.data.model.CommentPage;
+import in.mohammad.ramiz.confess.data.model.Letters;
 import in.mohammad.ramiz.confess.data.model.Post;
+import in.mohammad.ramiz.confess.data.repo.LettersRepository;
 import in.mohammad.ramiz.confess.data.repo.PostRepository;
 import in.mohammad.ramiz.confess.ui.feed.FeltSync;
 import retrofit2.Call;
@@ -48,9 +50,17 @@ public class PostDetailViewModel extends ViewModel {
         @NonNull public final List<Comment> comments;
         @NonNull public final Footer footer;
         @Nullable public final ApiException error;
+        /** What happened next, oldest first; the me-toos; and whether one of them is mine. */
+        @NonNull public final List<Letters.Update> updates;
+        @NonNull public final List<Comment> echoes;
+        public final boolean echoed;
 
         State(@NonNull Screen screen, @Nullable Post post, @NonNull List<Comment> comments,
-              @NonNull Footer footer, @Nullable ApiException error) {
+              @NonNull Footer footer, @Nullable ApiException error, @NonNull List<Letters.Update> updates,
+              @NonNull List<Comment> echoes, boolean echoed) {
+            this.updates = Collections.unmodifiableList(updates);
+            this.echoes = Collections.unmodifiableList(echoes);
+            this.echoed = echoed;
             this.screen = screen;
             this.post = post;
             this.comments = Collections.unmodifiableList(comments);
@@ -71,6 +81,10 @@ public class PostDetailViewModel extends ViewModel {
     }
 
     private final PostRepository repo = new PostRepository();
+    private final LettersRepository letters = new LettersRepository();
+    private final List<Letters.Update> updates = new ArrayList<>();
+    private final List<Comment> echoes = new ArrayList<>();
+    private boolean echoed;
     private final MutableLiveData<State> state = new MutableLiveData<>();
     private final MutableLiveData<Boolean> sending = new MutableLiveData<>(false);
     private final MutableLiveData<Event<Message>> messages = new MutableLiveData<>();
@@ -116,10 +130,20 @@ public class PostDetailViewModel extends ViewModel {
 
     // ── Loading ──────────────────────────────────────────────────────────────
 
-    /** Called once per screen; no-op after the first time (rotation etc.). */
-    public void start(@NonNull String id) {
+    /**
+     * Called once per screen; no-op after the first time (rotation etc.).
+     *
+     * @param seen the confession as the list showed it: on screen at once, the fresh copy follows quietly
+     */
+    public void start(@NonNull String id, @Nullable Post seen) {
         if (postId != null) return;
         postId = id;
+        if (seen != null) {
+            post = seen.copy();
+            post.burst = null;                      // here it stands on its own
+            screen = Screen.CONTENT;
+            publish();
+        }
         load();
     }
 
@@ -139,6 +163,7 @@ public class PostDetailViewModel extends ViewModel {
                 screen = Screen.CONTENT;
                 error = null;
                 publish();
+                loadAround();
             }
 
             @Override
@@ -147,6 +172,8 @@ public class PostDetailViewModel extends ViewModel {
                 if (e.is(ErrorCode.NOT_FOUND)) {
                     screen = Screen.GONE;
                     PostEvents.removed(postId);
+                } else if (post != null) {
+                    return;                         // the copy from the list stays; the answers say what's wrong
                 } else {
                     screen = Screen.ERROR;
                     error = e;
@@ -155,6 +182,72 @@ public class PostDetailViewModel extends ViewModel {
             }
         });
         loadComments(null);
+    }
+
+    /** What happened next and the me-toos, only when there are any. If they don't come, the page is fine without. */
+    private void loadAround() {
+        if (post == null) return;
+        if (post.updateCount > 0) letters.updates(postId, new ApiCallback<Letters.Updates>() {
+            @Override public void onSuccess(Letters.Updates now) {
+                updates.clear();
+                updates.addAll(now.updates);
+                publish();
+            }
+            @Override public void onError(ApiException e) { }
+        });
+        if (post.echoCount > 0) letters.echoes(postId, new ApiCallback<Letters.Echoes>() {
+            @Override public void onSuccess(Letters.Echoes now) {
+                echoes.clear();
+                echoes.addAll(now.echoes);
+                echoed = now.mine;
+                publish();
+            }
+            @Override public void onError(ApiException e) { }
+        });
+    }
+
+    /** What happened next: {@code cb} hears how it went, the page shows it by itself. */
+    public void addNext(@NonNull String words, @NonNull ApiCallback<Letters.Update> cb) {
+        letters.addUpdate(postId, words, new ApiCallback<Letters.Update>() {
+            @Override public void onSuccess(Letters.Update u) {
+                updates.add(u);
+                count(+1, 0);
+                cb.onSuccess(u);
+            }
+            @Override public void onError(ApiException e) { cb.onError(e); }
+        });
+    }
+
+    public void removeNext(@NonNull Letters.Update u, @NonNull ApiCallback<JsonObject> cb) {
+        letters.removeUpdate(postId, u.id, new ApiCallback<JsonObject>() {
+            @Override public void onSuccess(JsonObject x) {
+                updates.removeIf(one -> one.id.equals(u.id));
+                count(-1, 0);
+                cb.onSuccess(x);
+            }
+            @Override public void onError(ApiException e) { cb.onError(e); }
+        });
+    }
+
+    /** Me too. */
+    public void addEcho(@NonNull String words, @NonNull ApiCallback<Comment> cb) {
+        letters.addEcho(postId, words, new ApiCallback<Comment>() {
+            @Override public void onSuccess(Comment c) {
+                echoes.add(c);
+                echoed = true;
+                count(0, +1);
+                cb.onSuccess(c);
+            }
+            @Override public void onError(ApiException e) { cb.onError(e); }
+        });
+    }
+
+    private void count(int next, int echo) {
+        if (post == null) return;
+        Post p = post.copy();
+        p.updateCount = Math.max(0, p.updateCount + next);
+        p.echoCount = Math.max(0, p.echoCount + echo);
+        PostEvents.updated(p);
     }
 
     private void loadComments(@Nullable String from) {
@@ -212,21 +305,9 @@ public class PostDetailViewModel extends ViewModel {
         if (post != null) polls.vote(post, option);
     }
 
-    public void deletePost() {
-        if (post == null) return;
-        repo.delete(post.postId, new ApiCallback<JsonObject>() {
-            @Override
-            public void onSuccess(JsonObject data) {
-                PostEvents.removed(postId);
-                closed.setValue(new Event<>(R.string.deleted));
-            }
-
-            @Override
-            public void onError(ApiException e) {
-                if (e.is(ErrorCode.NOT_FOUND)) PostEvents.removed(postId);
-                say(0, e);
-            }
-        });
+    /** Deleted (DeleteFlow): this page has nothing left to show. */
+    public void gone() {
+        closed.setValue(new Event<>(R.string.deleted));
     }
 
     public void report(@NonNull String reason) {
@@ -306,6 +387,12 @@ public class PostDetailViewModel extends ViewModel {
     }
 
     private void removeComment(String commentId) {
+        int k = indexOf(echoes, commentId);
+        if (k >= 0) {
+            if (echoes.remove(k).isMine) echoed = false;
+            count(0, -1);
+            return;
+        }
         int i = indexOf(loaded, commentId);
         if (i >= 0) loaded.remove(i);
         int j = indexOf(mine, commentId);
@@ -337,6 +424,10 @@ public class PostDetailViewModel extends ViewModel {
                 Comment x = loaded.get(i);
                 if (x.author != null && c.alias.equalsIgnoreCase(x.author.alias)) { loaded.remove(i); changed = true; }
             }
+            for (int i = echoes.size() - 1; i >= 0; i--) {
+                Comment x = echoes.get(i);
+                if (x.author != null && c.alias.equalsIgnoreCase(x.author.alias)) { echoes.remove(i); changed = true; }
+            }
             if (changed) publish();
             return;
         }
@@ -355,7 +446,8 @@ public class PostDetailViewModel extends ViewModel {
     private void publish() {
         List<Comment> all = new ArrayList<>(loaded);
         for (Comment c : mine) if (indexOf(loaded, c.commentId) < 0) all.add(c);
-        state.setValue(new State(screen, post == null ? null : post.copy(), all, footer, error));
+        state.setValue(new State(screen, post == null ? null : post.copy(), all, footer, error,
+                new ArrayList<>(updates), new ArrayList<>(echoes), echoed));
     }
 
     private static int indexOf(List<Comment> list, String id) {

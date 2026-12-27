@@ -1,5 +1,7 @@
 package in.mohammad.ramiz.confess.ui.post;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -16,17 +18,26 @@ import java.util.List;
 import java.util.Objects;
 
 import in.mohammad.ramiz.confess.R;
+import in.mohammad.ramiz.confess.core.Care;
 import in.mohammad.ramiz.confess.core.Formats;
 import in.mohammad.ramiz.confess.data.model.Comment;
+import in.mohammad.ramiz.confess.data.model.Letters;
 import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
+import in.mohammad.ramiz.confess.databinding.ItemDetailLineBinding;
+import in.mohammad.ramiz.confess.databinding.ItemNextBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponseBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponsesFooterBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponsesHeaderBinding;
 import in.mohammad.ramiz.confess.ui.components.Aura;
+import in.mohammad.ramiz.confess.ui.components.PaperTone;
+import in.mohammad.ramiz.confess.ui.feed.CardText;
 import in.mohammad.ramiz.confess.ui.feed.PostCardBinder;
 
-/** The letter (paper card), "RESPONSES (n)", the response cards, and a footer. */
+/**
+ * The letter (paper card), a number to call when its writer seems to be in danger, what happened next, the me-toos,
+ * "RESPONSES (n)", the response cards, and a footer.
+ */
 public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.ViewHolder> {
 
     public interface Listener extends PostCardBinder.Listener {
@@ -35,9 +46,23 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         void onResponseAuthor(@NonNull Comment c);
 
         void onRetryMore();
+
+        /** Mine: say what happened next. */
+        void onAddNext(@NonNull Post post);
+
+        void onReport(@NonNull Post post);
+
+        void onNextMore(@NonNull Letters.Update u, @NonNull View anchor);
+
+        /** Me too, in my own words. */
+        void onEcho(@NonNull Post post);
     }
 
-    private static final int T_POST = 1, T_HEADER = 2, T_RESPONSE = 3, T_FOOTER = 4;
+    static final int T_POST = 1, T_HEADER = 2, T_RESPONSE = 3, T_FOOTER = 4,
+            T_CARE = 5, T_NEXT = 6, T_ADD_NEXT = 7, T_ECHOES = 8, T_ECHO = 9, T_VOICE = 10;
+    /** The server's most (next_service.MOST); and a confession is an hour old before it asks what came of it. */
+    private static final int NEXT_MOST = 5;
+    private static final long SETTLED_MS = 3_600_000L;
 
     static final class Row {
         final int type;
@@ -47,6 +72,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         @Nullable final PostDetailViewModel.Footer footer;
         final boolean closed;
         final boolean deletable;
+        @Nullable Letters.Update update;
 
         Row(int type, @Nullable Post post, @Nullable Comment comment, int count,
             @Nullable PostDetailViewModel.Footer footer, boolean closed, boolean deletable) {
@@ -71,6 +97,24 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         List<Row> rows = new ArrayList<>();
         if (s.post != null) {
             rows.add(new Row(T_POST, s.post, null, 0, null, false, false));
+            if (s.post.voice != null && !s.post.isMine) rows.add(new Row(T_VOICE, s.post, null, 0, null, false, false));
+            if (s.post.care) rows.add(new Row(T_CARE, s.post, null, 0, null, false, false));
+            for (Letters.Update u : s.updates) {
+                Row r = new Row(T_NEXT, s.post, null, 0, null, false, s.post.isMine);
+                r.update = u;
+                rows.add(r);
+            }
+            boolean chapter = s.post.chapter != null;
+            if (s.post.isMine && !chapter && s.post.updateCount < NEXT_MOST
+                    && System.currentTimeMillis() - Formats.millis(s.post.createdAt) > SETTLED_MS) {
+                rows.add(new Row(T_ADD_NEXT, s.post, null, s.post.updateCount, null, false, false));
+            }
+            // Me too: a way to say it, or how many did. Nothing on my own while nobody has
+            boolean may = !s.post.isMine && s.post.commentsEnabled && !s.echoed;
+            if (!chapter && (may || s.post.echoCount > 0)) {
+                rows.add(new Row(T_ECHOES, s.post, null, s.post.echoCount, null, !may, false));
+                for (Comment c : s.echoes) rows.add(new Row(T_ECHO, null, c, 0, null, false, vm.canDelete(c)));
+            }
             rows.add(new Row(T_HEADER, null, null, s.post.commentCount, null, false, false));
             for (Comment c : s.comments) rows.add(new Row(T_RESPONSE, null, c, 0, null, false, vm.canDelete(c)));
             rows.add(new Row(T_FOOTER, null, null, s.comments.size(), s.footer, !s.post.commentsEnabled, false));
@@ -102,6 +146,12 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         switch (type) {
             case T_POST: return new Holder<>(ItemConfessionCardBinding.inflate(inf, parent, false));
             case T_HEADER: return new Holder<>(ItemResponsesHeaderBinding.inflate(inf, parent, false));
+            case T_NEXT: return new Holder<>(ItemNextBinding.inflate(inf, parent, false));
+            case T_CARE:
+            case T_VOICE:
+            case T_ADD_NEXT:
+            case T_ECHOES: return new Holder<>(ItemDetailLineBinding.inflate(inf, parent, false));
+            case T_ECHO:
             case T_RESPONSE: return new Holder<>(ItemResponseBinding.inflate(inf, parent, false));
             default: return new Holder<>(ItemResponsesFooterBinding.inflate(inf, parent, false));
         }
@@ -116,7 +166,11 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         } else if (row.type == T_HEADER) {
             ItemResponsesHeaderBinding h = (ItemResponsesHeaderBinding) b;
             h.title.setText(h.getRoot().getContext().getString(R.string.detail_responses_header, Formats.count(row.count)));
-        } else if (row.type == T_RESPONSE && row.comment != null) {
+        } else if (row.type == T_NEXT && row.update != null && row.post != null) {
+            bindNext((ItemNextBinding) b, row.post, row.update, row.deletable);
+        } else if (row.type == T_CARE || row.type == T_VOICE || row.type == T_ADD_NEXT || row.type == T_ECHOES) {
+            bindLine((ItemDetailLineBinding) b, row);
+        } else if ((row.type == T_RESPONSE || row.type == T_ECHO) && row.comment != null) {
             bindResponse((ItemResponseBinding) b, row.comment, row.deletable);
         } else if (row.type == T_FOOTER) {
             bindFooter((ItemResponsesFooterBinding) b, row);
@@ -130,10 +184,65 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
             ItemConfessionCardBinding b = (ItemConfessionCardBinding) ((Holder<?>) holder).b;
             PostCardBinder.bindDetail(b, row.post, listener);
             PostCardBinder.bindFelt(b, row.post, true);
-            PostCardBinder.detailFelt(b, row.post);
             return;
         }
         super.onBindViewHolder(holder, position, payloads);
+    }
+
+    private void bindNext(@NonNull ItemNextBinding b, @NonNull Post post, @NonNull Letters.Update u, boolean mine) {
+        Context c = b.getRoot().getContext();
+        b.next.setBackgroundTintList(ColorStateList.valueOf(PaperTone.paper(c)));
+        int meta = PaperTone.meta(c);
+        b.nextWhen.setTextColor(meta);
+        b.nextWhen.setText(c.getString(R.string.next_when, later(c, post.createdAt, u.createdAt)));
+        CardText.apply(b.nextWords);
+        b.nextWords.setTextColor(PaperTone.ink(c));
+        b.nextWords.setText(u.text);
+        b.nextMore.setVisibility(mine ? View.VISIBLE : View.GONE);
+        b.nextMore.setImageTintList(ColorStateList.valueOf(meta));
+        b.nextMore.setOnClickListener(v -> listener.onNextMore(u, v));
+    }
+
+    /** "the same day", "3 days later", "2 weeks later": counted from the confession. */
+    @NonNull
+    private static String later(@NonNull Context c, @Nullable String from, @Nullable String to) {
+        long days = Math.max(0, (Formats.millis(to) - Formats.millis(from)) / 86_400_000L);
+        android.content.res.Resources r = c.getResources();
+        if (days == 0) return r.getString(R.string.next_same_day);
+        if (days < 14) return r.getQuantityString(R.plurals.next_days, (int) days, (int) days);
+        if (days < 60) return r.getQuantityString(R.plurals.next_weeks, (int) (days / 7), (int) (days / 7));
+        return r.getQuantityString(R.plurals.next_months, (int) (days / 30), (int) (days / 30));
+    }
+
+    private void bindLine(@NonNull ItemDetailLineBinding b, @NonNull Row row) {
+        Context c = b.getRoot().getContext();
+        Post post = row.post;
+        if (post == null) return;
+        if (row.type == T_CARE) {
+            String n = Care.number(c);
+            b.lineIcon.setImageResource(R.drawable.ic_heart);
+            b.lineText.setText(post.isMine ? n == null ? c.getString(R.string.care_mine_find) : c.getString(R.string.care_mine, n)
+                    : n == null ? c.getString(R.string.care_theirs_find) : c.getString(R.string.care_theirs, n));
+            b.lineAction.setText(n == null ? R.string.care_open : R.string.care_dial);
+            b.lineAction.setOnClickListener(v -> Care.reach(c));
+        } else if (row.type == T_VOICE) {
+            b.lineIcon.setImageResource(R.drawable.ic_eye_off);
+            b.lineText.setText(R.string.voice_unchecked);
+            b.lineAction.setText(R.string.letter_report);
+            b.lineAction.setOnClickListener(v -> listener.onReport(post));
+        } else if (row.type == T_ADD_NEXT) {
+            b.lineIcon.setImageResource(R.drawable.ic_feather);
+            b.lineText.setText(row.count == 0 ? R.string.next_ask : R.string.next_ask_again);
+            b.lineAction.setText(R.string.next_add);
+            b.lineAction.setOnClickListener(v -> listener.onAddNext(post));
+        } else {
+            b.lineIcon.setImageResource(R.drawable.ic_users);
+            b.lineText.setText(row.count == 0 ? c.getString(R.string.echo_ask)
+                    : c.getResources().getQuantityString(R.plurals.echo_count, row.count, Formats.count(row.count)));
+            b.lineAction.setText(R.string.echo_say);
+            b.lineAction.setOnClickListener(v -> listener.onEcho(post));
+        }
+        b.lineAction.setVisibility(row.type == T_ECHOES && row.closed ? View.GONE : View.VISIBLE);
     }
 
     private void bindResponse(ItemResponseBinding b, Comment c, boolean deletable) {
@@ -196,7 +305,8 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         @Override
         public boolean areItemsTheSame(@NonNull Row a, @NonNull Row b) {
             if (a.type != b.type) return false;
-            if (a.type == T_RESPONSE && a.comment != null && b.comment != null) {
+            if (a.type == T_NEXT) return a.update != null && b.update != null && Objects.equals(a.update.id, b.update.id);
+            if ((a.type == T_RESPONSE || a.type == T_ECHO) && a.comment != null && b.comment != null) {
                 return Objects.equals(a.comment.commentId, b.comment.commentId);
             }
             return true;                       // one post, one header, one footer
@@ -211,6 +321,14 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
                             && Objects.equals(a.post.myReaction, b.post.myReaction) && Objects.equals(a.post.reactions, b.post.reactions);
                 case T_HEADER:
                     return a.count == b.count;
+                case T_NEXT:
+                    return true;                           // it can't be changed, only taken away
+                case T_CARE:
+                case T_VOICE:
+                case T_ADD_NEXT:
+                case T_ECHOES:
+                    return a.count == b.count && a.closed == b.closed;
+                case T_ECHO:
                 case T_RESPONSE:
                     return a.deletable == b.deletable && a.comment != null && b.comment != null
                             && Objects.equals(a.comment.text, b.comment.text);

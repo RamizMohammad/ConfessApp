@@ -4,7 +4,6 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,6 +24,8 @@ import in.mohammad.ramiz.confess.data.model.StoryViewers;
 import in.mohammad.ramiz.confess.data.repo.StoryRepository;
 import in.mohammad.ramiz.confess.databinding.ItemFollowPersonBinding;
 import in.mohammad.ramiz.confess.databinding.SheetStoryViewersBinding;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import retrofit2.Call;
 
@@ -45,7 +46,7 @@ final class StoryViewersSheet {
         this.ctx = ctx;
         this.repo = repo;
         this.storyId = storyId;
-        dialog = new BottomSheetDialog(ctx);
+        dialog = new ConfessSheet(ctx);
         b = SheetStoryViewersBinding.inflate(LayoutInflater.from(ctx));
         dialog.setContentView(b.getRoot());
         setTitle(knownCount);
@@ -109,7 +110,7 @@ final class StoryViewersSheet {
                     b.empty.setText(e.userMessage(ctx));
                     b.empty.setVisibility(View.VISIBLE);
                 } else {
-                    Toast.makeText(ctx, R.string.story_viewers_more_error, Toast.LENGTH_SHORT).show();
+                    Say.bad(ctx, R.string.story_viewers_more_error);
                 }
             }
         });

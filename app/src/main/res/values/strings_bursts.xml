@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bursts: one writer's confessions close together, shown as one group in the feed. -->
 <resources>
-    <string name="burst_slider_label">\@%1$s · %2$d confessions · swipe, oldest first</string>
-    <string name="burst_counter">%1$d / %2$d</string>
-    <string name="burst_counter_loading">%1$s · loading…</string>
+    <string name="cd_burst_pile">%2$d confessions by %1$s, oldest first. Swipe for the next</string>
+    <string name="burst_counter">%1$d of %2$d</string>
+    <string name="burst_counter_loading">%1$s, loading…</string>
     <string name="burst_stack_sub">Oldest first</string>
     <string name="burst_stack_title">\@%1$s made %2$d confessions</string>
     <string name="burst_read">Read from the first</string>
@@ -26,7 +26,7 @@
     <string name="burst_mode_stack_sub">More than 3: one card, tap to read</string>
     <string name="burst_mode_separate">One by one</string>
     <string name="burst_mode_separate_sub">Every card on its own</string>
-    <string name="burst_choose_later">You can change this any time in Settings → Appearance.</string>
+    <string name="burst_choose_later">You can change this any time in Settings → Paper and text.</string>
     <string name="burst_choose_use">Use this</string>
 
     <string name="settings_bursts">Bursts</string>

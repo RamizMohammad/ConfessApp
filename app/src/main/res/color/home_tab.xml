@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everyone / Following on Home: the current one is bright. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#FFF8EE" android:state_selected="true" />
+    <item android:color="#B3A6AE" />
+</selector>

@@ -72,7 +72,7 @@
     <string name="tour_sounds_title">Confess sounds</string>
     <string name="tour_sounds_body">Eight notification sounds made for Confess.</string>
     <string name="tour_sounds_p1">Tap one to hear it before you choose</string>
-    <string name="tour_sounds_p2">Settings → Notifications → Notification sound</string>
+    <string name="tour_sounds_p2">Settings → Notifications → Sound</string>
 
     <string name="tour_private_title">Locked to everyone else</string>
     <string name="tour_private_body">Your confessions stay yours on this phone.</string>
@@ -92,7 +92,7 @@
     <string-array name="tour_where_follow"><item>Tap an alias</item><item>Their profile</item><item>Follow</item></string-array>
     <string-array name="tour_where_books"><item>Books tab</item><item>Your books</item><item>Write a book</item></string-array>
     <string-array name="tour_where_bursts"><item>Me</item><item>Settings</item><item>Paper, text &amp; bursts</item><item>Bursts</item></string-array>
-    <string-array name="tour_where_gentle"><item>Feed</item><item>Sensitive · tap to read</item></string-array>
+    <string-array name="tour_where_gentle"><item>Feed</item><item>Tap to read</item></string-array>
     <string-array name="tour_where_yours"><item>Me</item><item>Settings</item><item>Paper, text &amp; bursts</item></string-array>
     <string-array name="tour_where_sounds"><item>Me</item><item>Settings</item><item>Choose notifications</item><item>Notification sound</item></string-array>
     <string-array name="tour_where_private"><item>Me</item><item>Settings</item><item>Lock &amp; privacy</item></string-array>

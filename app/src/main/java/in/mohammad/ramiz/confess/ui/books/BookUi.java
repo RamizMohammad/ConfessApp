@@ -8,6 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
@@ -60,27 +61,48 @@ public final class BookUi {
         return day + " · " + time;
     }
 
-    /** One contents row (book page, reader's contents sheet). read = I've opened it. */
+    /**
+     * One chapter row (book page, reader's contents sheet).
+     *
+     * @param read I've opened it
+     * @param here 0–1 through it when it's the one I'm in, else -1
+     */
     @NonNull
     public static View contentsRow(@NonNull LayoutInflater inf, @NonNull ViewGroup parent, @NonNull ChapterEntry c,
-                                   boolean read, boolean current, @NonNull View.OnClickListener onClick) {
+                                   boolean read, boolean current, float here, @NonNull View.OnClickListener onClick) {
         Context ctx = parent.getContext();
         ItemContentsRowBinding r = ItemContentsRowBinding.inflate(inf, parent, false);
+        boolean fresh = !read && !current && isNew(c);
+        int amber = ContextCompat.getColor(ctx, R.color.amber);
         r.number.setText(ctx.getString(R.string.chapter_number, c.chapterNo));
+        r.number.setTextColor(current || fresh ? amber : ContextCompat.getColor(ctx, R.color.text_secondary));
         r.title.setText(chapterTitle(ctx, c.chapterNo, c.title));
-        StringBuilder meta = new StringBuilder();
-        if (c.releasedAt != null) meta.append(Formats.dayTime(c.releasedAt).split(" · ")[0]);
-        if (c.likeCount > 0) meta.append(meta.length() > 0 ? " · " : "").append(Formats.count(c.likeCount)).append(" felt");
-        if (c.commentCount > 0) meta.append(meta.length() > 0 ? " · " : "")
-                .append(Formats.count(c.commentCount)).append(c.commentCount == 1 ? " response" : " responses");
-        r.meta.setText(meta);
-        r.meta.setVisibility(meta.length() > 0 ? View.VISIBLE : View.GONE);
-        r.mark.setVisibility(read ? View.VISIBLE : View.GONE);
-        int muted = ContextCompat.getColor(ctx, R.color.text_muted);
-        r.number.setTextColor(read && !current ? muted : ContextCompat.getColor(ctx, R.color.amber));
         r.title.setTextColor(ContextCompat.getColor(ctx, read && !current ? R.color.text_secondary : R.color.text_primary));
-        if (current) r.row.setBackgroundColor(ContextCompat.getColor(ctx, R.color.surface_high));
+
+        String meta;
+        if (current) {
+            meta = ctx.getString(R.string.book_here);
+        } else {
+            meta = c.releasedAt == null ? "" : Formats.dayTime(c.releasedAt).split(" · ")[0];
+            if (c.likeCount > 0) {
+                meta += (meta.isEmpty() ? "" : ", ") + ctx.getString(R.string.book_chapter_felt, Formats.count(c.likeCount));
+            }
+        }
+        r.meta.setText(meta);
+        r.meta.setTextColor(current ? amber : ContextCompat.getColor(ctx, R.color.text_secondary));
+        r.meta.setVisibility(meta.isEmpty() ? View.GONE : View.VISIBLE);
+        r.mark.setVisibility(read && !current ? View.VISIBLE : View.GONE);
+        r.here.setVisibility(current && here >= 0 ? View.VISIBLE : View.GONE);
+        r.here.setProgressCompat(Math.round(Math.max(0f, here) * 100), false);
+        r.fresh.setVisibility(fresh ? View.VISIBLE : View.GONE);
+        if (current) r.row.setBackgroundColor(ColorUtils.setAlphaComponent(amber, 26));
         r.row.setOnClickListener(onClick);
         return r.getRoot();
+    }
+
+    /** Came out in the last three days. */
+    private static boolean isNew(@NonNull ChapterEntry c) {
+        OffsetDateTime t = Formats.parse(c.releasedAt);
+        return t != null && t.isAfter(OffsetDateTime.now().minusDays(3));
     }
 }

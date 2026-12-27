@@ -25,6 +25,10 @@ public final class FeedState {
     public final boolean refreshing;
     /** Why the first page failed (screen == ERROR). */
     @Nullable public final ApiException error;
+    /** Newer ones are waiting: how many (0 = none). Shown when asked for (FeedViewModel.takeNew). */
+    public int fresh;
+    /** No internet: when what is shown was fetched (ms); 0 = it's up to date. */
+    public long savedAt;
 
     FeedState(@NonNull Screen screen, @NonNull List<Post> posts, @NonNull Footer footer,
               boolean refreshing, @Nullable ApiException error) {

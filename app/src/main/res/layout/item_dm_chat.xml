@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One chat in Whispers: aura (amber ring while unread) · @alias · disappearing timer · time ·
-     last line (decrypted here; bold while unread) · unread count. -->
+<!-- One chat on Whispers: face (a small seal while there's something new), name, last words, when,
+     and a small candle as tall as the time those words have left. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,104 +11,83 @@
     android:gravity="center_vertical"
     android:minHeight="76dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/margin_screen"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="@dimen/space_lg"
+    android:paddingVertical="@dimen/space_sm">
 
     <FrameLayout
-        android:layout_width="56dp"
-        android:layout_height="56dp">
+        android:layout_width="58dp"
+        android:layout_height="58dp">
 
         <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
             android:id="@+id/avatar"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center_vertical" />
 
-        <View
-            android:id="@+id/unreadDot"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
+        <in.mohammad.ramiz.confess.ui.components.WaxSeal
+            android:id="@+id/newSeal"
+            android:layout_width="27dp"
+            android:layout_height="27dp"
             android:layout_gravity="bottom|end"
-            android:background="@drawable/bg_dm_unread_dot"
             android:visibility="gone" />
     </FrameLayout>
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
+        android:layout_marginStart="@dimen/space_sm"
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/alias"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            tools:text="moonlit_echo" />
 
-            <TextView
-                android:id="@+id/alias"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                tools:text="\@moonlit_echo" />
-
-            <ImageView
-                android:id="@+id/timerIcon"
-                android:layout_width="13dp"
-                android:layout_height="13dp"
-                android:layout_marginStart="6dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_clock"
-                app:tint="@color/text_muted" />
-
-            <TextView
-                android:id="@+id/time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                android:textColor="@color/text_muted"
-                tools:text="2H" />
-        </LinearLayout>
-
-        <LinearLayout
+        <in.mohammad.ramiz.confess.ui.components.PassingLightText
+            android:id="@+id/preview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp"
+            tools:text="you said it before I could" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_12"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_secondary"
+            tools:text="2 h" />
+
+        <TextView
+            android:id="@+id/left"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:drawablePadding="6dp"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/preview"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                tools:text="you said it before I could" />
-
-            <TextView
-                android:id="@+id/count"
-                android:layout_width="wrap_content"
-                android:layout_height="22dp"
-                android:layout_marginStart="@dimen/space_sm"
-                android:background="@drawable/bg_dm_count"
-                android:gravity="center"
-                android:minWidth="22dp"
-                android:paddingHorizontal="7dp"
-                android:textColor="@color/paper_ink"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                tools:text="3"
-                tools:visibility="visible" />
-        </LinearLayout>
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_secondary"
+            tools:text="18 h" />
     </LinearLayout>
 </LinearLayout>

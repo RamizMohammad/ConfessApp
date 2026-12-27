@@ -8,12 +8,10 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -24,7 +22,6 @@ import com.google.android.material.datepicker.CompositeDateValidator;
 import com.google.android.material.datepicker.DateValidatorPointBackward;
 import com.google.android.material.datepicker.DateValidatorPointForward;
 import com.google.android.material.datepicker.MaterialDatePicker;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.timepicker.MaterialTimePicker;
@@ -55,6 +52,8 @@ import in.mohammad.ramiz.confess.data.repo.BookRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityChapterEditorBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.books.BookUi;
+import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.feed.Moods;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
@@ -100,6 +99,7 @@ public class ChapterEditorActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         b = ActivityChapterEditorBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        makes(savedInstanceState, b.getRoot());
         EdgeInsets.padTop(b.topBar);
         actionsPad = b.actions.getPaddingBottom();
         android.content.res.ColorStateList paper = android.content.res.ColorStateList.valueOf(
@@ -229,51 +229,26 @@ public class ChapterEditorActivity extends BaseActivity {
 
     /** Name the chapter. Required when creating one (Back leaves the screen), changeable any time. */
     private void askTitle(boolean required) {
-        float d = getResources().getDisplayMetrics().density;
-        TextInputLayout box = new TextInputLayout(this);
-        box.setCounterEnabled(true);
-        box.setCounterMaxLength(BookRepository.CHAPTER_TITLE_MAX);
-        box.setHint(getString(R.string.chapter_name_hint));
-        TextInputEditText input = new TextInputEditText(box.getContext());
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(BookRepository.CHAPTER_TITLE_MAX)});
-        input.setSingleLine(true);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        input.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(this, R.font.newsreader));
-        if (title != null) input.setText(title);
-        box.addView(input);
-        android.widget.FrameLayout wrap = new android.widget.FrameLayout(this);
-        int pad = Math.round(20 * d);
-        wrap.setPadding(pad, Math.round(8 * d), pad, 0);
-        wrap.addView(box, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        AlertDialog dlg = new MaterialAlertDialogBuilder(this)
-                .setTitle(required ? R.string.chapter_name_title : R.string.chapter_rename_title)
-                .setMessage(required ? getString(R.string.chapter_name_body, chapterNo) : null)
-                .setView(wrap)
-                .setCancelable(!required)
-                .setPositiveButton(required ? R.string.chapter_name_ok : R.string.action_save, (di, w) -> {
-                    String t = input.getText() == null ? "" : input.getText().toString().trim();
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_pencil)
+                .title(required ? R.string.chapter_name_title : R.string.chapter_rename_title)
+                .body(required ? getString(R.string.chapter_name_body, chapterNo) : null)
+                .input(R.string.chapter_name_hint, title,
+                        InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES, BookRepository.CHAPTER_TITLE_MAX)
+                .needs(t -> !required || t.trim().length() > 0)
+                .cancelable(!required)
+                .primary(required ? R.string.chapter_name_ok : R.string.action_save, d -> {
+                    String t = d.text().trim();
                     if (!t.equals(title == null ? "" : title)) dirty = true;
                     title = t;
                     renderTitle();
+                    d.dismiss();
                     if (required) focusBody();
                 })
-                .setNegativeButton(R.string.action_cancel, (di, w) -> {
-                    if (required) finish();               // no name, no chapter
+                .secondary(R.string.action_cancel, () -> {
+                    if (required) finish();                   // no name, no chapter
                 })
-                .create();
-        dlg.setOnShowListener(x -> {
-            Button ok = dlg.getButton(AlertDialog.BUTTON_POSITIVE);
-            Runnable check = () -> ok.setEnabled(!required
-                    || (input.getText() != null && input.getText().toString().trim().length() > 0));
-            check.run();
-            input.addTextChangedListener(new SimpleTextWatcher(t -> check.run()));
-            input.requestFocus();
-            input.setSelection(input.getText() == null ? 0 : input.getText().length());
-            WindowCompat.getInsetsController(dlg.getWindow(), input).show(WindowInsetsCompat.Type.ime());
-        });
-        dlg.show();
+                .show();
     }
 
     private void focusBody() {
@@ -493,7 +468,7 @@ public class ChapterEditorActivity extends BaseActivity {
             time.addOnPositiveButtonClickListener(v -> {
                 ZonedDateTime picked = day.atTime(time.getHour(), time.getMinute()).atZone(ZoneId.systemDefault());
                 if (!picked.isAfter(ZonedDateTime.now().plusMinutes(1))) {
-                    Toast.makeText(this, R.string.chapter_time_past, Toast.LENGTH_SHORT).show();
+                    Say.bad(this, R.string.chapter_time_past);
                     return;
                 }
                 when = picked.truncatedTo(ChronoUnit.MINUTES);
@@ -583,7 +558,7 @@ public class ChapterEditorActivity extends BaseActivity {
                 int msg = sent == null ? R.string.chapter_saved
                         : ChapterRequest.SCHEDULE.equals(sent) ? R.string.chapter_scheduled_done
                         : ChapterRequest.DRAFT.equals(sent) ? R.string.chapter_drafted : R.string.chapter_published;
-                Toast.makeText(ChapterEditorActivity.this, getString(msg, no), Toast.LENGTH_SHORT).show();
+                Say.ok(ChapterEditorActivity.this, getString(msg, no));
                 if (thenNext && isNew) startNext(sent);
                 else finish();
             }
@@ -628,32 +603,44 @@ public class ChapterEditorActivity extends BaseActivity {
     }
 
     private void confirmDiscard() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.chapter_discard_title)
-                .setMessage(R.string.chapter_discard_body)
-                .setNegativeButton(R.string.chapter_keep, null)
-                .setPositiveButton(R.string.chapter_discard, (d, w) -> finish())
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_trash)
+                .title(R.string.chapter_discard_title)
+                .body(R.string.chapter_discard_body)
+                .danger()
+                .primary(R.string.chapter_discard, d -> {
+                    d.dismiss();
+                    finish();
+                })
+                .secondary(R.string.chapter_keep, null)
                 .show();
     }
 
     private void confirmDelete() {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.chapter_delete_title)
-                .setMessage(R.string.chapter_delete_body)
-                .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_delete, (d, w) -> books.deleteChapter(bookId, chapterNo, new ApiCallback<BookDetail>() {
-                    @Override
-                    public void onSuccess(BookDetail detail) {
-                        if (isFinishing()) return;
-                        Toast.makeText(ChapterEditorActivity.this, R.string.chapter_deleted, Toast.LENGTH_SHORT).show();
-                        finish();
-                    }
+        ConfessDialog.with(this)
+                .icon(R.drawable.ic_trash)
+                .title(R.string.chapter_delete_title)
+                .body(R.string.chapter_delete_body)
+                .danger()
+                .primary(R.string.action_delete, dlg -> {
+                    dlg.busy(true);
+                    books.deleteChapter(bookId, chapterNo, new ApiCallback<BookDetail>() {
+                        @Override
+                        public void onSuccess(BookDetail detail) {
+                            if (isFinishing()) return;
+                            dlg.done(() -> {
+                                Say.ok(ChapterEditorActivity.this, R.string.chapter_deleted);
+                                finish();
+                            });
+                        }
 
-                    @Override
-                    public void onError(ApiException e) {
-                        if (!isFinishing()) showError(BookUi.error(ChapterEditorActivity.this, e));
-                    }
-                }))
+                        @Override
+                        public void onError(ApiException e) {
+                            if (!isFinishing()) dlg.error(BookUi.error(ChapterEditorActivity.this, e));
+                        }
+                    });
+                })
+                .secondary(R.string.pop_keep_it, null)
                 .show();
     }
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A new notification: raised. It sinks into the page once seen (its alpha, in code). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:endColor="#191820" android:startColor="#242230" />
+    <stroke android:width="1dp" android:color="#14FFFFFF" />
+    <corners android:radius="@dimen/radius_card" />
+</shape>

@@ -28,6 +28,8 @@ public class FontPicker extends HorizontalScrollView {
 
     private final LinearLayout row;
     private int selected = ReadingFonts.DEFAULT;
+    /** The chosen one is a piece of paper instead of amber. */
+    private boolean paper;
     @Nullable private Listener listener;
 
     public FontPicker(@NonNull Context context) {
@@ -83,6 +85,22 @@ public class FontPicker extends HorizontalScrollView {
         paint();
     }
 
+    /** Settings: flat tiles of one size, the chosen one is paper. */
+    public void paper() {
+        paper = true;
+        float d = getResources().getDisplayMetrics().density;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View chip = row.getChildAt(i);
+            chip.setPadding(Math.round(6 * d), 0, Math.round(6 * d), 0);
+            chip.setMinimumWidth(Math.round(82 * d));
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
+            lp.height = Math.round(68 * d);
+            if (i == row.getChildCount() - 1) lp.setMarginEnd(0);
+            chip.setLayoutParams(lp);
+        }
+        paint();
+    }
+
     public void setListener(@Nullable Listener l) {
         listener = l;
     }
@@ -116,6 +134,13 @@ public class FontPicker extends HorizontalScrollView {
         for (int i = 0; i < row.getChildCount(); i++) {
             LinearLayout chip = (LinearLayout) row.getChildAt(i);
             boolean on = (int) chip.getTag() == selected;
+            if (paper) {
+                chip.setBackgroundResource(R.drawable.bg_room_tile);
+                chip.setSelected(on);
+                ((TextView) chip.getChildAt(0)).setTextColor(on ? ContextCompat.getColor(getContext(), R.color.paper_ink) : text);
+                ((TextView) chip.getChildAt(1)).setTextColor(ContextCompat.getColor(getContext(), on ? R.color.paper_meta : R.color.text_secondary));
+                continue;
+            }
             chip.setBackgroundResource(on ? R.drawable.bg_choice_option_on : R.drawable.bg_choice_option);
             chip.setSelected(on);
             ((TextView) chip.getChildAt(0)).setTextColor(on ? amber : text);

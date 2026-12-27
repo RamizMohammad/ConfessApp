@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: a group of rows. Rounder than the plate elsewhere, the room over it is soft too. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:endColor="@color/surface_raised" android:startColor="@color/sheet_top" />
+    <stroke android:width="@dimen/hairline" android:color="#12FFFFFF" />
+    <corners android:radius="@dimen/radius_card" />
+</shape>

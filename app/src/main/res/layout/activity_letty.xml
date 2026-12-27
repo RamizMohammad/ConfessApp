@@ -19,7 +19,7 @@
         android:id="@+id/glow"
         android:layout_width="match_parent"
         android:layout_height="420dp"
-        android:background="@drawable/bg_letty_glow"
+        android:background="@drawable/bg_light_whispers"
         android:importantForAccessibility="no" />
 
     <LinearLayout
@@ -254,6 +254,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/draftRead"
+                    app:backgroundTint="@color/transparent"
                     style="@style/Widget.Confess.Button.Outlined"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

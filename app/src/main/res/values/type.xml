@@ -66,6 +66,39 @@
     </style>
 
     <!-- ── Manrope ────────────────────────────────────────────────────── -->
+    <!-- The question a dialog or a sheet asks. -->
+    <style name="TextAppearance.Confess.PopTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:lineHeight">28sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:textFontWeight">700</item>
+    </style>
+
+    <!-- One question on a page of its own (joining, unlock). -->
+    <style name="TextAppearance.Confess.Ask" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">27sp</item>
+        <item name="android:lineHeight">34sp</item>
+        <item name="lineHeight">34sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textFontWeight">700</item>
+    </style>
+
+    <!-- The first words of all, on welcome. -->
+    <style name="TextAppearance.Confess.Opening" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">35sp</item>
+        <item name="android:lineHeight">42sp</item>
+        <item name="lineHeight">42sp</item>
+        <item name="android:letterSpacing">-0.03</item>
+        <item name="android:textFontWeight">700</item>
+    </style>
+
     <style name="TextAppearance.Confess.Body" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/manrope</item>
         <item name="fontFamily">@font/manrope</item>
@@ -103,6 +136,43 @@
         <item name="textAllCaps">false</item>
     </style>
 
+    <!-- A person's name at the top of their page. -->
+    <style name="TextAppearance.Confess.Name" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:lineHeight">32sp</item>
+        <item name="lineHeight">32sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textFontWeight">700</item>
+    </style>
+
+    <!-- A count in the row of three (letters, followers, following). -->
+    <style name="TextAppearance.Confess.Number" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:lineHeight">25sp</item>
+        <item name="lineHeight">25sp</item>
+        <item name="android:textFontWeight">700</item>
+    </style>
+
+    <!-- The title of a section or a card: "Confession graph", "Letters". -->
+    <style name="TextAppearance.Confess.Section" parent="TextAppearance.Confess.Label">
+        <item name="android:textFontWeight">600</item>
+    </style>
+
+    <!-- The line under a row's name. -->
+    <style name="TextAppearance.Confess.Support" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineHeight">19sp</item>
+        <item name="lineHeight">19sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textFontWeight">400</item>
+    </style>
+
     <!-- ── JetBrains Mono ─────────────────────────────────────────────── -->
     <style name="TextAppearance.Confess.Meta" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:fontFamily">@font/jetbrainsmono</item>
@@ -115,6 +185,17 @@
     </style>
 
     <!-- Tiny caps tags: "STEP 1 OF 3", "ANONYMOUS DOORWAY". -->
+    <!-- The names under the dock's signs. -->
+    <style name="TextAppearance.Confess.DockName" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:lineHeight">14sp</item>
+        <item name="lineHeight">14sp</item>
+        <item name="android:letterSpacing">0.005</item>
+        <item name="android:textFontWeight">600</item>
+    </style>
+
     <style name="TextAppearance.Confess.MetaSmall" parent="TextAppearance.Material3.LabelSmall">
         <item name="android:fontFamily">@font/jetbrainsmono</item>
         <item name="fontFamily">@font/jetbrainsmono</item>

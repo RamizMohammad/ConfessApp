@@ -3,8 +3,10 @@ package in.mohammad.ramiz.confess.ui.components;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.animation.PathInterpolator;
@@ -20,10 +22,10 @@ import com.google.android.material.button.MaterialButtonToggleGroup;
 import in.mohammad.ramiz.confess.R;
 
 /**
- * A segmented choice whose amber pill glides to the option you pick instead of jumping.
+ * A segmented choice whose paper pill glides to the option you pick instead of jumping.
  *
  * The buttons themselves are bare (Widget.Confess.Button.Segment: no fill, no outline); this
- * group draws one rounded hairline track around them all and an amber pill inside it, and
+ * group draws one rounded hairline track around them all and a paper pill inside it, and
  * slides the pill from the old choice to the new one. Each label
  * fades from grey to ink by how much of the pill is under it, so the text follows the glide.
  * With the phone's animations off it simply moves.
@@ -42,7 +44,7 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
     private final RectF from = new RectF();
     private final RectF to = new RectF();
     private final float inset;
-    private final int on, off;
+    private final int on, off, paperTop, paperBottom;
     @Nullable private ValueAnimator glide;
     /** 0–1: the pill fades in / out when there's nothing chosen. */
     private float pillAlpha = 1f;
@@ -58,10 +60,12 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
     public GlideToggleGroup(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setWillNotDraw(false);                               // onDraw runs before the buttons draw
-        pill.setColor(ContextCompat.getColor(context, R.color.amber));
+        pill.setColor(ContextCompat.getColor(context, R.color.paper));
+        paperTop = ContextCompat.getColor(context, R.color.paper_light);
+        paperBottom = ContextCompat.getColor(context, R.color.paper_deep);
         track.setStyle(Paint.Style.STROKE);
         track.setStrokeWidth(getResources().getDimension(R.dimen.hairline));
-        track.setColor(ContextCompat.getColor(context, R.color.hairline));
+        track.setColor(ContextCompat.getColor(context, R.color.line));
         inset = getResources().getDisplayMetrics().density * 3;
         on = ContextCompat.getColor(context, R.color.paper_ink);
         off = ContextCompat.getColor(context, R.color.text_secondary);
@@ -183,6 +187,14 @@ public class GlideToggleGroup extends MaterialButtonToggleGroup {
         float r = now.height() / 2f;
         pill.setAlpha(Math.round(255 * pillAlpha));
         canvas.drawRoundRect(now, r, r, pill);
+    }
+
+    /** Paper, lit from above. */
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        if (h > 0) pill.setShader(new LinearGradient(0, inset, 0, Math.max(inset + 1, h - inset), paperTop, paperBottom,
+                Shader.TileMode.CLAMP));
     }
 
     @Override

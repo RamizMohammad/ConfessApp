@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Selected / highlighted plate (e.g. chosen avatar tile). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/amber_tint" />
+    <gradient android:angle="315" android:endColor="#0FE8A04C" android:startColor="#38E8A04C" />
     <stroke android:width="@dimen/hairline" android:color="@color/amber" />
     <corners android:radius="@dimen/radius_plate" />
 </shape>

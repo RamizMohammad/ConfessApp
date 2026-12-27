@@ -28,8 +28,9 @@
 
     <!-- Text on dark -->
     <color name="text_primary">#ECE8E1</color>
-    <color name="text_secondary">#8E8A96</color>
-    <color name="text_muted">#5A5763</color>
+    <color name="text_soft">#C9C4CF</color>          <!-- the line someone wrote about themselves -->
+    <color name="text_secondary">#A29EAA</color>     <!-- supporting text: 7:1 on ink -->
+    <color name="text_muted">#827E8D</color>         <!-- hints, quiet icons: 4.9:1 on ink -->
 
     <!-- Accent + semantics -->
     <color name="amber">#E8A04C</color>
@@ -42,8 +43,59 @@
     <color name="sage">#8FB39A</color>
     <color name="sage_tint">#1F8FB39A</color>
 
+    <!--
+        Gradient ends. Each belongs to one colour above, and ThemeTokens works it out again from a live
+        theme's own colour, so a festival theme still recolours them.
+    -->
+    <color name="amber_light">#F6C078</color>        <!-- main action, top (amber in the middle) -->
+    <color name="dock_on">#FFD79A</color>            <!-- the dock: the light, and the open page's sign -->
+    <color name="dock_on_name">#FFF1DA</color>       <!-- its name -->
+    <color name="dock_off">#A8A3B1</color>           <!-- the other signs and names: 6.9:1 on the dock -->
+    <color name="amber_deep">#DB8E39</color>         <!-- main action, bottom -->
+    <color name="ember">#B0603A</color>              <!-- start of a progress line, a story ring -->
+    <color name="amber_ink">#8C4A0C</color>          <!-- amber as text or icon on paper -->
+    <color name="paper_light">#F6F0E6</color>        <!-- paper, top: picked option, my own message -->
+    <color name="paper_deep">#E3D9C9</color>         <!-- paper, bottom -->
+    <color name="high_light">#2B2A34</color>         <!-- raised pill or tile, top (from surface_high) -->
+    <color name="high_deep">#1E1D25</color>          <!-- raised pill or tile, bottom -->
+    <color name="sheet_top">#23212B</color>          <!-- plates, sheets and dialogs, top (surface_raised below) -->
+    <color name="line">#3A3844</color>               <!-- borders of the second action and chips, switch off -->
+    <color name="brick_text">#E4735F</color>         <!-- warnings and delete, as text on dark -->
+    <color name="brick_top">#D05A40</color>          <!-- the delete button, top -->
+    <color name="brick_bottom">#B53F29</color>
+    <color name="on_brick">#FFFFFF</color>
+
+    <!-- Light at the top of a page. Each has its own value, because Super dark dims them (ThemeTokens). -->
+    <color name="light_ember">#E28846</color>
+    <color name="light_ember_low">#E28847</color>    <!-- the same amber (one step off), lower down on Home: with banner colours it takes the horizon's -->
+    <color name="light_rust">#B0603B</color>
+    <color name="light_plum">#6A4A86</color>
+    <color name="light_blue">#3E5E9B</color>
+    <color name="light_green">#4F8A6C</color>
+
+    <!-- One colour for each mood: its tag, and the light behind the open confession. -->
+    <color name="mood_listen">#3E5E9A</color>
+    <color name="mood_advice">#4F8A6B</color>
+    <color name="mood_vent">#BE5C30</color>
+    <color name="mood_heartbreak">#9E4270</color>
+    <color name="mood_happy">#F0A63C</color>
+    <!-- The mood's name on light paper -->
+    <color name="mood_listen_ink">#2C4A86</color>
+    <color name="mood_advice_ink">#285E42</color>
+    <color name="mood_vent_ink">#7E3616</color>
+    <color name="mood_heartbreak_ink">#7A2852</color>
+    <color name="mood_happy_ink">#8A4E06</color>
+    <!-- The mood's name on dark paper (Paper tone, Super dark) -->
+    <color name="mood_listen_text">#A9BDE4</color>
+    <color name="mood_advice_text">#9CCBB0</color>
+    <color name="mood_vent_text">#E8A283</color>
+    <color name="mood_heartbreak_text">#E0A6C0</color>
+    <color name="mood_happy_text">#F6C079</color>
+
     <!-- Misc -->
+    <color name="whisper_theirs">#26242F</color>      <!-- their words in a whisper: a dark plate -->
     <color name="scrim">#B30F0E13</color>
+    <color name="pop_shade">#9E060509</color>        <!-- over the page while a dialog is open -->
     <color name="transparent">#00000000</color>
     <!-- Push templates: muted body text on the compact cards -->
     <color name="push_muted_night">#C9C0D6</color>

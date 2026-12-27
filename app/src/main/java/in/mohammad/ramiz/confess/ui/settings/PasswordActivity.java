@@ -10,7 +10,6 @@ import androidx.annotation.ColorRes;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.JsonObject;
 
@@ -28,6 +27,8 @@ import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityPasswordBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.base.Router;
+import in.mohammad.ramiz.confess.ui.components.Note;
+import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 import in.mohammad.ramiz.confess.ui.util.PasswordStrength;
 import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
@@ -157,7 +158,7 @@ public class PasswordActivity extends BaseActivity {
                 } else if (e.is(ErrorCode.PASSWORD_ALREADY_SET) || e.is(ErrorCode.PASSWORD_NOT_SET)) {
                     refreshMeThenFinish();                  // state changed elsewhere — go back to Settings
                 } else {
-                    Snackbar.make(b.getRoot(), e.userMessage(PasswordActivity.this), Snackbar.LENGTH_LONG)
+                    Note.bad(b.getRoot(), e.userMessage(PasswordActivity.this), Snackbar.LENGTH_LONG)
                             .setAnchorView(b.bottom).show();
                 }
             }
@@ -173,8 +174,7 @@ public class PasswordActivity extends BaseActivity {
     }
 
     private void done() {
-        android.widget.Toast.makeText(this, change ? R.string.password_changed : R.string.lock_on_done,
-                android.widget.Toast.LENGTH_SHORT).show();
+        Say.ok(this, change ? R.string.password_changed : R.string.lock_on_done);
         finish();
     }
 
@@ -205,7 +205,7 @@ public class PasswordActivity extends BaseActivity {
                     @Override public void onSuccess() { showForgot(); }
                     @Override public void onFailure(@androidx.annotation.NonNull CharSequence reason) {
                         in.mohammad.ramiz.confess.core.Haptics.reject(PasswordActivity.this);
-                        Snackbar.make(b.getRoot(), R.string.forgot_verify_failed, Snackbar.LENGTH_LONG)
+                        Note.bad(b.getRoot(), R.string.forgot_verify_failed, Snackbar.LENGTH_LONG)
                                 .setAnchorView(b.bottom).show();
                     }
                     @Override public void onNegative() { }
@@ -223,8 +223,7 @@ public class PasswordActivity extends BaseActivity {
                     new AuthRepository().forgotPassword(new ApiCallback<JsonObject>() {
                         @Override public void onSuccess(JsonObject data) {
                             d.dismiss();
-                            android.widget.Toast.makeText(PasswordActivity.this, R.string.forgot_signed_out,
-                                    android.widget.Toast.LENGTH_LONG).show();
+                            Say.ok(PasswordActivity.this, R.string.forgot_signed_out);
                             Push.signOut(PasswordActivity.this);
                             Router.toWelcome(PasswordActivity.this);
                         }

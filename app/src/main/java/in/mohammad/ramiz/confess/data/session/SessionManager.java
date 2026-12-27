@@ -149,6 +149,8 @@ public final class SessionManager {
         in.mohammad.ramiz.confess.data.dm.DmStore.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // message keys + chats
         in.mohammad.ramiz.confess.letty.android.LettyRuntime.onSignedOut(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // Letty persona + loaded model
         in.mohammad.ramiz.confess.data.theme.AppearanceRepo.onSignedOut();
+        in.mohammad.ramiz.confess.data.theme.PageLight.clear(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // banner colours in the app
+        in.mohammad.ramiz.confess.ui.voice.VoicePlayer.forget(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // voices heard
         in.mohammad.ramiz.confess.data.repo.JourneyRepository.clear();   // the next account has its own Journey
         in.mohammad.ramiz.confess.data.map.MapRepository.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // map settings copy
         in.mohammad.ramiz.confess.data.search.SearchHistory.wipe(in.mohammad.ramiz.confess.ConfessApp.getAppContext());   // recent searches   // the next account asks for its own theme
@@ -196,6 +198,7 @@ public final class SessionManager {
     public void cacheMe(Me me) {
         if (access == null) return;                    // don't resurrect a signed-out profile
         store.put(K_ME, ApiClient.gson().toJson(me));
+        in.mohammad.ramiz.confess.data.theme.PageLight.follow(in.mohammad.ramiz.confess.ConfessApp.getAppContext(), me);
     }
 
     // ── Password lock ────────────────────────────────────────────────────────

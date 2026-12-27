@@ -1,6 +1,8 @@
 package in.mohammad.ramiz.confess.ui.feed;
 
+import android.app.Dialog;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,7 +10,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -20,8 +21,14 @@ import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiException;
+import in.mohammad.ramiz.confess.data.model.Author;
+import in.mohammad.ramiz.confess.data.model.Comment;
+import in.mohammad.ramiz.confess.data.model.Post;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.databinding.SheetReportBinding;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.PaperTone;
+import in.mohammad.ramiz.confess.ui.components.Say;
 
 /**
  * Pick why a confession — a person ({@link #showUser}) or a response ({@link #showComment}) — is being reported.
@@ -40,30 +47,47 @@ public class ReportSheet extends BottomSheetDialogFragment {
     public static final String KEY_BOOK_ID = "book_id";
     public static final String KEY_REASON = "reason";
     private static final String TAG = "report_sheet";
+    // What it's about, only to show it: their words on a slip of paper, or their face.
+    private static final String SHOW_NAME = "show_name", SHOW_WORDS = "show_words", SHOW_FACE = "show_face";
+    private static final String PICKED = "picked";
 
     private SheetReportBinding b;
 
-    /** From a fragment: listen with getChildFragmentManager().setFragmentResultListener(RESULT, …). */
-    public static void show(@NonNull Fragment parent, @NonNull String postId) {
-        showIn(parent.getChildFragmentManager(), postId);
+    /** The same, with the confession's own words at the top. */
+    public static void show(@NonNull FragmentManager fm, @NonNull Post p) {
+        Bundle args = new Bundle();
+        args.putString(KEY_POST_ID, p.postId);
+        words(args, p.author, p.voice != null && (p.text == null || p.text.trim().isEmpty())
+                ? in.mohammad.ramiz.confess.ConfessApp.getAppContext().getString(R.string.voice_a) : p.text);
+        open(fm, args);
     }
 
-    /** Report a person (same reasons, different title). Listen exactly like a post report. */
-    public static void showUser(@NonNull FragmentManager fm, @NonNull String alias) {
-        if (fm.findFragmentByTag(TAG) != null) return;
-        ReportSheet sheet = new ReportSheet();
+    /** A person, with their face. */
+    public static void showUser(@NonNull FragmentManager fm, @NonNull String alias, @Nullable String avatar) {
         Bundle args = new Bundle();
         args.putString(KEY_ALIAS, alias);
-        sheet.setArguments(args);
-        sheet.show(fm, TAG);
+        args.putString(SHOW_FACE, avatar);
+        open(fm, args);
     }
 
-    /** Report a response. Listen exactly like a post report; the screen hears {@link Outcome#commentReported}. */
-    public static void showComment(@NonNull FragmentManager fm, @NonNull String commentId) {
-        if (fm.findFragmentByTag(TAG) != null) return;
-        ReportSheet sheet = new ReportSheet();
+    /** A response, with its words. */
+    public static void showComment(@NonNull FragmentManager fm, @NonNull Comment c) {
         Bundle args = new Bundle();
-        args.putString(KEY_COMMENT_ID, commentId);
+        args.putString(KEY_COMMENT_ID, c.commentId);
+        words(args, c.author, c.text);
+        open(fm, args);
+    }
+
+    private static void words(@NonNull Bundle args, @Nullable Author who, @Nullable String text) {
+        if (text == null || text.trim().isEmpty()) return;
+        String t = text.trim().replaceAll("\\s+", " ");
+        args.putString(SHOW_WORDS, t.length() > 240 ? t.substring(0, 240) : t);        // two lines are shown
+        args.putString(SHOW_NAME, who == null ? null : who.alias);
+    }
+
+    private static void open(@NonNull FragmentManager fm, @NonNull Bundle args) {
+        if (fm.findFragmentByTag(TAG) != null || fm.isStateSaved()) return;
+        ReportSheet sheet = new ReportSheet();
         sheet.setArguments(args);
         sheet.show(fm, TAG);
     }
@@ -74,16 +98,6 @@ public class ReportSheet extends BottomSheetDialogFragment {
         ReportSheet sheet = new ReportSheet();
         Bundle args = new Bundle();
         args.putString(KEY_BOOK_ID, bookId);
-        sheet.setArguments(args);
-        sheet.show(fm, TAG);
-    }
-
-    /** From an activity: listen with getSupportFragmentManager().setFragmentResultListener(RESULT, …). */
-    public static void showIn(@NonNull FragmentManager fm, @NonNull String postId) {
-        if (fm.findFragmentByTag(TAG) != null) return;
-        ReportSheet sheet = new ReportSheet();
-        Bundle args = new Bundle();
-        args.putString(KEY_POST_ID, postId);
         sheet.setArguments(args);
         sheet.show(fm, TAG);
     }
@@ -120,7 +134,7 @@ public class ReportSheet extends BottomSheetDialogFragment {
             Context app = ctx.getApplicationContext();
             new in.mohammad.ramiz.confess.data.repo.BookRepository().report(bookId, reason, new ApiCallback<JsonObject>() {
                 @Override public void onSuccess(JsonObject data) {
-                    android.widget.Toast.makeText(app, R.string.reported_book, android.widget.Toast.LENGTH_LONG).show();
+                    Say.ok(app, R.string.reported_book);
                     o.bookReported(bookId);
                 }
                 @Override public void onError(ApiException e) { o.say(e.userMessage(app)); }
@@ -149,51 +163,79 @@ public class ReportSheet extends BottomSheetDialogFragment {
         return b.getRoot();
     }
 
+    @NonNull
+    @Override
+    public Dialog onCreateDialog(@Nullable Bundle state) {
+        return new ConfessSheet(requireContext(), getTheme());
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        b.send.setAlpha(0.4f);
-        if (requireArguments().getString(KEY_ALIAS) != null) {
+        Bundle args = requireArguments();
+        if (args.getString(KEY_ALIAS) != null) {
             b.title.setText(R.string.report_user_title);
             b.subtitle.setText(R.string.report_user_subtitle);
             b.send.setText(R.string.report_user_send);
-        } else if (requireArguments().getString(KEY_BOOK_ID) != null) {
+        } else if (args.getString(KEY_BOOK_ID) != null) {
             b.title.setText(R.string.report_book_title);
             b.subtitle.setText(R.string.report_book_subtitle);
-        } else if (requireArguments().getString(KEY_COMMENT_ID) != null) {
+        } else if (args.getString(KEY_COMMENT_ID) != null) {
             b.title.setText(R.string.report_response_title);
             b.subtitle.setText(R.string.report_response_subtitle);
         }
-        b.reasons.setOnCheckedChangeListener((group, id) -> {
+        String words = args.getString(SHOW_WORDS), face = args.getString(SHOW_FACE);
+        if (words != null) {
+            Context ctx = requireContext();
+            b.slip.setVisibility(View.VISIBLE);
+            b.slip.setBackgroundTintList(ColorStateList.valueOf(PaperTone.paper(ctx)));
+            b.slipText.setTextColor(PaperTone.ink(ctx));
+            b.slipName.setTextColor(PaperTone.ink(ctx));
+            b.slipText.setText(words);
+            String name = args.getString(SHOW_NAME);
+            if (name == null) b.slipName.setVisibility(View.GONE);
+            else b.slipName.setText(name);
+        } else if (face != null && !face.isEmpty()) {
+            b.face.setVisibility(View.VISIBLE);
+            b.face.setAvatar(face);
+        }
+        for (int label : LABELS) b.reasons.add(0, getText(label), null, false);
+        b.reasons.onTap(i -> {
             Haptics.tick(requireContext());
-            b.send.setEnabled(id != View.NO_ID);
-            b.send.setAlpha(id != View.NO_ID ? 1f : 0.4f);
+            b.reasons.pick(i);
+            b.send.setEnabled(true);
         });
+        int before = state == null ? -1 : state.getInt(PICKED, -1);
+        if (before >= 0) {
+            b.reasons.pick(before);
+            b.send.setEnabled(true);
+        }
+        b.cancel.setOnClickListener(v -> dismiss());
         b.send.setOnClickListener(v -> {
-            String reason = reason(b.reasons.getCheckedRadioButtonId());
-            if (reason == null) return;
+            int i = b.reasons.picked();
+            if (i < 0) return;
             Bundle result = new Bundle();
-            result.putString(KEY_POST_ID, requireArguments().getString(KEY_POST_ID));
-            result.putString(KEY_ALIAS, requireArguments().getString(KEY_ALIAS));
-            result.putString(KEY_COMMENT_ID, requireArguments().getString(KEY_COMMENT_ID));
-            result.putString(KEY_BOOK_ID, requireArguments().getString(KEY_BOOK_ID));
-            result.putString(KEY_REASON, reason);
+            result.putString(KEY_POST_ID, args.getString(KEY_POST_ID));
+            result.putString(KEY_ALIAS, args.getString(KEY_ALIAS));
+            result.putString(KEY_COMMENT_ID, args.getString(KEY_COMMENT_ID));
+            result.putString(KEY_BOOK_ID, args.getString(KEY_BOOK_ID));
+            result.putString(KEY_REASON, CODES[i]);
             getParentFragmentManager().setFragmentResult(RESULT, result);
             Haptics.click(requireContext());
             dismiss();
         });
     }
 
-    /** Short machine-friendly reason codes for the moderators' queue. */
-    @Nullable
-    private static String reason(int checkedId) {
-        if (checkedId == R.id.reasonHate) return "hate_or_harassment";
-        if (checkedId == R.id.reasonPersonal) return "reveals_identity";
-        if (checkedId == R.id.reasonThreat) return "threat_or_self_harm";
-        if (checkedId == R.id.reasonSexual) return "sexual_or_minor";       // child safety — reviewed first
-        if (checkedId == R.id.reasonSpam) return "spam";
-        if (checkedId == R.id.reasonOther) return "other";
-        return null;
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        if (b != null) out.putInt(PICKED, b.reasons.picked());
     }
+
+    private static final int[] LABELS = {R.string.report_hate, R.string.report_personal, R.string.report_threat,
+            R.string.report_sexual_minor, R.string.report_spam, R.string.report_other};
+    /** Short machine-friendly reason codes for the moderators' queue (sexual_or_minor is reviewed first). */
+    private static final String[] CODES = {"hate_or_harassment", "reveals_identity", "threat_or_self_harm",
+            "sexual_or_minor", "spam", "other"};
 
     @Override
     public void onStart() {

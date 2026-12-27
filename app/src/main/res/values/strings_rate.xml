@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Why the screen isn't at its fastest right now (ScreenRate). -->
+<resources>
+    <string name="rate_battery">Battery saver is on. Confess lowered the screen speed to save battery.</string>
+    <string name="rate_heat">Your phone is getting hot. Confess lowered the screen speed until it cools down.</string>
+</resources>

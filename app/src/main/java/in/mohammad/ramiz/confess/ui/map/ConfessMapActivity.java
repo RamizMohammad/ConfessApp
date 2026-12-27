@@ -89,6 +89,8 @@ import in.mohammad.ramiz.confess.ui.base.BaseActivity;
 import in.mohammad.ramiz.confess.ui.components.Aura;
 import in.mohammad.ramiz.confess.ui.components.AvatarRenderer;
 import in.mohammad.ramiz.confess.ui.components.AvatarSpec;
+import in.mohammad.ramiz.confess.ui.components.ConfessSheet;
+import in.mohammad.ramiz.confess.ui.components.Note;
 import in.mohammad.ramiz.confess.ui.feed.Moods;
 import in.mohammad.ramiz.confess.ui.nav.Nav;
 import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
@@ -118,6 +120,9 @@ import retrofit2.Call;
  * tilts it towards the horizon, turning yourself turns the map. Off on pause; nothing is sent.
  */
 public class ConfessMapActivity extends BaseActivity {
+
+    /** "Turn on" on the Me page: ask to join right away, even if I said "Not now" once. */
+    public static final String EXTRA_JOIN = "join";
 
     private static final String SRC_PEOPLE = "people-src", SRC_CROWDS = "crowds-src", SRC_ME = "me-src";
     private static final String L_PEOPLE = "people", L_CROWDS = "crowds", L_CROWD_COUNT = "crowd-count", L_ME = "me",
@@ -166,7 +171,7 @@ public class ConfessMapActivity extends BaseActivity {
     private final ActivityResultLauncher<String> locationPermission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) locate();
-                else Snackbar.make(b.root, R.string.map_need_permission, Snackbar.LENGTH_LONG)
+                else Note.bad(b.root, R.string.map_need_permission, Snackbar.LENGTH_LONG)
                         .setAction(R.string.map_open_settings, v -> startActivity(new Intent(
                                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))))
                         .show();
@@ -254,11 +259,11 @@ public class ConfessMapActivity extends BaseActivity {
                 if (isFinishing()) return;
                 settings = s;
                 render();
-                if (!s.enabled) showIntro(false);
+                if (!s.enabled) showIntro(getIntent().getBooleanExtra(EXTRA_JOIN, false));
                 else if (!s.ghost) locate();
             }
             @Override public void onError(ApiException e) {
-                if (!isFinishing()) Snackbar.make(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
+                if (!isFinishing()) Note.bad(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -285,7 +290,7 @@ public class ConfessMapActivity extends BaseActivity {
             }
             @Override public void onError(ApiException e) {
                 b.introOn.setEnabled(true);
-                Snackbar.make(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -298,17 +303,17 @@ public class ConfessMapActivity extends BaseActivity {
             @Override public void onSuccess(MapModels.Settings s) {
                 settings = s;
                 render();
-                Snackbar.make(b.root, ghost ? R.string.map_ghost_on : R.string.map_ghost_off, Snackbar.LENGTH_SHORT).show();
+                Note.tell(b.root, ghost ? R.string.map_ghost_on : R.string.map_ghost_off, Snackbar.LENGTH_SHORT).show();
                 if (!ghost) locate(); else loadView();
             }
             @Override public void onError(ApiException e) {
-                Snackbar.make(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
     private void openSettings() {
-        BottomSheetDialog d = new BottomSheetDialog(this);
+        BottomSheetDialog d = new ConfessSheet(this);
         SheetMapSettingsBinding s = SheetMapSettingsBinding.inflate(LayoutInflater.from(this));
         s.enabled.setChecked(settings.enabled);
         s.ghost.setChecked(settings.ghost);
@@ -334,7 +339,7 @@ public class ConfessMapActivity extends BaseActivity {
                 if (fresh.enabled && !fresh.ghost && !fresh.hasLocation) locate(); else loadView();
             }
             @Override public void onError(ApiException e) {
-                Snackbar.make(s.getRoot(), e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
+                Note.bad(s.getRoot(), e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -388,7 +393,7 @@ public class ConfessMapActivity extends BaseActivity {
         }
         LocationManager lm = getSystemService(LocationManager.class);
         if (lm == null || !lm.isLocationEnabled()) {
-            Snackbar.make(b.root, R.string.map_location_off, Snackbar.LENGTH_LONG)
+            Note.bad(b.root, R.string.map_location_off, Snackbar.LENGTH_LONG)
                     .setAction(R.string.map_open_settings, v -> startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
                     .show();
             return;
@@ -428,7 +433,7 @@ public class ConfessMapActivity extends BaseActivity {
             if (fallback != null) { usePlace(fallback); return; }
             android.util.Log.w("ConfessMap", "no position from " + chain);
             render();
-            Snackbar.make(b.root, R.string.map_no_fix, Snackbar.LENGTH_LONG)
+            Note.bad(b.root, R.string.map_no_fix, Snackbar.LENGTH_LONG)
                     .setAction(R.string.map_try_again, v -> locate()).show();
             return;
         }
@@ -485,7 +490,7 @@ public class ConfessMapActivity extends BaseActivity {
             }
             @Override public void onError(ApiException e) {
                 render();
-                Snackbar.make(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -511,14 +516,14 @@ public class ConfessMapActivity extends BaseActivity {
             MapLibreMap m = map;
             if (m != null) m.animateCamera(CameraUpdateFactory.newCameraPosition(
                     new org.maplibre.android.camera.CameraPosition.Builder(m.getCameraPosition()).bearing(0).build()), 500);
-            Snackbar.make(b.root, R.string.map_gyro_off, Snackbar.LENGTH_SHORT).show();
+            Note.tell(b.root, R.string.map_gyro_off, Snackbar.LENGTH_SHORT).show();
         } else {
             if (!startGyro()) {
-                Snackbar.make(b.root, R.string.map_gyro_unavailable, Snackbar.LENGTH_LONG).show();
+                Note.bad(b.root, R.string.map_gyro_unavailable, Snackbar.LENGTH_LONG).show();
                 return;
             }
             gyroOn = true;
-            Snackbar.make(b.root, R.string.map_gyro_on, Snackbar.LENGTH_SHORT).show();
+            Note.tell(b.root, R.string.map_gyro_on, Snackbar.LENGTH_SHORT).show();
         }
         b.gyro.setColorFilter(ContextCompat.getColor(this, gyroOn ? R.color.amber : R.color.text_primary));
     }
@@ -804,10 +809,10 @@ public class ConfessMapActivity extends BaseActivity {
     private void openMoods() {
         Haptics.tick(this);
         if (!settings.enabled || settings.ghost) {
-            Snackbar.make(b.root, R.string.map_mood_needs_on, Snackbar.LENGTH_SHORT).show();
+            Note.tell(b.root, R.string.map_mood_needs_on, Snackbar.LENGTH_SHORT).show();
             return;
         }
-        BottomSheetDialog d = new BottomSheetDialog(this);
+        BottomSheetDialog d = new ConfessSheet(this);
         SheetMapMoodsBinding sb = SheetMapMoodsBinding.inflate(LayoutInflater.from(this));
         float dp = getResources().getDisplayMetrics().density;
         for (String key : MapMoods.KEYS) {
@@ -846,7 +851,7 @@ public class ConfessMapActivity extends BaseActivity {
                 loadView();                                              // redraw my pin with its badge
             }
             @Override public void onError(ApiException e) {
-                if (!isFinishing()) Snackbar.make(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
+                if (!isFinishing()) Note.bad(b.root, e.userMessage(ConfessMapActivity.this), Snackbar.LENGTH_LONG).show();
             }
         });
     }
@@ -921,7 +926,7 @@ public class ConfessMapActivity extends BaseActivity {
     private void openArea(@NonNull LatLng at, double km) {
         if (areaSheet != null && areaSheet.isShowing()) areaSheet.dismiss();
         hidePin();
-        BottomSheetDialog d = new BottomSheetDialog(this);
+        BottomSheetDialog d = new ConfessSheet(this);
         SheetMapAreaBinding sb = SheetMapAreaBinding.inflate(LayoutInflater.from(this));
         sb.list.setLayoutManager(new LinearLayoutManager(this));
         d.setContentView(sb.getRoot());
@@ -976,7 +981,7 @@ public class ConfessMapActivity extends BaseActivity {
             boolean letter = p.letterTo != null && !p.letterTo.isEmpty();
             vh.h.to.setVisibility(letter ? View.VISIBLE : View.GONE);
             if (letter) vh.h.to.setText(getString(R.string.search_letter_to, p.letterTo));
-            vh.h.text.setText(p.text == null ? "" : p.text);
+            vh.h.text.setText(in.mohammad.ramiz.confess.ui.feed.PostCardBinder.words(ConfessMapActivity.this, p));
             vh.h.row.setOnClickListener(v -> { sheet.dismiss(); Nav.post(ConfessMapActivity.this, p.postId, false); });
         }
 
