@@ -1,238 +1,232 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Me → Share with friends: the person's own invite card (avatar + code; alias only if they turn it
-     on), shared as an image with a link to WhatsApp, Instagram or anywhere else. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Me → Share with friends, outside in the valley: the person's own card (avatar + code; alias only if they
+     turn it on), and one row under it to send it: WhatsApp, Instagram, the link, or anywhere else. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page_quiet"
-    android:orientation="vertical">
+    android:background="@color/ink">
 
-    <FrameLayout
-        android:id="@+id/topBar"
+    <in.mohammad.ramiz.confess.ui.components.HomeScene
+        android:id="@+id/scene"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/toolbar_height"
-        android:paddingHorizontal="@dimen/space_sm">
+        android:layout_height="wrap_content" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/back"
-            style="@style/Widget.Confess.IconButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start|center_vertical"
-            android:contentDescription="@string/action_back"
-            app:icon="@drawable/ic_arrow_left" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:fontFamily="@font/newsreader"
-            android:text="@string/invite_title"
-            android:textColor="@color/text_primary"
-            android:textSize="22sp"
-            android:textStyle="italic" />
-    </FrameLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll"
+    <View
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/margin_screen"
-            android:paddingBottom="@dimen/space_lg">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                android:text="@string/invite_lead"
-                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-                android:textColor="@color/text_secondary" />
-
-            <!-- The card, scaled to fit the screen (ShareInviteActivity adds it) -->
-            <FrameLayout
-                android:id="@+id/cardHost"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md">
-
-                <TextView
-                    android:id="@+id/cardLoading"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|center_horizontal"
-                    android:layout_marginBottom="64dp"
-                    android:text="@string/invite_loading"
-                    android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
-                    android:textColor="@color/text_secondary" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/joined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
-                android:drawableStart="@drawable/ic_users"
-                android:drawablePadding="8dp"
-                android:drawableTint="@color/amber"
-                android:gravity="center_vertical"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/text_secondary"
-                android:visibility="gone"
-                tools:text="3 friends joined with your code"
-                tools:visibility="visible" />
-
-            <TextView
-                android:id="@+id/error"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_12"
-                android:background="@drawable/bg_plate_error"
-                android:padding="@dimen/space_12"
-                android:text="@string/invite_failed"
-                android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
-                android:textColor="@color/text_primary"
-                android:visibility="gone" />
-
-            <!-- Alias on the card: off by default -->
-            <LinearLayout
-                android:id="@+id/aliasRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:background="@drawable/bg_plate"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="@dimen/space_md">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/invite_show_alias"
-                        android:textAppearance="@style/TextAppearance.Confess.Body"
-                        android:textColor="@color/text_primary" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:text="@string/invite_show_alias_sub"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/text_muted" />
-                </LinearLayout>
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/aliasSwitch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:checked="false"
-                    android:clickable="false"
-                    android:focusable="false"
-                    android:importantForAccessibility="no" />
-            </LinearLayout>
-
-            <!-- Straight to an app (shown only when it's installed; its own icon) -->
-            <LinearLayout
-                android:id="@+id/targets"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:orientation="horizontal">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/toWhatsapp"
-                    style="@style/Widget.Confess.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:enabled="false"
-                    android:maxLines="1"
-                    android:text="@string/invite_whatsapp"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    android:visibility="gone"
-                    app:iconGravity="textStart"
-                    app:iconSize="20dp"
-                    app:iconTint="@null"
-                    tools:visibility="visible" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/toInstagram"
-                    style="@style/Widget.Confess.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:layout_weight="1"
-                    android:enabled="false"
-                    android:maxLines="1"
-                    android:text="@string/invite_instagram"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    android:visibility="gone"
-                    app:iconGravity="textStart"
-                    app:iconSize="20dp"
-                    app:iconTint="@null"
-                    tools:visibility="visible" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/toMore"
-                    style="@style/Widget.Confess.Button.Outlined"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:layout_weight="1"
-                    android:enabled="false"
-                    android:maxLines="1"
-                    android:text="@string/invite_more"
-                    android:textAppearance="@style/TextAppearance.Confess.Meta"
-                    app:icon="@drawable/ic_share"
-                    app:iconGravity="textStart"
-                    app:iconSize="18dp" />
-            </LinearLayout>
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        android:layout_height="380dp"
+        android:background="@drawable/bg_share_shade"
+        android:importantForAccessibility="no" />
 
     <LinearLayout
-        android:id="@+id/bottom"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_bottom_bar"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/margin_screen"
-        android:paddingTop="@dimen/space_12"
-        android:paddingBottom="@dimen/space_md">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/copy"
-            style="@style/Widget.Confess.Button.Outlined"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:enabled="false"
-            android:text="@string/invite_copy" />
+            android:gravity="center_vertical"
+            android:minHeight="48dp"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="20dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/share"
-            style="@style/Widget.Confess.Button"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/back"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/action_back"
+                app:icon="@drawable/ic_arrow_left" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:maxLines="2"
+                android:shadowColor="#73000000"
+                android:shadowDy="1"
+                android:shadowRadius="8"
+                android:text="@string/invite_title"
+                android:textAppearance="@style/TextAppearance.Confess.Section"
+                android:textColor="@color/text_primary"
+                android:textFontWeight="700"
+                android:textSize="21sp" />
+        </LinearLayout>
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:enabled="false"
-            android:text="@string/invite_share"
-            app:icon="@drawable/ic_share" />
+            android:fillViewport="true"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/margin_screen"
+                android:paddingTop="12dp"
+                android:paddingBottom="16dp">
+
+                <!-- The card, scaled to the page (ShareInviteActivity puts it in) -->
+                <FrameLayout
+                    android:id="@+id/cardHost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false" />
+
+                <TextView
+                    android:id="@+id/joined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:gravity="center"
+                    android:text="@string/invite_loading"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_soft"
+                    android:textSize="14.5sp"
+                    tools:text="3 friends joined with your code" />
+
+                <TextView
+                    android:id="@+id/error"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_12"
+                    android:background="@drawable/bg_plate_error"
+                    android:padding="@dimen/space_md"
+                    android:text="@string/invite_failed"
+                    android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+                    android:textColor="@color/text_primary"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <!-- Alias on the card: off every time this opens -->
+        <LinearLayout
+            android:id="@+id/aliasRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="60dp"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/margin_screen"
+            android:paddingVertical="6dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/aliasName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Section"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    tools:text="Put \@cutu on the card" />
+
+                <TextView
+                    android:id="@+id/aliasSays"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:text="@string/invite_alias_off"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13.5sp" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/aliasSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_12"
+                android:checked="false"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:saveEnabled="false" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/margin_screen"
+            android:paddingTop="8dp"
+            android:paddingBottom="@dimen/space_md">
+
+            <!-- The first two only when the app is installed, with its own icon -->
+            <ImageView
+                android:id="@+id/toWhatsapp"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_share_round"
+                android:contentDescription="@string/invite_whatsapp"
+                android:enabled="false"
+                android:focusable="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:stateListAnimator="@animator/press_scale"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <ImageView
+                android:id="@+id/toInstagram"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_share_round"
+                android:contentDescription="@string/invite_instagram"
+                android:enabled="false"
+                android:focusable="true"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:stateListAnimator="@animator/press_scale"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <ImageView
+                android:id="@+id/copy"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_share_round"
+                android:contentDescription="@string/invite_copy"
+                android:enabled="false"
+                android:focusable="true"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_copy"
+                android:stateListAnimator="@animator/press_scale"
+                app:tint="@color/text_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/share"
+                style="@style/Widget.Confess.Button"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:enabled="false"
+                android:maxLines="1"
+                android:text="@string/invite_share" />
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>

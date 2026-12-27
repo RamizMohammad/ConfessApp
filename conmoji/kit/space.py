@@ -41,6 +41,7 @@ def angles(P):
     d=P-C0; return np.degrees(np.arctan2(d[:,0],-d[:,1])),np.degrees(np.arctan2(d[:,2],np.hypot(d[:,0],d[:,1])))
 LINES=dict(                                               # hairline: (azimuth from the front, lowest elevation with hair)
     fem=[(0,39.2),(5,40.),(12,41.5),(28,40),(42,33),(50,22),(56,12),(61,-2),(66,-15),(70,-16),(74,8),(90,12),(104,6),(113,-14),(130,-36),(160,-48),(180,-49)],
+    low=[(0,34.5),(8,34.8),(16,34.8),(26,33),(36,28.5),(44,23),(50,17),(55,9),(61,-2),(66,-15),(70,-16),(74,8),(90,12),(104,6),(113,-14),(130,-36),(160,-48),(180,-49)],      # under a middle parting: a soft round hairline
     masc=[(0,42),(12,43),(26,46),(36,45),(44,34),(50,22),(55,10),(60,-6),(65,-24),(71,-25),(75,6),(90,12),(104,6),(113,-14),(130,-36),(160,-46),(180,-47)])
 def scalp(line='fem',soft=3.2,rough=1.6,seed=0,shift=0.):
     pts=np.array(LINES[line],float); r=np.random.default_rng(seed); ph=r.uniform(0,6.28,(6,)); fr=np.array([3,7,13,22,37,51])

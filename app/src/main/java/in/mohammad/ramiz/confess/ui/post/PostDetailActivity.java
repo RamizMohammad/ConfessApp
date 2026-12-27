@@ -58,6 +58,9 @@ import in.mohammad.ramiz.confess.ui.util.SimpleTextWatcher;
  * into its place when the page closes (one shared element, the same card in both); the rest of the page
  * fades in around it in the mood's light, and the responses rise in one after another. If the card
  * can't go back (scrolled away, deleted), the page simply fades.
+ *
+ * The bar is empty at first: the card says whose confession this is and has the menu. Once it has gone up, the bar
+ * says it, and the menu is there.
  */
 public class PostDetailActivity extends BaseActivity implements DetailAdapter.Listener {
 
@@ -93,6 +96,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         if (moves && savedInstanceState == null && seen != null) holdMove();
         b = ActivityPostDetailBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        setTitle(R.string.detail_title);
         EdgeInsets.padTop(b.topBar);
         EdgeInsets.padBottom(b.bottom, true);
 
@@ -106,11 +110,13 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         layout = new LinearLayoutManager(this);
         b.list.setLayoutManager(layout);
         b.list.setAdapter(adapter);
+        b.list.setItemAnimator(new in.mohammad.ramiz.confess.ui.dm.WhisperAnimator());      // my answer opens in its place
         if (savedInstanceState == null && Motion.enabled()) riseResponses();
         b.list.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
                 if (dy > 0) maybeLoadMore();
+                follow();
             }
         });
 
@@ -120,6 +126,10 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         b.back.setOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
         // Sharing is off for now (button hidden in the layout); share() stays for when it comes back.
         b.more.setOnClickListener(v -> postMenu(v));
+        b.whose.setOnClickListener(v -> {
+            if (layout.findFirstVisibleItemPosition() > 8) b.list.scrollToPosition(8);
+            b.list.smoothScrollToPosition(0);
+        });
         b.input.addTextChangedListener(new SimpleTextWatcher(t -> updateInput()));
         b.send.setOnClickListener(v -> send());
         b.gifButton.setOnClickListener(v -> {
@@ -356,6 +366,19 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
         b.getRoot().setBackground(in.mohammad.ramiz.confess.ui.components.MoodColors.page(this, in.mohammad.ramiz.confess.ui.components.MoodColors.mood(this, mood)));
     }
 
+    /** The card has gone up: whose it is comes into the bar, with the menu that was on the card. */
+    private void follow() {
+        View card = layout.findViewByPosition(0);
+        float dp = getResources().getDisplayMetrics().density;
+        float p = card == null ? layout.getChildCount() == 0 ? 0f : 1f : Math.max(0f, Math.min(1f, (74 * dp - card.getBottom()) / (34 * dp)));
+        int there = p > 0f ? View.VISIBLE : View.INVISIBLE;
+        for (View v : new View[]{b.whose, b.more}) {
+            v.setAlpha(p);
+            if (v.getVisibility() != there) v.setVisibility(there);
+        }
+        b.whose.setTranslationY((1f - p) * 10 * dp);
+    }
+
     // ── Render ───────────────────────────────────────────────────────────────
 
     private void render(@Nullable PostDetailViewModel.State s) {
@@ -372,6 +395,12 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
             b.more.setIconResource(R.drawable.ic_more);
             b.more.setContentDescription(getString(R.string.cd_card_more));
             light(s.post.mood);
+            String alias = s.post.author == null ? null : s.post.author.alias;
+            b.whoseFace.setAvatar(s.post.author == null ? null : s.post.author.avatar);
+            b.whoseName.setText(alias);
+            CharSequence words = in.mohammad.ramiz.confess.ui.feed.PostCardBinder.words(this, s.post);
+            b.whoseWords.setVisibility(s.post.sensitive ? View.GONE : View.VISIBLE);      // covered on the card, so not here either
+            b.whoseWords.setText(words == null || s.post.sensitive ? "" : words.toString().replace('\n', ' ').trim());
         }
 
         if (s.screen == PostDetailViewModel.Screen.GONE) {
@@ -418,6 +447,7 @@ public class PostDetailActivity extends BaseActivity implements DetailAdapter.Li
                 jumpToResponses(false);
             }
             maybeLoadMore();
+            b.list.post(this::follow);
         });
     }
 

@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Section 7 — Confession + responses (S9). Old: PostDetails / CommentActivity. -->
 <resources>
-    <string name="detail_title">LETTER</string>
+    <string name="detail_title">Confession</string>
     <string name="cd_share">Share</string>
-    <string name="detail_responses_header">RESPONSES (%1$s)</string>
-    <string name="detail_responses_order">OLDEST FIRST</string>
+    <plurals name="detail_responses">
+        <item quantity="one">%1$s response</item>
+        <item quantity="other">%1$s responses</item>
+    </plurals>
+    <string name="detail_responses_order">Oldest first</string>
     <string name="detail_gone_title">This confession is gone.</string>
     <string name="detail_gone_body">Its author deleted it, or it was hidden after reports.</string>
     <string name="detail_back_to_feed">Back</string>
     <string name="detail_share_footer">— shared from Confess</string>
 
-    <string name="responses_empty_title">No responses yet.</string>
+    <string name="responses_empty_title">Nobody has answered yet</string>
     <string name="responses_empty_body">Be the first gentle voice.</string>
-    <string name="responses_kindness">“Respond with kindness. Words linger longer in the dark.”</string>
+    <string name="responses_kindness">Words linger longer in the dark.</string>
     <string name="responses_closed_end">The author closed responses on this one.</string>
     <string name="responses_more_failed">Couldn\'t load more responses.</string>
 
+    <!-- Over an answer by whoever wrote the confession; mine: "12 min, you" -->
+    <string name="answer_writer">Wrote this confession</string>
+    <string name="answer_mine">%1$s, you</string>
     <string name="response_author">AUTHOR</string>
-    <string name="response_hint">Respond with kindness…</string>
+    <string name="response_hint">Say something kind…</string>
     <string name="cd_send_response">Send response</string>
     <string name="response_counter">%1$d / %2$d</string>
     <string name="responses_closed_bar">Responses are closed for this confession.</string>

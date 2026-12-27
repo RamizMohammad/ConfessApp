@@ -9,32 +9,31 @@
 
     <!-- Share screen -->
     <string name="invite_title">Share with friends</string>
-    <string name="invite_lead">Your card, your code. Friends who join with it are counted here — we never tell anyone who they are.</string>
-    <string name="invite_show_alias">Show my @alias on the card</string>
-    <string name="invite_show_alias_sub">Off keeps you anonymous. On, friends can find and read your confessions.</string>
+    <string name="invite_alias_put">Put @%1$s on the card</string>
+    <string name="invite_alias_off">You stay anonymous.</string>
+    <string name="invite_alias_on">Friends can find and read your confessions.</string>
     <string name="invite_share">Share card</string>
     <string name="invite_copy">Copy link</string>
     <string name="invite_copied">Link copied</string>
     <string name="invite_whatsapp">WhatsApp</string>
     <string name="invite_instagram">Instagram</string>
-    <string name="invite_more">More</string>
     <string name="invite_loading">Making your card…</string>
-    <string name="invite_failed">Couldn\'t load your invite code. Check your connection and try again.</string>
-    <string name="invite_retry">Try again</string>
+    <string name="invite_failed">Couldn\'t load your invite code. Check your connection, then tap here.</string>
     <string name="invite_chooser">Share Confess</string>
     <plurals name="invite_joined">
         <item quantity="one">%d friend joined with your code</item>
         <item quantity="other">%d friends joined with your code</item>
     </plurals>
-    <string name="invite_joined_none">No one has joined with your code yet</string>
+    <string name="invite_joined_none">You\'ll see how many joined, never who.</string>
 
-    <!-- The card itself (shared as an image) -->
-    <string name="invite_card_kicker">CONFESS</string>
-    <string name="invite_card_headline">Say it without\nsaying who.</string>
-    <string name="invite_card_body">I\'m on Confess — a quiet place for the things we can\'t say out loud. Come join me.</string>
-    <string name="invite_card_alias">find me as @%1$s</string>
-    <string name="invite_card_code_label">MY INVITE CODE</string>
-    <string name="invite_card_footer">Get it on Google Play · confessapp.in</string>
+    <!-- The card itself (shared as an image): each line has to fit on one line of it -->
+    <string name="invite_card_say">Say it without</string>
+    <string name="invite_card_stay">saying who.</string>
+    <string name="invite_card_body">For the things we can\'t say out loud.</string>
+    <string name="invite_card_alias">Find me as @%1$s</string>
+    <string name="invite_card_code_label">My invite code</string>
+    <string name="invite_card_code_wait" translatable="false">CONF-</string>
+    <string name="invite_card_footer">Find it on Google Play or confessapp.in</string>
 
     <!-- Text that goes with the card -->
     <string name="invite_message">I\'m on Confess — a safe place to say what you can\'t say out loud 💌\nJoin with my code %1$s:\n%2$s</string>

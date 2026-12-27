@@ -283,13 +283,14 @@ public interface ConfessApi {
     Call<Post> vote(@Path("postId") String postId, @Body VoteRequest body);
 
     /** sort: "latest" | "top" (most felt, last 7 days) · scope: "all" | "following". */
-    /** bursts=true: one card per burst (its newest, with {@code burst: {id, count}}). */
+    /** bursts=true: one card per burst (its newest, with {@code burst: {id, count}}) · mood: only these; null = every one. */
     @GET("api/v2/posts/feed")
     Call<PostPage> feed(@Query("sort") String sort,
                         @Query("scope") String scope,
                         @Query("cursor") @Nullable String cursor,
                         @Query("limit") @Nullable Integer limit,
-                        @Query("bursts") @Nullable Boolean bursts);
+                        @Query("bursts") @Nullable Boolean bursts,
+                        @Query("mood") @Nullable String mood);
 
     /** One burst, oldest first, a set at a time (the slider / the burst reader). */
     @GET("api/v2/posts/bursts/{id}")

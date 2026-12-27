@@ -104,4 +104,10 @@
     <string name="burst_counter">%2$d में से %1$d</string>
     <string name="burst_counter_loading">%1$s, लोड हो रहा है…</string>
     <string name="cd_burst_pile">%1$s के %2$d कन्फ़ेशन, सबसे पुराना पहले। अगले के लिए स्वाइप करें</string>
+    <!-- Home: read one mood -->
+    <string name="feed_mood_all">सभी मूड</string>
+    <string name="feed_mood_cd">पढ़ने के लिए एक मूड चुनें</string>
+    <string name="feed_mood_cd_on">सिर्फ़ %1$s। बदलें</string>
+    <string name="feed_mood_none">“%1$s” में अभी कुछ नहीं है</string>
+    <string name="feed_mood_none_body">पहली बात आप कहिए, या सभी मूड देखिए।</string>
 </resources>

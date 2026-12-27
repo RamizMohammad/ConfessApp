@@ -414,7 +414,9 @@ public class HomeActivity extends BaseActivity implements in.mohammad.ramiz.conf
         }
         boolean allow = data.getBooleanExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_ALLOW, true);
         boolean spoken = data.getBooleanExtra(in.mohammad.ramiz.confess.ui.compose.ComposeActivity.EXTRA_VOICE, false);
-        Note.undo(b.pager, R.string.compose_released, R.string.take_back, TAKE_BACK_MS, () -> takeBack(id, words, allow, spoken))
+        Runnable back = () -> takeBack(id, words, allow, spoken);
+        if (f instanceof FeedFragment && ((FeedFragment) f).showOut(TAKE_BACK_MS, back)) return;     // under Everyone / Following
+        Note.undo(b.pager, R.string.compose_released, R.string.take_back, TAKE_BACK_MS, back)
                 .setAnchorView(b.bottomBar.getRoot()).show();
     }
 

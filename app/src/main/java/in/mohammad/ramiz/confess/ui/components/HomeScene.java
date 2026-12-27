@@ -66,6 +66,8 @@ public class HomeScene extends View {
     private float bar = 44f;
     private int hour = -1;
     private boolean dim;
+    /** A picture of the evening by itself, down to its last line (a card to share): no clock, no theme, no melting. */
+    private boolean still;
     /** My banner's colours when this was painted (0 = the scene's own). */
     private long light;
     /** The scene's colours as they are now: sky, land, clouds, and the light of the hour. */
@@ -87,6 +89,7 @@ public class HomeScene extends View {
 
     /** Is it another part of the day, or did Super dark change? Then paint it again. */
     public void refresh() {
+        if (still) return;
         int h = java.time.LocalTime.now().getHour();
         int now = h >= 5 && h < 9 ? MORNING : h >= 9 && h < 17 ? DAY : h >= 17 && h < 21 ? EVENING : NIGHT;
         boolean dark = ThemeTokens.superDark();
@@ -96,6 +99,19 @@ public class HomeScene extends View {
         dim = dark;
         light = mine;
         mix();
+        invalidate();
+    }
+
+    /** Always this evening, in its own colours, as tall as the view is: for a picture that leaves the app. */
+    public void picture() {
+        still = true;
+        hour = EVENING;
+        dim = false;
+        light = 0;
+        bar = 104f;                                          // more sky: words stand in it
+        setLayerType(LAYER_TYPE_NONE, null);                 // drawn at the size of the picture, not of the view
+        mix();
+        requestLayout();
         invalidate();
     }
 
@@ -167,6 +183,10 @@ public class HomeScene extends View {
     @Override
     protected void onMeasure(int ws, int hs) {
         int w = MeasureSpec.getSize(ws);
+        if (still) {
+            setMeasuredDimension(w, MeasureSpec.getSize(hs));
+            return;
+        }
         setMeasuredDimension(w, Math.max(1, Math.round(360 * up(w) + (bar - 44) * dp)));
     }
 
@@ -212,6 +232,10 @@ public class HomeScene extends View {
         fill.setShader(new LinearGradient(0, 0, 0, 108, 0x590F0E13, 0x000F0E13, Shader.TileMode.CLAMP));
         c.drawRect(0, -80, 390, 108, fill);
         fill.setShader(null);
+        if (still) {
+            c.restore();
+            return;
+        }
         rub.setShader(new LinearGradient(0, 222, 0, 330, 0x00000000, 0xFF000000, Shader.TileMode.CLAMP));
         c.drawRect(0, 222, 390, 361, rub);
         c.restore();

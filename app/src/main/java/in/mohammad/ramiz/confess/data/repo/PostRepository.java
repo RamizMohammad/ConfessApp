@@ -32,13 +32,13 @@ public final class PostRepository {
 
     public Call<PostPage> feed(@NonNull String sort, @NonNull String scope, @Nullable String cursor,
                                @NonNull ApiCallback<PostPage> cb) {
-        return feed(sort, scope, cursor, false, cb);
+        return feed(sort, scope, cursor, false, null, cb);
     }
 
-    /** bursts: one card per burst (see {@link #burst}). */
+    /** bursts: one card per burst (see {@link #burst}). mood: only confessions with this one; null = every one. */
     public Call<PostPage> feed(@NonNull String sort, @NonNull String scope, @Nullable String cursor, boolean bursts,
-                               @NonNull ApiCallback<PostPage> cb) {
-        return Calls.enqueue(ApiClient.api().feed(sort, scope, cursor, null, bursts ? Boolean.TRUE : null), cb);
+                               @Nullable String mood, @NonNull ApiCallback<PostPage> cb) {
+        return Calls.enqueue(ApiClient.api().feed(sort, scope, cursor, null, bursts ? Boolean.TRUE : null, mood), cb);
     }
 
     /** A set of one burst, oldest first (cursor null = from the very first). */

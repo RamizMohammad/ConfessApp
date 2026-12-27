@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Me page row -->
+    <string name="invite_row_sub">अपने कार्ड से उन्हें बुलाइए</string>
+    <plurals name="invite_row_joined">
+        <item quantity="one">आपके कार्ड से %d दोस्त जुड़ा</item>
+        <item quantity="other">आपके कार्ड से %d दोस्त जुड़े</item>
+    </plurals>
+
+    <!-- Share screen -->
+    <string name="invite_title">दोस्तों को बुलाइए</string>
+    <string name="invite_alias_put">कार्ड पर @%1$s लिखें</string>
+    <string name="invite_alias_off">आप गुमनाम रहेंगे।</string>
+    <string name="invite_alias_on">दोस्त आपको ढूँढकर आपके कन्फ़ेशन पढ़ सकेंगे।</string>
+    <string name="invite_share">कार्ड भेजें</string>
+    <string name="invite_copy">लिंक कॉपी करें</string>
+    <string name="invite_copied">लिंक कॉपी हो गया</string>
+    <string name="invite_whatsapp">WhatsApp</string>
+    <string name="invite_instagram">Instagram</string>
+    <string name="invite_loading">आपका कार्ड बन रहा है…</string>
+    <string name="invite_failed">आपका इनवाइट कोड लोड नहीं हुआ। इंटरनेट देखकर यहाँ टैप करें।</string>
+    <string name="invite_chooser">Confess शेयर करें</string>
+    <plurals name="invite_joined">
+        <item quantity="one">आपके कोड से %d दोस्त जुड़ा</item>
+        <item quantity="other">आपके कोड से %d दोस्त जुड़े</item>
+    </plurals>
+    <string name="invite_joined_none">कितने जुड़े, यह दिखेगा। कौन, यह कभी नहीं।</string>
+
+    <!-- The card itself (shared as an image): each line has to fit on one line of it -->
+    <string name="invite_card_say">कह दीजिए,</string>
+    <string name="invite_card_stay">बिना नाम के।</string>
+    <string name="invite_card_body">उन बातों के लिए, जो हम कह नहीं पाते।</string>
+    <string name="invite_card_alias">मुझे @%1$s नाम से ढूँढें</string>
+    <string name="invite_card_code_label">मेरा इनवाइट कोड</string>
+    <string name="invite_card_footer">Google Play या confessapp.in पर</string>
+
+    <!-- Text that goes with the card -->
+    <string name="invite_message">मैं Confess पर हूँ। जो बातें ज़ोर से नहीं कह सकते, उनके लिए एक सुरक्षित जगह 💌\nमेरे कोड %1$s से जुड़िए:\n%2$s</string>
+    <string name="invite_message_alias">मैं Confess पर @%3$s हूँ। जो बातें ज़ोर से नहीं कह सकते, उनके लिए एक सुरक्षित जगह 💌\nमेरे कोड %1$s से जुड़िए:\n%2$s</string>
+</resources>

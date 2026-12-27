@@ -994,6 +994,14 @@ public class ComposeActivity extends BaseActivity {
         openFor(hours);
     }
 
+    /** A pill a little lower than what can be tapped. Its insets would take the place of the words' own room, so that comes after. */
+    private static void pill(@NonNull TextView t, @NonNull GradientDrawable back) {
+        float d = t.getResources().getDisplayMetrics().density;
+        int high = Math.round(4 * d), side = Math.round(13 * d);
+        t.setBackground(new android.graphics.drawable.InsetDrawable(back, 0, high, 0, high));
+        t.setPadding(side, high, side, high);
+    }
+
     private void openFor(int h) {
         hours = h;
         float d = getResources().getDisplayMetrics().density;
@@ -1003,7 +1011,7 @@ public class ComposeActivity extends BaseActivity {
             GradientDrawable ink = new GradientDrawable();
             ink.setColor(on ? PaperTone.ink(this) : Color.TRANSPARENT);
             ink.setCornerRadius(16 * d);
-            t.setBackground(new android.graphics.drawable.InsetDrawable(ink, 0, Math.round(4 * d), 0, Math.round(4 * d)));
+            pill(t, ink);
             t.setTextColor(on ? PaperTone.paper(this) : PaperTone.meta(this));
             t.setSelected(on);
         }
@@ -1190,7 +1198,7 @@ public class ComposeActivity extends BaseActivity {
             GradientDrawable light = new GradientDrawable();
             light.setColor(on ? ContextCompat.getColor(this, R.color.dock_on) : Color.TRANSPARENT);
             light.setCornerRadius(16 * d);
-            t.setBackground(new android.graphics.drawable.InsetDrawable(light, 0, Math.round(4 * d), 0, Math.round(4 * d)));
+            pill(t, light);
             t.setTextColor(ContextCompat.getColor(this, on ? R.color.paper_ink : R.color.text_secondary));
             t.setSelected(on);
         }

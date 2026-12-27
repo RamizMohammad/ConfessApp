@@ -41,6 +41,13 @@ public final class MoodColors {
                         R.color.mood_heartbreak_ink, R.color.mood_happy_ink);
     }
 
+    /** A mood as an icon on the dark of the app (a menu); 0 = none. */
+    @ColorInt
+    public static int moodText(@NonNull Context ctx, @Nullable String key) {
+        return pick(ctx, key, R.color.mood_listen_text, R.color.mood_advice_text, R.color.mood_vent_text,
+                R.color.mood_heartbreak_text, R.color.mood_happy_text);
+    }
+
     /** The accent as text or icon on the confession paper: amber on dark paper, its deep shade on light. */
     @ColorInt
     public static int accent(@NonNull Context ctx) {

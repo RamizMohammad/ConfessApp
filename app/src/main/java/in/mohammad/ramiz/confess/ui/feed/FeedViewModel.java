@@ -66,6 +66,8 @@ public class FeedViewModel extends ViewModel {
     private final Map<String, Tab> tabs = new HashMap<>();
     /** Ask for one card per burst (the reader didn't choose "one by one"). */
     private boolean bursts = true;
+    /** Only confessions with this mood (Moods.KEYS); null = every one. */
+    @Nullable private String mood;
     private final MutableLiveData<Integer> unread = new MutableLiveData<>(savedUnread());
     private final MutableLiveData<Event<Message>> messages = new MutableLiveData<>();
 
@@ -148,13 +150,35 @@ public class FeedViewModel extends ViewModel {
 
     @NonNull
     private String storeKey(@NonNull Tab t) {
-        return "feed/" + t.key + (bursts ? "/bursts" : "");
+        return "feed/" + t.key + (together() ? "/bursts" : "") + (mood == null ? "" : "/" + mood);
     }
 
     /** "One by one" on or off: the feed is a different list from the server, so start over. */
     public void setBursts(boolean on) {
         if (on == bursts) return;
+        boolean was = together();
         bursts = on;
+        if (together() != was) startOver();
+    }
+
+    /** With one mood picked they come one by one: a burst can hold others too. */
+    private boolean together() {
+        return bursts && mood == null;
+    }
+
+    @Nullable
+    public String mood() {
+        return mood;
+    }
+
+    /** Only this mood from now on (null = every one): another list, so start over. */
+    public void setMood(@Nullable String key) {
+        if (java.util.Objects.equals(key, mood)) return;
+        mood = key;
+        startOver();
+    }
+
+    private void startOver() {
         for (Tab t : tabs.values()) {
             if (!t.loaded && t.firstCall == null) continue;
             if (t.firstCall != null) t.firstCall.cancel();
@@ -222,7 +246,7 @@ public class FeedViewModel extends ViewModel {
 
     private void loadFirst(Tab t) {
         if (t.moreCall != null) { t.moreCall.cancel(); t.moreCall = null; }
-        t.firstCall = repo.feed(t.sort, t.scope, null, bursts, new ApiCallback<PostPage>() {
+        t.firstCall = repo.feed(t.sort, t.scope, null, together(), mood, new ApiCallback<PostPage>() {
             @Override
             public void onSuccess(PostPage page) {
                 t.firstCall = null;
@@ -267,7 +291,7 @@ public class FeedViewModel extends ViewModel {
         if (!t.loaded || t.screen != FeedState.Screen.CONTENT || t.firstCall != null || t.lookCall != null
                 || t.waiting != null || now - t.lookedAt < LOOK_MS) return;
         t.lookedAt = now;
-        t.lookCall = repo.feed(t.sort, t.scope, null, bursts, new ApiCallback<PostPage>() {
+        t.lookCall = repo.feed(t.sort, t.scope, null, together(), mood, new ApiCallback<PostPage>() {
             @Override
             public void onSuccess(PostPage page) {
                 t.lookCall = null;
@@ -317,7 +341,7 @@ public class FeedViewModel extends ViewModel {
                 || t.footer == FeedState.Footer.ERROR) return;
         t.footer = FeedState.Footer.LOADING;
         t.publish();
-        t.moreCall = repo.feed(t.sort, t.scope, t.cursor, bursts, new ApiCallback<PostPage>() {
+        t.moreCall = repo.feed(t.sort, t.scope, t.cursor, together(), mood, new ApiCallback<PostPage>() {
             @Override
             public void onSuccess(PostPage page) {
                 t.moreCall = null;
@@ -445,7 +469,7 @@ public class FeedViewModel extends ViewModel {
                     break;
                 case CREATED:
                     // A new confession (mine) belongs on top of everyone's "Latest" only.
-                    if (i < 0 && t.loaded && PostRepository.SORT_LATEST.equals(t.sort)
+                    if (i < 0 && t.loaded && (mood == null || mood.equals(c.post.mood)) && PostRepository.SORT_LATEST.equals(t.sort)
                             && PostRepository.SCOPE_ALL.equals(t.scope)) {
                         t.posts.add(0, c.post.copy());
                         t.screen = FeedState.Screen.CONTENT;

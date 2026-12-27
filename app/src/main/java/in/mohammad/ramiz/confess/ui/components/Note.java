@@ -120,6 +120,12 @@ public final class Note {
         return d;
     }
 
+    /** A ring that runs down in this time, from when it's first seen. */
+    @NonNull
+    public static Drawable ring(@NonNull Context ctx, int ms) {
+        return new Ring(ctx, ms);
+    }
+
     /** The time left to take it back, as a ring running down. */
     private static final class Ring extends Drawable {
         private final Paint back = new Paint(Paint.ANTI_ALIAS_FLAG), left = new Paint(Paint.ANTI_ALIAS_FLAG);

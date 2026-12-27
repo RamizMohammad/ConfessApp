@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One answer under a confession (DetailAdapter): their face, their name and when, the words. No box around it. The one
+    who wrote the confession answers on the same paper it stands on.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_row_ripple"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/margin_screen"
+    android:paddingTop="10dp"
+    android:paddingEnd="@dimen/space_sm"
+    android:paddingBottom="12dp">
+
+    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+        android:id="@+id/avatar"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="2dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="28dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/alias"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_weight="0"
+                    android:ellipsize="end"
+                    android:gravity="center_vertical"
+                    android:maxWidth="180dp"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Section"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    tools:text="rainy_ishq" />
+
+                <TextView
+                    android:id="@+id/time"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    tools:text="34 min" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/more"
+                style="@style/Widget.Confess.IconButton"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:layout_marginVertical="-8dp"
+                android:contentDescription="@string/action_more"
+                android:minWidth="44dp"
+                android:minHeight="44dp"
+                app:icon="@drawable/ic_more"
+                app:iconSize="@dimen/icon_size_sm"
+                app:iconTint="@color/text_muted" />
+        </LinearLayout>
+
+        <!-- Only the writer's own answers have paper behind them (set in code) -->
+        <LinearLayout
+            android:id="@+id/words"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_12"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/authorTag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="2dp"
+                android:text="@string/answer_writer"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/amber_ink"
+                android:textFontWeight="600"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Confess.Body"
+                android:textColor="@color/text_primary"
+                android:textIsSelectable="true"
+                app:lineHeight="24sp"
+                tools:text="intermission ke baad interval ka samosa bhi zaroori hai fir toh" />
+
+            <!-- A GIF (GIPHY), with or without words -->
+            <in.mohammad.ramiz.confess.ui.components.AspectImageView
+                android:id="@+id/gif"
+                android:layout_width="200dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@color/surface_high"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Confess.Gif" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

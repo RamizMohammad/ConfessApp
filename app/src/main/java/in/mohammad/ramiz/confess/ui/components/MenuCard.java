@@ -11,6 +11,7 @@ import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StyleRes;
@@ -50,12 +51,18 @@ public final class MenuCard {
     /** @param on the current one of several: amber, with a tick */
     @NonNull
     public MenuCard row(@DrawableRes int icon, @NonNull CharSequence label, boolean danger, boolean on, @NonNull Runnable run) {
+        return row(icon, 0, label, danger, on, run);
+    }
+
+    /** @param tint a colour of its own for the picture (a mood); 0 = the words' */
+    @NonNull
+    public MenuCard row(@DrawableRes int icon, @ColorInt int tint, @NonNull CharSequence label, boolean danger, boolean on, @NonNull Runnable run) {
         if (danger && !lined && b.rows.getChildCount() > 0) line();
         ItemPopupRowBinding r = ItemPopupRowBinding.inflate(LayoutInflater.from(ctx), b.rows, false);
         ColorStateList c = ColorStateList.valueOf(ContextCompat.getColor(ctx,
                 danger ? R.color.brick_text : on ? R.color.amber : R.color.text_primary));
         r.icon.setImageResource(icon);
-        r.icon.setImageTintList(c);
+        r.icon.setImageTintList(tint == 0 ? c : ColorStateList.valueOf(tint));
         r.label.setText(label);
         r.label.setTextColor(c);
         if (on) {

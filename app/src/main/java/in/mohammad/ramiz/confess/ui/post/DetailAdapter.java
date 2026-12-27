@@ -8,7 +8,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.ColorUtils;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -23,20 +23,22 @@ import in.mohammad.ramiz.confess.core.Formats;
 import in.mohammad.ramiz.confess.data.model.Comment;
 import in.mohammad.ramiz.confess.data.model.Letters;
 import in.mohammad.ramiz.confess.data.model.Post;
+import in.mohammad.ramiz.confess.databinding.ItemAnswerBinding;
 import in.mohammad.ramiz.confess.databinding.ItemConfessionCardBinding;
 import in.mohammad.ramiz.confess.databinding.ItemDetailLineBinding;
 import in.mohammad.ramiz.confess.databinding.ItemNextBinding;
-import in.mohammad.ramiz.confess.databinding.ItemResponseBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponsesFooterBinding;
 import in.mohammad.ramiz.confess.databinding.ItemResponsesHeaderBinding;
-import in.mohammad.ramiz.confess.ui.components.Aura;
 import in.mohammad.ramiz.confess.ui.components.PaperTone;
+import in.mohammad.ramiz.confess.ui.dm.DmUi;
+import in.mohammad.ramiz.confess.ui.dm.WhisperAnimator;
 import in.mohammad.ramiz.confess.ui.feed.CardText;
 import in.mohammad.ramiz.confess.ui.feed.PostCardBinder;
 
 /**
  * The letter (paper card), a number to call when its writer seems to be in danger, what happened next, the me-toos,
- * "RESPONSES (n)", the response cards, and a footer.
+ * how many responses there are, the responses (a face and words, no boxes; the confession's writer answers on paper),
+ * and a footer.
  */
 public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.ViewHolder> {
 
@@ -115,7 +117,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
                 rows.add(new Row(T_ECHOES, s.post, null, s.post.echoCount, null, !may, false));
                 for (Comment c : s.echoes) rows.add(new Row(T_ECHO, null, c, 0, null, false, vm.canDelete(c)));
             }
-            rows.add(new Row(T_HEADER, null, null, s.post.commentCount, null, false, false));
+            if (s.post.commentCount > 0 || !s.comments.isEmpty()) rows.add(new Row(T_HEADER, null, null, Math.max(s.post.commentCount, s.comments.size()), null, false, false));
             for (Comment c : s.comments) rows.add(new Row(T_RESPONSE, null, c, 0, null, false, vm.canDelete(c)));
             rows.add(new Row(T_FOOTER, null, null, s.comments.size(), s.footer, !s.post.commentsEnabled, false));
         }
@@ -128,7 +130,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         return -1;
     }
 
-    /** Position of the "RESPONSES" header. */
+    /** Position of the line over the responses; -1 while there are none. */
     public int headerPosition() {
         for (int i = 0; i < getItemCount(); i++) if (getItem(i).type == T_HEADER) return i;
         return -1;
@@ -152,7 +154,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
             case T_ADD_NEXT:
             case T_ECHOES: return new Holder<>(ItemDetailLineBinding.inflate(inf, parent, false));
             case T_ECHO:
-            case T_RESPONSE: return new Holder<>(ItemResponseBinding.inflate(inf, parent, false));
+            case T_RESPONSE: return new AnswerHolder(ItemAnswerBinding.inflate(inf, parent, false));
             default: return new Holder<>(ItemResponsesFooterBinding.inflate(inf, parent, false));
         }
     }
@@ -165,13 +167,14 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
             PostCardBinder.bindDetail((ItemConfessionCardBinding) b, row.post, listener);
         } else if (row.type == T_HEADER) {
             ItemResponsesHeaderBinding h = (ItemResponsesHeaderBinding) b;
-            h.title.setText(h.getRoot().getContext().getString(R.string.detail_responses_header, Formats.count(row.count)));
+            h.title.setText(h.getRoot().getResources().getQuantityString(R.plurals.detail_responses, row.count, Formats.count(row.count)));
+            h.order.setVisibility(row.count > 1 ? View.VISIBLE : View.GONE);
         } else if (row.type == T_NEXT && row.update != null && row.post != null) {
             bindNext((ItemNextBinding) b, row.post, row.update, row.deletable);
         } else if (row.type == T_CARE || row.type == T_VOICE || row.type == T_ADD_NEXT || row.type == T_ECHOES) {
             bindLine((ItemDetailLineBinding) b, row);
         } else if ((row.type == T_RESPONSE || row.type == T_ECHO) && row.comment != null) {
-            bindResponse((ItemResponseBinding) b, row.comment, row.deletable);
+            bindResponse((AnswerHolder) holder, row.comment);
         } else if (row.type == T_FOOTER) {
             bindFooter((ItemResponsesFooterBinding) b, row);
         }
@@ -245,28 +248,54 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         b.lineAction.setVisibility(row.type == T_ECHOES && row.closed ? View.GONE : View.VISIBLE);
     }
 
-    private void bindResponse(ItemResponseBinding b, Comment c, boolean deletable) {
+    private void bindResponse(@NonNull AnswerHolder h, @NonNull Comment c) {
+        ItemAnswerBinding b = h.b;
+        h.c = c;
+        Context ctx = b.getRoot().getContext();
         String alias = c.author != null && c.author.alias != null ? c.author.alias : "";
-        String avatar = c.author != null ? c.author.avatar : null;
-        b.avatar.setAvatar(avatar);
+        b.avatar.setAvatar(c.author != null ? c.author.avatar : null);
         b.avatar.setStoryAlias(alias);
-        b.alias.setText("@" + alias);
-        b.authorTag.setVisibility(c.isPostAuthor ? View.VISIBLE : View.GONE);
-        String when = Formats.relative(c.createdAt);
-        b.time.setText(c.isMine ? when + " · " + b.getRoot().getContext().getString(R.string.feed_you) : when);
-        boolean words = c.text != null && !c.text.trim().isEmpty();
+        b.alias.setText(alias);
+        String when = DmUi.when(ctx, Formats.millis(c.createdAt));
+        b.time.setText(c.isMine ? ctx.getString(R.string.answer_mine, when) : when);
         b.text.setText(c.text);
+        boolean words = c.text != null && !c.text.trim().isEmpty(), gif = c.gif != null && c.gif.id != null;
         b.text.setVisibility(words ? View.VISIBLE : View.GONE);
-        boolean gif = c.gif != null && c.gif.id != null;
         b.gif.setVisibility(gif ? View.VISIBLE : View.GONE);
         in.mohammad.ramiz.confess.ui.gif.GifViews.show(b.gif, gif ? c.gif : null, true);
-        b.stripe.setBackgroundColor(ColorUtils.setAlphaComponent(Aura.resolve(avatar).glow, 0xCC));
+        // Whoever wrote the confession goes on writing on its paper
+        boolean paper = c.isPostAuthor;
+        float dp = ctx.getResources().getDisplayMetrics().density;
+        b.words.setBackgroundResource(paper ? R.drawable.bg_answer_paper : 0);
+        b.words.setBackgroundTintList(paper ? ColorStateList.valueOf(PaperTone.paper(ctx)) : null);
+        int side = paper ? Math.round(16 * dp) : 0;
+        b.words.setPadding(side, paper ? Math.round(10 * dp) : 0, side, paper ? Math.round(13 * dp) : 0);
+        ((ViewGroup.MarginLayoutParams) b.words.getLayoutParams()).topMargin = paper ? Math.round(5 * dp) : 0;
+        b.authorTag.setVisibility(paper ? View.VISIBLE : View.GONE);
+        b.authorTag.setTextColor(PaperTone.meta(ctx));
+        b.text.setTextColor(paper ? PaperTone.ink(ctx) : ContextCompat.getColor(ctx, R.color.text_primary));
         b.avatar.setOnClickListener(v -> listener.onResponseAuthor(c));
         b.alias.setOnClickListener(v -> listener.onResponseAuthor(c));
         // Everyone gets the menu: delete (mine / on my confession), report and block (anyone else's).
-        b.more.setVisibility(View.VISIBLE);
         b.more.setOnClickListener(v -> listener.onResponseMore(c, v));
-        b.card.setOnLongClickListener(v -> { listener.onResponseMore(c, b.more); return true; });
+        b.row.setOnLongClickListener(v -> {
+            listener.onResponseMore(c, b.more);
+            return true;
+        });
+    }
+
+    /** One answer. Mine opens in its place the moment it's sent; the others just make room. */
+    static final class AnswerHolder extends Holder<ItemAnswerBinding> implements WhisperAnimator.Comes {
+        @Nullable Comment c;
+
+        AnswerHolder(ItemAnswerBinding b) {
+            super(b);
+        }
+
+        @Override
+        public int comes() {
+            return c != null && c.isMine && Math.abs(System.currentTimeMillis() - Formats.millis(c.createdAt)) < 60_000 ? FROM_FLAME : USUAL;
+        }
     }
 
     private void bindFooter(ItemResponsesFooterBinding b, Row row) {
@@ -277,20 +306,16 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         b.retry.setOnClickListener(v -> listener.onRetryMore());
         if (f != PostDetailViewModel.Footer.END) return;
 
-        if (row.closed) {
-            b.endTitle.setText(row.count == 0 ? R.string.responses_empty_title : R.string.responses_kindness);
-            b.endBody.setText(R.string.responses_closed_end);
-        } else if (row.count == 0) {
-            b.endTitle.setText(R.string.responses_empty_title);
-            b.endBody.setText(R.string.responses_empty_body);
-        } else {
-            b.endTitle.setText(R.string.responses_kindness);
-            b.endBody.setText("");
-        }
+        boolean none = row.count == 0;
+        b.endLetty.setVisibility(none ? View.VISIBLE : View.GONE);
+        if (none) b.endLetty.setImageResource(row.closed ? R.drawable.letty_pose_shush : R.drawable.letty_pose_hug);
+        b.endTitle.setVisibility(none && !row.closed ? View.VISIBLE : View.GONE);
+        b.endTitle.setText(R.string.responses_empty_title);
+        b.endBody.setText(row.closed ? R.string.responses_closed_end : none ? R.string.responses_empty_body : R.string.responses_kindness);
         b.endBody.setVisibility(b.endBody.getText().length() == 0 ? View.GONE : View.VISIBLE);
     }
 
-    static final class Holder<B extends androidx.viewbinding.ViewBinding> extends RecyclerView.ViewHolder {
+    static class Holder<B extends androidx.viewbinding.ViewBinding> extends RecyclerView.ViewHolder {
         final B b;
 
         Holder(B b) {

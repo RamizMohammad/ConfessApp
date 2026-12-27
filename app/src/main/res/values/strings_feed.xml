@@ -108,4 +108,10 @@
     <string name="menu_copy">Copy the words</string>
     <string name="menu_score">Sensitivity %1$d of 100</string>
     <string name="cd_card_more">More for this confession</string>
+    <!-- Home: read one mood -->
+    <string name="feed_mood_all">Every mood</string>
+    <string name="feed_mood_cd">Pick a mood to read</string>
+    <string name="feed_mood_cd_on">Only %1$s. Change</string>
+    <string name="feed_mood_none">Nothing under “%1$s” yet</string>
+    <string name="feed_mood_none_body">Say the first one, or look at every mood.</string>
 </resources>

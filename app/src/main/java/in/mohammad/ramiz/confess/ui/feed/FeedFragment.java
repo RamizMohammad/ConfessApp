@@ -49,9 +49,12 @@ import in.mohammad.ramiz.confess.ui.stories.StoryTrayCache;
  *    (LampRow, StoryTrayAdapter): lit when there's something new; or simply in a row (StoryLook)
  *  - Everyone / Following are two tabs under them; while the page scrolls they get small and end up
  *    in the bar, beside Letty. Each keeps its own list and scroll position
+ *  - the round button at their end picks one mood to read (vent, advice, …); it wears that mood's colour
  *  - paper cards, words first: tap → confession, heart → felt (optimistic), the small arrow or holding
  *    the card → everything else (PostMenu)
  *  - newer ones wait behind "2 new": an envelope brings the note from a lit window
+ *  - right after letting go: "Your words are out there now" stands under the tabs with the time left to
+ *    take them back, and goes when it has run out ({@link #showOut})
  *  - pull down: the wire gives, and the lamps swing while it loads; shimmer on first load; "That's
  *    everything new" where last time began
  *  - bursts (one writer's confessions close together) come from the server as one card — a
@@ -159,10 +162,18 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         b.title.setOnClickListener(aside);
         b.everyone.setOnClickListener(v -> selectScope(PostRepository.SCOPE_ALL));
         b.following.setOnClickListener(v -> selectScope(PostRepository.SCOPE_FOLLOWING));
-        // Large letters, but both names always fit beside each other
-        float letters = Math.min(b.everyone.getTextSize(), 29 * getResources().getDisplayMetrics().density);
+        // Large letters, but both names always fit beside each other, and the mood button beside them
+        float unit = getResources().getDisplayMetrics().density;
+        float letters = Math.min(b.everyone.getTextSize(), 29 * unit);
+        android.text.TextPaint pen = new android.text.TextPaint(b.everyone.getPaint());
+        pen.setTextSize(letters);
+        float names = pen.measureText(getString(R.string.scope_everyone)) + pen.measureText(getString(R.string.scope_following));
+        letters *= Math.min(1f, (getResources().getDisplayMetrics().widthPixels - (12 + 32 + 4 + 58) * unit) / names);
         b.everyone.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, letters);
         b.following.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, letters);
+        b.mood.setOnClickListener(v -> askMood());
+        mood = vm.mood();
+        showMood();
         b.news.setOnClickListener(v -> takeNews());
         b.bell.setOnClickListener(v -> Nav.notifications(requireContext()));
         b.search.setOnClickListener(v -> Nav.search(requireContext()));
@@ -205,7 +216,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
         showSortTabs();
         adapter.setScope(scope);
-        adapter.setSeen(seenLastTime(key()));
+        adapter.setSeen(mood == null ? seenLastTime(key()) : 0);
         vm.setBursts(Bursts.mode(requireContext()) != Bursts.SEPARATE);
         vm.state(key()).observe(getViewLifecycleOwner(), stateObserver);
         vm.start(key());
@@ -318,6 +329,8 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         b.title.setAlpha(word);
         b.title.setVisibility(word > 0f ? View.VISIBLE : View.INVISIBLE);     // under it are the tabs, and they need the finger
         b.shade.setAlpha(part(y - range * .62f, range * .28f));
+        b.mood.setAlpha(word);                                   // in the bar its place belongs to search and the bell
+        b.mood.setVisibility(word > 0f ? View.VISIBLE : View.INVISIBLE);
 
         // The two tabs end in the bar by themselves; on the last third they get small and make room for Letty
         float in = 1f - part(left, range * .33f), size = 1f - .3f * in;
@@ -334,9 +347,9 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         b.scene.setScaleY(b.scene.getScaleX());
         b.scene.setAlpha((1f - part(y - range * .28f, range * .72f)) * light);
 
-        // The note stands beside the tabs, and stays under the bar once they are in it
-        float home = b.appBar.getBottom() + pulled - 46 * dp;
-        b.news.setTranslationY(Math.max(home, barBottom + 6 * dp));
+        // The note stands under the tabs, and under the bar once they are in it
+        float home = b.appBar.getBottom() + pulled + (outShown ? OUT_ROOM * dp : 0f);
+        b.news.setTranslationY(Math.max(home, barBottom) + 6 * dp);
     }
 
     private static float part(float of, float all) {
@@ -390,6 +403,137 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         if (v == null) return;
         v.setAlpha(from);
         v.animate().alpha(1f).setStartDelay(200 + 80L * place).setDuration(420).start();
+    }
+
+    // ── One mood ─────────────────────────────────────────────────────────────
+
+    /** Which confessions Home shows: one of {@link Moods#KEYS}, or null for every one. Back to every one when the app starts again. */
+    @Nullable private String mood;
+
+    private void askMood() {
+        in.mohammad.ramiz.confess.ui.components.MenuCard m = new in.mohammad.ramiz.confess.ui.components.MenuCard(requireContext());
+        m.row(R.drawable.ic_smile, getString(R.string.feed_mood_all), false, mood == null, () -> pickMood(null));
+        for (String key : Moods.KEYS) {
+            m.row(in.mohammad.ramiz.confess.ui.compose.MoodRow.sign(key),
+                    in.mohammad.ramiz.confess.ui.components.MoodColors.moodText(requireContext(), key),
+                    getString(Moods.label(key)), false, key.equals(mood), () -> pickMood(key));
+        }
+        m.show(b.mood, false);
+    }
+
+    private void pickMood(@Nullable String key) {
+        if (b == null || java.util.Objects.equals(key, mood)) return;
+        rememberNewest();
+        mood = key;
+        showMood();
+        if (key != null && Motion.enabled()) {
+            b.mood.setScaleX(.8f);
+            b.mood.setScaleY(.8f);
+            b.mood.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(Motion.SPRING).start();
+        }
+        scrollBySort.clear();
+        shown = null;
+        listEntered = false;
+        showNews(0);
+        adapter.setSeen(key == null ? seenLastTime(key()) : 0);
+        if (!told.isEmpty()) showGroups(told);
+        vm.setMood(key);
+        b.list.stopScroll();
+        b.list.scrollToPosition(0);
+    }
+
+    /** The button: a quiet smile, or the picked mood in its colour. */
+    private void showMood() {
+        int colour = in.mohammad.ramiz.confess.ui.components.MoodColors.mood(requireContext(), mood);
+        b.mood.setImageResource(mood == null ? R.drawable.ic_smile : in.mohammad.ramiz.confess.ui.compose.MoodRow.sign(mood));
+        b.mood.setBackgroundTintList(android.content.res.ColorStateList.valueOf(mood == null ? 0x9E181118 : colour | 0xFF000000));
+        b.mood.setContentDescription(mood == null ? getString(R.string.feed_mood_cd)
+                : getString(R.string.feed_mood_cd_on, getString(Moods.label(mood))));
+    }
+
+    // ── Just let go: the time to take it back ────────────────────────────────
+
+    /** What the line under the tabs takes from the confessions while it's there (dp). */
+    private static final int OUT_ROOM = 64;
+    private boolean outShown;
+    @Nullable private android.animation.Animator outMove;
+    private final Runnable ranOut = this::closeOut;
+
+    /** "Your words are out there now", with a ring that runs down. False: this page isn't there to show it. */
+    public boolean showOut(int ms, @NonNull Runnable takeBack) {
+        if (b == null) return false;
+        b.getRoot().removeCallbacks(ranOut);
+        stopOutMove();
+        outShown = true;
+        b.outRing.setImageDrawable(Note.ring(requireContext(), ms));
+        b.outBack.setOnClickListener(v -> {
+            Haptics.tick(requireContext());
+            closeOut();
+            takeBack.run();
+        });
+        int room = Math.round(OUT_ROOM * getResources().getDisplayMetrics().density);
+        b.list.setPadding(b.list.getPaddingLeft(), room, b.list.getPaddingRight(), b.list.getPaddingBottom());
+        b.list.scrollToPosition(0);
+        b.out.animate().cancel();
+        b.out.setVisibility(View.VISIBLE);
+        if (Motion.enabled()) {
+            b.out.setAlpha(0f);
+            b.out.setTranslationY(-room / 4f);
+            b.out.animate().alpha(1f).translationY(0f).setStartDelay(160).setDuration(320).setInterpolator(Motion.ARRIVE).start();
+            moveList(-room, 0f, 380, Motion.ARRIVE, null);
+        } else {
+            b.out.setAlpha(1f);
+            b.out.setTranslationY(0f);
+            b.list.setTranslationY(0f);
+        }
+        onMove();
+        b.getRoot().postDelayed(ranOut, ms);
+        return true;
+    }
+
+    /** The time ran out, or they were taken back: the confessions move up into its place. */
+    private void closeOut() {
+        if (b == null || !outShown) return;
+        b.getRoot().removeCallbacks(ranOut);
+        stopOutMove();
+        outShown = false;
+        int room = b.list.getPaddingTop();
+        View line = b.out;
+        line.animate().cancel();
+        line.animate().alpha(0f).translationY(-room / 4f).setStartDelay(0).setDuration(Motion.enabled() ? 200 : 0)
+                .withEndAction(() -> line.setVisibility(View.GONE)).start();
+        if (Motion.enabled() && !b.list.canScrollVertically(-1)) moveList(b.list.getTranslationY(), -room, 300, Motion.BACK, this::giveRoomBack);
+        else giveRoomBack();
+        onMove();
+    }
+
+    /** The list starts right under the tabs again; nothing moves, it already stands there. */
+    private void giveRoomBack() {
+        if (b == null) return;
+        View list = b.list;
+        list.setPadding(list.getPaddingLeft(), 0, list.getPaddingRight(), list.getPaddingBottom());
+        androidx.core.view.OneShotPreDrawListener.add(list, () -> list.setTranslationY(0f));
+    }
+
+    private void moveList(float from, float to, long ms, @NonNull android.view.animation.Interpolator how, @Nullable Runnable end) {
+        b.list.setTranslationY(from);
+        android.animation.ObjectAnimator a = android.animation.ObjectAnimator.ofFloat(b.list, View.TRANSLATION_Y, from, to);
+        a.setDuration(ms);
+        a.setInterpolator(how);
+        if (end != null) {
+            a.addListener(new android.animation.AnimatorListenerAdapter() {
+                @Override public void onAnimationEnd(@NonNull android.animation.Animator x) { end.run(); }
+            });
+        }
+        outMove = a;
+        a.start();
+    }
+
+    private void stopOutMove() {
+        if (outMove == null) return;
+        outMove.removeAllListeners();
+        outMove.cancel();
+        outMove = null;
     }
 
     // ── "2 new" ──────────────────────────────────────────────────────────────
@@ -492,6 +636,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
 
     /** Leaving Home: the newest one on the list is where "That's everything new" goes next time. */
     private void rememberNewest() {
+        if (mood != null) return;                                // the newest of one mood says nothing about the others
         if (shown == null || shown.screen != FeedState.Screen.CONTENT || shown.posts.isEmpty() || shown.savedAt > 0) return;
         long at = in.mohammad.ramiz.confess.core.Formats.millis(shown.posts.get(0).createdAt);
         if (at > seenLastTime(key())) {
@@ -561,7 +706,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         sort = nextSort;
         scope = nextScope;
         adapter.setScope(nextScope);
-        adapter.setSeen(seenLastTime(key()));
+        adapter.setSeen(mood == null ? seenLastTime(key()) : 0);
         shown = null;
         listEntered = false;
         side = PostRepository.SCOPE_FOLLOWING.equals(nextScope) ? 1 : -1;
@@ -624,8 +769,14 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         });
     }
 
+    /** What the feed was told about, whatever mood is picked. */
+    private java.util.List<in.mohammad.ramiz.confess.data.model.Groups.Card> told = new java.util.ArrayList<>();
+
     private void showGroups(@NonNull java.util.List<in.mohammad.ramiz.confess.data.model.Groups.Card> groups) {
-        adapter.setTold(groups, new in.mohammad.ramiz.confess.ui.groups.GroupCards.Listener() {
+        told = groups;
+        java.util.List<in.mohammad.ramiz.confess.data.model.Groups.Card> fits = new java.util.ArrayList<>(groups);
+        if (mood != null) fits.removeIf(g -> !mood.equals(g.mood));
+        adapter.setTold(fits, new in.mohammad.ramiz.confess.ui.groups.GroupCards.Listener() {
             @Override
             public void comeIn(@NonNull in.mohammad.ramiz.confess.data.model.Groups.Card g) {
                 groupsAt = -60_001;                                // as it is now when they come back
@@ -779,6 +930,15 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     private void showEmpty() {
         boolean latest = PostRepository.SORT_LATEST.equals(sort);
         b.state.setVisibility(View.VISIBLE);
+        if (mood != null) {
+            b.stateIcon.setImageResource(R.drawable.letty_pose_peek);
+            b.stateTitle.setText(getString(R.string.feed_mood_none, getString(Moods.label(mood))));
+            b.stateBody.setText(R.string.feed_mood_none_body);
+            b.stateAction.setText(R.string.feed_mood_all);
+            b.stateAction.setIconResource(R.drawable.ic_smile);
+            b.stateAction.setOnClickListener(v -> pickMood(null));
+            return;
+        }
         if (PostRepository.SCOPE_FOLLOWING.equals(scope)) {
             Me me = SessionManager.get().cachedMe();
             boolean followsNobody = me == null || me.following == 0;
@@ -821,6 +981,7 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
     /** Just released from the composer: show Latest from the top (the new one is first). */
     public void showNewConfession(@Nullable String postId) {
         if (b == null) return;
+        pickMood(null);                              // it may have another mood than the picked one
         if (!PostRepository.SORT_LATEST.equals(sort) || !PostRepository.SCOPE_ALL.equals(scope)) {
             scrollBySort.remove(PostRepository.SORT_LATEST);
             switchTo(PostRepository.SORT_LATEST, PostRepository.SCOPE_ALL);
@@ -928,6 +1089,9 @@ public class FeedFragment extends Fragment implements PostCardBinder.Listener {
         storyAdapter = null;
         if (flight != null) flight.cancel();
         flight = null;
+        b.getRoot().removeCallbacks(ranOut);
+        stopOutMove();
+        outShown = false;
         newsShown = 0;
         asking = false;
         barBottom = 0;

@@ -98,8 +98,9 @@ public final class MoodRow extends LinearLayout {
         for (ItemMoodBinding b : items) if (b != null) b.mood.setEnabled(on);
     }
 
+    /** The picture of a mood, here and on Home. */
     @DrawableRes
-    static int sign(@NonNull String key) {
+    public static int sign(@NonNull String key) {
         switch (key) {
             case "advice": return R.drawable.ic_mood_advice;
             case "listen": return R.drawable.ic_mood_listen;

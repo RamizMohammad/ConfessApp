@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    S9 · A confession and its responses. Old: PostDetails + comment list.
-    Paper letter → RESPONSES (n) → dark response cards → kindness line,
-    with a sticky "Respond with kindness…" bar (or a "closed" bar).
+    A confession and its responses. The paper card, how many responses, a face and words for each, and the box to answer
+    in (or that it's closed). The bar stays empty until the card has gone up; then it says whose confession this is and
+    has the menu that was on the card.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -13,7 +13,6 @@
     android:background="@drawable/bg_page_quiet"
     android:orientation="vertical">
 
-    <!-- Top bar: back · ✉ LETTER · report/delete (share is off for now) -->
     <FrameLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -30,50 +29,67 @@
             android:contentDescription="@string/action_back"
             app:icon="@drawable/ic_arrow_left" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:drawableStart="@drawable/ic_mail_open"
-            android:drawablePadding="8dp"
-            android:drawableTint="@color/amber"
-            android:gravity="center_vertical"
-            android:text="@string/detail_title"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_secondary" />
-
+        <!-- Comes in once the card has gone up; a tap goes back to it -->
         <LinearLayout
+            android:id="@+id/whose"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginHorizontal="52dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="invisible">
+
+            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                android:id="@+id/whoseFace"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/whoseName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Section"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    app:lineHeight="20sp"
+                    tools:text="filmy_sid" />
+
+                <TextView
+                    android:id="@+id/whoseWords"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textColor="@color/text_secondary"
+                    app:lineHeight="18sp"
+                    tools:text="one twenty four pm on a sunday" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/more"
+            style="@style/Widget.Confess.IconButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/share"
-                style="@style/Widget.Confess.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/cd_share"
-                android:enabled="false"
-                android:visibility="gone"
-                app:icon="@drawable/ic_share" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/more"
-                style="@style/Widget.Confess.IconButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/cd_card_more"
-                android:enabled="false"
-                app:icon="@drawable/ic_more"
-                app:iconSize="22dp" />
-        </LinearLayout>
+            android:contentDescription="@string/cd_card_more"
+            android:enabled="false"
+            android:visibility="invisible"
+            app:icon="@drawable/ic_more"
+            app:iconSize="22dp" />
     </FrameLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/hairline"
-        android:background="@color/hairline" />
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -85,8 +101,10 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:fadingEdgeLength="22dp"
             android:overScrollMode="never"
-            android:paddingTop="@dimen/space_md"
+            android:paddingTop="@dimen/space_xs"
+            android:requiresFadingEdge="vertical"
             android:visibility="invisible" />
 
         <!-- First load -->
@@ -103,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="@dimen/space_md">
+                android:paddingTop="@dimen/space_xs">
 
                 <include layout="@layout/item_feed_skeleton" />
 
@@ -169,7 +187,6 @@
         android:id="@+id/bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_bottom_bar"
         android:orientation="vertical"
         android:visibility="gone"
         tools:visibility="visible">
@@ -226,7 +243,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:layout_marginTop="@dimen/space_sm"
-            android:layout_marginEnd="76dp"
+            android:layout_marginEnd="84dp"
             android:textAppearance="@style/TextAppearance.Confess.MetaSmall"
             android:textColor="@color/text_muted"
             android:visibility="gone"
@@ -238,7 +255,7 @@
             android:id="@+id/gifAttach"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="62dp"
+            android:layout_marginStart="@dimen/space_lg"
             android:layout_marginTop="@dimen/space_sm"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -277,67 +294,73 @@
             android:layout_height="wrap_content"
             android:gravity="bottom"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/space_md"
-            android:paddingVertical="@dimen/space_12">
-
-            <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
-                android:id="@+id/myAvatar"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginBottom="4dp" />
+            android:paddingHorizontal="@dimen/space_12"
+            android:paddingTop="@dimen/space_sm"
+            android:paddingBottom="@dimen/space_12">
 
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="10dp"
+                android:layout_marginEnd="@dimen/space_sm"
                 android:layout_weight="1">
 
                 <EditText
                     android:id="@+id/input"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_input_pill"
+                    android:background="@drawable/bg_whisper_box"
                     android:hint="@string/response_hint"
                     android:importantForAutofill="no"
                     android:inputType="textMultiLine|textCapSentences"
                     android:maxLines="5"
-                    android:minHeight="44dp"
-                    android:paddingStart="18dp"
-                    android:paddingTop="10dp"
-                    android:paddingEnd="46dp"
-                    android:paddingBottom="10dp"
+                    android:minHeight="52dp"
+                    android:paddingStart="54dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="50dp"
+                    android:paddingBottom="12dp"
                     android:textAppearance="@style/TextAppearance.Confess.Body"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_muted"
                     android:textCursorDrawable="@drawable/cursor_amber" />
 
-                <!-- GIF (GIPHY) at the end of the bar -->
+                <!-- As whom I answer -->
+                <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+                    android:id="@+id/myAvatar"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:layout_gravity="start|bottom"
+                    android:layout_marginStart="9dp"
+                    android:layout_marginBottom="9dp"
+                    android:importantForAccessibility="no" />
+
+                <!-- GIF (GIPHY) -->
                 <ImageButton
                     android:id="@+id/gifButton"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target"
                     android:layout_gravity="end|bottom"
-                    android:layout_marginEnd="4dp"
+                    android:layout_marginEnd="2dp"
                     android:layout_marginBottom="2dp"
-                    android:background="@null"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/cd_pick_gif"
                     android:src="@drawable/ic_gif"
                     app:tint="@color/text_secondary" />
             </FrameLayout>
 
             <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp">
+                android:layout_width="52dp"
+                android:layout_height="52dp">
 
                 <ImageButton
                     android:id="@+id/send"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
                     android:background="@drawable/bg_send_button"
                     android:contentDescription="@string/cd_send_response"
                     android:enabled="false"
                     android:src="@drawable/ic_arrow_up"
-                    app:tint="@color/paper_ink" />
+                    android:stateListAnimator="@animator/press_scale"
+                    app:tint="@color/whisper_send" />
 
                 <com.google.android.material.progressindicator.CircularProgressIndicator
                     android:id="@+id/sending"
@@ -347,7 +370,7 @@
                     android:layout_gravity="center"
                     android:indeterminate="true"
                     android:visibility="gone"
-                    app:indicatorColor="@color/paper_ink"
+                    app:indicatorColor="@color/amber"
                     app:indicatorSize="20dp" />
             </FrameLayout>
         </LinearLayout>
@@ -356,14 +379,21 @@
             android:id="@+id/closedBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:drawableStart="@drawable/ic_lock_small"
-            android:drawablePadding="10dp"
-            android:drawableTint="@color/text_muted"
-            android:gravity="center"
-            android:padding="@dimen/space_md"
+            android:layout_marginHorizontal="@dimen/space_md"
+            android:layout_marginTop="@dimen/space_sm"
+            android:layout_marginBottom="@dimen/space_md"
+            android:background="@drawable/bg_plate"
+            android:drawableStart="@drawable/ic_lock"
+            android:drawablePadding="14dp"
+            android:drawableTint="@color/text_secondary"
+            android:gravity="center_vertical"
+            android:minHeight="56dp"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="@dimen/space_12"
             android:text="@string/responses_closed_bar"
-            android:textAppearance="@style/TextAppearance.Confess.Meta"
-            android:textColor="@color/text_secondary"
+            android:textAppearance="@style/TextAppearance.Confess.BodyMedium"
+            android:textColor="@color/text_soft"
+            android:textSize="15sp"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
