@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your Journey: "Week 2" over the valley. The one that's shown is lighter and a little bigger (JourneyActivity). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:gravity="center"
+    android:maxLines="1"
+    android:shadowColor="#BF0A060A"
+    android:shadowDy="2"
+    android:shadowRadius="10"
+    android:textAppearance="@style/TextAppearance.Confess.Section"
+    android:textColor="#BFAEB2"
+    android:textFontWeight="700"
+    android:textSize="17sp"
+    tools:text="Week 2" />

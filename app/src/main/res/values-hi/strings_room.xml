@@ -257,6 +257,59 @@
     <string name="room_pic_gender_none">नहीं बताया</string>
     <string name="room_pic_save">सेव करें</string>
 
+    <!-- Close friends: photos on a string (FriendsPage) -->
+    <string name="room_f_say">करीबी दोस्तों की स्टोरी सिर्फ़ इन्हीं तक जाती है। किसी को नहीं बताया जाता कि वे यहाँ हैं।</string>
+    <string name="room_f_find">किसी को भी खोजें</string>
+    <string name="room_f_clear">खोज मिटाएँ</string>
+    <string name="room_f_none">अभी कोई नहीं। जिन पर भरोसा है, उन्हें जोड़ें।</string>
+    <string name="room_f_follow">जिन्हें आप फ़ॉलो करते हैं</string>
+    <string name="room_f_found">ये मिले</string>
+    <string name="room_f_no_match">इस नाम का कोई नहीं मिला</string>
+    <string name="room_f_follow_none">जब आप लोगों को फ़ॉलो करेंगे, वे यहाँ दिखेंगे।</string>
+    <string name="room_f_on">करीबी दोस्त</string>
+    <string name="room_f_off">करीबी दोस्त नहीं</string>
+    <string name="room_f_add">जोड़ें</string>
+    <string name="room_f_remove">हटाएँ</string>
+
+    <!-- Blocked people: the sign on the door (BlockedPage, DoorSign) -->
+    <string name="room_x_say">आप एक दूसरे के कन्फ़ेशन, जवाब और स्टोरी नहीं देखते। उन्हें बताया नहीं जाता।</string>
+    <string name="room_x_none">कोई ब्लॉक नहीं है</string>
+    <string name="room_x_none_sub">कोई परेशान करे तो उनका पेज या उनके कन्फ़ेशन का तीर खोलें और ब्लॉक चुनें।</string>
+    <string name="room_x_unblock_cd">%1$s को अनब्लॉक करें</string>
+    <string name="room_x_more">%1$d+</string>
+    <plurals name="room_x_outside">
+        <item quantity="one">बाहर है</item>
+        <item quantity="other">बाहर हैं</item>
+    </plurals>
+    <string name="room_x_everyone">सभी लोग</string>
+    <string name="room_x_come_in">अंदर आ सकते हैं</string>
+
+    <!-- Password: three bolts on the door (PasswordPage) -->
+    <string name="room_p_set">पासवर्ड बनाएँ</string>
+    <string name="room_p_lead">Confess को लॉक करें, ताकि इस फ़ोन पर सिर्फ़ आप इसे खोल सकें।</string>
+    <string name="room_p_current">अभी का पासवर्ड</string>
+    <string name="room_p_new">नया पासवर्ड</string>
+    <string name="room_p_first">पासवर्ड</string>
+    <string name="room_p_again">फिर से लिखें</string>
+    <string name="room_p_forgot">भूल गए?</string>
+    <string name="room_p_length">8 अक्षर</string>
+    <string name="room_p_mix">अक्षर और अंक</string>
+    <string name="room_p_symbol">एक चिह्न</string>
+    <string name="room_p_met">है</string>
+    <string name="room_p_not_met">अभी नहीं</string>
+    <string name="room_p_turn_on">लॉक चालू करें</string>
+    <string name="room_p_saving">सेव हो रहा है</string>
+    <string name="room_p_changed">बदल गया</string>
+    <string name="room_p_locked">लॉक हो गया</string>
+    <string name="room_p_done">पासवर्ड बदल गया</string>
+    <string name="room_p_done_set">पासवर्ड लॉक चालू है</string>
+    <string name="room_p_wrong">यह आपका पासवर्ड नहीं है। फिर से कोशिश करें।</string>
+    <string name="room_p_differ">ये दोनों अभी एक जैसे नहीं हैं।</string>
+    <string name="room_p_same">यह तो अभी वाला ही है। कोई और चुनें।</string>
+    <string name="room_p_show">पासवर्ड दिखाएँ</string>
+    <string name="room_p_hide">पासवर्ड छिपाएँ</string>
+    <string name="room_p_note">आठ अक्षर काफ़ी हैं। हर और कुंडी से इसे भाँपना मुश्किल होता है। यह सिर्फ़ ऐप को लॉक करता है, और भूल जाएँ तो ईमेल से नया बना सकते हैं।</string>
+
     <!-- Other words people may look for (Search settings) -->
     <string name="edit_saving">सेव हो रहा है…</string>
     <string name="edit_saved">सेव हो गया।</string>
@@ -291,4 +344,6 @@
     <string name="room_like_about">परिचय बायो पंक्ति</string>
     <string name="room_like_birthday">जन्म तारीख उम्र</string>
     <string name="room_like_phone">मोबाइल नंबर संपर्क</string>
+    <string name="room_like_friends">दोस्त स्टोरी लिस्ट</string>
+    <string name="room_like_blocked">अनब्लॉक ब्लॉक</string>
 </resources>

@@ -68,6 +68,8 @@ public class HomeScene extends View {
     private boolean dim;
     /** A picture of the evening by itself, down to its last line (a card to share): no clock, no theme, no melting. */
     private boolean still;
+    /** Only what is far away: the sky, the mountains and the forest. Another view draws the ground in front (the Journey). */
+    private boolean far;
     /** My banner's colours when this was painted (0 = the scene's own). */
     private long light;
     /** The scene's colours as they are now: sky, land, clouds, and the light of the hour. */
@@ -113,6 +115,23 @@ public class HomeScene extends View {
         mix();
         requestLayout();
         invalidate();
+    }
+
+    /** Without the field and the houses, and not melting: something else stands in front of it. */
+    public void onlyFar() {
+        far = true;
+        invalidate();
+    }
+
+    /** The forest, at this hour. */
+    public int forest() {
+        return land[4];
+    }
+
+    /** A colour of the ground in front, the way everything outside looks now: my banner's light, Super dark. */
+    public int dress(int color) {
+        int c = light == 0 ? color : hue(color, ContextCompat.getColor(getContext(), R.color.light_ember) | 0xFF000000, .7f);
+        return dim ? ColorUtils.blendARGB(c, 0xFF000000, .55f) : c;
     }
 
     /** The colours of this hour; with "Use in the whole app" everything outside takes my banner's two. */
@@ -216,11 +235,15 @@ public class HomeScene extends View {
         c.translate(0, 28);
         fill.setColor(land[4]);
         c.drawPath(outline(R.string.path_dusk_forest), fill);
-        fill.setColor(INK);
-        fill.setShader(new LinearGradient(0, 70, 0, 170, land[5], land[6], Shader.TileMode.CLAMP));
-        c.drawPath(outline(R.string.path_dusk_field), fill);
-        fill.setShader(null);
-        for (float[] h : HOUSES) house(c, h);
+        if (far) {
+            c.drawRect(0, 117, 390, 216, fill);
+        } else {
+            fill.setColor(INK);
+            fill.setShader(new LinearGradient(0, 70, 0, 170, land[5], land[6], Shader.TileMode.CLAMP));
+            c.drawPath(outline(R.string.path_dusk_field), fill);
+            fill.setShader(null);
+            for (float[] h : HOUSES) house(c, h);
+        }
         c.restore();
 
         if (dim) {
@@ -232,7 +255,7 @@ public class HomeScene extends View {
         fill.setShader(new LinearGradient(0, 0, 0, 108, 0x590F0E13, 0x000F0E13, Shader.TileMode.CLAMP));
         c.drawRect(0, -80, 390, 108, fill);
         fill.setShader(null);
-        if (still) {
+        if (still || far) {
             c.restore();
             return;
         }
@@ -244,7 +267,7 @@ public class HomeScene extends View {
     /** The sun just up, the glow where it went down, or the moon. */
     private void lightOfTheHour(@NonNull Canvas c, float round) {
         if (hour == DAY) return;
-        float x = hour == MORNING ? 82 : hour == EVENING ? 292 : 226, y = hour == MORNING ? 134 : hour == EVENING ? 186 : 68;
+        float x = hour == MORNING ? 82 : hour == EVENING ? 292 : 226, y = hour == MORNING ? far ? 176 : 134 : hour == EVENING ? 186 : 68;
         float reach = hour == MORNING ? 130 : hour == EVENING ? 150 : 80;
         fill.setColor(INK);
         fill.setShader(new RadialGradient(x, y, reach, shine, shine & 0x00FFFFFF, Shader.TileMode.CLAMP));

@@ -54,6 +54,7 @@ import in.mohammad.ramiz.confess.core.LockPrefs;
 import in.mohammad.ramiz.confess.data.api.ApiCallback;
 import in.mohammad.ramiz.confess.data.api.ApiException;
 import in.mohammad.ramiz.confess.data.model.Me;
+import in.mohammad.ramiz.confess.data.model.StoryCanvas;
 import in.mohammad.ramiz.confess.data.repo.UserRepository;
 import in.mohammad.ramiz.confess.data.theme.PageLight;
 import in.mohammad.ramiz.confess.data.theme.ThemeTokens;
@@ -66,6 +67,8 @@ import in.mohammad.ramiz.confess.ui.components.BannerView;
 import in.mohammad.ramiz.confess.ui.components.GlideToggleGroup;
 import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.components.SceneTint;
+import in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView;
+import in.mohammad.ramiz.confess.ui.stories.canvas.StoryPalette;
 import in.mohammad.ramiz.confess.ui.util.Motion;
 
 /**
@@ -79,6 +82,9 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
  * "Use in the whole app" puts the banner's colours behind every page on this phone (PageLight); the small
  * page beside it shows how. "On my page" shows the header of my page at its real size. Nothing is kept until Save, which posts
  * users/me/banner; choices that fit the original form are saved as bn1, so older apps draw them (Banner.spec()).
+ *
+ * {@link #forStory}: the same editor for the background of a story. The scene fills the screen with the story's
+ * own words on it, "Match avatar" becomes "Like my page", and nothing is sent: the story gets the choice.
  */
 public final class BannerEditor {
 
@@ -92,6 +98,8 @@ public final class BannerEditor {
 
     private final Context ctx;
     private final Me me;
+    /** The story this is for; null when it's for my page. */
+    @Nullable private final StoryCanvas story;
     private final DialogBannerBinding s;
     private final ComponentDialog d;
     private final float dp;
@@ -122,26 +130,45 @@ public final class BannerEditor {
     private boolean tonesStale = true;
     private int panelTop, panelBottom;
     @Nullable private ValueAnimator tint;
+    @Nullable private StoryCanvasView preview;
 
     public static void show(@NonNull Context ctx, @Nullable Me me, @Nullable Saved saved) {
-        if (me != null) new BannerEditor(ctx, me, saved).open();
+        if (me != null) new BannerEditor(ctx, me, null, saved).open();
     }
 
-    private BannerEditor(@NonNull Context ctx, @NonNull Me me, @Nullable Saved saved) {
+    /** {@code picked} gets the scene for StoryCanvas.Bg. */
+    public static void forStory(@NonNull Context ctx, @Nullable Me me, @NonNull StoryCanvas story, @NonNull Saved picked) {
+        new BannerEditor(ctx, me != null ? me : new Me(), story, picked).open();
+    }
+
+    private BannerEditor(@NonNull Context ctx, @NonNull Me me, @Nullable StoryCanvas story, @Nullable Saved saved) {
         this.ctx = ctx;
         this.me = me;
+        this.story = story;
         this.saved = saved;
         dp = ctx.getResources().getDisplayMetrics().density;
         names = ctx.getResources().getStringArray(R.array.banner_patterns);
         colourNames = ctx.getResources().getStringArray(R.array.banner_colours);
-        original = me.banner == null ? "" : me.banner;
-        chosen = Banner.resolve(original, me.avatar, me.alias);
+        Banner now = story == null ? null : Banner.parse(story.bg != null ? story.bg.scene : null);
+        original = story != null ? "" : me.banner == null ? "" : me.banner;
+        chosen = story == null ? Banner.resolve(original, me.avatar, me.alias) : now != null ? now : likeMyPage();
         wasEverywhere = everywhere = PageLight.on(ctx);
         mini = new MiniPage(ctx);
         d = new ComponentDialog(ctx, R.style.Theme_Confess_Editor);
         s = DialogBannerBinding.inflate(LayoutInflater.from(ctx));   // the screen's inflater: live theme colours
         front = s.sceneA;
         spare = s.sceneB;
+    }
+
+    /** The "Match avatar" card; for a story, the scene of my page. */
+    @NonNull
+    private Banner auto() {
+        return story != null ? likeMyPage() : Banner.automatic(me.avatar, me.alias);
+    }
+
+    @NonNull
+    private Banner likeMyPage() {
+        return Banner.resolve(me.banner, me.avatar, me.alias).following();
     }
 
     // ── Opening ──────────────────────────────────────────────────────────────
@@ -191,6 +218,7 @@ public final class BannerEditor {
         setUpPage();
         setUpEverywhere();
         setUpSwipe();
+        if (story != null) setUpStory();
         insets();
         s.panel.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
             if (b - t != ob - ot || s.stage.getLayoutParams().height != stageHeight()) v.post(this::place);
@@ -218,7 +246,36 @@ public final class BannerEditor {
         ViewCompat.requestApplyInsets(s.getRoot());
     }
 
+    /** The story's words and stickers over the scene, as they'll be seen. */
+    private void setUpStory() {
+        front.setClean(true);
+        spare.setClean(true);
+        StoryCanvasView words = new StoryCanvasView(ctx);
+        words.setMode(StoryCanvasView.MODE_THUMB);
+        words.setBare(true);
+        words.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        words.setStory(story, me.avatar, null, true);
+        s.stageShade.setVisibility(View.GONE);
+        s.stage.addView(words, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        preview = words;
+        s.sceneLabel.setVisibility(View.GONE);
+        s.see.setVisibility(View.GONE);
+        s.everywhere.setVisibility(View.GONE);
+        s.save.setText(R.string.story_bg_use);
+        ink();
+    }
+
+    /** Dark words on the folded letter, light ones on the rest (only those in the app's own two inks). */
+    private void ink() {
+        if (preview == null || story == null) return;
+        StoryCanvas c = story.copy();
+        StoryPalette.ink(c, chosen.light());
+        preview.setStory(c, me.avatar, null, true);
+        s.veil.setVisibility(chosen.light() ? View.GONE : View.VISIBLE);
+    }
+
     private int stageHeight() {
+        if (story != null) return s.getRoot().getHeight();   // a story is seen on the whole screen
         return Math.max(Math.round(160 * dp), s.getRoot().getHeight() - s.panel.getHeight() + Math.round(28 * dp));
     }
 
@@ -227,7 +284,7 @@ public final class BannerEditor {
         if (closed || s.getRoot().getHeight() == 0) return;
         height(s.stage, stageHeight());
         margin(s.sceneLabel, s.panel.getHeight() + Math.round(16 * dp));
-        margin(s.hint, s.panel.getHeight() + Math.round(92 * dp));
+        margin(s.hint, s.panel.getHeight() + Math.round((story != null ? 16 : 92) * dp));
         if (front.getAlpha() == 0f && front == s.sceneA) {
             BannerView first = front;                        // the first scene, painted off the main thread
             s.stage.post(() -> {
@@ -243,9 +300,11 @@ public final class BannerEditor {
     // ── Scene ────────────────────────────────────────────────────────────────
 
     private void setUpScenes() {
-        String[] titles = ctx.getResources().getStringArray(R.array.banner_groups);
-        for (int g = 0; g < Math.min(titles.length, BannerLooks.GROUPS); g++) {
-            final int which = g;
+        String[] titles = ctx.getResources().getStringArray(story != null ? R.array.story_bg_groups : R.array.banner_groups);
+        int[] kinds = story != null ? new int[]{BannerLooks.ALL, BannerLooks.MOVING, BannerLooks.STILL, BannerLooks.SKY, BannerLooks.SOFT}
+                : new int[]{BannerLooks.ALL, BannerLooks.SKY, BannerLooks.WATER, BannerLooks.LAND, BannerLooks.SOFT};
+        for (int g = 0; g < Math.min(titles.length, kinds.length); g++) {
+            final int which = kinds[g];
             TextView t = new TextView(ctx);
             t.setText(titles[g]);
             t.setTextAppearance(R.style.TextAppearance_Confess_Section);
@@ -262,6 +321,7 @@ public final class BannerEditor {
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.setMarginEnd(Math.round(8 * dp));
+            t.setTag(which);
             s.groups.addView(t, lp);
             groups.add(t);
         }
@@ -273,7 +333,7 @@ public final class BannerEditor {
 
     private void openGroup(int g) {
         group = g;
-        for (int i = 0; i < groups.size(); i++) groups.get(i).setSelected(i == g);
+        for (TextView t : groups) t.setSelected(Integer.valueOf(g).equals(t.getTag()));
         cards.fill(BannerLooks.group(g), g == BannerLooks.ALL);
         s.scenes.scrollToPosition(0);
         s.scenes.post(() -> reveal(false));
@@ -340,7 +400,7 @@ public final class BannerEditor {
                 int at = h.getBindingAdapterPosition();
                 if (at < 0) return;
                 int p = list.get(at);
-                pick(p == AUTO ? Banner.automatic(me.avatar, me.alias) : dressed(p), 1);
+                pick(p == AUTO ? auto() : dressed(p), 1);
             });
             return h;
         }
@@ -349,7 +409,7 @@ public final class BannerEditor {
         public void onBindViewHolder(@NonNull Holder h, int position) {
             int p = list.get(position);
             h.shows = p;
-            String name = p == AUTO ? ctx.getString(R.string.banner_match) : sceneName(p);
+            String name = p == AUTO ? ctx.getString(story != null ? R.string.story_bg_page : R.string.banner_match) : sceneName(p);
             h.c.name.setText(name);
             h.c.getRoot().setContentDescription(name);
             h.c.me.setVisibility(p == AUTO ? View.VISIBLE : View.GONE);
@@ -380,7 +440,7 @@ public final class BannerEditor {
             int want = p == AUTO ? 1 : look;                 // my avatar's own banner has its own colours
             if (drawnFor.get(p) == want || askedFor.get(p) == want) return;
             askedFor.put(p, want);
-            Banner b = p == AUTO ? Banner.automatic(me.avatar, me.alias) : dressed(p);
+            Banner b = p == AUTO ? auto() : dressed(p);
             BannerView.still(ctx, b, Math.round(104 * dp), Math.round(142 * dp), bm -> {
                 if (closed || drawnFor.get(p) > want) return;
                 pictures.put(p, bm);
@@ -531,6 +591,7 @@ public final class BannerEditor {
         paintTones();
         tintPanel(true);
         labels(scene || b.automatic != was.automatic);
+        if (b.light() != was.light()) ink();
         marks();
         if (scene || b.automatic != was.automatic) reveal(true);
         if (scene) dropHint();
@@ -660,7 +721,7 @@ public final class BannerEditor {
         check(s.motion, chosen.motion);
         following = false;
         paintMini();
-        boolean changed = !saving && (!chosen.spec().equals(original) || everywhere != wasEverywhere);
+        boolean changed = story != null || !saving && (!chosen.spec().equals(original) || everywhere != wasEverywhere);
         s.save.setEnabled(changed);
         s.mineSave.setEnabled(changed);
     }
@@ -671,10 +732,10 @@ public final class BannerEditor {
     }
 
     private void labels(boolean smooth) {
-        String name = chosen.automatic ? ctx.getString(R.string.banner_match) : sceneName(chosen.pattern);
+        String name = chosen.automatic ? ctx.getString(story != null ? R.string.story_bg_page : R.string.banner_match) : sceneName(chosen.pattern);
         String colour = chosen.blend >= 0 && chosen.blend != chosen.colour
                 ? ctx.getString(R.string.banner_into, colourName(chosen.colour), colourName(chosen.blend)) : colourName(chosen.colour);
-        s.stage.setContentDescription(ctx.getString(R.string.cd_banner_stage, name, colour));
+        s.stage.setContentDescription(ctx.getString(story != null ? R.string.cd_story_bg : R.string.cd_banner_stage, name, colour));
         s.names.animate().cancel();
         if (!smooth || !Motion.enabled()) {
             s.names.setAlpha(1f);
@@ -830,6 +891,13 @@ public final class BannerEditor {
 
     private void save() {
         if (saving) return;
+        if (story != null) {
+            saving = true;
+            Haptics.click(ctx);
+            d.dismiss();
+            if (saved != null) saved.onSaved(chosen.chosen().spec());
+            return;
+        }
         String spec = chosen.spec();
         saving = true;
         saveText(R.string.edit_saving);

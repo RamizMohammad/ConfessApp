@@ -63,6 +63,10 @@ public final class PostCardBinder {
         b.alias.setText(alias);
         CharSequence when = Formats.ago(ctx, post.createdAt);
         b.time.setText(post.isMine ? ctx.getString(R.string.feed_time_mine, when) : when);
+        String views = Formats.views(ctx, post.views);
+        b.views.setVisibility(views.isEmpty() ? View.GONE : View.VISIBLE);
+        b.views.setText(views.isEmpty() ? "" : Formats.count(post.views));
+        in.mohammad.ramiz.confess.core.Seen.watch(b.card, in.mohammad.ramiz.confess.core.Seen.POST, post.postId, post.isMine);
         // @alias → a link to that profile (taps elsewhere on the text still reach the card).
         b.text.setText(in.mohammad.ramiz.confess.ui.components.Mentions.linkify(ctx, post.text == null ? "" : post.text.trim()));
         in.mohammad.ramiz.confess.ui.components.Mentions.clickable(b.text);
@@ -78,7 +82,7 @@ public final class PostCardBinder {
         b.responses.setText(post.commentCount > 0 ? Formats.count(post.commentCount) : "");
         bindFelt(b, post, false);
 
-        b.card.setContentDescription(ctx.getString(R.string.cd_card, alias, when.toString()));
+        b.card.setContentDescription(ctx.getString(R.string.cd_card, alias, when.toString()) + (views.isEmpty() ? "" : ", " + views));
         in.mohammad.ramiz.confess.ui.components.PaperTone.apply(b.card);                     // text + icons follow the paper / text tone
         in.mohammad.ramiz.confess.ui.theme.ThemeUi.ornament(b.card);                         // live theme's ornament (or none)
         bindSensitive(b, post);
@@ -434,6 +438,12 @@ public final class PostCardBinder {
         } catch (Exception e) {
             return "";
         }
+    }
+
+    /** For DiffUtil: nothing about the heart changed (so it needn't pop). */
+    public static boolean sameFelt(@NonNull Post x, @NonNull Post y) {
+        return x.likedByMe == y.likedByMe && x.likeCount == y.likeCount && java.util.Objects.equals(x.myReaction, y.myReaction)
+                && java.util.Objects.equals(x.reactions, y.reactions);
     }
 
     /** For DiffUtil: anything about mood / letter / poll that the card shows. */

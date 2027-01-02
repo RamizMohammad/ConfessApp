@@ -1,6 +1,5 @@
 package in.mohammad.ramiz.confess.ui.settings;
 
-import android.content.Intent;
 import android.view.View;
 import android.widget.LinearLayout;
 
@@ -47,11 +46,11 @@ final class LockPage extends RoomPage {
         finger = toggle(p, R.drawable.ic_fingerprint, R.string.room_lock_finger, 0, this::switchFinger);
         shake = toggle(p, R.drawable.ic_vibrate, R.string.room_lock_shake, 0, this::switchShake);
         shake.row.setVisibility(ShakeLock.available(a) ? View.VISIBLE : View.GONE);
-        change = door(p, R.drawable.ic_pencil, R.string.room_lock_change, 0, () -> password(PasswordActivity.MODE_CHANGE));
+        change = door(p, R.drawable.ic_pencil, R.string.room_lock_change, 0, () -> a.password(true));
 
         p = group(R.string.room_group_phone);
         hidden = toggle(p, R.drawable.ic_eye_off, R.string.room_private, R.string.room_private_sub, this::switchHidden);
-        door(p, R.drawable.ic_smartphone, R.string.room_devices, 0, DevicesActivity.class);
+        door(p, R.drawable.ic_smartphone, R.string.room_devices, 0, () -> a.visit(RoomView.DEVICES));
 
         p = group(R.string.room_group_collect);
         counts = toggle(p, R.drawable.ic_chart, R.string.room_counts, R.string.room_counts_sub, this::switchCounts);
@@ -78,14 +77,10 @@ final class LockPage extends RoomPage {
         usable(change.row, on);
     }
 
-    private void password(@NonNull String mode) {
-        a.startActivity(new Intent(a, PasswordActivity.class).putExtra(PasswordActivity.EXTRA_MODE, mode));
-    }
-
     private void switchLock() {
         if (busy || me == null) return;
         if (!me.hasPassword) {
-            password(PasswordActivity.MODE_SET);
+            a.password(false);
             return;
         }
         ConfessDialog.with(a)

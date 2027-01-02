@@ -26,6 +26,7 @@ public class ConfessApp extends Application {
         SessionManager.init(this);
         AppLock.install(this);
         in.mohammad.ramiz.confess.ui.voice.VoicePlayer.install(this);      // a voice stops when its page is left
+        in.mohammad.ramiz.confess.core.Seen.install(this);              // how often confessions and books are seen
         in.mohammad.ramiz.confess.core.AppUpdates.install(this);
         in.mohammad.ramiz.confess.core.InviteReferrer.fetchOnce(this);   // a friend's share-card code, once per install   // inline update bar follows the screen on top
         // Live themes: the cached theme is live before the first screen; then it checks the server.

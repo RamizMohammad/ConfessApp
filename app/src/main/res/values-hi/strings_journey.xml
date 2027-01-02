@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="journey_title">आपकी Journey</string>
+    <string name="journey_chip_done">Journey पूरी हुई</string>
+    <string name="journey_week">हफ़्ता %1$d</string>
+    <string name="journey_points_label">पॉइंट</string>
+    <string name="journey_days_label">28 में से दिन</string>
+    <string name="journey_points_cd">%1$d पॉइंट</string>
+    <string name="journey_today">आज, दिन %1$d</string>
+    <string name="journey_today_hint">%1$s. %2$d पॉइंट का</string>
+    <string name="journey_done_today">आज का काम हो गया</string>
+    <string name="journey_done_next">दिन %1$d कल खुलेगा।</string>
+    <string name="journey_done_last">यह आखिरी था।</string>
+    <string name="journey_over">चारों हफ़्ते</string>
+    <string name="journey_over_all">आपने पूरा रास्ता तय किया</string>
+    <string name="journey_over_some">आप रास्ते के अंत तक पहुँच गए</string>
+    <string name="journey_over_hint">आपके %1$d पॉइंट सुरक्षित हैं। नई Journey जल्द आएगी।</string>
+    <string name="journey_of_seven">7 में से %1$d</string>
+    <string name="journey_state_done">हो गया</string>
+    <string name="journey_state_opens">दिन %1$d को खुलेगा</string>
+    <string name="journey_state_missed">छूट गया</string>
+    <string name="journey_state_over">छूट गया, हफ़्ता खत्म हो गया</string>
+    <string name="journey_all_seven">सातों पूरे</string>
+    <string name="journey_light_off">घर की बत्ती जल जाएगी</string>
+    <string name="journey_light_on">घर की बत्ती जल रही है</string>
+    <string name="journey_worth">+%1$d</string>
+    <string name="journey_earned">+%1$d पॉइंट</string>
+    <string name="journey_so_far">अब तक</string>
+    <string name="journey_rewards_title">इनाम</string>
+    <string name="journey_rewards_sub">पॉइंट के बदले कूपन, जल्द आ रहे हैं</string>
+    <string name="journey_rewards_dialog_title">इनाम आने वाले हैं</string>
+    <string name="journey_rewards_note">पॉइंट पैसे नहीं हैं और इन्हें नकद में नहीं बदल सकते। जल्द ही आप इनके बदले हमारी पसंद के ब्रांड के कूपन ले सकेंगे। शुरू होते ही हम बताएँगे।</string>
+    <string name="journey_rewards_ok">ठीक है</string>
+    <string name="journey_footer">हर दिन एक काम खुलता है, और उसे हफ़्ता खत्म होने तक कर सकते हैं। सिर्फ़ चेक इन उसी दिन का होता है। चारों हफ़्ते पूरे करने पर 200 और मिलते हैं। पॉइंट पैसे नहीं हैं।</string>
+
+    <string name="journey_card_cd">आपकी Journey, %1$d पॉइंट. %2$s</string>
+
+    <string name="journey_pill_today">दिन %1$d, %2$s</string>
+    <string name="journey_pill_done">आज का काम हो गया, %1$d पॉइंट</string>
+    <string name="journey_pill_cd">आपकी Journey. आज: %1$s</string>
+
+    <string name="exit_title">अभी से जा रहे हैं?</string>
+    <string name="exit_body_task">आज का काम अभी बाकी है: %1$s, +%2$d पॉइंट के लिए।</string>
+    <string name="exit_body_done">आज का काम हो गया। दिन %1$d कल खुलेगा।</string>
+    <string name="exit_body_plain">क्या आप Confess बंद करना चाहते हैं?</string>
+    <string name="exit_do_task">आज का काम करें</string>
+    <string name="exit_stay">रुकें</string>
+    <string name="exit_leave">बाहर जाएँ</string>
+</resources>

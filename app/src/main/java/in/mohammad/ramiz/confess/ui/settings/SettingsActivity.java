@@ -54,11 +54,13 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
  *   {@link LockPage}      the door                    {@link WhispersPage}   the candle
  *   {@link BellPage}      the bell                    {@link HelpPage}       Letty
  *   {@link BookPage}      the books on the shelf      {@link LanguagePage}   the window
- *   {@link PicturePage}   my picture on the wall
+ *   {@link PicturePage}   my picture on the wall    {@link DevicesPage}    the key rack
+ *   {@link FriendsPage}   photos on a string        {@link BlockedPage}    the sign on the door
+ *   {@link PasswordPage}  three bolts on the door
  *
  * Other screens, pushes and links open one page straight away: AppearanceActivity, SecurityActivity,
- * NotificationSettingsActivity, NavBarSettingsActivity, MessageSettingsActivity, LanguageActivity and EditProfileActivity are this
- * screen, starting there ({@link #opensAt}); Back leaves it. SettingsFind looks for a setting by its name.
+ * NotificationSettingsActivity, NavBarSettingsActivity, MessageSettingsActivity, LanguageActivity, EditProfileActivity,
+ * DevicesActivity, CloseFriendsActivity, BlockedActivity and PasswordActivity are this screen, starting there ({@link #opensAt}); Back leaves it. SettingsFind looks for a setting by its name.
  */
 public class SettingsActivity extends BaseActivity {
 
@@ -71,11 +73,16 @@ public class SettingsActivity extends BaseActivity {
     private static final long LEAVES = 140;
 
     private ActivitySettingsBinding b;
-    private final RoomPage[] pages = new RoomPage[10];
+    private final RoomPage[] pages = new RoomPage[RoomView.PAGES];
     private final UserRepository users = new UserRepository();
     @Nullable private Me me;
     @Nullable private SettingsFind find;
+    private final RoomThings things = RoomThings.mine();
     private int now, top, foot, keys;
+    /** The page one came from, when that wasn't the first one (Lock and privacy to the key rack). -1 = none. */
+    private int before = -1;
+    /** The room has made this much space for a page that keeps it in view, on a small phone with the keyboard open. */
+    private int lifted;
     private float dp;
     private boolean ready, resumed;
 
@@ -105,7 +112,8 @@ public class SettingsActivity extends BaseActivity {
 
     /** To the page it started with, or away. */
     void leave() {
-        if (now != opensAt()) go(opensAt());
+        int to = before >= 0 ? before : opensAt();
+        if (now != to) go(to);
         else finish();
     }
 
@@ -157,11 +165,13 @@ public class SettingsActivity extends BaseActivity {
             b.room.setLocked(me.hasPassword, false);
             b.room.setQuiet(!me.pushEnabled, false);
         }
+        for (int what = 0; what < 3; what++) hang(what, false);
         RoomPage first = page(now);
         if (state != null) first.again(state);
         b.room.go(now, false);
         first.showFront(true, false);
-        b.title.setText(SettingsFind.title(now));
+        first.opened();
+        b.title.setText(first.name());
         search(now, false);
         ready = true;
         backs();
@@ -222,6 +232,16 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
+    /** The password lock is on from now on; the server is asked as well. */
+    void locked() {
+        if (me != null) {
+            me.hasPassword = true;
+            SessionManager.get().cacheMe(me);
+            show(me);
+        }
+        refresh();
+    }
+
     /** Every page and the room show this. */
     void show(@NonNull Me m) {
         me = m;
@@ -268,6 +288,10 @@ public class SettingsActivity extends BaseActivity {
             case RoomView.BOOK: p = new BookPage(this); break;
             case RoomView.LANGUAGE: p = new LanguagePage(this); break;
             case RoomView.PICTURE: p = new PicturePage(this); break;
+            case RoomView.DEVICES: p = new DevicesPage(this); break;
+            case RoomView.FRIENDS: p = new FriendsPage(this); break;
+            case RoomView.BLOCKED: p = new BlockedPage(this); break;
+            case RoomView.PASSWORD: p = new PasswordPage(this); break;
             default: p = new MainPage(this);
         }
         pages[id] = p;
@@ -282,7 +306,8 @@ public class SettingsActivity extends BaseActivity {
         if (over != null) b.pages.addView(over);
         RoomPage made = p;
         p.scroll.setOnScrollChangeListener((NestedScrollView.OnScrollChangeListener) (v, x, y, ox, oy) -> {
-            if (now == made.id && made.front() == null) fade(y, false);
+            if (now == made.id && made.front() == null && made.stays() == 0) fade(y, false);
+            made.scrolled(y);
         });
         if (me != null) p.render(me);
         if (resumed) p.onResume();
@@ -298,7 +323,7 @@ public class SettingsActivity extends BaseActivity {
         @Override public void run() {
             if (isDestroyed() || !resumed) return;
             for (int id : new int[]{RoomView.LOOK, RoomView.LOCK, RoomView.BELL, RoomView.BAR, RoomView.HELP, RoomView.BOOK, RoomView.LANGUAGE,
-                    RoomView.PICTURE}) {
+                    RoomView.PICTURE, RoomView.DEVICES, RoomView.FRIENDS, RoomView.BLOCKED}) {
                 if (pages[id] != null) continue;
                 page(id);
                 b.root.postDelayed(this, 200);
@@ -312,18 +337,60 @@ public class SettingsActivity extends BaseActivity {
         if (!ready || to == now) return;
         RoomPage from = page(now), next = page(to);
         now = to;
+        before = -1;
         from.leave(true);
         from.showFront(false, true);
         if (to != RoomView.MAIN) next.scroll.scrollTo(0, 0);
         else next.onResume();                                      // how things are set now
+        next.opened();
         b.room.go(to, true);
         next.enter(true, LEAVES);
         next.showFront(true, true);
-        fade(next.front() == null ? next.scroll.getScrollY() : 0, true);
-        title(SettingsFind.title(to));
+        fade(next.front() == null && next.stays() == 0 ? next.scroll.getScrollY() : 0, true);
+        if (lifted != 0) {
+            lifted = 0;
+            b.room.setTranslationY(0f);
+            place();
+        }
+        title(next.name());
         search(to, true);
         backs();
-        ViewCompat.setAccessibilityPaneTitle(next.scroll, getString(SettingsFind.title(to)));
+        ViewCompat.setAccessibilityPaneTitle(next.scroll, getString(next.name()));
+    }
+
+    /** Walk to a page from another one; Back returns there. */
+    void visit(int to) {
+        int here = now;
+        go(to);
+        before = here;
+    }
+
+    // ── Phones, close friends, blocked people ────────────────────────────────
+
+    @NonNull
+    RoomThings things() {
+        return things;
+    }
+
+    /** Ask the server again. {@code failed} hears why it didn't work; null = nobody waits for it. */
+    void ask(int what, @Nullable java.util.function.Consumer<ApiException> failed) {
+        things.load(what, () -> {
+            if (!isDestroyed()) changed(what);
+        }, e -> {
+            if (!isDestroyed() && failed != null) failed.accept(e);
+        });
+    }
+
+    /** They're known, or they have changed: the room and the pages show it. */
+    void changed(int what) {
+        hang(what, true);
+        for (RoomPage p : pages) if (p != null) p.came(what);
+    }
+
+    private void hang(int what, boolean animate) {
+        if (what == RoomThings.DEVICES && things.devices != null) b.room.setKeys(things.keys(), animate);
+        if (what == RoomThings.FRIENDS && things.friends != null) b.room.setFriends(things.friends, animate);
+        if (what == RoomThings.BLOCKED && things.blocked != null) b.room.setOutside(things.blocked.size(), things.blockedNext != null, animate);
     }
 
     /** Found by its name. */
@@ -411,8 +478,12 @@ public class SettingsActivity extends BaseActivity {
             View front = p.front();
             int start = bar + Math.round((front == null ? -4 : 12 + p.frontTall()) * dp);
             int first = front == null ? drop + Math.round(p.roomTall() * u) : start + Math.round(26 * dp);
+            if (p.stays() > 0) {
+                start = drop + Math.round(p.stays() * u) - (p.id == now ? lifted : 0);
+                first = start + Math.round(14 * u);
+            }
             margin(p.scroll, start);
-            p.space.getLayoutParams().height = Math.max(Math.round(22 * dp), first - start);
+            p.space.getLayoutParams().height = Math.max(Math.round((p.stays() > 0 ? 12 : 22) * dp), first - start);
             p.space.requestLayout();
             p.column.setPadding(p.column.getPaddingLeft(), 0, p.column.getPaddingRight(), foot + Math.round(34 * dp));
             p.placeFront(bar, start);
@@ -422,6 +493,41 @@ public class SettingsActivity extends BaseActivity {
         if (main == null) return;
         if (b.room.isLaidOut()) main.place(b.room, bar - Math.round(4 * dp));
         else b.room.post(() -> main.place(b.room, bar - Math.round(4 * dp)));
+    }
+
+    /**
+     * The keyboard is open over a page that keeps the room in view: {@code need} pixels have to be free between the two.
+     * When they aren't, the room goes up behind the title.
+     */
+    void lift(int keys, int need) {
+        RoomPage p = page(now);
+        if (p.stays() == 0) return;
+        int w = b.root.getWidth(), bar = top + Math.round(BAR * dp);
+        float u = Math.min(w / RoomView.WIDE, dp * 1.25f);
+        int start = Math.max(0, bar - Math.round(92 * u)) + Math.round(p.stays() * u);
+        int to = keys == 0 ? 0 : Math.max(0, Math.min(start - bar, need - (b.root.getHeight() - keys - start)));
+        if (to == lifted) return;
+        int by = to - lifted;
+        lifted = to;
+        place();
+        if (Motion.enabled()) {
+            p.scroll.setTranslationY(by);
+            p.scroll.animate().translationY(0f).setDuration(220).setInterpolator(Motion.ARRIVE).start();
+        }
+        b.room.animate().cancel();
+        float seen = 1f - Math.min(1f, to / (120 * dp));
+        b.room.setVisibility(View.VISIBLE);
+        if (Motion.enabled()) b.room.animate().translationY(-to).alpha(seen).setDuration(220).setInterpolator(Motion.ARRIVE).withEndAction(null).start();
+        else {
+            b.room.setTranslationY(-to);
+            b.room.setAlpha(seen);
+        }
+    }
+
+    /** Set a password, or change it: at the door. */
+    void password(boolean change) {
+        ((PasswordPage) page(RoomView.PASSWORD)).start(change);
+        visit(RoomView.PASSWORD);
     }
 
     private static void pad(@NonNull View v, int above) {

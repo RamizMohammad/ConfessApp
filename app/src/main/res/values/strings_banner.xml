@@ -61,6 +61,11 @@
         <item>Forest night</item>
         <item>Milky Way</item>
         <item>Confess</item>
+        <item>Rainy window</item>
+        <item>Candlelight</item>
+        <item>Folded letter</item>
+        <item>Silk</item>
+        <item>Plain colour</item>
     </string-array>
     <!-- Banner.COLOURS = the avatar backdrop palette (the first 12 are the old aura colours) -->
     <string-array name="banner_colours">

@@ -183,10 +183,11 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
         Row row = getItem(position);
-        if (row.type == T_POST && row.post != null && payloads.contains(PAYLOAD_FELT)) {
+        boolean felt = payloads.contains(PAYLOAD_FELT);
+        if (row.type == T_POST && row.post != null && (felt || payloads.contains(PAYLOAD_VIEWS))) {
             ItemConfessionCardBinding b = (ItemConfessionCardBinding) ((Holder<?>) holder).b;
             PostCardBinder.bindDetail(b, row.post, listener);
-            PostCardBinder.bindFelt(b, row.post, true);
+            if (felt) PostCardBinder.bindFelt(b, row.post, true);
             return;
         }
         super.onBindViewHolder(holder, position, payloads);
@@ -324,7 +325,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         }
     }
 
-    private static final String PAYLOAD_FELT = "felt";
+    private static final String PAYLOAD_FELT = "felt", PAYLOAD_VIEWS = "views";
 
     private static final DiffUtil.ItemCallback<Row> DIFF = new DiffUtil.ItemCallback<Row>() {
         @Override
@@ -342,8 +343,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
             switch (a.type) {
                 case T_POST:
                     return a.post != null && b.post != null && samePostExceptFelt(a.post, b.post)
-                            && a.post.likedByMe == b.post.likedByMe && a.post.likeCount == b.post.likeCount
-                            && Objects.equals(a.post.myReaction, b.post.myReaction) && Objects.equals(a.post.reactions, b.post.reactions);
+                            && PostCardBinder.sameFelt(a.post, b.post) && Objects.equals(a.post.views, b.post.views);
                 case T_HEADER:
                     return a.count == b.count;
                 case T_NEXT:
@@ -366,7 +366,7 @@ public class DetailAdapter extends ListAdapter<DetailAdapter.Row, RecyclerView.V
         @Override
         public Object getChangePayload(@NonNull Row a, @NonNull Row b) {
             if (a.type == T_POST && a.post != null && b.post != null && samePostExceptFelt(a.post, b.post)) {
-                return PAYLOAD_FELT;
+                return PostCardBinder.sameFelt(a.post, b.post) ? PAYLOAD_VIEWS : PAYLOAD_FELT;
             }
             return null;
         }

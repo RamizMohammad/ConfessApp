@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The night over a story's scene (StoryCanvasView.setUpVeil), for the background picker. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="#4D0C0912"
+        android:centerY="0.46"
+        android:endColor="#750C0912"
+        android:startColor="#6B0C0912" />
+</shape>

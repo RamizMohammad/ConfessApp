@@ -42,7 +42,7 @@ public class BannerView extends View {
     private int gl, md, bs, md2, bs2;
     /** Pattern strength: multiplies every pattern alpha (scrims and fades stay as they are). */
     private float boost = 1f;
-    /** Patterns 10–20 are illustrated scenes (BannerScenes), built for this size and colour. */
+    /** Patterns 10–25 are illustrated scenes (BannerScenes), built for this size and colour. */
     @Nullable private BannerScenes.Scene scene;
     private boolean sceneStale = true;
     private float corner;
@@ -54,6 +54,10 @@ public class BannerView extends View {
     private boolean longFade;
     /** Paint scenes off the main thread; what was asked for last, and since when the new one is showing. */
     private boolean paintsBehind;
+    /** Behind a story: only the scene, without this view's own darkening. */
+    private boolean clean;
+    /** A scene is never painted wider than this; on sharper screens it's drawn a little larger. */
+    private static final int WIDEST = 1080;
     @Nullable private Banner asked;
     private int askedW, askedH;
     private long shownAt;
@@ -251,6 +255,24 @@ public class BannerView extends View {
         paintsBehind = on;
     }
 
+    /** No dark bands above and below: whoever holds this view sees to that (stories). */
+    public void setClean(boolean on) {
+        clean = on;
+        invalidate();
+    }
+
+    /** Paint the scene now, though the view isn't on screen yet (the next story). */
+    public void warm() {
+        if (!paintsBehind || getWidth() == 0 || !BannerScenes.isScene(banner.pattern)) return;
+        if (scene == null || sceneStale) paintBehind(getWidth(), getHeight());
+    }
+
+    /** Somebody else's scene comes next: the old one must not show until it's there. */
+    public void forget() {
+        job++;
+        dropScene();
+    }
+
     /** The dark band under the status bar; it doesn't grow with a tall header. */
     private float scrimHeight(int h) {
         return longFade ? Math.min(h * 0.38f, 72 * dp) : h * 0.38f;
@@ -264,9 +286,10 @@ public class BannerView extends View {
         int ticket = ++job;
         Banner b = banner;
         BannerScenes.Palette k = new BannerScenes.Palette(gl, md, bs, md2, bs2, boost);
-        float d = dp;
+        float less = Math.min(1f, WIDEST / (float) w), d = dp * less;
+        int pw = Math.round(w * less), ph = Math.round(h * less);
         PAINTER.execute(() -> {
-            BannerScenes.Scene made = BannerScenes.create(b.pattern, k, w, h, d);
+            BannerScenes.Scene made = BannerScenes.create(b.pattern, k, pw, ph, d);
             MAIN.post(() -> {
                 if (ticket != job || !b.equals(banner) || w != getWidth() || h != getHeight() || !isAttachedToWindow()) {
                     made.release();
@@ -319,7 +342,7 @@ public class BannerView extends View {
 
     private void start() {
         if (!animated || clock != null || !isAttachedToWindow() || !ValueAnimator.areAnimatorsEnabled()) return;
-        if (banner.pattern == Banner.RULED || banner.motion == Banner.STILL) return;   // paper stays still
+        if (banner.still()) return;                          // paper and cloth stay still
         clock = ValueAnimator.ofFloat(0f, 1f);
         clock.setDuration(LOOP_MS[banner.motion]);
         clock.setRepeatCount(ValueAnimator.INFINITE);
@@ -445,6 +468,7 @@ public class BannerView extends View {
         super.onSizeChanged(w, h, ow, oh);
         sceneStale = true;
         shaders();
+        warm();
     }
 
     private void shaders() {
@@ -452,7 +476,9 @@ public class BannerView extends View {
         if (w == 0 || h == 0) return;
         float keep = boost;
         boost = 1f;                                          // the wash and fades never change strength
-        wash.setShader(banner.blend >= 0
+        wash.setShader(banner.light()                       // paper from the first frame: its words are dark
+                ? new LinearGradient(0, 0, w, h, 0xFFF1EBE0, 0xFFCDBFAA, Shader.TileMode.CLAMP)
+                : banner.blend >= 0
                 ? new LinearGradient(0, 0, w, h * 1.2f,
                         new int[]{shade(md, 0.62f), mix(shade(md, 0.42f), shade(md2, 0.42f), 0.5f), mix(bs, bs2, 0.85f)},
                         new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP)
@@ -521,7 +547,12 @@ public class BannerView extends View {
                 glow(c, w * (0.82f - 0.05f * (float) Math.sin(tau * t)), h * 0.2f, w * 0.45f);
                 arcs(c, w, h);
         }
+        if (clean) {
+            c.restoreToCount(save);
+            return;
+        }
         boost = 1f;                                          // scrims and fades at their own strength
+        if (fade && banner.light()) c.drawColor(alpha(ink, 80));   // light names lie on this one
         c.drawRect(0, 0, w, scrimHeight(h), topScrim);
         if (fade && fadeFrom > 0.6f) c.drawRect(0, 0, w, h, veil);
         c.drawRect(0, h * (fade ? fadeFrom : 0.5f), w, h, bottomFade);

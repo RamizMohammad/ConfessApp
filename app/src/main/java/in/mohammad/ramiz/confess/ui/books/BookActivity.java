@@ -164,6 +164,9 @@ public class BookActivity extends BaseActivity implements ReportSheet.Outcome {
         String alias = book.author != null ? book.author.alias : "";
         b.alias.setText(alias);
         b.avatar.setAvatar(book.author != null ? book.author.avatar : null);
+        String views = Formats.views(this, book.views);
+        b.views.setText(views);
+        b.views.setVisibility(views.isEmpty() ? View.GONE : View.VISIBLE);
         b.authorRow.setOnClickListener(v -> Nav.profile(this, alias));
 
         b.chapters.setText(Formats.count(book.chapterCount));

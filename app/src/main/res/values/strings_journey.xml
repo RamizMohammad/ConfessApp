@@ -1,39 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The Journey: 4 weeks of daily tasks, points (never money) -->
+    <!-- Your Journey: 4 weeks of daily tasks, points (never money) -->
     <string name="journey_title">Your Journey</string>
-    <string name="journey_chip">Week %1$d of 4 · Day %2$d</string>
     <string name="journey_chip_done">Journey complete</string>
+    <string name="journey_week">Week %1$d</string>
     <string name="journey_points_label">points</string>
-    <string name="journey_done_count">%1$d of 28 done</string>
-    <string name="journey_today_kicker">TODAY · DAY %1$d</string>
-    <string name="journey_today_done">Done — see you tomorrow for the next one.</string>
-    <string name="journey_do_it">Do it</string>
-    <string name="journey_finished_kicker">ALL 4 WEEKS</string>
-    <string name="journey_finished_title">You made it through</string>
-    <string name="journey_finished_body">Your points are safe. A new Journey is on its way.</string>
-    <string name="journey_week_tab">Week %1$d · %2$d/7</string>
-    <string name="journey_week_theme">Week %1$d · %2$s</string>
-    <string name="journey_week_bonus_title">Week bonus</string>
-    <string name="journey_week_bonus_hint">Finish all 7 of this week</string>
-    <string name="journey_week_bonus_got">Earned — the whole week, done</string>
-    <string name="journey_unlocks_day">Unlocks on day %1$d</string>
-    <string name="journey_missed">Missed — that one\'s gone</string>
+    <string name="journey_days_label">of 28 days</string>
+    <string name="journey_points_cd">%1$d points</string>
+    <string name="journey_today">Today, day %1$d</string>
+    <string name="journey_today_hint">%1$s. Worth %2$d points</string>
+    <string name="journey_done_today">Done for today</string>
+    <string name="journey_done_next">Day %1$d opens tomorrow.</string>
+    <string name="journey_done_last">That was the last one.</string>
+    <string name="journey_over">All four weeks</string>
+    <string name="journey_over_all">You walked the whole way</string>
+    <string name="journey_over_some">You reached the end of the way</string>
+    <string name="journey_over_hint">Your %1$d points are safe. A new Journey is on its way.</string>
+    <string name="journey_of_seven">%1$d of 7</string>
+    <string name="journey_state_done">Done</string>
+    <string name="journey_state_opens">Opens on day %1$d</string>
+    <string name="journey_state_missed">Missed</string>
+    <string name="journey_state_over">Missed, the week is over</string>
+    <string name="journey_all_seven">All seven</string>
+    <string name="journey_light_off">Turns on the light in the house</string>
+    <string name="journey_light_on">The light in the house is on</string>
+    <string name="journey_worth">+%1$d</string>
     <string name="journey_earned">+%1$d points</string>
+    <string name="journey_so_far">So far</string>
     <string name="journey_rewards_title">Rewards</string>
-    <string name="journey_coming_soon">Coming soon</string>
-    <string name="journey_rewards_body">Swap points for coupons from brands we love. No money — we\'d rather be honest.</string>
+    <string name="journey_rewards_sub">Coupons for your points, coming soon</string>
     <string name="journey_rewards_dialog_title">Rewards are coming</string>
-    <string name="journey_rewards_note">Points aren\'t money and can\'t be cashed out. Soon you\'ll be able to swap them for coupons from brands we love — we\'ll tell you the moment it opens.</string>
+    <string name="journey_rewards_note">Points aren\'t money and can\'t be cashed out. Soon you\'ll be able to swap them for coupons from brands we love. We\'ll tell you the moment it opens.</string>
     <string name="journey_rewards_ok">Got it</string>
-    <string name="journey_footer">One task unlocks each day. You can catch up on any task during its week (check-ins are that day only). Each full week adds 50 points, all four weeks 200 more. We check tasks against what you did — no buttons to farm.</string>
+    <string name="journey_footer">A task opens every day, and you can do it until its week ends. Only the check in belongs to its own day. All four weeks add 200 more. Points aren\'t money.</string>
 
     <!-- The Me page's progress card -->
     <string name="journey_card_cd">Your Journey, %1$d points. %2$s</string>
 
-    <!-- The feed's "today's task" pill -->
-    <string name="journey_pill_today">Day %1$d · %2$s</string>
-    <string name="journey_pill_done">Today\'s task done · %1$d points</string>
+    <!-- "Today's task" in one line -->
+    <string name="journey_pill_today">Day %1$d, %2$s</string>
+    <string name="journey_pill_done">Today\'s task done, %1$d points</string>
     <string name="journey_pill_cd">Your Journey. Today: %1$s</string>
 
     <!-- Leaving the app -->

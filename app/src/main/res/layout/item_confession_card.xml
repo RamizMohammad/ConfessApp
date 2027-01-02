@@ -70,6 +70,25 @@
                 android:textFontWeight="500"
                 tools:text="2h ago" />
 
+            <!-- How often it was seen (gone while there's nothing to show) -->
+            <TextView
+                android:id="@+id/views"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:drawableStart="@drawable/ic_eye_small"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/paper_meta"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Confess.Support"
+                android:textColor="@color/paper_meta"
+                android:textFontWeight="500"
+                android:visibility="gone"
+                tools:text="128"
+                tools:visibility="visible" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/more"
                 style="@style/Widget.Confess.IconButton"

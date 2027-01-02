@@ -98,6 +98,11 @@ public abstract class RoomPage {
         return 272;
     }
 
+    /** The room stays in view above the rows, down to here in the drawing's own units. 0 = it goes as they're scrolled over it. */
+    protected float stays() {
+        return 0;
+    }
+
     /** Something at the foot of the screen, over the rows. {@code foot}: the phone's bar there. */
     @Nullable
     protected View over() {
@@ -105,6 +110,12 @@ public abstract class RoomPage {
     }
 
     protected void placeOver(int foot) { }
+
+    /** What's written over it. */
+    @StringRes
+    protected int name() {
+        return SettingsFind.title(id);
+    }
 
     /** The keyboard's height changed; 0 = it's gone. */
     protected void keyboard(int tall) { }
@@ -129,8 +140,17 @@ public abstract class RoomPage {
     /** My account as it is now: from this phone first, from the server a moment later. */
     protected void render(@NonNull Me me) { }
 
-    /** Back from another screen, or the page was just opened. */
+    /** Back from another screen, or the page was just made. */
     protected void onResume() { }
+
+    /** One is on the way to it (again), or the screen starts with it. */
+    protected void opened() { }
+
+    /** The phones, my close friends or the blocked people are known, or have changed ({@link RoomThings}). */
+    protected void came(int what) { }
+
+    /** The rows were scrolled this far. */
+    protected void scrolled(int y) { }
 
     protected final int px(float v) {
         return Math.round(v * dp);
@@ -381,6 +401,19 @@ public abstract class RoomPage {
             v.setAlpha(0f);
             v.setTranslationY(px(30));
             v.animate().alpha(1f).translationY(0f).setStartDelay(after + 50L * n++).setDuration(500).setInterpolator(Motion.ARRIVE).withLayer().start();
+        }
+    }
+
+    /** Something that wasn't known when the page came up. */
+    protected final void rise(@NonNull View... some) {
+        if (!Motion.enabled() || a.at() != id || !scroll.isLaidOut()) return;
+        int n = 0;
+        for (View v : some) {
+            if (v.getVisibility() != View.VISIBLE) continue;
+            v.animate().cancel();
+            v.setAlpha(0f);
+            v.setTranslationY(px(30));
+            v.animate().alpha(1f).translationY(0f).setStartDelay(50L * n++).setDuration(500).setInterpolator(Motion.ARRIVE).withLayer().start();
         }
     }
 

@@ -212,6 +212,7 @@ final class BooksOnTable {
             v.setLayoutParams(lp);
             v.cover.setVisibility(View.VISIBLE);
             v.cover.set(o.cover, o.title, o.alias);
+            in.mohammad.ramiz.confess.core.Seen.watch(v.cover, in.mohammad.ramiz.confess.core.Seen.BOOK, o.id, false);   // mine isn't counted by the server
             v.setRead(o.read < 0 ? -1 : o.read);
             v.setContentDescription(o.title);
             v.cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);

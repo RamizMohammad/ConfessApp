@@ -258,6 +258,59 @@
     <string name="room_pic_gender_none">Not said</string>
     <string name="room_pic_save">Save</string>
 
+    <!-- Close friends: photos on a string (FriendsPage) -->
+    <string name="room_f_say">Stories for close friends reach only them. Nobody is told they\'re here.</string>
+    <string name="room_f_find">Find anyone</string>
+    <string name="room_f_clear">Clear search</string>
+    <string name="room_f_none">Nobody yet. Add the people you trust.</string>
+    <string name="room_f_follow">People you follow</string>
+    <string name="room_f_found">Found</string>
+    <string name="room_f_no_match">No one by that name</string>
+    <string name="room_f_follow_none">When you follow people, they show up here.</string>
+    <string name="room_f_on">Close friend</string>
+    <string name="room_f_off">Not a close friend</string>
+    <string name="room_f_add">Add</string>
+    <string name="room_f_remove">Remove</string>
+
+    <!-- Blocked people: the sign on the door (BlockedPage, DoorSign) -->
+    <string name="room_x_say">You don\'t see each other\'s confessions, responses or stories. They aren\'t told.</string>
+    <string name="room_x_none">Nobody is blocked</string>
+    <string name="room_x_none_sub">If someone bothers you, open their page or the arrow on their confession and choose Block.</string>
+    <string name="room_x_unblock_cd">Unblock %1$s</string>
+    <string name="room_x_more">%1$d+</string>
+    <plurals name="room_x_outside">
+        <item quantity="one">stays outside</item>
+        <item quantity="other">stay outside</item>
+    </plurals>
+    <string name="room_x_everyone">Everyone</string>
+    <string name="room_x_come_in">may come in</string>
+
+    <!-- Password: three bolts on the door (PasswordPage) -->
+    <string name="room_p_set">Set a password</string>
+    <string name="room_p_lead">Lock Confess, so only you can open it on this phone.</string>
+    <string name="room_p_current">Current password</string>
+    <string name="room_p_new">New password</string>
+    <string name="room_p_first">Password</string>
+    <string name="room_p_again">Type it again</string>
+    <string name="room_p_forgot">Forgot it?</string>
+    <string name="room_p_length">8 characters</string>
+    <string name="room_p_mix">Letters, numbers</string>
+    <string name="room_p_symbol">A symbol</string>
+    <string name="room_p_met">There</string>
+    <string name="room_p_not_met">Not yet</string>
+    <string name="room_p_turn_on">Turn on the lock</string>
+    <string name="room_p_saving">Saving</string>
+    <string name="room_p_changed">Changed</string>
+    <string name="room_p_locked">Locked</string>
+    <string name="room_p_done">Password changed</string>
+    <string name="room_p_done_set">Password lock is on</string>
+    <string name="room_p_wrong">That isn\'t your password. Try again.</string>
+    <string name="room_p_differ">These two aren\'t the same yet.</string>
+    <string name="room_p_same">That\'s the one you have now. Pick another.</string>
+    <string name="room_p_show">Show password</string>
+    <string name="room_p_hide">Hide password</string>
+    <string name="room_p_note">Eight characters are enough. Each bolt more makes it harder to guess. It only locks the app, and if you forget it you can get a new one by email.</string>
+
     <!-- Other words people may look for (Search settings) -->
     <string name="room_like_dark">dark mode night black amoled theme</string>
     <string name="room_like_paper">brightness colour card dim</string>
@@ -285,4 +338,6 @@
     <string name="room_like_about">bio about line status</string>
     <string name="room_like_birthday">date of birth age dob</string>
     <string name="room_like_phone">mobile number contact</string>
+    <string name="room_like_friends">inner circle list stories star</string>
+    <string name="room_like_blocked">unblock block ban mute</string>
 </resources>

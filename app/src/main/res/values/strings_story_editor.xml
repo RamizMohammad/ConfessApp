@@ -22,10 +22,6 @@
     <string name="story_brush_marker">Marker</string>
     <string name="story_brush_neon">Neon</string>
     <string name="story_brush_eraser">Eraser</string>
-    <string name="story_bg_title">Background</string>
-    <string name="story_bg_colours">Confess colours</string>
-    <string name="story_bg_washes">Washes</string>
-    <string name="story_bg_any">Any colour</string>
     <string name="story_layer_front">Bring to front</string>
     <string name="story_layer_back">Send to back</string>
     <string name="story_layer_delete">Delete</string>
@@ -184,26 +180,6 @@
     <string name="highlight_remove_story">Remove from highlight</string>
     <string name="highlight_removed">Removed from the highlight</string>
 
-    <!-- Close friends -->
-    <string name="close_friends_title">Close friends</string>
-    <string name="close_friends_note">Stories you share to Close friends reach only these people. Nobody is told they\'re on your list.</string>
-    <string name="close_friends_search">Search people</string>
-    <string name="close_friends_add">Add</string>
-    <string name="close_friends_remove">Remove</string>
-    <string name="close_friends_empty">Follow people to add them here, or search above.</string>
-    <string name="close_friends_no_match">No one by that alias</string>
-    <string name="close_friends_on_label">On your list</string>
-    <string name="close_friends_follow_label">People you follow</string>
-    <string name="close_friends_results_label">Results</string>
-    <string name="close_friends_row_on">Sees your close-friends stories</string>
-    <string name="close_friends_row_off">Not on your list</string>
-    <string name="close_friends_added">Added</string>
-    <string name="close_friends_empty_title">Your inner circle</string>
-    <string name="close_friends_empty_body">Add the people you trust. Only they will see what you share to Close friends.</string>
-    <plurals name="close_friends_count">
-        <item quantity="one">%d close friend</item>
-        <item quantity="other">%d close friends</item>
-    </plurals>
 
     <!-- Vibes: the sticker panel -->
     <string name="vibes_title">Add vibes</string>
@@ -232,7 +208,6 @@
     <string name="location_unavailable">Couldn\'t find your city. Try searching for it.</string>
 
     <!-- Story viewer: like · reply -->
-    <string name="story_reply_hint">Reply to \@%1$s…</string>
     <string name="story_reply_hint_plain">Send a reply…</string>
     <string name="story_reply_send_cd">Send reply</string>
     <string name="story_like_cd">Like. Hold for more reactions</string>

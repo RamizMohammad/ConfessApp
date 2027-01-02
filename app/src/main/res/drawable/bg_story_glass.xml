@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Story viewer: the reply box, the heart, "Seen by". White or paper glass: StoryViewerActivity.chromeOn tints it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FFFFFFFF" />
+    <corners android:radius="26dp" />
+</shape>

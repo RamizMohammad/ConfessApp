@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Story viewer: the story's canvas full screen (text cards are drawn as a one-text canvas), segmented progress on top,
-  who + when, ⋯ / close. Tap right → next, left → back, hold → pause,
+  who + when, ⋯ / close. Tap right → next, left → back, hold → pause, swipe left / right → next / previous person,
   swipe down → close. The window is see-through (Theme.Confess.Story): the page it was opened from is
   behind it while it grows out of a ring, is pulled down, or goes back. On my own stories: "Seen by N" at the bottom.
 -->
@@ -19,12 +19,19 @@
         android:background="@color/ink">
 
         <!-- The card (also the touch surface) -->
-        <FrameLayout
+        <in.mohammad.ramiz.confess.ui.stories.StoryCard
             android:id="@+id/card"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clickable="true"
             android:focusable="true">
+
+            <!-- Two: the next story is ready on one before the other goes -->
+            <in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView
+                android:id="@+id/spare"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="invisible" />
 
             <in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView
                 android:id="@+id/canvas"
@@ -39,72 +46,75 @@
                 android:layout_gravity="center"
                 android:indeterminateTint="@color/amber"
                 android:visibility="gone" />
-        </FrameLayout>
+        </in.mohammad.ramiz.confess.ui.stories.StoryCard>
 
-        <!-- Top: progress · header -->
+        <!-- Top: progress, who and when. StoryViewerActivity.chromeOn sets the colours for the background -->
         <LinearLayout
             android:id="@+id/top"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_story_scrim_top"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_sm"
+            android:paddingStart="@dimen/space_md"
+            android:paddingEnd="@dimen/space_sm"
             android:paddingBottom="@dimen/space_lg">
 
             <LinearLayout
                 android:id="@+id/progress"
                 android:layout_width="match_parent"
                 android:layout_height="3dp"
-                android:layout_marginTop="@dimen/space_sm"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="@dimen/space_sm"
                 android:orientation="horizontal" />
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
+                android:layout_height="56dp"
+                android:layout_marginTop="@dimen/space_xs"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:id="@+id/who"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:background="@drawable/bg_row_ripple"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="@dimen/space_xs">
+                    android:orientation="horizontal">
 
                     <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
                         android:id="@+id/avatar"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp" />
+                        android:layout_width="38dp"
+                        android:layout_height="38dp" />
 
-                    <TextView
-                        android:id="@+id/alias"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:shadowColor="#66000000"
-                        android:shadowRadius="4"
-                        android:textAppearance="@style/TextAppearance.Confess.Alias"
-                        android:textColor="@color/paper"
-                        tools:text="\@moonlit_echo" />
+                        android:layout_marginStart="11dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_sm"
-                        android:maxLines="1"
-                        android:shadowColor="#66000000"
-                        android:shadowRadius="4"
-                        android:textAppearance="@style/TextAppearance.Confess.Meta"
-                        android:textColor="@color/paper"
-                        android:alpha="0.75"
-                        tools:text="3h ago" />
+                        <TextView
+                            android:id="@+id/alias"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Section"
+                            android:textColor="@android:color/white"
+                            android:textSize="15sp"
+                            tools:text="moonlit_echo" />
+
+                        <TextView
+                            android:id="@+id/time"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Confess.Support"
+                            android:textColor="#BDFFFFFF"
+                            android:textSize="13sp"
+                            tools:text="3h ago" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -115,7 +125,7 @@
                     android:contentDescription="@string/cd_story_more"
                     app:icon="@drawable/ic_flag"
                     app:iconSize="22dp"
-                    app:iconTint="@color/paper" />
+                    app:iconTint="@android:color/white" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/close"
@@ -124,7 +134,7 @@
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/cd_story_close"
                     app:icon="@drawable/ic_close"
-                    app:iconTint="@color/paper" />
+                    app:iconTint="@android:color/white" />
             </LinearLayout>
 
             <!-- Add yours prompt / highlight name / who it's shared with -->
@@ -132,7 +142,6 @@
                 android:id="@+id/context"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/space_xs"
                 android:layout_marginTop="@dimen/space_xs"
                 android:background="@drawable/bg_story_context"
                 android:drawablePadding="6dp"
@@ -163,23 +172,55 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:background="@drawable/bg_story_scrim_bottom"
             android:paddingTop="@dimen/space_lg"
             android:paddingBottom="@dimen/space_md"
             android:visibility="gone"
             tools:visibility="visible">
 
-            <com.google.android.material.button.MaterialButton
+            <LinearLayout
                 android:id="@+id/seenBy"
-                style="@style/Widget.Confess.Button.Ghost"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:textAppearance="@style/TextAppearance.Confess.Meta"
-                android:textColor="@color/paper"
-                app:icon="@drawable/ic_eye"
-                app:iconTint="@color/paper"
-                tools:text="Seen by 12" />
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_gravity="bottom"
+                android:layout_marginHorizontal="@dimen/space_md"
+                android:background="@drawable/bg_story_glass"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="@drawable/bg_story_glass_touch"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="18dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/seenFaces"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="horizontal"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/seenText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Section"
+                    android:textSize="15sp"
+                    tools:text="Seen by 12" />
+
+                <TextView
+                    android:id="@+id/seenReacted"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Confess.Support"
+                    android:textSize="14sp"
+                    tools:text="4 reacted" />
+            </LinearLayout>
 
             <!-- Theirs: hold-the-heart emoji picker over a reply pill · heart (→ send while typing) -->
             <LinearLayout
@@ -213,46 +254,47 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
+                    android:paddingHorizontal="@dimen/space_md">
 
                     <EditText
                         android:id="@+id/reply"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_story_reply"
+                        android:background="@drawable/bg_story_glass"
                         android:hint="@string/story_reply_hint_plain"
                         android:imeOptions="actionSend"
                         android:importantForAutofill="no"
                         android:inputType="textCapSentences|textMultiLine"
                         android:maxLength="500"
                         android:maxLines="4"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="18dp"
+                        android:minHeight="52dp"
+                        android:paddingHorizontal="20dp"
                         android:paddingVertical="10dp"
-                        android:textColor="@color/paper"
-                        android:textColorHint="#B3EDE6DA"
+                        android:textColor="@android:color/white"
+                        android:textColorHint="#BDFFFFFF"
                         android:textCursorDrawable="@drawable/cursor_amber"
                         android:textSize="15sp" />
 
                     <FrameLayout
                         android:id="@+id/like"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_marginStart="6dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="10dp"
+                        android:background="@drawable/bg_story_glass"
                         android:clickable="true"
                         android:contentDescription="@string/story_like_cd"
-                        android:focusable="true">
+                        android:focusable="true"
+                        android:foreground="@drawable/bg_story_glass_touch">
 
                         <ImageView
                             android:id="@+id/likeIcon"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
+                            android:layout_width="26dp"
+                            android:layout_height="26dp"
                             android:layout_gravity="center"
                             android:importantForAccessibility="no"
                             android:src="@drawable/ic_heart"
-                            app:tint="@color/paper" />
+                            app:tint="@android:color/white" />
 
                         <TextView
                             android:id="@+id/likeEmoji"
@@ -266,12 +308,12 @@
 
                     <ImageView
                         android:id="@+id/send"
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="8dp"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:layout_marginStart="10dp"
                         android:background="@drawable/bg_story_send"
                         android:contentDescription="@string/story_reply_send_cd"
-                        android:padding="11dp"
+                        android:padding="14dp"
                         android:src="@drawable/ic_send"
                         android:visibility="gone"
                         app:tint="@color/ink" />

@@ -2,6 +2,10 @@
 <resources>
     <!-- PostCardBinder: the waiting single tap (cancelled by a second tap = double-tap like). -->
     <item name="tag_single_tap" type="id" />
+    <!-- Seen: which confession or book a view shows, for how many looks it was in view, and that it's being looked after -->
+    <item name="seen_what" type="id" />
+    <item name="seen_looks" type="id" />
+    <item name="seen_on" type="id" />
     <item name="tag_mention_down" type="id" />
     <!-- Fold: the movement a part of a notification row is in -->
     <item name="fold" type="id" />

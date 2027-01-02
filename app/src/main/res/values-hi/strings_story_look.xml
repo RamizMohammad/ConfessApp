@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="story_reply_to">%1$s को जवाब दें</string>
+    <string name="story_reacted_by">%1$d ने रिएक्ट किया</string>
+    <string name="story_bg_page">मेरे पेज जैसा</string>
+    <string name="story_bg_use">यह बैकग्राउंड लगाएँ</string>
+    <string name="cd_story_bg">बैकग्राउंड: %1$s, %2$s। दूसरे सीन के लिए स्वाइप करें।</string>
+    <string-array name="story_bg_groups">
+        <item>सभी</item>
+        <item>चलते हुए</item>
+        <item>रुके हुए</item>
+        <item>रात का आसमान</item>
+        <item>हल्के</item>
+    </string-array>
+</resources>

@@ -64,7 +64,6 @@
     <string name="lock_off_body">Enter your current password. Fingerprint unlock turns off too.</string>
     <string name="lock_off_confirm">Turn off</string>
     <string name="lock_off_done">Password lock is off.</string>
-    <string name="lock_on_done">Password lock is on.</string>
     <string name="bio_on_done">Fingerprint unlock is on.</string>
     <string name="bio_off_done">Fingerprint unlock is off.</string>
     <string name="push_on_done">Notifications are on.</string>
@@ -79,27 +78,7 @@
     <string name="delete_account_done">Your account is gone. Take care.</string>
 
     <!-- Password screen (S14) -->
-    <string name="password_set_title">Set a password</string>
-    <string name="password_change_title">Change password</string>
-    <string name="password_set_lead">Lock Confess so only you can open your letters on this phone.</string>
-    <string name="password_change_lead">Pick a new password. You\'ll use it the next time Confess locks.</string>
-    <string name="password_current">CURRENT PASSWORD</string>
-    <string name="password_new">NEW PASSWORD</string>
-    <string name="password_confirm">CONFIRM NEW PASSWORD</string>
     <string name="password_current_hint">Your current password</string>
-    <string name="password_new_hint">At least 8 characters</string>
-    <string name="password_confirm_hint">Type it again</string>
-    <string name="password_rule_length">8+ characters</string>
-    <string name="password_rule_mix">Letters &amp; numbers</string>
-    <string name="password_rule_symbol">A symbol</string>
-    <string name="password_mismatch">The passwords don\'t match.</string>
-    <string name="password_same">Pick a password different from the current one.</string>
-    <string name="password_note_title">Good to know</string>
-    <string name="password_note_body">Your password only locks the app. If you forget it, you can reset it by email from the unlock screen.</string>
-    <string name="password_save_set">Turn on lock</string>
-    <string name="password_save_change">Change password</string>
-    <string name="password_saving">Saving…</string>
-    <string name="password_changed">Password changed.</string>
 
     <!-- Edit profile (S13) -->
     <string name="edit_title">Avatar &amp; about</string>

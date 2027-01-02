@@ -115,6 +115,7 @@ public class BookCoverView extends View {
 
     public void bind(@NonNull Book book) {
         set(book.cover, book.title, book.author != null ? book.author.alias : "");
+        in.mohammad.ramiz.confess.core.Seen.watch(this, in.mohammad.ramiz.confess.core.Seen.BOOK, book.bookId, book.isMine);
     }
 
     public void set(int cover, @Nullable String title, @Nullable String alias) {

@@ -16,7 +16,7 @@ import androidx.annotation.NonNull;
 import java.util.Random;
 
 /**
- * The illustrated banner scenes (Banner patterns 10–20): layered landscapes with depth, haze,
+ * The illustrated banner scenes (Banner patterns 10–25): layered landscapes with depth, haze,
  * light and reflections, all tinted by the banner's colour, drawn in code (nothing to download or
  * moderate). Each scene paints its still layers once into bitmaps (sky + far, near silhouettes) and
  * only the moving parts every frame, so a banner costs two bitmaps and a few dozen shapes a frame.
@@ -62,6 +62,11 @@ final class BannerScenes {
             case Banner.CLOUDS: s = new AboveClouds(k, w, h, dp); break;
             case Banner.FOREST: s = new ForestNight(k, w, h, dp); break;
             case Banner.CONFESS: s = new ConfessDusk(k, w, h, dp); break;
+            case Banner.RAINY_WINDOW: s = new RainyWindow(k, w, h, dp); break;
+            case Banner.CANDLELIGHT: s = new Candlelight(k, w, h, dp); break;
+            case Banner.FOLDED_LETTER: s = new FoldedLetter(k, w, h, dp); break;
+            case Banner.SILK: s = new Silk(k, w, h, dp); break;
+            case Banner.PLAIN: s = new PlainColour(k, w, h, dp); break;
             default: s = new MilkyWay(k, w, h, dp); break;
         }
         s.build();
@@ -1372,6 +1377,268 @@ final class BannerScenes {
                 c.drawLine(0, hh * 0.1f, s * 0.46f, -hh * 0.42f, line);
                 c.restore();
             }
+        }
+    }
+
+    // ── 21 · Rainy window: the city out of focus behind wet glass, drops that gather and run ──
+
+    static final class RainyWindow extends Scene {
+        RainyWindow(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        @Override void drawBack(Canvas c) {
+            vgrad(c, 0, h, new int[]{shade(k.base, 0.55f), mix(k.base, k.mid, 0.55f), mix(k.mid2, k.base, 0.35f), shade(k.base, 0.5f)},
+                    new float[]{0f, 0.42f, 0.68f, 1f});
+            Random r = new Random(211);
+            int[] lamps = {k.glow, 0xFFF6B765, 0xFFF08A6A, lighten(k.glow, 0.4f), 0xFFFFD9A0};
+            float q = w / 390f;
+            for (int i = 0; i < 34; i++) {
+                float y = h * (0.44f + 0.4f * (float) Math.pow(r.nextFloat(), 0.9)), x = w * r.nextFloat(), s = (15 + 30 * r.nextFloat()) * q;
+                int col = lamps[r.nextInt(5)], al = Math.round((26 + 62 * r.nextFloat()) * k.boost);
+                fill.setShader(new RadialGradient(x, y, s,
+                        new int[]{alphaOf(col, al), alphaOf(col, al), alphaOf(col, Math.round(al * 1.35f)), alphaOf(col, 0)},
+                        new float[]{0f, 0.8f, 0.92f, 1f}, Shader.TileMode.CLAMP));
+                c.drawCircle(x, y, s, fill);
+            }
+            fill.setShader(null);
+            for (int i = 0; i < 260; i++) {
+                drop(c, r.nextFloat() * w, r.nextFloat() * h, (0.9f + 2.6f * r.nextFloat() * r.nextFloat()) * q, 1f, q);
+            }
+            for (int i = 0; i < 46; i++) drop(c, r.nextFloat() * w, r.nextFloat() * h, (3 + 3.2f * r.nextFloat()) * q, 1.15f, q);
+        }
+
+        /** Water turns the picture upside down: dark above, the light below. */
+        private void drop(Canvas c, float x, float y, float s, float tall, float q) {
+            fill.setColor(0xFF000000);                         // a shader takes the paint's alpha
+            fill.setShader(new LinearGradient(0, y - s * tall, 0, y + s * tall,
+                    new int[]{alphaOf(shade(k.base, 0.4f), 120), alphaOf(mix(k.mid2, k.glow, 0.5f), 120), alphaOf(lighten(k.glow, 0.55f), 190)},
+                    new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
+            c.drawOval(x - s, y - s * tall, x + s, y + s * tall, fill);
+            fill.setShader(null);
+            if (s > 2 * q) {
+                fill.setColor(alphaOf(0xFFFFFFFF, 170));
+                c.drawCircle(x - s * 0.3f, y - s * tall * 0.4f, s * 0.18f, fill);
+            }
+        }
+
+        private float bend(float y, int i, float q) {
+            return 5 * q * (float) Math.sin(y / h * 9 + i);
+        }
+
+        @Override void mid(Canvas c, float t) {
+            Random r = new Random(212);
+            float q = w / 390f;
+            int wet = lighten(k.glow, 0.5f);
+            for (int i = 0; i < 11; i++) {                     // each gathers slowly, then runs, leaving a trail
+                float x = r.nextFloat() * w, off = r.nextFloat(), s = (3.4f + 2 * r.nextFloat()) * q;
+                int n = 1 + r.nextInt(2);
+                float f = (t * n + off) % 1f, g = f < 0.35f ? f * 0.35f : 0.1225f + (f - 0.35f) * 1.55f;
+                float y = -30 * q + (h + 160 * q) * g, len = 130 * q * (f < 0.35f ? 0.5f : 1f);
+                if (y - s * 1.5f > h && y - len > h) continue;
+                line.setStrokeWidth(s * 1.1f);
+                line.setShader(new LinearGradient(0, y - len, 0, y, alphaOf(wet, 0), alphaOf(wet, 62), Shader.TileMode.CLAMP));
+                path.reset();
+                path.moveTo(x + bend(y - len, i, q), y - len);
+                for (int j = 1; j <= 8; j++) {
+                    float yy = y - len + len * j / 8f;
+                    path.lineTo(x + bend(yy, i, q), yy);
+                }
+                c.drawPath(path, line);
+                line.setShader(null);
+                drop(c, x + bend(y, i, q), y, s, 1.45f, q);
+            }
+        }
+    }
+
+    // ── 22 · Candlelight: one flame on the sill, its light breathing on the wall ──
+
+    static final class Candlelight extends Scene {
+        private final float q, x, sill;
+
+        Candlelight(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+            boolean tall = h > w * 1.3f;                       // behind a page's header it stands to the right, higher up
+            q = w / 390f;
+            x = w * (tall ? 0.5f : 0.76f);
+            sill = h * (tall ? 0.865f : 0.66f);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int warm = mix(k.base, 0xFF2A140A, 0.45f);
+            vgrad(c, 0, h, new int[]{shade(warm, 0.42f), shade(mix(warm, k.mid, 0.22f), 0.8f), shade(mix(warm, k.mid2, 0.3f), 0.7f)},
+                    new float[]{0f, 0.6f, 1f});
+            vgrad(c, sill, h, new int[]{mix(shade(k.mid2, 0.42f), 0xFF6A3A1C, 0.45f), shade(mix(warm, 0xFF2A140A, 0.5f), 0.35f)},
+                    new float[]{0f, 1f});
+            fill.setColor(alphaOf(0xFFFFC878, 60));
+            c.drawRect(0, sill, w, sill + 1.4f * q, fill);
+            Random r = new Random(221);
+            line.setStrokeWidth(0.8f * q);
+            line.setColor(alphaOf(0xFF000000, 40));
+            for (int i = 0; i < 9; i++) {                      // the grain of the wood
+                float y = sill + (h - sill) * (0.12f + 0.1f * i);
+                path.reset();
+                path.moveTo(0, y);
+                path.cubicTo(w * 0.3f, y + 5 * q * r.nextFloat(), w * 0.6f, y - 6 * q * r.nextFloat(), w, y + 2 * q);
+                c.drawPath(path, line);
+            }
+        }
+
+        private static float wave(float turns, float t, float from) {
+            return (float) Math.sin(Math.PI * 2 * turns * t + from);
+        }
+
+        @Override void mid(Canvas c, float t) {
+            float f = 0.5f + 0.22f * wave(5, t, 0) + 0.16f * wave(11, t, 1) + 0.12f * wave(23, t, 2);
+            fill.setColor(0xFF000000);                         // a shader takes the paint's alpha
+            float top = sill - 66 * q, fire = top - 30 * q, far = Math.max(h * 0.47f, w * 0.7f);
+            glow(c, x, fire, far * (1f + 0.04f * f), 0xFFF0A04A, Math.round((92 + 26 * f) * k.boost));
+            glow(c, x, fire, far * 0.43f, 0xFFFFC26A, Math.round((92 + 30 * f) * k.boost));
+            glow(c, x, sill + 12 * q, w * 0.46f, 0xFFFFB45A, Math.round(70 + 20 * f));
+            fill.setColor(alphaOf(0xFF000000, 90));
+            c.drawOval(x - 40 * q, sill + 6 * q, x + 40 * q, sill + 20 * q, fill);
+
+            path.reset();
+            path.moveTo(x - 17 * q, top + 3 * q);
+            path.cubicTo(x - 10 * q, top - 3 * q, x + 8 * q, top + 5 * q, x + 17 * q, top);
+            path.lineTo(x + 17 * q, sill + 9 * q);
+            path.quadTo(x, sill + 16 * q, x - 17 * q, sill + 9 * q);
+            path.close();
+            fill.setColor(0xFF000000);
+            fill.setShader(new LinearGradient(x - 17 * q, 0, x + 17 * q, 0,
+                    new int[]{0xFFB98A5C, 0xFFF6E3C0, 0xFFFFF0D2, 0xFFA9774A}, new float[]{0f, 0.35f, 0.6f, 1f}, Shader.TileMode.CLAMP));
+            c.drawPath(path, fill);
+            fill.setShader(new LinearGradient(0, top, 0, sill, alphaOf(0xFFFFC060, 190), alphaOf(0xFFFFC060, 0), Shader.TileMode.CLAMP));
+            c.drawPath(path, fill);
+            fill.setShader(null);
+            line.setColor(0xFF3A2214);
+            line.setStrokeWidth(2 * q);
+            c.drawLine(x, top + 2 * q, x + 0.8f * q, top - 9 * q, line);
+
+            float sway = 3.4f * q * wave(3, t, 0) + 1.6f * q * wave(7, t, 1), tall = (43 + 8 * f) * q;
+            flame(c, top - 3 * q, 9.5f * q, tall, sway, 0xFFFF8A2C, 0xFFFFC35A, 0xFFFFE9B0);
+            flame(c, top - 5 * q, 5 * q, tall * 0.6f, sway * 0.5f, 0xFFFFE2A0, 0xFFFFF6DC, 0xFFFFFFFF);
+        }
+
+        private void flame(Canvas c, float y, float half, float tall, float sway, int a, int b, int d) {
+            path.reset();
+            path.moveTo(x, y);
+            path.cubicTo(x - half * 1.5f, y - tall * 0.18f, x - half * 0.9f + sway * 0.4f, y - tall * 0.58f, x + sway, y - tall);
+            path.cubicTo(x + half * 0.9f + sway * 0.4f, y - tall * 0.58f, x + half * 1.5f, y - tall * 0.18f, x, y);
+            path.close();
+            fill.setColor(0xFF000000);
+            fill.setShader(new LinearGradient(0, y - tall, 0, y, new int[]{a, b, d}, new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+            c.drawPath(path, fill);
+            fill.setShader(null);
+        }
+
+        @Override void top(Canvas c, float t) {
+            Random r = new Random(223);
+            float up = sill / 0.865f;
+            for (int i = 0; i < 20; i++) {                     // dust in the light
+                float f = (t + r.nextFloat()) % 1f;
+                float dx = x - w * 0.5f + w * (0.2f + 0.6f * r.nextFloat()) + 14 * q * wave(1, t + r.nextFloat(), 0), dy = up * (0.8f - 0.62f * f);
+                fill.setColor(alphaOf(0xFFFFD79A, Math.round(120 * (float) Math.sin(Math.PI * f) * (0.3f + 0.7f * r.nextFloat()))));
+                c.drawCircle(dx, dy, (0.7f + r.nextFloat()) * q, fill);
+            }
+        }
+    }
+
+    // ── 23 · Folded letter: a sheet that was folded twice, lit from the side. Still ──
+
+    static final class FoldedLetter extends Scene {
+        FoldedLetter(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        @Override void drawBack(Canvas c) {
+            int paper = mix(0xFFEDE6DA, k.glow, 0.16f), low = mix(shade(paper, 0.86f), k.mid, 0.1f);
+            float q = w / 390f;
+            fill.setShader(new LinearGradient(0, 0, w, h, lighten(paper, 0.25f), low, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, fill);
+            fill.setShader(null);
+            Random r = new Random(231);
+            for (int i = 0; i < 900; i++) {
+                fill.setColor(alphaOf(r.nextInt(2) == 1 ? 0xFF7A6650 : 0xFFFFFFFF, 8 + r.nextInt(18)));
+                c.drawCircle(r.nextFloat() * w, r.nextFloat() * h, (0.4f + 0.8f * r.nextFloat()) * q, fill);
+            }
+            line.setStrokeWidth(0.7f * q);
+            line.setColor(alphaOf(0xFF6A5540, 20));
+            for (int i = 0; i < 40; i++) {                     // fibres
+                float x = r.nextFloat() * w, y = r.nextFloat() * h, a = r.nextFloat() * 6.28f, l = (6 + 12 * r.nextFloat()) * q;
+                c.drawLine(x, y, x + l * (float) Math.cos(a), y + l * (float) Math.sin(a), line);
+            }
+            fold(c, h * 0.335f, true, q);
+            fold(c, h * 0.668f, true, q);
+            fold(c, w * 0.5f, false, q);
+        }
+
+        /** One side of a fold lies in the shade, the other one catches the light. */
+        private void fold(Canvas c, float at, boolean across, float q) {
+            float reach = across ? h * 0.15f : w * 0.24f;
+            int dark = mix(0xFF4A3524, k.mid, 0.3f);
+            band(c, at - reach, at, across, alphaOf(dark, 0), alphaOf(dark, Math.round(34 * k.boost)));
+            band(c, at, at + reach * 0.8f, across, alphaOf(0xFFFFFFFF, Math.round(120 * k.boost)), alphaOf(0xFFFFFFFF, 0));
+            band(c, at - 0.6f * q, at + 0.4f * q, across, alphaOf(dark, 60), alphaOf(dark, 60));
+            band(c, at + 0.4f * q, at + 1.4f * q, across, alphaOf(0xFFFFFFFF, 150), alphaOf(0xFFFFFFFF, 150));
+        }
+
+        private void band(Canvas c, float a, float b, boolean across, int from, int to) {
+            fill.setColor(0xFF000000);
+            fill.setShader(across ? new LinearGradient(0, a, 0, b, from, to, Shader.TileMode.CLAMP)
+                    : new LinearGradient(a, 0, b, 0, from, to, Shader.TileMode.CLAMP));
+            if (across) c.drawRect(0, a, w, b, fill); else c.drawRect(a, 0, b, h, fill);
+            fill.setShader(null);
+        }
+    }
+
+    // ── 24 · Silk: soft folds of cloth in the background's own colour. Still ──
+
+    static final class Silk extends Scene {
+        private static final int FOLDS = 10;
+
+        Silk(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        private float edge(float[][] s, int i, float v) {
+            return w * (-0.22f + i * 0.165f) + w * (0.1f * (float) Math.sin(v * 3.1f + s[i][0]) + 0.045f * (float) Math.sin(v * 6.3f + s[i][1]))
+                    + v * w * 0.34f - w * 0.12f;
+        }
+
+        @Override void drawBack(Canvas c) {
+            Random r = new Random(241);
+            int hi = mix(k.mid, k.glow, 0.42f), mid = k.mid, lo = shade(mix(k.base, k.mid2, 0.3f), 0.85f);
+            float[][] s = new float[FOLDS + 2][];
+            for (int i = 0; i < s.length; i++) s[i] = new float[]{r.nextFloat() * 0.9f + i * 0.35f, r.nextFloat() * 2 + i * 0.5f};
+            vgrad(c, 0, h, new int[]{mid, lo}, new float[]{0f, 1f});
+            int rows = Math.max(40, Math.min(600, h / 4));     // thin rows, so a slanting fold has no steps
+            float tall = h / (float) rows;
+            fill.setColor(0xFF000000);
+            for (int y = 0; y < rows; y++) {
+                float v = y / (float) rows, dim = 1f - 0.34f * v;
+                int[] cloth = {shade(lo, dim), shade(mix(lo, mid, 0.6f), dim), shade(hi, dim), shade(mix(mid, hi, 0.35f), dim), shade(lo, dim)};
+                for (int i = 0; i < FOLDS; i++) {
+                    float a = edge(s, i, v), b = edge(s, i + 1, v);
+                    if (b <= Math.max(0f, a) || a > w) continue;
+                    fill.setShader(new LinearGradient(a, 0, b, 0, cloth, new float[]{0f, 0.22f, 0.52f, 0.74f, 1f}, Shader.TileMode.CLAMP));
+                    c.drawRect(Math.max(0f, a), y * tall - 0.6f, Math.min(w, b + 0.6f), (y + 1) * tall + 0.6f, fill);
+                }
+            }
+            fill.setShader(null);
+        }
+    }
+
+    // ── 25 · Plain colour: one colour, lighter towards the horizon. Still ──
+
+    static final class PlainColour extends Scene {
+        PlainColour(Palette k, int w, int h, float dp) {
+            super(k, w, h, dp);
+        }
+
+        @Override void drawBack(Canvas c) {
+            vgrad(c, 0, h, new int[]{shade(k.mid, 0.5f), mix(shade(k.mid, 0.8f), k.mid2, 0.4f), mix(k.mid2, k.glow, 0.3f), mix(k.mid2, k.glow, 0.62f)},
+                    new float[]{0f, 0.42f, 0.78f, 1f});
         }
     }
 

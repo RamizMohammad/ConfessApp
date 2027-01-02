@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,13 +13,16 @@ import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
 import android.view.ViewTreeObserver;
 import android.view.animation.AccelerateInterpolator;
+import android.view.animation.Interpolator;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.OvershootInterpolator;
+import android.view.animation.PathInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -30,13 +34,16 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Formats;
@@ -54,10 +61,12 @@ import in.mohammad.ramiz.confess.data.model.StoryCanvas;
 import in.mohammad.ramiz.confess.data.model.StoryExtras;
 import in.mohammad.ramiz.confess.data.model.StoryGroup;
 import in.mohammad.ramiz.confess.data.model.StoryTray;
+import in.mohammad.ramiz.confess.data.model.StoryViewers;
 import in.mohammad.ramiz.confess.data.repo.HighlightRepository;
 import in.mohammad.ramiz.confess.data.repo.StoryRepository;
 import in.mohammad.ramiz.confess.databinding.ActivityStoryViewerBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.AuraAvatarView;
 import in.mohammad.ramiz.confess.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import in.mohammad.ramiz.confess.ui.components.Say;
@@ -72,7 +81,9 @@ import in.mohammad.ramiz.confess.ui.util.EdgeInsets;
 /**
  * Full-screen stories, one person after another (the order of the feed tray).
  *  - 5 s per story (8 s with an interactive sticker); tap right → next, tap left → back, hold → pause,
+ *    swipe left → skip what's left of this person and go to the next one, swipe right → the person before,
  *    swipe down → close
+ *  - one person's stories melt into each other; another person comes in from the side, over the one before
  *  - opening someone starts at their first unseen story; each one shown is marked seen
  *  - like Instagram: started on someone with something new → moving on skips people whose
  *    stories you've all seen (and closes when nothing new is left); started on an all-seen ring →
@@ -104,8 +115,20 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     private static final long STORY_MS = 5_000;
     private static final long STICKER_STORY_MS = 8_000;
     private static final long HOLD_MS = 180;
+    private static final long MELT_MS = 240, SLIDE_MS = 360;
+    /** How far the page below slips away, and how dark it gets, while another person comes over it. */
+    private static final float SLIP = 0.24f, DIM = 0.5f;
+    private static final Interpolator SETTLE = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
     private ActivityStoryViewerBinding b;
+    /** The story on screen, and the one that comes next: two, so there is never an empty frame in between. */
+    private StoryCanvasView canvas, spare;
+    private boolean anyShown;
+    /** The story the spare one already holds, out of sight: painted before it's needed. */
+    @Nullable private Story ready;
+    private final Runnable prepare = this::prepareNext;
+    /** Faces of the first few who saw a story of mine, by story. */
+    private final Map<String, List<StoryViewers.Viewer>> seenBy = new HashMap<>();
     private final StoryRepository repo = new StoryRepository();
     private final HighlightRepository highlights = new HighlightRepository();
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -133,6 +156,16 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     // Touch
     private float downX, downY;
     private boolean dragging;
+
+    // Going to another person: the spare one holds their story and comes in from the side
+    private boolean sideways, sliding, forward;
+    /** The bars were hidden by a hold when the swipe began: they come back with the next person. */
+    private boolean quiet;
+    /** Who it goes to (-1: nobody there), the story of theirs it starts with, and how far it is (0-1). */
+    private int slideTo = -1, slideStart;
+    private float slid;
+    @Nullable private ValueAnimator slide;
+    @Nullable private VelocityTracker speed;
     private int touchSlop;
     private final Runnable holdStart = () -> {
         held = true;
@@ -154,8 +187,12 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         EdgeInsets.padTop(b.top);
         EdgeInsets.padBottom(b.bottom, true);              // the reply bar rides above the keyboard
         touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
-        b.canvas.setMode(StoryCanvasView.MODE_VIEW);
-        b.canvas.setListener(this);
+        canvas = b.canvas;
+        spare = b.spare;
+        for (StoryCanvasView v : new StoryCanvasView[]{canvas, spare}) {
+            v.setMode(StoryCanvasView.MODE_VIEW);
+            v.setListener(this);
+        }
 
         editLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             setOverlay(false);
@@ -253,7 +290,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 }
                 reveal.open(ring, GROW_MS, StoryViewerActivity.this::opened);
                 origin.step(0.96f, GROW_MS);
-                b.canvas.riseIn(18 * getResources().getDisplayMetrics().density, 180, GROW_MS);
+                canvas.riseIn(18 * getResources().getDisplayMetrics().density, 180, GROW_MS);
                 for (View v : new View[]{b.top, b.bottom}) {
                     v.setAlpha(0f);
                     v.animate().alpha(1f).setStartDelay(200).setDuration(240)
@@ -266,6 +303,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void opened() {
         opening = false;
+        prepareSoon();
         updatePlayback();
     }
 
@@ -331,34 +369,109 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     private void openGroup(int index, int startAt) {
         groupIndex = index;
         StoryGroup g = group();
-        int start = startAt;
-        if (start < 0 || start >= g.stories.size()) {
-            start = 0;
-            if (!g.isMe && startAt < 0) {
-                for (int i = 0; i < g.stories.size(); i++) {
-                    if (!g.stories.get(i).seen) { start = i; break; }
-                }
-            }
-        }
         buildSegments(g.stories.size());
         bindHeader(g);
-        show(start);
+        show(startOf(g, startAt));
+    }
+
+    private static int startOf(@NonNull StoryGroup g, int startAt) {
+        if (startAt >= 0 && startAt < g.stories.size()) return startAt;
+        if (!g.isMe && startAt < 0) {
+            for (int i = 0; i < g.stories.size(); i++) if (!g.stories.get(i).seen) return i;
+        }
+        return 0;
+    }
+
+    private void paint(@NonNull StoryCanvasView on, @NonNull StoryGroup g, @NonNull Story s) {
+        StoryCanvas c = s.isCanvas() ? s.canvas
+                : StoryCanvas.fromText(s.text, s.style, StoryPalette.hex(StoryStyles.text(this, s.style)));
+        on.setStory(c, g.author != null ? g.author.avatar : null, s.stickers, g.isMe);
+    }
+
+    /** The spare one takes over; what was on screen becomes the spare. */
+    private void swap() {
+        StoryCanvasView was = canvas;
+        canvas = spare;
+        spare = was;
+    }
+
+    /** Out of sight, with nothing on it (its GIFs stop). */
+    private void empty(@NonNull StoryCanvasView v) {
+        if (v == spare) ready = null;
+        v.setEdge(0f);
+        v.animate().cancel();
+        v.setVisibility(View.INVISIBLE);
+        v.setAlpha(1f);
+        v.setTranslationX(0f);
+        v.setStory(new StoryCanvas(), null, null, false);
+    }
+
+    /** Paints what most likely comes next on the spare one, so its scene is there at once. */
+    private void prepareNext() {
+        if (closing || opening || sideways || sliding || groups.isEmpty() || spare.getVisibility() == View.VISIBLE) return;
+        StoryGroup g = group();
+        Story s = null;
+        if (storyIndex < g.stories.size() - 1) {
+            s = g.stories.get(storyIndex + 1);
+        } else {
+            int to = nextGroup();
+            if (to >= 0) {
+                g = groups.get(to);
+                s = g.stories.get(startOf(g, -1));
+            }
+        }
+        if (s == null || s == ready) return;
+        paint(spare, g, s);
+        ready = s;
+    }
+
+    private void prepareSoon() {
+        handler.removeCallbacks(prepare);
+        handler.postDelayed(prepare, MELT_MS + 160);
+    }
+
+    /** The next story fades in over the one before, which stays as it is until it's covered. */
+    private void melt(@NonNull StoryGroup g, @NonNull Story s) {
+        boolean there = ready == s;
+        ready = null;
+        swap();
+        StoryCanvasView in = canvas, under = spare;
+        in.animate().cancel();
+        under.animate().cancel();
+        under.setAlpha(1f);
+        under.setTranslationX(0f);
+        if (!there) paint(in, g, s);
+        in.setTranslationX(0f);
+        in.setAlpha(0f);
+        in.setVisibility(View.VISIBLE);
+        in.bringToFront();
+        in.animate().alpha(1f).setStartDelay(0).setDuration(MELT_MS).setInterpolator(SETTLE)
+                .withEndAction(() -> {
+                    if (under != spare || sideways || sliding) return;
+                    empty(under);
+                    prepareSoon();
+                }).start();
     }
 
     private void show(int index) {
+        show(index, false);
+    }
+
+    /** there: it's already on screen (it came in from the side). */
+    private void show(int index, boolean there) {
         StoryGroup g = group();
         storyIndex = index;
         Story s = g.stories.get(index);
 
         for (int i = 0; i < fills.size(); i++) fills.get(i).setScaleX(i < index ? 1f : 0f);
 
-        StoryCanvas c = s.isCanvas() ? s.canvas
-                : StoryCanvas.fromText(s.text, s.style, StoryPalette.hex(StoryStyles.text(this, s.style)));
-        b.canvas.setStory(c, g.author != null ? g.author.avatar : null, s.stickers, g.isMe);
-        if (!opening) {                                  // growing out of the ring: it's there from the start
-            b.canvas.setAlpha(0f);
-            b.canvas.animate().alpha(1f).setDuration(160).start();
+        if (!there) {
+            if (anyShown && !opening) melt(g, s);
+            else paint(canvas, g, s);                    // the first one: it's there from the start
         }
+        anyShown = true;
+        chromeOn(canvas.isLight());
+        prepareSoon();
         String when = Formats.relative(s.createdAt);
         b.time.setText(s.editedAt != null ? getString(R.string.story_time_edited, when) : when);
         b.card.setContentDescription(s.text);
@@ -372,23 +485,81 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
             b.seenBy.setVisibility(View.GONE);
             b.theirs.setVisibility(View.GONE);
         } else if (g.isMe) {
-            int n = s.viewCount == null ? 0 : s.viewCount;
-            int reacted = s.reactionCount == null ? 0 : s.reactionCount;
-            b.seenBy.setText(n == 0 ? getString(R.string.story_seen_by_none)
-                    : reacted > 0 ? getString(R.string.story_seen_by_reacted, n, reacted)
-                    : getString(R.string.story_seen_by, n));
+            seen(s);
             b.seenBy.setVisibility(View.VISIBLE);
             b.theirs.setVisibility(View.GONE);
         } else {
             b.seenBy.setVisibility(View.GONE);
             b.theirs.setVisibility(View.VISIBLE);
             String alias = g.author != null ? g.author.alias : null;
-            b.reply.setHint(alias != null ? getString(R.string.story_reply_hint, alias) : getString(R.string.story_reply_hint_plain));
+            b.reply.setHint(alias != null ? getString(R.string.story_reply_to, alias) : getString(R.string.story_reply_hint_plain));
             renderLike(s);
             markSeen(g, s);
         }
         startTimer();
     }
+
+    /** Mine: who saw it. The faces come a moment later. */
+    private void seen(@NonNull Story s) {
+        int n = s.viewCount == null ? 0 : s.viewCount, reacted = s.reactionCount == null ? 0 : s.reactionCount;
+        b.seenText.setText(n == 0 ? getString(R.string.story_seen_by_none) : getString(R.string.story_seen_by, n));
+        b.seenReacted.setText(reacted > 0 ? getString(R.string.story_reacted_by, reacted) : "");
+        faces(n == 0 ? null : seenBy.get(s.id));
+        if (n == 0 || seenBy.containsKey(s.id)) return;
+        seenBy.put(s.id, new ArrayList<>());                    // asked once
+        repo.viewers(s.id, null, new ApiCallback<StoryViewers>() {
+            @Override public void onSuccess(StoryViewers page) {
+                if (isFinishing() || isDestroyed() || page.users == null) return;
+                seenBy.put(s.id, page.users);
+                if (s == current()) faces(page.users);
+            }
+            @Override public void onError(ApiException e) { }   // the number is enough
+        });
+    }
+
+    private void faces(@Nullable List<StoryViewers.Viewer> people) {
+        float d = getResources().getDisplayMetrics().density;
+        int size = Math.round(32 * d);
+        b.seenFaces.removeAllViews();
+        for (int i = 0; people != null && i < Math.min(3, people.size()); i++) {
+            AuraAvatarView face = new AuraAvatarView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMarginStart(i == 0 ? 0 : Math.round(-9 * d));
+            b.seenFaces.addView(face, lp);
+            face.setAvatar(people.get(i).avatar);
+        }
+        b.seenFaces.setVisibility(b.seenFaces.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    /** Everything around the story: light on a dark background, dark on a light one. */
+    private void chromeOn(boolean light) {
+        int ink = light ? 0xFF241C18 : Color.WHITE, soft = light ? 0xB3241C18 : 0xBDFFFFFF;
+        ColorStateList tint = ColorStateList.valueOf(ink);
+        b.alias.setTextColor(ink);
+        b.time.setTextColor(soft);
+        b.more.setIconTint(tint);
+        b.close.setIconTint(tint);
+        b.reply.setTextColor(ink);
+        b.reply.setHintTextColor(soft);
+        b.seenText.setTextColor(ink);
+        b.seenReacted.setTextColor(soft);
+        ColorStateList glass = ColorStateList.valueOf(light ? 0xA8FFFCF6 : 0x2BFFFFFF);
+        b.reply.setBackgroundTintList(glass);
+        b.like.setBackgroundTintList(glass);
+        b.seenBy.setBackgroundTintList(glass);
+        ColorStateList track = ColorStateList.valueOf((ink & 0xFFFFFF) | 0xD9000000);
+        for (View fill : fills) {
+            fill.setBackgroundTintList(tint);
+            ((View) fill.getParent()).setBackgroundTintList(track);
+        }
+        lightPage = light;
+        Story s = current();
+        if (s != null && !group().isMe) renderLike(s);
+        WindowCompat.getInsetsController(getWindow(), b.root).setAppearanceLightStatusBars(light);
+    }
+
+    /** The story on screen has a light background. */
+    private boolean lightPage;
 
     /** The label under the header: the Add yours prompt, the highlight's name, or who it's shared with. */
     private void bindContext(@NonNull Story s) {
@@ -405,6 +576,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     }
 
     private void next() {
+        if (slide != null) slide.end();
         StoryGroup g = group();
         if (storyIndex < g.stories.size() - 1) {
             show(storyIndex + 1);
@@ -425,6 +597,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     }
 
     private void prev() {
+        if (slide != null) slide.end();
         if (storyIndex > 0) {
             show(storyIndex - 1);
         } else if (groupIndex > 0) {
@@ -434,16 +607,110 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         }
     }
 
-    /** Between people: a short slide so it's clear someone else is speaking now. */
+    /** The person before this one (they've been watched: nothing is skipped going back). */
+    private int beforeGroup() {
+        return groupIndex - 1;
+    }
+
+    /** On to another person by itself (the last story ended, a tap): the same movement as with a finger. */
     private void switchGroup(int index, boolean forward) {
         stopTimer();
-        float w = b.page.getWidth() * 0.12f;
-        b.page.animate().cancel();
-        b.page.setTranslationX(forward ? w : -w);
-        b.page.setAlpha(0.4f);
-        b.page.animate().translationX(0f).alpha(1f).setDuration(220).start();
-        openGroup(index, forward ? -1 : 0);
-        if (origin != null) origin.follow(watching());
+        if (spare.getWidth() == 0) {                     // not laid out yet: nothing to slide
+            openGroup(index, forward ? -1 : 0);
+            return;
+        }
+        slideReady(index, forward, forward ? -1 : 0);
+        slideOn(true, 0f);
+    }
+
+    // ── From one person to the next ──────────────────────────────────────────
+
+    /** Puts their story on the spare one, just outside. index -1: there is nobody that way. */
+    private void slideReady(int index, boolean forward, int startAt) {
+        this.forward = forward;
+        slideTo = index;
+        canvas.animate().cancel();
+        canvas.setAlpha(1f);
+        handler.removeCallbacks(prepare);
+        StoryGroup g = index >= 0 ? groups.get(index) : null;
+        if (g != null) slideStart = startOf(g, startAt);
+        if (g == null || spare.getVisibility() == View.VISIBLE || ready != g.stories.get(slideStart)) empty(spare);
+        if (g != null) {
+            if (ready == null) paint(spare, g, g.stories.get(slideStart));
+            ready = null;
+            spare.setVisibility(View.VISIBLE);
+            (forward ? spare : canvas).bringToFront();   // the later person always lies on top
+        }
+        slideAt(0f);
+    }
+
+    /** 0 this person, 1 the other one. The bars and names change half-way, in the dark. */
+    private void slideAt(float f) {
+        slid = f;
+        float w = b.card.getWidth();
+        if (slideTo < 0) {                               // nobody there: it gives a little
+            canvas.setTranslationX((forward ? -1 : 1) * w * 0.22f * f);
+            return;
+        }
+        StoryCanvasView top = forward ? spare : canvas, under = forward ? canvas : spare;
+        float over = forward ? f : 1f - f;               // how much of the page below is covered
+        top.setTranslationX(w * (1f - over));
+        top.setAlpha(1f);
+        top.setEdge(over > 0f && over < 1f ? 26 * getResources().getDisplayMetrics().density : 0f);
+        under.setEdge(0f);
+        under.setTranslationX(-w * SLIP * over);
+        under.setAlpha(1f - DIM * over);
+        float names = quiet ? 0f : Math.max(0f, 1f - f * 2f);
+        b.top.setAlpha(names);
+        b.bottom.setAlpha(names);
+    }
+
+    /** Let go: all the way over (there) or back. */
+    private void slideOn(boolean there, float pace) {
+        sideways = false;
+        sliding = true;
+        float to = there && slideTo >= 0 ? 1f : 0f, left = Math.abs(to - slid);
+        slide = ValueAnimator.ofFloat(slid, to);
+        slide.setDuration(Math.max(140, Math.round(SLIDE_MS * left / (1f + pace))));
+        slide.setInterpolator(SETTLE);
+        slide.addUpdateListener(a -> slideAt((float) a.getAnimatedValue()));
+        slide.addListener(new AnimatorListenerAdapter() {
+            private boolean cancelled;
+            @Override public void onAnimationCancel(Animator a) { cancelled = true; }
+            @Override public void onAnimationEnd(Animator a) {
+                slide = null;
+                sliding = false;
+                if (!cancelled && !isFinishing() && !isDestroyed()) slideDone(to == 1f);
+            }
+        });
+        slide.start();
+        updatePlayback();
+    }
+
+    private void slideDone(boolean there) {
+        int to = slideTo;
+        slideTo = -1;
+        slid = 0f;
+        quiet = false;
+        if (there && to >= 0 && to < groups.size()) {
+            stopTimer();
+            swap();
+            empty(spare);
+            groupIndex = to;
+            StoryGroup g = group();
+            buildSegments(g.stories.size());
+            bindHeader(g);
+            show(Math.min(slideStart, g.stories.size() - 1), true);
+            if (origin != null) origin.follow(watching());
+        } else {
+            empty(spare);
+        }
+        canvas.setTranslationX(0f);
+        canvas.setAlpha(1f);
+        canvas.setEdge(0f);
+        prepareSoon();
+        chrome(true);
+        updatePlayback();
     }
 
     private void bindHeader(@NonNull StoryGroup g) {
@@ -451,7 +718,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         b.more.setContentDescription(getString(g.isMe ? R.string.cd_story_more : R.string.story_report));
         String alias = g.author != null ? g.author.alias : null;
         b.avatar.setAvatar(g.author != null ? g.author.avatar : null);
-        b.alias.setText(g.isMe ? getString(R.string.story_yours) : "@" + (alias == null ? "" : alias));
+        b.alias.setText(g.isMe ? getString(R.string.story_yours) : alias == null ? "" : alias);
         if (!g.isMe && alias != null) {
             b.who.setOnClickListener(v -> Nav.profile(this, alias));
             b.who.setClickable(true);
@@ -465,6 +732,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         if (closing) return;
         closing = true;
         stopTimer();
+        if (slide != null) slide.cancel();
+        canvas.animate().translationX(0f).setStartDelay(0).setDuration(140).start();
         handler.removeCallbacks(holdStart);
         float[] ring = origin == null ? null : origin.centre(b.root, watching());
         if (fromTray) StoryTrayCache.seenLast();            // before the feed resumes and redraws the tray
@@ -492,7 +761,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     private void buildSegments(int count) {
         b.progress.removeAllViews();
         fills.clear();
-        int gap = Math.round(getResources().getDisplayMetrics().density * 2);
+        int gap = Math.round(getResources().getDisplayMetrics().density * 5);
         for (int i = 0; i < count; i++) {
             FrameLayout track = new FrameLayout(this);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
@@ -543,7 +812,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
 
     private void updatePlayback() {
         if (timer == null) return;
-        if (opening || closing || held || overlay || backgrounded || interacting || replying || picking || hinting) timer.pause();
+        if (opening || closing || held || overlay || backgrounded || interacting || replying || picking || hinting || sideways || sliding) timer.pause();
         else timer.resume();
     }
 
@@ -553,28 +822,60 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         b.bottom.animate().alpha(a).setDuration(150).start();
     }
 
-    // ── Touch: tap sides, hold, swipe down ───────────────────────────────────
+    // ── Touch: tap sides, hold, swipe between people, swipe down ─────────────
 
     @SuppressLint("ClickableViewAccessibility")
     private void setupTouch() {
         b.card.setOnClickListener(v -> next());          // accessibility "click" = next
+        b.card.setOnGrab((x, y) -> {                     // a swipe that began on a sticker: the card takes it over
+            handler.removeCallbacks(holdStart);
+            downX = x;
+            downY = y;
+            dragging = false;
+            sideways = false;
+            if (slide != null) slide.end();
+        });
         b.card.setOnTouchListener((v, e) -> {
+            if (speed == null) speed = VelocityTracker.obtain();
+            MotionEvent at = MotionEvent.obtain(e);
+            at.setLocation(e.getRawX(), e.getRawY());        // the card itself moves with a swipe down
+            speed.addMovement(at);
+            at.recycle();
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
+                    if (slide != null) slide.end();          // tapping on while one comes in: it's there now
                     downX = e.getRawX();
                     downY = e.getRawY();
                     dragging = false;
+                    sideways = false;
                     handler.postDelayed(holdStart, HOLD_MS);
                     return true;
                 case MotionEvent.ACTION_MOVE: {
+                    if (closing || opening || groups.isEmpty()) return true;
                     float dx = e.getRawX() - downX, dy = e.getRawY() - downY;
-                    if (!dragging && dy > touchSlop && dy > Math.abs(dx)) {
-                        dragging = true;
-                        handler.removeCallbacks(holdStart);
-                        held = true;
-                        updatePlayback();
+                    if (!dragging && !sideways) {
+                        if (dy > touchSlop && dy > Math.abs(dx)) {
+                            dragging = true;
+                            handler.removeCallbacks(holdStart);
+                            held = true;
+                            updatePlayback();
+                        } else if (Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy)) {
+                            handler.removeCallbacks(holdStart);
+                            quiet = held;
+                            held = false;
+                            sideways = true;
+                            downX += dx > 0 ? touchSlop : -touchSlop;     // it starts from under the finger
+                            dx = e.getRawX() - downX;
+                            b.top.animate().cancel();
+                            b.bottom.animate().cancel();
+                            boolean on = dx < 0;
+                            slideReady(on ? nextGroup() : beforeGroup(), on, -1);
+                            updatePlayback();
+                        }
                     }
-                    if (dragging) {
+                    if (sideways) {
+                        slideAt(Math.max(0f, Math.min(1f, (forward ? -dx : dx) / Math.max(1, v.getWidth()))));
+                    } else if (dragging) {
                         float t = Math.max(0f, dy);
                         float f = Math.min(1f, t / Math.max(1, b.root.getHeight()));
                         b.page.setTranslationY(t);
@@ -587,9 +888,19 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 }
                 case MotionEvent.ACTION_UP: {
                     handler.removeCallbacks(holdStart);
-                    float dy = e.getRawY() - downY;
-                    if (groups.isEmpty()) return true;
-                    if (dragging) {
+                    float dy = e.getRawY() - downY, vx = pace();
+                    if (closing || groups.isEmpty()) return true;
+                    if (sideways) {
+                        float along = forward ? -vx : vx;    // widths a second, the way it's going
+                        boolean there = along > 0.9f || (slid > 0.3f && along > -0.5f);
+                        if (there && slideTo < 0 && forward) {
+                            sideways = false;
+                            close();                         // past the last person
+                        } else {
+                            if (there && slideTo >= 0) Haptics.tick(this);
+                            slideOn(there, Math.min(1.5f, Math.abs(vx) * 0.4f));
+                        }
+                    } else if (dragging) {
                         dragging = false;
                         if (dy > b.root.getHeight() * 0.18f) {
                             close();
@@ -611,6 +922,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                 }
                 case MotionEvent.ACTION_CANCEL:
                     handler.removeCallbacks(holdStart);
+                    pace();
+                    if (sideways) slideOn(false, 0f);
                     if (dragging) springBack();
                     dragging = false;
                     if (held) chrome(true);
@@ -618,12 +931,23 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
                     updatePlayback();
                     return true;
                 default:
-                    return false;
+                    return true;
             }
         });
     }
 
+    /** How fast the finger went sideways, in widths a second. */
+    private float pace() {
+        if (speed == null) return 0f;
+        speed.computeCurrentVelocity(1000);
+        float vx = speed.getXVelocity();
+        speed.recycle();
+        speed = null;
+        return vx / Math.max(1, b.card.getWidth());
+    }
+
     private void springBack() {
+        chrome(true);
         b.page.animate().translationY(0f).scaleX(1f).scaleY(1f).setDuration(180).withEndAction(() -> {
             reveal.round(0f);
             shade(0f);
@@ -651,7 +975,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     private void applySticker(@NonNull Story s, @NonNull String kind, @Nullable StoryExtras.Answered a) {
         if (a == null || a.sticker == null || isFinishing() || isDestroyed()) return;
         s.stickerMap().put(kind, a.sticker);
-        if (s == current()) b.canvas.setSticker(kind, a.sticker);
+        if (s == current()) canvas.setSticker(kind, a.sticker);
     }
 
     private ApiCallback<StoryExtras.Answered> answered(@NonNull Story s, @NonNull String kind, boolean restart) {
@@ -662,7 +986,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
             }
             @Override public void onError(ApiException e) {
                 if (isFinishing() || isDestroyed()) return;
-                if (s == current()) b.canvas.setSticker(kind, s.sticker(kind));   // undo the optimistic look
+                if (s == current()) canvas.setSticker(kind, s.sticker(kind));   // undo the optimistic look
                 Say.bad(StoryViewerActivity.this, e.is(ErrorCode.CONTENT_FLAGGED) ? getString(Moderation.reason(e)) : e.userMessage(StoryViewerActivity.this));
             }
         };
@@ -1101,7 +1425,7 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
         if (heart) {
             b.likeIcon.setImageResource(mine == null ? R.drawable.ic_heart : R.drawable.ic_heart_filled);
             b.likeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
-                    ContextCompat.getColor(this, mine == null ? R.color.paper : R.color.brick)));
+                    mine == null ? (lightPage ? 0xFF241C18 : Color.WHITE) : ContextCompat.getColor(this, R.color.brick)));
         } else {
             b.likeEmoji.setText(Reactions.emoji(mine));
         }
@@ -1401,6 +1725,8 @@ public class StoryViewerActivity extends BaseActivity implements StoryCanvasView
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
         reveal.stop();
+        if (slide != null) slide.cancel();
+        pace();
         if (origin != null) origin.step(1f, 160);           // any way out: the page behind is full size again
         stopTimer();
         // Any other way out (e.g. opening a profile, then back): same re-order, once nothing uses the list.

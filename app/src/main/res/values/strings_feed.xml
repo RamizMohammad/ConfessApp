@@ -12,6 +12,11 @@
     <string name="sort_top">Most felt</string>
     <string name="sort_top_hint">Most felt this week</string>
 
+    <!-- How often a confession or a book was seen -->
+    <plurals name="views_count">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
+    </plurals>
     <string name="feed_you">you</string>
     <string name="feed_caught_up">You\'re all caught up.</string>
     <string name="feed_caught_up_sub">Sit with it for a moment.</string>
@@ -41,10 +46,6 @@
     <string name="profile_blocked_title">You blocked this person</string>
     <string name="profile_blocked_body">Unblock %1$s to see their confessions again.</string>
     <string name="cd_profile_more">More options</string>
-    <string name="blocked_title">Blocked people</string>
-    <string name="blocked_summary">They can\'t see your confessions, responses or stories, and you won\'t see theirs.</string>
-    <string name="blocked_empty">No one blocked</string>
-    <string name="blocked_empty_body">Block someone from their profile or from the flag menu on their confession.</string>
     <string name="report_user_title">Report this person</string>
     <string name="report_user_subtitle">Their account goes to our moderators. Use this when it\'s about them, not just one confession.</string>
     <string name="report_user_send">Report person</string>

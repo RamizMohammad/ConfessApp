@@ -123,8 +123,6 @@ public final class StickerViews {
             t.setBackground(bg);
             int padH = Math.round(size * 0.45f), padV = Math.round(size * 0.22f);
             t.setPadding(padH, padV, padH, padV);
-        } else {
-            t.setShadowLayer(Math.max(1f, size * 0.12f), 0f, size * 0.03f, 0x66000000);
         }
         return t;
     }

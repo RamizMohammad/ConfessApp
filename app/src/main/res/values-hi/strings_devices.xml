@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="devices_this">यह फ़ोन</string>
+    <string name="devices_this_version">यह फ़ोन, Confess %1$s</string>
+    <string name="devices_meta_version">%1$s, Confess %2$s</string>
+    <string name="devices_master_badge">मास्टर</string>
+    <string name="devices_unknown">अनजान डिवाइस</string>
+    <string name="devices_web">वेब ऐप</string>
+    <string name="devices_also">यहाँ भी साइन इन हैं</string>
+    <string name="devices_sign_out">साइन आउट</string>
+    <string name="devices_sign_out_cd">%1$s को साइन आउट करें</string>
+    <string name="devices_sign_out_all">बाकी सबको साइन आउट करें</string>
+
+    <string name="devices_say_master">साइन इन किए हर फ़ोन की एक चाबी है। बाकी चाबियाँ सिर्फ़ यही फ़ोन हटा सकता है।</string>
+    <string name="devices_say_alone">बस एक चाबी टंगी है। और कहीं साइन इन नहीं है।</string>
+    <string name="devices_say_other">%1$s आपका मास्टर फ़ोन है। बाकी को सिर्फ़ वही साइन आउट कर सकता है।</string>
+    <string name="devices_master_none_title">अभी कोई मास्टर फ़ोन नहीं</string>
+    <string name="devices_master_none_body">एक फ़ोन को मास्टर बनाएँ, फिर बाकी को सिर्फ़ वही साइन आउट कर पाएगा। आप फ़िंगरप्रिंट या पासवर्ड से पुष्टि करेंगे।</string>
+    <string name="devices_master_stale_title">%1$s आपका मास्टर फ़ोन है</string>
+    <string name="devices_master_stale_body">वह 30 दिन से इस्तेमाल नहीं हुआ, इसलिए यह फ़ोन उसकी जगह ले सकता है।</string>
+    <string name="devices_master_needs_lock">पहले पासवर्ड लॉक चालू करें या इस फ़ोन में फ़िंगरप्रिंट जोड़ें।</string>
+    <string name="devices_make_master">इसे मास्टर फ़ोन बनाएँ</string>
+    <string name="devices_take_over">इसे मास्टर बना लें</string>
+    <string name="devices_release">मास्टर फ़ोन न रखें</string>
+
+    <string name="devices_sign_out_title">इस डिवाइस को साइन आउट करें?</string>
+    <string name="devices_sign_out_body">%1$s को फिर से Google से साइन इन करना होगा, और उसकी मैसेज चाबियाँ और चैट हट जाएँगी।</string>
+    <string name="devices_sign_out_all_title">बाकी सबको साइन आउट करें?</string>
+    <string name="devices_sign_out_all_body">सिर्फ़ यह फ़ोन साइन इन रहेगा। बाकी की मैसेज चाबियाँ और चैट हट जाएँगी।</string>
+    <string name="devices_release_title">इसे मास्टर फ़ोन न रखें?</string>
+    <string name="devices_release_body">जब तक आप कोई और न चुनें, आपका कोई भी डिवाइस बाकी को साइन आउट कर सकता है।</string>
+
+    <string name="devices_bio_title">पुष्टि करें कि यह आप हैं</string>
+    <string name="devices_bio_claim">इस फ़ोन को अपना मास्टर फ़ोन बनाएँ</string>
+    <string name="devices_use_password">पासवर्ड से करें</string>
+    <string name="devices_password_title">अपना पासवर्ड डालें</string>
+    <string name="devices_password_body">इसके लिए आपके मास्टर फ़ोन को आपका पासवर्ड चाहिए।</string>
+    <string name="devices_continue">आगे बढ़ें</string>
+
+    <string name="devices_done_master">यह फ़ोन अब आपका मास्टर फ़ोन है</string>
+    <string name="devices_done_released">यह फ़ोन अब मास्टर फ़ोन नहीं है</string>
+    <string name="devices_done_signed_out">साइन आउट हो गया</string>
+    <plurals name="devices_done_signed_out_n">
+        <item quantity="one">%d डिवाइस साइन आउट हुआ</item>
+        <item quantity="other">%d डिवाइस साइन आउट हुए</item>
+    </plurals>
+
+    <string name="error_master_only">बाकी डिवाइस को सिर्फ़ आपका मास्टर फ़ोन साइन आउट कर सकता है।</string>
+    <string name="error_master_exists">दूसरा फ़ोन पहले से आपका मास्टर फ़ोन है।</string>
+    <string name="error_proof_invalid">पुष्टि नहीं हो पाई। फिर से कोशिश करें।</string>
+</resources>

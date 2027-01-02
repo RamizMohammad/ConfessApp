@@ -408,6 +408,9 @@ public class ReaderActivity extends BaseActivity implements ReaderAdapter.Binder
             b.pages.post(() -> show(cr, offset, atEnd));
             return;
         }
+        // Opened for reading: the chapter and its book were seen
+        in.mohammad.ramiz.confess.core.Seen.now(in.mohammad.ramiz.confess.core.Seen.POST, cr.chapter.postId, cr.chapter.isMine);
+        in.mohammad.ramiz.confess.core.Seen.now(in.mohammad.ramiz.confess.core.Seen.BOOK, bookId, cr.chapter.isMine);
         String title = BookUi.chapterTitle(this, cr.chapter.chapter != null ? cr.chapter.chapter.chapterNo : 0, chapterTitleRaw(cr));
         pages = ChapterPages.build(style, cr.chapter.text == null ? "" : cr.chapter.text, title,
                 b.pages.getWidth(), b.pages.getHeight());

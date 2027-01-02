@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: one signed-in phone. The master has a crown; the others can be signed out from here. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="66dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="9dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="9dp">
+
+    <ImageView
+        android:id="@+id/icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="14dp"
+        android:importantForAccessibility="no"
+        app:tint="#C9A27A"
+        tools:src="@drawable/ic_smartphone" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Confess.Section"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            app:lineHeight="22sp"
+            tools:text="Pixel 8" />
+
+        <TextView
+            android:id="@+id/about"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Confess.Support"
+            android:textColor="@color/text_secondary"
+            tools:text="2 hours ago, Confess 6.3.0" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/master"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_room_new"
+        android:drawablePadding="6dp"
+        android:gravity="center_vertical"
+        android:paddingStart="9dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="11dp"
+        android:paddingBottom="4dp"
+        android:text="@string/devices_master_badge"
+        android:textAppearance="@style/TextAppearance.Confess.Support"
+        android:textColor="@color/amber_light"
+        android:textFontWeight="600"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/out"
+        style="@style/Widget.Confess.Button.Quiet"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:minWidth="0dp"
+        android:minHeight="40dp"
+        android:text="@string/devices_sign_out"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

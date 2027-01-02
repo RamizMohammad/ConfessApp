@@ -459,6 +459,16 @@
         <item name="android:shadowRadius">12</item>
     </style>
 
+    <!-- Your Journey: points and days so far. -->
+    <style name="Confess.JourneyNumber" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Confess.Section</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textFontWeight">700</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+
     <!-- The banner editor (BannerEditor): its tabs, the line over the colours, the name before a choice. -->
     <style name="Confess.BannerTab" parent="">
         <item name="android:background">@drawable/bg_banner_tab</item>

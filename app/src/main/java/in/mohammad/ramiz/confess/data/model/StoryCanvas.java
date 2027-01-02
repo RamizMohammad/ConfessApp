@@ -37,6 +37,8 @@ public class StoryCanvas {
         @Nullable public Integer style = 0;
         /** 1–2 colours "#RRGGBB" (two = a top-left → bottom-right wash). */
         @Nullable public List<String> colors;
+        /** A scene, in the words of a page's banner (Banner.spec); {@link #colors} stand in for it in older apps. */
+        @Nullable public String scene;
     }
 
     public static class Stroke {

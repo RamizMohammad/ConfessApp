@@ -48,7 +48,7 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
     }
 
     private static final int T_HEADER = 1, T_POST = 2, T_FOOTER = 3;
-    private static final String PAYLOAD_FELT = "felt";
+    private static final String PAYLOAD_FELT = "felt", PAYLOAD_VIEWS = "views";
 
     static final class Row {
         final int type;
@@ -149,10 +149,11 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
         Row row = getItem(position);
-        if (row.type == T_POST && row.post != null && payloads.contains(PAYLOAD_FELT)) {
+        boolean felt = payloads.contains(PAYLOAD_FELT);
+        if (row.type == T_POST && row.post != null && (felt || payloads.contains(PAYLOAD_VIEWS))) {
             ItemConfessionCardBinding b = (ItemConfessionCardBinding) ((Holder<?>) holder).b;
             PostCardBinder.bind(b, row.post, listener);
-            PostCardBinder.bindFelt(b, row.post, true);
+            if (felt) PostCardBinder.bindFelt(b, row.post, true);
             return;
         }
         super.onBindViewHolder(holder, position, payloads);
@@ -339,8 +340,7 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
                     return a.header == b.header;               // a new Header object means it changed
                 case T_POST:
                     return a.post != null && b.post != null && same(a.post, b.post)
-                            && a.post.likedByMe == b.post.likedByMe && a.post.likeCount == b.post.likeCount
-                            && Objects.equals(a.post.myReaction, b.post.myReaction) && Objects.equals(a.post.reactions, b.post.reactions);
+                            && PostCardBinder.sameFelt(a.post, b.post) && Objects.equals(a.post.views, b.post.views);
                 default:
                     return a.footer == b.footer && a.count == b.count;
             }
@@ -349,7 +349,9 @@ public class ProfileAdapter extends ListAdapter<ProfileAdapter.Row, RecyclerView
         @Nullable
         @Override
         public Object getChangePayload(@NonNull Row a, @NonNull Row b) {
-            if (a.type == T_POST && a.post != null && b.post != null && same(a.post, b.post)) return PAYLOAD_FELT;
+            if (a.type == T_POST && a.post != null && b.post != null && same(a.post, b.post)) {
+                return PostCardBinder.sameFelt(a.post, b.post) ? PAYLOAD_VIEWS : PAYLOAD_FELT;
+            }
             return null;
         }
 

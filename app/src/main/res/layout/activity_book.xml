@@ -139,6 +139,23 @@
                         android:textAppearance="@style/TextAppearance.Confess.Section"
                         android:textColor="@color/text_primary"
                         tools:text="mira" />
+
+                    <!-- How often the book was seen -->
+                    <TextView
+                        android:id="@+id/views"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:drawableStart="@drawable/ic_eye_small"
+                        android:drawablePadding="5dp"
+                        android:drawableTint="@color/text_secondary"
+                        android:gravity="center_vertical"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Confess.Support"
+                        android:textColor="@color/text_secondary"
+                        android:visibility="gone"
+                        tools:text="128 views"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <LinearLayout

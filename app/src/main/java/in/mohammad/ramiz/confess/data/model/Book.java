@@ -22,6 +22,8 @@ public class Book {
     public String status;
     public int chapterCount;
     public int followerCount;
+    /** How often it was on somebody's screen; null when it isn't mine to see (or an older server). */
+    @Nullable public Integer views;
     /** In my library (I follow it: a push when a chapter comes out). */
     public boolean following;
     /** The furthest chapter I opened, or null. */

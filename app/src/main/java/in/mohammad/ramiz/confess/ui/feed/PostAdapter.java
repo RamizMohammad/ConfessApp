@@ -57,7 +57,7 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
     private static final int TYPE_GROUP = 7;
     /** Fewer new ones than this need no "That's everything new". */
     private static final int MARK_AFTER = 3;
-    private static final String PAYLOAD_FELT = "felt";
+    private static final String PAYLOAD_FELT = "felt", PAYLOAD_VIEWS = "views";
 
     /** What a burst row needs from the screen. */
     public interface BurstListener {
@@ -263,10 +263,11 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position, @NonNull List<Object> payloads) {
         Row row = getItem(position);
-        if (holder instanceof PostHolder && row.post != null && payloads.contains(PAYLOAD_FELT)) {
+        boolean felt = payloads.contains(PAYLOAD_FELT);
+        if (holder instanceof PostHolder && row.post != null && (felt || payloads.contains(PAYLOAD_VIEWS))) {
             PostHolder h = (PostHolder) holder;
             PostCardBinder.bind(h.b, row.post, listener);         // rebinds click targets to the new Post
-            PostCardBinder.bindFelt(h.b, row.post, true);
+            if (felt) PostCardBinder.bindFelt(h.b, row.post, true);
             return;
         }
         super.onBindViewHolder(holder, position, payloads);
@@ -713,16 +714,16 @@ public class PostAdapter extends ListAdapter<PostAdapter.Row, RecyclerView.ViewH
         @Nullable
         @Override
         public Object getChangePayload(@NonNull Row a, @NonNull Row b) {
-            if (a.post != null && b.post != null && sameExceptFelt(a.post, b.post)) return PAYLOAD_FELT;
+            if (a.post != null && b.post != null && sameExceptFelt(a.post, b.post)) {
+                return PostCardBinder.sameFelt(a.post, b.post) ? PAYLOAD_VIEWS : PAYLOAD_FELT;
+            }
             return null;
         }
 
         private boolean same(Post x, Post y) {
             return sameExceptFelt(x, y)
-                    && x.likedByMe == y.likedByMe
-                    && x.likeCount == y.likeCount
-                    && Objects.equals(x.myReaction, y.myReaction)
-                    && Objects.equals(x.reactions, y.reactions);
+                    && PostCardBinder.sameFelt(x, y)
+                    && Objects.equals(x.views, y.views);
         }
 
         private boolean sameExceptFelt(Post x, Post y) {

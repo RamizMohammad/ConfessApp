@@ -28,8 +28,6 @@ import in.mohammad.ramiz.confess.ui.components.ReadingFonts;
 import in.mohammad.ramiz.confess.ui.dev.DesignCheckActivity;
 import in.mohammad.ramiz.confess.ui.feed.CardText;
 import in.mohammad.ramiz.confess.ui.home.NavBar;
-import in.mohammad.ramiz.confess.ui.people.BlockedActivity;
-import in.mohammad.ramiz.confess.ui.stories.CloseFriendsActivity;
 import in.mohammad.ramiz.confess.ui.stories.StoryLook;
 import in.mohammad.ramiz.confess.ui.stories.StoryLookSheet;
 import in.mohammad.ramiz.confess.ui.whatsnew.WhatsNew;
@@ -45,10 +43,11 @@ final class MainPage extends RoomPage {
             {RoomView.BELL, R.string.room_bell, 262, 92, 44, 52}, {RoomView.BAR, R.string.room_bar, 206, 200, 34, 48},
             {RoomView.WHISPERS, R.string.room_whispers, 240, 196, 40, 52}, {RoomView.HELP, R.string.room_help, 28, 204, 56, 44},
             {RoomView.LANGUAGE, R.string.room_language, 18, 94, 98, 104}, {RoomView.BOOK, R.string.room_book_pages, 122, 98, 84, 40},
+            {RoomView.DEVICES, R.string.room_devices, 264, 146, 38, 34}, {RoomView.FRIENDS, R.string.room_friends, 204, 146, 58, 32},
             {RoomView.PICTURE, R.string.room_picture, 214, 96, 46, 56}};
 
     private final ViewRoomMeBinding me;
-    private final ViewRoomRowBinding look, stories, bar, book, language, bell, whispers, lock, help;
+    private final ViewRoomRowBinding look, stories, bar, book, language, bell, whispers, lock, devices, friends, blocked, help;
     private final View[] things = new View[THINGS.length];
     private float[] placed;
 
@@ -83,9 +82,10 @@ final class MainPage extends RoomPage {
 
         p = group(R.string.room_group_gets_in);
         lock = page(p, R.drawable.ic_lock, R.string.room_lock, RoomView.LOCK);
-        door(p, R.drawable.ic_smartphone, R.string.room_devices, 0, DevicesActivity.class);
-        door(p, R.drawable.ic_star, R.string.room_friends, 0, CloseFriendsActivity.class);
-        door(p, R.drawable.ic_ban, R.string.room_blocked, 0, BlockedActivity.class);
+        devices = page(p, R.drawable.ic_smartphone, R.string.room_devices, RoomView.DEVICES);
+        friends = page(p, R.drawable.ic_star, R.string.room_friends, RoomView.FRIENDS);
+        blocked = page(p, R.drawable.ic_ban, R.string.room_blocked, RoomView.BLOCKED);
+        for (int what = 0; what < 3; what++) came(what);
 
         p = group(R.string.room_group_confess);
         help = page(p, R.drawable.ic_lightbulb, R.string.room_help, RoomView.HELP);
@@ -150,6 +150,25 @@ final class MainPage extends RoomPage {
         help.value.setTextSize(13);
         help.value.setTextColor(a.getColor(R.color.amber_light));
         value(help, fresh ? a.getString(R.string.room_new_in, BuildConfig.VERSION_NAME) : null);
+        // After the lamp is on and the rows are up
+        column.removeCallbacks(ask);
+        column.postDelayed(ask, 700);
+    }
+
+    private final Runnable ask = () -> {
+        if (a.isDestroyed()) return;
+        for (int what = 0; what < 3; what++) if (!a.things().fresh(what)) a.ask(what, null);
+    };
+
+    /** How many phones, close friends and blocked people. */
+    @Override
+    protected void came(int what) {
+        RoomThings t = a.things();
+        java.text.NumberFormat n = java.text.NumberFormat.getIntegerInstance();
+        if (what == RoomThings.DEVICES && t.devices != null) value(devices, n.format(t.phones().size()));
+        if (what == RoomThings.FRIENDS && t.friends != null) value(friends, t.friends.isEmpty() ? null : n.format(t.friends.size()));
+        if (what == RoomThings.BLOCKED && t.blocked != null) value(blocked, t.blocked.isEmpty() ? null
+                : t.blockedNext != null ? a.getString(R.string.room_x_more, t.blocked.size()) : n.format(t.blocked.size()));
     }
 
     private void renderPaper() {

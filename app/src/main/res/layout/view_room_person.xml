@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: one person. Close friends have a round plus that turns into a tick; blocked people have a button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_row_ripple"
+    android:gravity="center_vertical"
+    android:minHeight="66dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="14dp">
+
+    <in.mohammad.ramiz.confess.ui.components.AuraAvatarView
+        android:id="@+id/avatar"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/alias"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Confess.Section"
+        android:textColor="@color/text_primary"
+        android:textSize="16sp"
+        app:lineHeight="22sp"
+        tools:text="quiet_reader" />
+
+    <ImageView
+        android:id="@+id/pick"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_room_pick"
+        android:importantForAccessibility="no"
+        android:padding="10dp"
+        android:visibility="gone"
+        tools:src="@drawable/ic_plus"
+        tools:visibility="visible" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button"
+        style="@style/Widget.Confess.Button.Quiet"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:minWidth="0dp"
+        android:minHeight="40dp"
+        android:text="@string/unblock_btn"
+        android:textSize="14sp"
+        android:visibility="gone" />
+</LinearLayout>

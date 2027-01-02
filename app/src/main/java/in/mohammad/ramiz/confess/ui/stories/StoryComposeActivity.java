@@ -23,7 +23,6 @@ import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-import java.util.ArrayList;
 
 import in.mohammad.ramiz.confess.R;
 import in.mohammad.ramiz.confess.core.Haptics;
@@ -39,15 +38,17 @@ import in.mohammad.ramiz.confess.data.repo.StoryRepository;
 import in.mohammad.ramiz.confess.data.session.SessionManager;
 import in.mohammad.ramiz.confess.databinding.ActivityStoryComposeBinding;
 import in.mohammad.ramiz.confess.ui.base.BaseActivity;
+import in.mohammad.ramiz.confess.ui.components.Banner;
 import in.mohammad.ramiz.confess.ui.components.ChoiceSheet;
 import in.mohammad.ramiz.confess.ui.components.ConfessDialog;
 import in.mohammad.ramiz.confess.ui.components.ReadingFonts;
 import in.mohammad.ramiz.confess.ui.components.Say;
 import in.mohammad.ramiz.confess.ui.compose.Moderation;
 import in.mohammad.ramiz.confess.ui.gif.GifPicker;
+import in.mohammad.ramiz.confess.ui.profile.BannerEditor;
+import in.mohammad.ramiz.confess.ui.profile.BannerLooks;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryCanvasView;
 import in.mohammad.ramiz.confess.ui.stories.canvas.StoryPalette;
-import in.mohammad.ramiz.confess.ui.stories.editor.HueBar;
 import in.mohammad.ramiz.confess.ui.stories.editor.LocationPicker;
 import in.mohammad.ramiz.confess.ui.stories.editor.Sheets;
 import in.mohammad.ramiz.confess.ui.stories.editor.StickerForms;
@@ -216,7 +217,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
 
     /** Joining an Add yours chain, or sharing an answer: start with that sticker on the canvas. */
     private void seed(@NonNull Intent in) {
-        canvas.bg.style = (int) (Math.random() * StoryStyles.COUNT);
+        paintWith(BannerLooks.story(new java.util.Random()));
         String chain = in.getStringExtra(EXTRA_CHAIN_ID);
         if (chain != null) {
             StoryCanvas.Layer l = new StoryCanvas.Layer();
@@ -240,7 +241,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
             l.y = 0.46f;
             l.s = 1.05f;
             canvas.layers.add(l);
-            canvas.bg.style = 0;                            // night behind the paper card
+            paintWith(Banner.of(Banner.MILKY_WAY, 0));      // night behind the paper card
         }
         String bid = in.getStringExtra(EXTRA_BOOK_ID);
         if (bid != null) {
@@ -253,7 +254,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
             l.y = 0.46f;
             l.s = 1.1f;
             canvas.layers.add(l);
-            canvas.bg.style = 0;
+            paintWith(Banner.of(Banner.MILKY_WAY, 0));
         }
     }
 
@@ -459,8 +460,7 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
             l = layer(StoryCanvas.TEXT);
             l.y = 0.42f;
             l.font = ReadingFonts.MANROPE;
-            int bg = StoryStyles.background(this, canvas.bg.style != null ? canvas.bg.style : 0);
-            l.color = canvas.bg.colors == null ? StoryPalette.hex(StoryPalette.inkOn(bg)) : "#EDE6DA";
+            l.color = StoryPalette.ink(b.canvas.isLight());
             l.fill = 0;
             l.align = "c";
             l.size = 0.07f;
@@ -709,67 +709,24 @@ public class StoryComposeActivity extends BaseActivity implements StoryCanvasVie
 
     // ── Background ───────────────────────────────────────────────────────────
 
+    /** The banner editor, for this story: the same scenes, colours and moods as my page. */
     private void backgroundSheet() {
-        LinearLayout col = Sheets.column(this);
-        col.addView(Sheets.title(this, getString(R.string.story_bg_title)));
-        BottomSheetDialog d = Sheets.sheet(this, col);
-        int size = Sheets.dp(this, 48), gap = Sheets.dp(this, 10);
-
-        col.addView(Sheets.label(this, getString(R.string.story_bg_colours)));
-        LinearLayout styles = new LinearLayout(this);
-        for (int i = 0; i < StoryStyles.COUNT; i++) {
-            View dot = new View(this);
-            dot.setBackground(StoryStyles.card(this, i, size / 2f));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-            lp.setMarginEnd(gap);
-            int style = i;
-            dot.setContentDescription(getString(R.string.story_style_cd, i + 1));
-            dot.setOnClickListener(v -> {
-                canvas.bg = new StoryCanvas.Bg();
-                canvas.bg.style = style;
-                backgroundChanged();
-            });
-            styles.addView(dot, lp);
-        }
-        col.addView(styles);
-
-        col.addView(Sheets.label(this, getString(R.string.story_bg_washes)));
-        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
-        scroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout washes = new LinearLayout(this);
-        for (String[] pair : StoryPalette.GRADIENTS) {
-            View dot = new View(this);
-            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    new int[]{StoryPalette.parse(pair[0], 0), StoryPalette.parse(pair[1], 0)});
-            g.setCornerRadius(size / 2f);
-            dot.setBackground(g);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
-            lp.setMarginEnd(gap);
-            dot.setOnClickListener(v -> {
-                canvas.bg = new StoryCanvas.Bg();
-                canvas.bg.style = null;
-                canvas.bg.colors = new ArrayList<>(java.util.Arrays.asList(pair));
-                backgroundChanged();
-            });
-            washes.addView(dot, lp);
-        }
-        scroll.addView(washes);
-        col.addView(scroll);
-
-        col.addView(Sheets.label(this, getString(R.string.story_bg_any)));
-        col.addView(new HueBar(this, (hex, done) -> {
-            canvas.bg = new StoryCanvas.Bg();
-            canvas.bg.style = null;
-            canvas.bg.colors = new ArrayList<>(java.util.Collections.singletonList(hex));
-            backgroundChanged();
-        }));
-        d.show();
+        BannerEditor.forStory(this, SessionManager.get().cachedMe(), canvas, spec -> {
+            if (isFinishing() || isDestroyed()) return;
+            Banner b = Banner.parse(spec);
+            if (b == null) return;
+            paintWith(b);
+            this.b.canvas.setStory(canvas, myAvatar, null, true);
+            changed = true;
+        });
     }
 
-    private void backgroundChanged() {
-        Haptics.tick(this);
-        b.canvas.invalidateBackground();
-        changed = true;
+    private void paintWith(@NonNull Banner scene) {
+        canvas.bg = new StoryCanvas.Bg();
+        canvas.bg.style = null;
+        canvas.bg.scene = scene.chosen().spec();
+        canvas.bg.colors = scene.wash();
+        StoryPalette.ink(canvas, scene.light());
     }
 
     // ── Audience ─────────────────────────────────────────────────────────────

@@ -198,7 +198,16 @@
             android:layout_height="match_parent"
             android:alpha="0" />
 
+        <!-- For a story: as dark as the story itself will be -->
         <View
+            android:id="@+id/veil"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_story_veil"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/stageShade"
             android:layout_width="match_parent"
             android:layout_height="190dp"
             android:layout_gravity="bottom"

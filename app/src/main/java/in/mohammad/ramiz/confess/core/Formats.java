@@ -23,6 +23,12 @@ public final class Formats {
         return String.valueOf(n);
     }
 
+    /** "1 view", "1.2k views", in the reader's language; "" when there's nothing to show. */
+    @androidx.annotation.NonNull
+    public static String views(@androidx.annotation.NonNull android.content.Context c, @Nullable Integer n) {
+        return n == null || n <= 0 ? "" : c.getResources().getQuantityString(in.mohammad.ramiz.confess.R.plurals.views_count, n, count(n));
+    }
+
     private static String trim(double v) {
         String s = String.format(Locale.US, "%.1f", Math.floor(v * 10) / 10);
         return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;

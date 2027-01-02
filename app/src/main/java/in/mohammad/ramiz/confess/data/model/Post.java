@@ -13,6 +13,8 @@ public class Post {
     public boolean commentsEnabled;
     public int likeCount;
     public int commentCount;
+    /** How often it was on somebody's screen; null when it isn't mine to see (or an older server). */
+    @Nullable public Integer views;
     public boolean likedByMe;
     /** felt · hug · same · strength · tears — null when I haven't reacted. */
     @Nullable public String myReaction;
@@ -51,6 +53,7 @@ public class Post {
         p.commentsEnabled = commentsEnabled;
         p.likeCount = likeCount;
         p.commentCount = commentCount;
+        p.views = views;
         p.likedByMe = likedByMe;
         p.myReaction = myReaction;
         p.reactions = reactions == null ? null : new HashMap<>(reactions);

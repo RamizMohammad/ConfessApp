@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Watching a story -->
+    <string name="story_reply_to">Reply to %1$s</string>
+    <string name="story_reacted_by">%1$d reacted</string>
+    <!-- Its background (BannerEditor.forStory) -->
+    <string name="story_bg_page">Like my page</string>
+    <string name="story_bg_use">Use this background</string>
+    <string name="cd_story_bg">The background: %1$s, %2$s. Swipe for another scene.</string>
+    <string-array name="story_bg_groups">
+        <item>All</item>
+        <item>Moving</item>
+        <item>Still</item>
+        <item>Night sky</item>
+        <item>Soft</item>
+    </string-array>
+</resources>

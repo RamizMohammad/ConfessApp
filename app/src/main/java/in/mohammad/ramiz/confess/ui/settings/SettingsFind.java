@@ -42,9 +42,9 @@ final class SettingsFind {
             {R.string.room_pic_gender, RoomView.PICTURE, 0},
             {R.string.room_look, RoomView.MAIN, 0}, {R.string.room_stories, RoomView.MAIN, R.string.room_like_stories}, {R.string.room_bar, RoomView.MAIN, 0}, {R.string.room_book_pages, RoomView.MAIN, 0},
             {R.string.room_language, RoomView.MAIN, R.string.room_like_language}, {R.string.room_bell, RoomView.BELL, R.string.room_like_push}, {R.string.room_whispers, RoomView.MAIN, 0},
-            {R.string.room_lock, RoomView.MAIN, 0}, {R.string.room_devices, RoomView.MAIN, R.string.room_like_devices}, {R.string.room_friends, RoomView.MAIN, 0},
-            {R.string.room_blocked, RoomView.MAIN, 0}, {R.string.room_help, RoomView.MAIN, R.string.room_like_help}, {R.string.room_sign_out, RoomView.MAIN, 0},
-            {R.string.room_delete, RoomView.MAIN, 0},
+            {R.string.room_lock, RoomView.MAIN, 0}, {R.string.room_devices, RoomView.MAIN, R.string.room_like_devices}, {R.string.room_friends, RoomView.MAIN, R.string.room_like_friends},
+            {R.string.room_blocked, RoomView.MAIN, R.string.room_like_blocked}, {R.string.room_help, RoomView.MAIN, R.string.room_like_help}, {R.string.room_sign_out, RoomView.MAIN, 0},
+            {R.string.room_delete, RoomView.MAIN, 0}, {R.string.devices_sign_out_all, RoomView.DEVICES, R.string.room_like_devices},
             {R.string.room_dark, RoomView.LOOK, R.string.room_like_dark}, {R.string.room_paper, RoomView.LOOK, R.string.room_like_paper},
             {R.string.room_words, RoomView.LOOK, 0}, {R.string.room_text_size, RoomView.LOOK, R.string.room_like_size}, {R.string.room_lines, RoomView.LOOK, 0},
             {R.string.room_typeface, RoomView.LOOK, R.string.room_like_font}, {R.string.room_bursts, RoomView.LOOK, 0},
@@ -227,6 +227,10 @@ final class SettingsFind {
             case RoomView.BOOK: return R.string.room_book_pages;
             case RoomView.LANGUAGE: return R.string.room_language;
             case RoomView.PICTURE: return R.string.room_picture;
+            case RoomView.DEVICES: return R.string.room_devices;
+            case RoomView.FRIENDS: return R.string.room_friends;
+            case RoomView.BLOCKED: return R.string.room_blocked;
+            case RoomView.PASSWORD: return R.string.room_lock_change;
             default: return R.string.room_title;
         }
     }

@@ -30,8 +30,10 @@ import in.mohammad.ramiz.confess.ui.util.Motion;
 /**
  * My room at night, over Settings. The things in it are settings and show how they are set: the lamp and the sheet
  * (paper and text), the door (lock), the bell (notifications), the phone (bottom bar), the candle (whispers), Letty
- * (help), the window (language), the books on the shelf (book pages), my picture (me). {@link #go} walks up to one of
- * them and back.
+ * (help), the window (language), the books on the shelf (book pages), my picture (me). Three more show people and phones:
+ * the key rack (signed-in devices), the photos on a string (close friends), the sign on the door (blocked people). Close to the door
+ * three bolts show how hard a password is to guess.
+ * {@link #go} walks up to one of them and back.
  *
  * The drawing is 390 wide and 300 high; everything on the desk stands on y = 246. It is lines and shapes, drawn again
  * only while something in it moves, so it is sharp from close by too. The flame, my face and Letty are small views of
@@ -41,18 +43,23 @@ public final class RoomView extends FrameLayout {
 
     /** The pages of Settings, and where one stands for each. */
     public static final int MAIN = 0, LOOK = 1, LOCK = 2, BELL = 3, BAR = 4, WHISPERS = 5, HELP = 6, BOOK = 7, LANGUAGE = 8,
-            PICTURE = 9;
+            PICTURE = 9, DEVICES = 10, FRIENDS = 11, BLOCKED = 12, PASSWORD = 13, PAGES = 14;
 
     static final float WIDE = 390, HIGH = 300;
     private static final long WALK_MS = 700, ARRIVED_MS = 620;
     /** What one looks at (x, y), how close, and how high on the page it ends up. */
     private static final float[][] STAND = {{195, 180, 1, 180}, {150, 214, 1.9f, 172}, {326, 160, 1.85f, 172}, {284, 113, 3, 172},
-            {223, 226, 4.6f, 172}, {251, 226, 3.7f, 172}, {56, 222, 2.6f, 172}, {163, 150, 2.4f, 172}, {67, 147, 3.1f, 172}, {243, 125, 4, 202}};
-    /** What steps aside there: my face, the bell, the phone, the candle, the sheet, the shelf. And what comes: the shade behind the title, my picture. */
-    private static final int FACE = 0, RING = 1, PHONE = 2, CANDLE = 3, SHEET = 4, SHADE = 5, SHELF = 6, HUNG = 7;
-    private static final float[][] SHOWN = {{1, 1, 1, 1, 1, 0, 1, 0}, {0, 1, 1, 1, 0, 1, 1, 0}, {0, 0, 0, 0, 1, 1, 1, 0},
-            {1, 1, 1, 1, 1, 1, 1, 0}, {1, 1, 0, 0, 1, 1, 1, 0}, {1, 1, 1, 1, 1, 1, 1, 0}, {1, 1, 1, 1, 1, 1, 1, 0}, {0, 1, 1, 1, 1, 1, 1, 0},
-            {1, 1, 1, 1, 1, 1, 1, 0}, {0, 0, 0, 0, 0, 1, 0, 1}};
+            {223, 226, 4.6f, 172}, {251, 226, 3.7f, 172}, {56, 222, 2.6f, 172}, {163, 150, 2.4f, 172}, {67, 147, 3.1f, 172}, {243, 125, 4, 202},
+            {284, 164.5f, 5.6f, 172}, {233, 163, FriendString.CLOSE, 172}, {DoorSign.X, DoorSign.Y, 4.9f, 172}, {DoorBolts.X, DoorBolts.Y, 4, 172}};
+    /** What steps aside there: my face, the bell, the phone, the candle, the sheet, the shelf, the keys, the photos, the sign. And only at the password: three bolts. And what comes: the shade behind the title, my picture. */
+    private static final int FACE = 0, RING = 1, PHONE = 2, CANDLE = 3, SHEET = 4, SHADE = 5, SHELF = 6, HUNG = 7, KEYS = 8, STRING = 9, SIGN = 10, BOLTS = 11;
+    private static final float[][] SHOWN = {{1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1, 0}, {0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0}, {0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0},
+            {1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0}, {1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0}, {1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0},
+            {1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0}, {0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0}, {1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0},
+            {0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0}, {0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0},
+            {0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0}, {0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1}};
+    /** An open door: how much narrower it looks, and how much it leans. */
+    private static final float AJAR = .26f, LEAN = .0524f;
 
     private static final Interpolator MOVE = new PathInterpolator(.4f, 0f, .2f, 1f), SWING = new PathInterpolator(.42f, 0f, .58f, 1f);
     private static final float[] SWING_AT = {0, .12f, .28f, .44f, .6f, .78f, 1}, SWING_BY = {0, 17, -14, 10, -7, 3, 0};
@@ -75,6 +82,10 @@ public final class RoomView extends FrameLayout {
     private final ImageView awake, asleep;
     private final Flame flame;
     private final Veil veil;
+    private final KeyRack keys;
+    private final FriendString friends;
+    private final DoorSign sign;
+    private final DoorBolts bolts;
 
     /** Pixels per unit of the drawing, what's free at the sides, and how far down it starts. */
     private float u = 1, side;
@@ -92,7 +103,7 @@ public final class RoomView extends FrameLayout {
     private float swing = 1;
 
     @Nullable private ValueAnimator walk, lamps, doors, bells, hushing;
-    private final Runnable arrivedAtBell = this::ring, arrivedAtLetty = this::hop;
+    private final Runnable arrivedAtBell = this::ring, arrivedAtLetty = this::hop, arrivedAtKeys = this::swingKeys, arrivedAtSign = this::swingSign;
 
     public RoomView(@NonNull Context c) {
         this(c, null);
@@ -127,6 +138,11 @@ public final class RoomView extends FrameLayout {
         addView(letty);
         flame = new Flame(c);
         addView(flame);
+        friends = new FriendString(c);
+        addView(friends);
+        keys = new KeyRack(this);
+        sign = new DoorSign(this);
+        bolts = new DoorBolts(this);
         veil = new Veil(c);
         addView(veil, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
     }
@@ -220,6 +236,9 @@ public final class RoomView extends FrameLayout {
         box(face, 30 * FACE_CLOSE * u, 30 * FACE_CLOSE * u);
         box(letty, 46 * LETTY_CLOSE * u, 41.4f * LETTY_CLOSE * u);
         box(flame, Flame.WIDE * u, Flame.TALL * u);
+        float near = FriendString.CLOSE * u;
+        box(friends, FriendString.WIDE * near, FriendString.TALL * near);
+        friends.fit(near);
         place();
     }
 
@@ -255,7 +274,10 @@ public final class RoomView extends FrameLayout {
         put(flame, Flame.LEFT, Flame.TOP, close);
         flame.setAlpha(shown[CANDLE]);
         flame.setVisibility(shown[CANDLE] > 0f ? VISIBLE : INVISIBLE);
-        veil.shade(shown[SHADE]);
+        put(friends, FriendString.LEFT, FriendString.TOP, close / FriendString.CLOSE);
+        friends.setAlpha(shown[STRING]);
+        friends.setVisibility(shown[STRING] > 0f ? VISIBLE : INVISIBLE);
+        veil.shade(shown[SHADE], shown[BOLTS]);
         if (walked != null) walked.run();
         invalidate();
     }
@@ -290,8 +312,8 @@ public final class RoomView extends FrameLayout {
 
     /** One stands half-way to a page's thing: the screen opened on that page, and the rest is walked. */
     void near(int to) {
-        x = STAND[to][0];
-        y = STAND[to][1];
+        x = stand(to)[0];
+        y = stand(to)[1];
         close = STAND[to][2] / 2f;
         high = STAND[to][3];
         System.arraycopy(SHOWN[to], 0, shown, 0, shown.length);
@@ -307,7 +329,7 @@ public final class RoomView extends FrameLayout {
 
     // ── Moving ───────────────────────────────────────────────────────────────
 
-    private interface Step {
+    interface Step {
         void at(float part);
     }
 
@@ -317,7 +339,7 @@ public final class RoomView extends FrameLayout {
 
     /** From 0 to 1, evenly; each step bends it the way it wants. */
     @Nullable
-    private static ValueAnimator run(@Nullable ValueAnimator before, long ms, boolean animate, @NonNull Step s) {
+    static ValueAnimator run(@Nullable ValueAnimator before, long ms, boolean animate, @NonNull Step s) {
         stop(before);
         if (!animate || !Motion.enabled()) {
             s.at(1f);
@@ -331,19 +353,33 @@ public final class RoomView extends FrameLayout {
         return a;
     }
 
-    private static float mix(float a, float b, float t) {
+    static float mix(float a, float b, float t) {
         return a + (b - a) * t;
     }
 
-    private static float part(float ms, float from, float takes) {
+    static float part(float ms, float from, float takes) {
         return Math.max(0f, Math.min(1f, (ms - from) / takes));
+    }
+
+    /** Where one stands for a page. The sign hangs on the door: with the lock off it has gone with it. */
+    @NonNull
+    private float[] stand(int to) {
+        if (to != BLOCKED || locked) return STAND[to];
+        float[] at = STAND[to].clone();
+        float from = at[0] - 376;
+        at[0] = 376 + from * (1f - AJAR);
+        at[1] += from * LEAN;
+        return at;
     }
 
     /** Walk up to a page's thing, or back to the middle of the room. */
     public void go(int to, boolean animate) {
         removeCallbacks(arrivedAtBell);
         removeCallbacks(arrivedAtLetty);
-        float[] from = {x, y, close, high}, was = shown.clone(), at = STAND[to], then = SHOWN[to];
+        removeCallbacks(arrivedAtKeys);
+        removeCallbacks(arrivedAtSign);
+        float[] from = {x, y, close, high}, was = shown.clone(), at = stand(to), then = SHOWN[to];
+        friends.setNear(to == FRIENDS);
         walk = run(walk, WALK_MS, animate, t -> {
             float e = MOVE.getInterpolation(t), f = Math.min(1f, t * 2);
             x = mix(from[0], at[0], e);
@@ -356,6 +392,8 @@ public final class RoomView extends FrameLayout {
         if (!animate || !Motion.enabled()) return;
         if (to == BELL && !quiet) postDelayed(arrivedAtBell, ARRIVED_MS);
         if (to == HELP) postDelayed(arrivedAtLetty, 550);
+        if (to == DEVICES) postDelayed(arrivedAtKeys, 500);
+        if (to == BLOCKED) postDelayed(arrivedAtSign, 500);
     }
 
     /** The lamp comes on (the room was dark when the page opened), or it's switched by Super dark. */
@@ -367,6 +405,9 @@ public final class RoomView extends FrameLayout {
     public void setDark(boolean on, boolean animate) {
         dark = on;
         lamp(animate);
+        friends.setDark(on ? 1 : 0);
+        sign.setDark(on ? 1 : 0);
+        bolts.setDark(on ? 1 : 0);
         awake.animate().cancel();
         asleep.animate().cancel();
         if (animate && Motion.enabled()) {
@@ -437,6 +478,44 @@ public final class RoomView extends FrameLayout {
         });
     }
 
+    // ── Keys, photos, the sign ───────────────────────────────────────────────
+
+    /** The phones signed in: this one first. */
+    void setKeys(@NonNull java.util.List<KeyRack.Key> phones, boolean animate) {
+        keys.set(phones, animate);
+    }
+
+    /** My close friends: four of them hang here. */
+    void setFriends(@NonNull java.util.List<in.mohammad.ramiz.confess.data.model.Author> people, boolean animate) {
+        friends.set(people, animate);
+    }
+
+    /** How many are blocked; {@code more}: at least that many. */
+    void setOutside(int people, boolean more, boolean animate) {
+        sign.set(people, more, animate);
+    }
+
+    /** One of the three bolts at the password. @return true if it wasn't like that already */
+    boolean setBolt(int i, boolean shut, boolean animate) {
+        return bolts.set(i, shut, animate);
+    }
+
+    void rattle() {
+        bolts.rattle();
+    }
+
+    void shine() {
+        bolts.shine();
+    }
+
+    private void swingKeys() {
+        keys.swing();
+    }
+
+    private void swingSign() {
+        sign.swing();
+    }
+
     public void ring() {
         if (quiet || !Motion.enabled()) return;
         bells = run(bells, 1000, true, t -> {
@@ -463,7 +542,7 @@ public final class RoomView extends FrameLayout {
     }
 
     /** Between two marks the way a hand moves: slow, quick, slow. */
-    private static float along(float[] when, float[] what, float t) {
+    static float along(float[] when, float[] what, float t) {
         for (int i = 1; i < when.length; i++) {
             if (t > when[i]) continue;
             return mix(what[i - 1], what[i], SWING.getInterpolation((t - when[i - 1]) / (when[i] - when[i - 1])));
@@ -475,6 +554,11 @@ public final class RoomView extends FrameLayout {
     protected void onDetachedFromWindow() {
         removeCallbacks(arrivedAtBell);
         removeCallbacks(arrivedAtLetty);
+        removeCallbacks(arrivedAtKeys);
+        removeCallbacks(arrivedAtSign);
+        keys.end();
+        sign.end();
+        bolts.end();
         for (ValueAnimator a : new ValueAnimator[]{walk, lamps, doors, bells, hushing}) if (a != null) a.end();
         super.onDetachedFromWindow();
     }
@@ -533,6 +617,7 @@ public final class RoomView extends FrameLayout {
         }
         door(c);
         if (shown[RING] > 0f) bell(c, shown[RING]);
+        if (shown[KEYS] > 0f) keys.draw(c, shown[KEYS]);
 
         float glow = lit * (1f - tone * .55f);
         if (glow > 0f) {
@@ -629,6 +714,8 @@ public final class RoomView extends FrameLayout {
     }
 
     private void door(@NonNull Canvas c) {
+        // A password is written at a shut door, also when the lock is still off
+        float other = shown[BOLTS], door = this.door * (1f - other), boltShown = this.boltShown * (1f - other), holder = this.holder * (1f - other);
         color(0xFF2A1C1A, 1);
         round(c, 302, 94, 78, 152, 3);
         if (door > 0f) {                                            // the hall
@@ -638,8 +725,8 @@ public final class RoomView extends FrameLayout {
         c.save();
         c.clipRect(300, 60, 376, 246);
         c.translate(376, 172);
-        c.scale(1f - .26f * door, 1f);
-        c.skew(0f, .0524f * door);
+        c.scale(1f - AJAR * door, 1f);
+        c.skew(0f, LEAN * door);
         c.translate(-376, -172);
         shader(wood, 1);
         c.drawRect(306, 98, 376, 246, fill);
@@ -652,6 +739,7 @@ public final class RoomView extends FrameLayout {
         c.drawCircle(317.5f, 171, 2.6f, fill);
         color(0xFF2A1A12, 1);
         c.drawPath(keyhole, fill);
+        if (shown[SIGN] > 0f) sign.draw(c, shown[SIGN], part(close, 2.5f, 2));
         c.restore();
         if (boltShown > 0f) {
             color(0xFFFFCF88, boltShown);
@@ -661,6 +749,7 @@ public final class RoomView extends FrameLayout {
             color(0xFFA86C2E, holder);
             round(c, 311, 147.5f, 10, 8.5f, 2);
         }
+        if (other > 0f) bolts.draw(c, other);
         if (outside > 0f && shown[SHELF] > 0f) {
             shader(spill, outside * shown[SHELF]);
             c.drawRect(246, 98, 306, 246, fill);
@@ -789,18 +878,20 @@ public final class RoomView extends FrameLayout {
     /** The room goes over into the page below it; from close by, it is darker behind the title. */
     private final class Veil extends View {
 
-        private final Paint top = new Paint(), foot = new Paint();
+        private final Paint top = new Paint(), foot = new Paint(), low = new Paint();
         private final int page;
-        private float shade;
+        private float shade, close;
 
         Veil(@NonNull Context c) {
             super(c);
             page = ContextCompat.getColor(c, R.color.ink);
         }
 
-        void shade(float alpha) {
-            if (shade == alpha) return;
+        /** {@code low}: the room goes over into the page only further down: there's something to see there. */
+        void shade(float alpha, float low) {
+            if (shade == alpha && close == low) return;
             shade = alpha;
+            close = low;
             invalidate();
         }
 
@@ -810,6 +901,7 @@ public final class RoomView extends FrameLayout {
             top.setShader(new LinearGradient(0, 0, 0, drop + 150 * u, new int[]{0xF00F0C12, 0xCC0F0C12, 0x000F0C12}, new float[]{0, .48f, 1},
                     Shader.TileMode.CLAMP));
             foot.setShader(new LinearGradient(0, drop + 150 * u, 0, h, page & 0xFFFFFF, page | 0xFF000000, Shader.TileMode.CLAMP));
+            low.setShader(new LinearGradient(0, drop + 222 * u, 0, drop + 272 * u, page & 0xFFFFFF, page | 0xFF000000, Shader.TileMode.CLAMP));
         }
 
         @Override
@@ -819,7 +911,14 @@ public final class RoomView extends FrameLayout {
                 top.setAlpha(Math.round(255 * shade));
                 c.drawRect(0, 0, getWidth(), middle, top);
             }
-            c.drawRect(0, middle, getWidth(), getHeight(), foot);
+            if (close < 1f) {
+                foot.setAlpha(Math.round(255 * (1f - close)));
+                c.drawRect(0, middle, getWidth(), getHeight(), foot);
+            }
+            if (close > 0f) {
+                low.setAlpha(Math.round(255 * close));
+                c.drawRect(0, drop + 222 * u, getWidth(), getHeight(), low);
+            }
         }
     }
 }

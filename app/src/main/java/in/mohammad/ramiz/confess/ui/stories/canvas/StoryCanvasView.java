@@ -5,16 +5,21 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.DashPathEffect;
+import android.graphics.LinearGradient;
 import android.graphics.Matrix;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.drawable.GradientDrawable;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -29,6 +34,8 @@ import java.util.Collections;
 
 import in.mohammad.ramiz.confess.data.model.StoryCanvas;
 import in.mohammad.ramiz.confess.data.model.StorySticker;
+import in.mohammad.ramiz.confess.ui.components.Banner;
+import in.mohammad.ramiz.confess.ui.components.BannerView;
 import in.mohammad.ramiz.confess.ui.stories.StoryStyles;
 
 /**
@@ -39,6 +46,9 @@ import in.mohammad.ramiz.confess.ui.stories.StoryStyles;
  *  - {@link #MODE_EDIT}: drag to move, two fingers to resize / turn, tap to edit, hold for order,
  *    drag onto the bin to delete; or, with {@link #setDrawing}, finger drawing
  *  - {@link #MODE_THUMB}: nothing moves, GIFs show their still frame (highlight covers)
+ *
+ * A background is two colours, or a scene (Banner): that one is a view of its own under the layers, so it can
+ * move without anything else being drawn again. The drawing lies between the two.
  */
 public class StoryCanvasView extends FrameLayout {
 
@@ -90,6 +100,12 @@ public class StoryCanvasView extends FrameLayout {
 
     // Background + drawing
     @Nullable private GradientDrawable bgDrawable;
+    /** The scene, when the background is one; and whether backgrounds are left out (the background picker has its own). */
+    @Nullable private BannerView scene;
+    private boolean bare;
+    private final Paint veil = new Paint(), shade = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** Rounded at its left edge while it's pulled in over another story. */
+    private float edge;
     private final List<Path> paths = new ArrayList<>();
     private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint guidePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -131,12 +147,20 @@ public class StoryCanvasView extends FrameLayout {
         guidePaint.setColor(0xCCF6C76A);
         guidePaint.setStrokeWidth(1.2f * density);
         guidePaint.setPathEffect(new DashPathEffect(new float[]{8 * density, 6 * density}, 0));
+        shade.setShader(new RadialGradient(0, 0, 1f, new int[]{0x750C0912, 0x4D0C0912, 0x000C0912}, new float[]{0f, 0.45f, 1f},
+                Shader.TileMode.CLAMP));
+        setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View v, Outline o) {
+                o.setRoundRect(0, 0, v.getWidth() + Math.round(edge), v.getHeight(), edge);
+            }
+        });
     }
 
     // ── Setup ────────────────────────────────────────────────────────────────
 
     public void setMode(int mode) {
         this.mode = mode;
+        if (scene != null) scene.setAnimated(mode != MODE_THUMB);
         rebuild();
     }
 
@@ -156,6 +180,8 @@ public class StoryCanvasView extends FrameLayout {
     public void setStory(@NonNull StoryCanvas c, @Nullable String avatar, @Nullable Map<String, StorySticker> stickers,
                          boolean mine) {
         this.canvas = c;
+        if (scene != null && !sceneOf(c.bg).equals(scene.getBanner())) scene.forget();   // never somebody else's scene
+        setUpScene();
         this.avatar = avatar;
         this.stickers = stickers != null ? stickers : Collections.emptyMap();
         this.mine = mine;
@@ -190,12 +216,76 @@ public class StoryCanvasView extends FrameLayout {
     /** canvas.bg was replaced. */
     public void invalidateBackground() {
         bgDrawable = null;
+        setUpScene();
         invalidate();
+    }
+
+    /** Only the drawing and the layers, on nothing. */
+    public void setBare(boolean on) {
+        bare = on;
+        invalidateBackground();
+    }
+
+    /** Its background is so light that words and buttons on it are dark. */
+    public static boolean light(@NonNull Context ctx, @Nullable StoryCanvas.Bg bg) {
+        Banner b = bg != null ? Banner.parse(bg.scene) : null;
+        if (b != null) return b.light();
+        int c = bg != null && bg.colors != null && !bg.colors.isEmpty() ? StoryPalette.parse(bg.colors.get(0), 0xFF2A2236)
+                : StoryStyles.background(ctx, bg != null && bg.style != null ? bg.style : 0);
+        return ColorUtils.calculateLuminance(c) > 0.36;
+    }
+
+    public boolean isLight() {
+        return light(getContext(), canvas.bg);
+    }
+
+    /** 0: a plain rectangle again. */
+    public void setEdge(float px) {
+        if (px == edge) return;
+        edge = px;
+        setClipToOutline(px > 0);
+        invalidateOutline();
+    }
+
+    /** What the scene would be; "nothing" is a banner no story has. */
+    @NonNull
+    private static Banner sceneOf(@Nullable StoryCanvas.Bg bg) {
+        Banner b = bg != null ? Banner.parse(bg.scene) : null;
+        return b != null ? b : Banner.automatic(null, null);
+    }
+
+    private void setUpScene() {
+        Banner b = bare || canvas.bg == null ? null : Banner.parse(canvas.bg.scene);
+        if (b == null) {
+            if (scene != null) removeView(scene);
+            scene = null;
+            return;
+        }
+        if (scene == null) {
+            scene = new BannerView(getContext());
+            scene.setFadeToInk(false);
+            scene.setClean(true);
+            scene.setPaintsBehind(true);
+            scene.setAnimated(mode != MODE_THUMB);
+            scene.setBanner(b);
+            addView(scene, 0, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+        } else {
+            scene.setBanner(b);
+            scene.warm();
+        }
+        setUpVeil();
+    }
+
+    /** A little night over the scene: the bars, the words and the reply have to be read on it. */
+    private void setUpVeil() {
+        veil.setShader(getHeight() == 0 ? null : new LinearGradient(0, 0, 0, getHeight(),
+                new int[]{0x6B0C0912, 0x330C0912, 0x4D0C0912, 0x290C0912, 0x750C0912}, new float[]{0f, 0.16f, 0.46f, 0.72f, 1f},
+                Shader.TileMode.CLAMP));
     }
 
     /** Layers changed (added, removed, re-ordered, restyled): rebuild every view. */
     public void rebuild() {
-        removeAllViews();
+        for (int i = getChildCount() - 1; i >= 0; i--) if (getChildAt(i) != scene) removeViewAt(i);
         views.clear();
         bgDrawable = null;
         if (frame.width() <= 0) return;
@@ -279,6 +369,7 @@ public class StoryCanvasView extends FrameLayout {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
+        setUpVeil();
         float fw = Math.min(w, h * 9f / 16f);
         float fh = fw * 16f / 9f;
         float left = (w - fw) / 2f, top = (h - fh) / 2f;
@@ -295,12 +386,14 @@ public class StoryCanvasView extends FrameLayout {
     @Override
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         for (int i = 0; i < getChildCount(); i++) place(getChildAt(i));
+        if (scene != null) scene.layout(0, 0, getWidth(), getHeight());
     }
 
     /** Opening: the words and stickers come up into their places over the background. */
     public void riseIn(float from, long delay, long ms) {
         for (int i = 0; i < getChildCount(); i++) {
             View v = getChildAt(i);
+            if (v == scene) continue;
             float alpha = v.getAlpha();
             v.setAlpha(0f);
             v.setTranslationY(from);
@@ -330,12 +423,44 @@ public class StoryCanvasView extends FrameLayout {
 
     @Override
     protected void dispatchDraw(@NonNull Canvas c) {
-        drawBackground(c);
-        drawStrokes(c);
+        if (scene == null) {
+            if (!bare) drawBackground(c);
+            drawStrokes(c);
+        }
         super.dispatchDraw(c);
         if (mode == MODE_EDIT && target != null && moved && !pinching) {
             if (guideX) c.drawLine(frame.centerX(), frame.top, frame.centerX(), frame.bottom, guidePaint);
             if (guideY) c.drawLine(frame.left, frame.centerY(), frame.right, frame.centerY(), guidePaint);
+        }
+    }
+
+    @Override
+    protected boolean drawChild(@NonNull Canvas c, View child, long time) {
+        boolean more = super.drawChild(c, child, time);
+        if (child == scene) {
+            drawShade(c);
+            drawStrokes(c);
+        }
+        return more;
+    }
+
+    /** Over the scene: the veil, and on one with a lot going on, a wide soft dark behind light words. */
+    private void drawShade(@NonNull Canvas c) {
+        Banner b = scene.getBanner();
+        if (b.light()) return;
+        if (veil.getShader() != null) c.drawRect(0, 0, getWidth(), getHeight(), veil);
+        if (b.pattern > Banner.RAINY_WINDOW) return;
+        for (StoryCanvas.Layer l : canvas.layers) {
+            if (!StoryCanvas.TEXT.equals(l.type) || (l.fill != null && l.fill > 0)) continue;
+            View v = views.get(l.id);
+            if (v == null || v.getVisibility() != VISIBLE || v.getWidth() == 0) continue;
+            if (ColorUtils.calculateLuminance(StoryPalette.parse(l.color, 0xFFEDE6DA)) < 0.3) continue;
+            c.save();
+            c.translate(frame.left + l.x * frame.width(), frame.top + l.y * frame.height());
+            c.rotate(l.r);
+            c.scale(v.getWidth() * l.s * 0.62f + 44 * density, v.getHeight() * l.s * 0.8f + 56 * density);
+            c.drawCircle(0, 0, 1f, shade);
+            c.restore();
         }
     }
 
@@ -352,7 +477,9 @@ public class StoryCanvasView extends FrameLayout {
             int b = bg.colors.size() > 1 ? StoryPalette.parse(bg.colors.get(1), a) : ColorUtils.blendARGB(a, Color.BLACK, 0.22f);
             return new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{a, b});
         }
-        return StoryStyles.card(ctx, bg != null && bg.style != null ? bg.style : 0, 0f);
+        int base = StoryStyles.background(ctx, bg != null && bg.style != null ? bg.style : 0);
+        return new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ColorUtils.blendARGB(base, Color.BLACK, 0.12f),
+                base, ColorUtils.blendARGB(base, Color.WHITE, 0.16f)});       // lighter towards the horizon
     }
 
     private void rebuildPaths() {

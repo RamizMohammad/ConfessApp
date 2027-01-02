@@ -126,6 +126,8 @@ public class MyBooksActivity extends BaseActivity {
         if (book.chapterCount > 0) parts.add(getString(R.string.mybooks_out, book.chapterCount));
         if (book.scheduledCount != null && book.scheduledCount > 0) parts.add(getString(R.string.mybooks_scheduled, book.scheduledCount));
         if (book.draftCount != null && book.draftCount > 0) parts.add(getString(R.string.mybooks_drafts, book.draftCount));
+        String views = in.mohammad.ramiz.confess.core.Formats.views(this, book.views);
+        if (!views.isEmpty()) parts.add(views);
         if (book.nextReleaseAt != null) parts.add(getString(R.string.mybooks_next, BookUi.when(book.nextReleaseAt)));
         if (parts.isEmpty()) return getString(R.string.desk_empty).split("\\.")[0];
         return android.text.TextUtils.join(" · ", parts);

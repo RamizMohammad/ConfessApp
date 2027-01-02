@@ -28,8 +28,10 @@ public final class Banner {
             // 6.3: illustrated scenes (BannerScenes)
             AURORA = 10, CITY = 11, LANTERNS = 12, BLOSSOM = 13, BEACH = 14,
             RETRO = 15, MOUNTAINS = 16, CLOUDS = 17, FOREST = 18, MILKY_WAY = 19,
-            CONFESS = 20;                                        // Confess's own: the open envelope and its seal
-    public static final int PATTERNS = 21;
+            CONFESS = 20,                                        // Confess's own: the open envelope and its seal
+            // made for stories, and for the page too
+            RAINY_WINDOW = 21, CANDLELIGHT = 22, FOLDED_LETTER = 23, SILK = 24, PLAIN = 25;
+    public static final int PATTERNS = 26;
     public static final int COLOURS = 24;
 
     /** Tone of the wash behind the pattern. */
@@ -72,6 +74,15 @@ public final class Banner {
     @NonNull
     public static Banner of(int pattern, int colour) {
         return new Banner(pattern, colour, -1, TONE_DEEP, NORMAL, MOVING, false);
+    }
+
+    /** A story's background; null when this app doesn't know it (then its two colours are drawn). */
+    @Nullable
+    public static Banner parse(@Nullable String spec) {
+        if (spec == null) return null;
+        Matcher m = V1.matcher(spec);
+        if (m.matches()) return of(Integer.parseInt(m.group(1)), Integer.parseInt(m.group(2)));
+        return V2.matcher(spec).matches() ? parse2(spec) : null;
     }
 
     /** What to draw for a profile: its chosen banner, or the automatic one. */
@@ -129,6 +140,30 @@ public final class Banner {
     @NonNull public Banner withTone(int t) { return new Banner(pattern, colour, blend, t, strength, motion, false); }
     @NonNull public Banner withStrength(int i) { return new Banner(pattern, colour, blend, tone, i, motion, false); }
     @NonNull public Banner withMotion(int m) { return new Banner(pattern, colour, blend, tone, strength, m, false); }
+
+    /** The same look, as if it followed the avatar or the page / as if it was chosen. */
+    @NonNull public Banner following() { return new Banner(pattern, colour, blend, tone, strength, motion, true); }
+    @NonNull public Banner chosen() { return new Banner(pattern, colour, blend, tone, strength, motion, false); }
+
+    /** Nothing in it moves. */
+    public boolean still() {
+        return motion == STILL || pattern == RULED || pattern >= FOLDED_LETTER;
+    }
+
+    /** Light enough for dark words. */
+    public boolean light() {
+        return pattern == FOLDED_LETTER;
+    }
+
+    /** Two colours that stand in for it in an app that can't draw it. */
+    @NonNull
+    public java.util.List<String> wash() {
+        if (light()) return new java.util.ArrayList<>(java.util.Arrays.asList("#EDE6DA", "#C9BBA6"));
+        int a = AvatarRenderer.backdropColours(colour)[1], b = blend >= 0 ? AvatarRenderer.backdropColours(blend)[1]
+                : AvatarRenderer.backdropColours(colour)[2];
+        return new java.util.ArrayList<>(java.util.Arrays.asList(String.format(Locale.ROOT, "#%06X", a & 0xFFFFFF),
+                String.format(Locale.ROOT, "#%06X", b & 0xFFFFFF)));
+    }
 
     /** Fits the original bn1 form (so phones that haven't updated draw it too). */
     public boolean classic() {

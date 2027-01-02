@@ -607,6 +607,10 @@ public interface ConfessApi {
     Call<JsonObject> requestFeature(@Body FeatureRequest body);
 
     // ── Books (server 3.6) ────────────────────────────────────────────────
+    /** Impressions (server 4.22): these were on my screen. {posts: [id], books: [id]}, at most 100 each (core/Seen). */
+    @POST("api/v2/seen")
+    Call<JsonObject> seen(@Body JsonObject body);
+
     /** tab: updated · new · following; alias = one writer's books. */
     @GET("api/v2/books")
     Call<BookPage> books(@Query("tab") String tab, @Query("alias") @Nullable String alias,
